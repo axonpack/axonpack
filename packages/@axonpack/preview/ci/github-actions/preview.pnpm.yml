@@ -37,6 +37,8 @@ on:
         default: preview
 
 jobs:
+  # One job for every platform, not a matrix: publish exports both platforms at the same time and
+  # uploads a file they share once, so a job per platform only repeats the checkout and install.
   publish:
     if: >-
       (github.event_name == 'pull_request' && github.event.action != 'closed') ||
@@ -70,8 +72,10 @@ jobs:
       # Branch names and inputs go through env, not straight into the script, so none of them
       # can ever run as shell code. A pull request uses its branch and base branch; a dispatch
       # uses the id input (else its branch) and the repository's default branch.
-      # --in-place builds in the checkout. Without it, publish copies the project to a temp folder
-      # and installs there too, which a fresh CI checkout doesn't need.
+      # --in-place builds in the checkout. Without it, publish copies the project to a temp folder,
+      # installs there and runs the eas-build-pre-install and eas-build-post-install scripts once,
+      # which a fresh CI checkout doesn't need. --in-place runs neither script, so if your app has
+      # them, run what they do in a step before this one, or drop --in-place.
       - run: >-
           pnpm exec preview publish --id "$PREVIEW_ID" --base "origin/$BASE_BRANCH"
           --platform "$PLATFORM" --in-place

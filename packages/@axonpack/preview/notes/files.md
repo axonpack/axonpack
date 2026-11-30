@@ -6,7 +6,8 @@ Folders that go with a preview beside its bundle, such as the web app a WebView 
 - [x] Publishes each folder with every preview, uploading only the files the bucket doesn't have
 - [x] Runs a set's own build command before publishing it, with the `--environment` values
 - [x] Counts the folders in the preview's revision, so a changed web build shows Update available
-- [x] Downloads them with the bundle, four files at a time, each file checked, all or nothing
+- [x] Downloads them with the bundle, eight files at a time, each file checked, all or nothing
+- [x] Keeps what a stopped download finished, so Resume fetches only the rest
 - [x] Tells the app which copy goes with the running bundle: the preview's own, or the app's default
 - [x] Runs the app's own step on a preview's copy once each time it finishes downloading
 - [x] Runs that step again when an app update moved the app's folder (iOS), with the old folder, and tells the app when the copy is ready
@@ -20,22 +21,28 @@ name and `{ "folder": "web/dist", "build": "<command>" }`. The plugin itself ign
 `preview publish` reads it. A `build` runs in publish's copy of the project (see
 [bundles.md](./bundles.md)), after the copy's install and before the folders are read and the bundle
 is built, in a shell from the app's folder in the copy with `stdio: "inherit"` and the copy's env.
-So it runs once per platform; with `--in-place` it runs once, from the project root. After
+Both platforms share the copy, so it runs once per publish; with `--in-place` it runs once too,
+from the project root. After
 `--environment` that env holds the EAS values (`applyEasEnv` puts them on `process.env`), so a web
 export gets the same variables as the bundle, minus secret-visibility ones, which `eas env:pull`
 never returns. A command that exits non-zero stops the publish, naming the set and the command. The
 folders are read from the copy, which has git-ignored folders too, so a set without `build` still
 finds a folder built beforehand. One a `.easignore` lists isn't there, and the error says so. It hashes every file in the folder and
 adds them to the same file list as the bundle, at `files/<name>/<path>`, so the upload, the
-manifest, the revision, `prune`, the download, the sha256 check and the `.partial` rename all work
+manifest, the revision, `prune`, the download, the sha256 check and the partial folder's rename all work
 on them with no code of their own. The manifest and the index entry also get `fileSets`, each set's
 file count and size, for the list. A preview with no sets is written exactly as before, so its
 revision doesn't change.
 
-On the device the files land in `preview/<id>/<platform>/files/<name>/`. The download runs four
-requests at a time over the bundle's files and the sets' together, from one shared queue. After the
-first failure no new file starts, and the ones on the way are awaited before the `.partial` folder
-is deleted, so none of them writes into it afterwards. A build made with 0.2.0 downloads them too
+On the device the files land in `preview/<id>/<platform>/files/<name>/`. The download runs eight
+requests at a time over the bundle's files and the sets' together, from one shared queue. Files go
+into `.<platform>-partial-<revision>` first. After the first failure no new file starts, the ones on
+the way are awaited, and the folder stays. A file is written only after its sha256 passed, and under
+`<name>.part` until the write finishes, then renamed. So a file under its real name is always whole,
+and the next try of that revision skips it. A `.part` left by a write the app died in is not counted
+as progress and is overwritten on the next try. A file an older version cut short under its real name
+is smaller than the manifest says, so it downloads again. A download of another revision deletes what the old one left, since the files
+may have changed (and an older build's `.<platform>-partial` with no revision). A build made with 0.2.0 downloads them too
 and never reads them.
 
 The app says where its own copy is (`files.<name>.default` in the preview config), because only it

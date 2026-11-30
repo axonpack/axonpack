@@ -23,6 +23,7 @@ import {
   compatibilityOf,
   resolveCompatibility,
 } from "./utils/config/expo-config.util";
+import { argvError, helpFor, unknownCommand } from "./utils/cli/help.util";
 import {
   appConfig,
   changelogSince,
@@ -31,81 +32,46 @@ import {
   gitTopLevel,
 } from "./services/cli/project.service";
 
-const HELP = `preview <command> [options]
-
-  publish            build this app's JS bundle and upload it as a preview, with the folders
-                     in the config plugin's files option (a set's build command runs first).
-                     It builds in a copy of the project in a temp folder, one per platform:
-                     the copy installs with a frozen lockfile and runs the eas-build-pre-install
-                     and eas-build-post-install scripts, then it's deleted in the background.
-                     The app's folder isn't written to
-    --id <id>          preview id (default: the git branch)
-    --title <title>    name QA sees; without it a terminal asks, prefilled with a readable
-                       form of the id (Enter keeps it). No prompt without a terminal (CI)
-    --platform <p>     android, ios or all (default: all)
-    --base <branch>    branch the changelog counts from (default: the repo's default branch)
-    --changelog=<text> changelog text instead of the commit subjects (use = when it starts
-                       with a dash, as a "- item" list does)
-    --changelog-file <path>
-    --entry-file <path>
-    --compatibility <c> appVersion or fingerprint; overrides the app config's plugin option
-    --environment <name> build with this EAS environment's variables, like eas update, file
-                       sets' build commands included (needs eas-cli and a project linked
-                       to EAS; shell variables win).
-                       The app shows its name on the preview.
-    --in-place         build in this folder instead, with no copy, no install and no hooks.
-                       Faster where the folder is already a clean checkout, as in CI
-    --keep-copy        keep the copies in the temp folder, to look inside
-  unpublish <id>     remove a preview from every build's list
-  prune              delete files no preview uses any more
-  start [-- <expo start args>]
-                     run Metro on a free port and announce it to the app's Dev preview servers
-    --title <title>    name the app's list shows; asked like publish, prefilled with a
-                       readable form of the branch
-    --ports <from>-<to> ports to pick from (default 8081-8099)
-
-  --project <dir>    the app's root (default: the current folder)
-
-Where to publish comes from the environment (the shell, or CI secrets). For local use they can
-also go in the app's .env.local, or any env file Expo loads for a release build; the environment
-wins over them. Keep the write key out of a committed .env:
-  PREVIEW_S3_URL                 <endpoint>/<bucket>, e.g. http://localhost:9000/previews-public.
-                                 Each app's previews go in a folder named after its slug
-  PREVIEW_S3_ACCESS_KEY_ID       the write key
-  PREVIEW_S3_SECRET_ACCESS_KEY
-  PREVIEW_S3_REGION              optional, default us-east-1`;
-
 async function main() {
   // Everything after `--` goes to `expo start` untouched.
   const argv = process.argv.slice(2);
   const dash = argv.indexOf("--");
   const passThrough = dash >= 0 ? argv.slice(dash + 1) : [];
-  const { values, positionals } = parseArgs({
-    args: dash >= 0 ? argv.slice(0, dash) : argv,
-    allowPositionals: true,
-    options: {
-      id: { type: "string" },
-      title: { type: "string" },
-      platform: { type: "string", default: "all" },
-      base: { type: "string" },
-      changelog: { type: "string" },
-      "changelog-file": { type: "string" },
-      "entry-file": { type: "string" },
-      compatibility: { type: "string" },
-      environment: { type: "string" },
-      "in-place": { type: "boolean" },
-      "keep-copy": { type: "boolean" },
-      project: { type: "string" },
-      port: { type: "string" },
-      ports: { type: "string" },
-      help: { type: "boolean", short: "h" },
-    },
-  });
-  const [command, arg] = positionals;
-  if (values.help || !command) {
-    process.stdout.write(`${HELP}\n`);
+  const args = dash >= 0 ? argv.slice(0, dash) : argv;
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      allowPositionals: true,
+      options: {
+        id: { type: "string" },
+        title: { type: "string" },
+        platform: { type: "string", default: "all" },
+        base: { type: "string" },
+        changelog: { type: "string" },
+        "changelog-file": { type: "string" },
+        "entry-file": { type: "string" },
+        compatibility: { type: "string" },
+        environment: { type: "string" },
+        "in-place": { type: "boolean" },
+        "keep-copy": { type: "boolean" },
+        project: { type: "string" },
+        port: { type: "string" },
+        ports: { type: "string" },
+        help: { type: "boolean", short: "h" },
+      },
+    });
+  } catch (error) {
+    const command = args.find((word) => !word.startsWith("-"));
+    throw new Error(argvError(error, command) ?? String(error));
+  }
+  const { values, positionals } = parsed;
+  const help = helpFor(positionals, values.help ?? false);
+  if (help !== null) {
+    process.stdout.write(`${help}\n`);
     return;
   }
+  const [command, arg] = positionals;
   const projectRoot = resolve(values.project ?? process.cwd());
   // Only the bucket commands need the publish settings. Everything goes under the app's slug, so
   // apps that share a bucket keep apart.
@@ -133,11 +99,15 @@ async function main() {
       const git = gitInfo(projectRoot, { id: values.id });
       const id = values.id ?? git.branch;
       if (!id)
-        throw new Error("No git branch to name the preview after; pass --id.");
+        throw new Error(
+          "No git branch to name the preview after. Pass --id, e.g. --id task-1.",
+        );
       const platforms =
         values.platform === "all" ? PLATFORMS : [values.platform as Platform];
       if (!platforms.every((p) => PLATFORMS.includes(p))) {
-        throw new Error(`--platform must be android, ios or all`);
+        throw new Error(
+          "--platform must be android, ios or all. Run `preview publish --help`.",
+        );
       }
       const changelog =
         values.changelog ??
@@ -177,7 +147,10 @@ async function main() {
       removeWork();
     }
   } else if (command === "unpublish") {
-    if (!arg) throw new Error("Which preview? preview unpublish <id>");
+    if (!arg)
+      throw new Error(
+        "Which preview? Usage: preview unpublish <id>. Run `preview unpublish --help`.",
+      );
     await unpublish(s3(), arg);
   } else if (command === "prune") {
     await prune(s3());
@@ -188,7 +161,9 @@ async function main() {
       .split("-")
       .map(Number);
     if (!from || !to || from > to)
-      throw new Error("--ports must look like 8081-8099");
+      throw new Error(
+        "--ports must look like 8081-8099. Run `preview start --help`.",
+      );
     const config = appConfig(projectRoot);
     const branch = gitInfo(projectRoot).branch;
     const title = await askTitle({
@@ -217,7 +192,7 @@ async function main() {
     });
     server.listen(port);
   } else {
-    throw new Error(`Unknown command ${command}.\n\n${HELP}`);
+    throw new Error(unknownCommand(command));
   }
 }
 

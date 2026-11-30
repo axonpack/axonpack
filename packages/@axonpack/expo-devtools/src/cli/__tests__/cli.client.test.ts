@@ -611,10 +611,70 @@ describe('--help', () => {
     [['context', '--help'], `${HELP.query}\n\n${HELP.context}`],
     [['context', 'call', '--help'], HELP.context],
     [['console', '--help'], HELP.query],
+    [['preview', '--help'], `${HELP.query}\n\n${HELP.preview}`],
+    [['preview', 'download', '--help'], HELP.preview],
+    [['help'], HELP.main],
+    [['help', 'apps'], HELP.apps],
+    [['help', 'network'], `${HELP.query}\n\n${HELP.network}`],
+    [['help', 'preview', 'switch'], HELP.preview],
+    [['help', 'topics'], HELP.topics],
+    [['help', 'get'], HELP.get],
+    [['help', 'console'], HELP.query],
+    [['help', 'context', 'call'], HELP.context],
   ])('%j prints its help without looking for apps', async (argv, help) => {
     expect(await main(argv)).toBe(0);
     expect(stdout).toBe(`${help}\n`);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(Object.entries(HELP))(
+    '%s says what it does, gives examples and fits in 100 columns',
+    (_name, text) => {
+      // The first line is "<usage>: <what it does>", except the main page, which names the tool.
+      expect(text.split('\n')[0]).toMatch(/^devtools.*: \S/);
+      expect(text).toMatch(/\nExamples\n {2}devtools /);
+      for (const line of text.split('\n')) expect(line.length).toBeLessThanOrEqual(100);
+    }
+  );
+
+  it('preview names every action its topic takes', () => {
+    for (const action of ['switch', 'default', 'download', 'update', 'delete'])
+      expect(HELP.preview).toMatch(new RegExp(`\\n {2}${action}\\b`));
+  });
+
+  it('network names every action its topic takes', () => {
+    for (const action of ['override', 'block', 'unoverride', 'overrides', 'send', 'replay'])
+      expect(HELP.network).toMatch(new RegExp(`\\n {2}${action}\\b`));
+  });
+
+  it('apps says how to choose an app, with the messages the tool really prints', () => {
+    for (const flag of ['--app <slug>', '--device <text>', '--port <n>', '--force'])
+      expect(HELP.apps).toContain(flag);
+    const app = (slug: string, device: string, port: number): App => ({
+      slug,
+      device,
+      port,
+      url: '',
+      multipleDebuggers: true,
+    });
+    const indent = (text: string) => text.replace(/^/gm, '    ');
+    expect(HELP.apps).toContain(
+      indent(pickApp([app('other-app', 'iPhone 16 Pro', 8081)], { app: 'my-app' }) as string)
+    );
+    expect(HELP.apps).toContain(
+      indent(
+        pickApp(
+          [app('my-app', 'Pixel 8', 8081), app('my-app', 'iPhone 16 Pro', 8082)],
+          {}
+        ) as string
+      )
+    );
+    for (const start of [
+      'no app found on Metro',
+      'has no devtools agent',
+      "can't share its debugger",
+    ])
+      expect(HELP.apps).toContain(start);
   });
 
   it('leads with npx devtools, then the long form that always runs this package', () => {

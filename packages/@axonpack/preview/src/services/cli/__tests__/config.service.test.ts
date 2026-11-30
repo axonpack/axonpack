@@ -45,10 +45,12 @@ test("extra path segments become a folder inside the bucket, and the region sett
   });
 });
 
-test("names every missing variable", () => {
-  expect(() => readConfig("/nowhere", { [ENV.url]: "http://x/b" })).toThrow(
-    "PREVIEW_S3_ACCESS_KEY_ID, PREVIEW_S3_SECRET_ACCESS_KEY",
+test("names every missing variable, where to set it and where the help is", () => {
+  const read = () => readConfig("/nowhere", { [ENV.url]: "http://x/b" });
+  expect(read).toThrow(
+    "Set PREVIEW_S3_ACCESS_KEY_ID, PREVIEW_S3_SECRET_ACCESS_KEY in the environment (CI secrets), or locally in /nowhere/.env.local.",
   );
+  expect(read).toThrow("Run `preview publish --help`");
 });
 
 describe("the env files", () => {

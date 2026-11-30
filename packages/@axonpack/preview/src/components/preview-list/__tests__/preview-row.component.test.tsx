@@ -52,9 +52,12 @@ const item = (
   id: "task-1",
   entry: entry(entryPatch),
   status,
-  progress: status === "downloading" ? 0.4 : null,
+  progress: status === "downloading" || status === "paused" ? 0.4 : null,
   active: false,
-  local: status === "available" || status === "downloading" ? null : LOCAL,
+  local:
+    status === "available" || status === "downloading" || status === "paused"
+      ? null
+      : LOCAL,
   ...patch,
 });
 
@@ -105,6 +108,7 @@ beforeEach(() => jest.clearAllMocks());
 test.each([
   ["available", "not downloaded", "neutral", ["Download"]],
   ["downloading", "downloading", "primary", []],
+  ["paused", "paused", "warning", ["Delete", "Resume"]],
   ["downloaded", "downloaded", "success", ["Delete", "Switch"]],
   ["update-available", "update available", "warning", ["Delete", "Update"]],
   ["unpublished", "unpublished", "danger", ["Delete", "Switch"]],
@@ -310,4 +314,24 @@ test("a preview published with file sets names each one and its size, under its 
   );
   expect(texts(tree.root)).toContain("Files: www 2.5 MB, content 1 KB");
   expect(texts(render(item("downloaded")).root).join()).not.toContain("Files");
+});
+
+test.each(["downloading", "paused"] as const)(
+  "%s: the bar, and how far it got under it",
+  (status) => {
+    const tree = render(item(status));
+    const bar = tree.root.find(
+      (n) => n.props.accessibilityRole === "progressbar",
+    );
+    expect(bar.props.accessibilityValue.now).toBe(40);
+    expect(texts(tree.root)).toContain("40% · 614 KB of 1.5 MB");
+  },
+);
+
+test("Resume runs the same download", () => {
+  const tree = render(item("paused"));
+  const [, resume] = buttons(tree);
+  expect(resume.props.accessibilityLabel).toBe("Resume, Login fix");
+  act(() => resume.props.onPress());
+  expect(actions.onDownload).toHaveBeenCalledWith("task-1");
 });

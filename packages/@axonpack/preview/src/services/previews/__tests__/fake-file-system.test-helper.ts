@@ -70,8 +70,15 @@ export class File {
   constructor(...parts: Part[]) {
     this.uri = join(parts);
   }
+  get name() {
+    return this.uri.slice(this.uri.lastIndexOf("/") + 1);
+  }
   get exists() {
     return disk.get(this.uri) instanceof Uint8Array;
+  }
+  get size() {
+    const data = disk.get(this.uri);
+    return data instanceof Uint8Array ? data.length : null;
   }
   create(options: { intermediates?: boolean } = {}) {
     if (options.intermediates)
@@ -89,6 +96,15 @@ export class File {
   }
   delete() {
     disk.delete(this.uri);
+  }
+  rename(newName: string) {
+    const target = `${this.uri.slice(0, this.uri.lastIndexOf("/"))}/${newName}`;
+    const data = disk.get(this.uri);
+    if (data === undefined) throw new Error(`${this.uri} does not exist`);
+    if (disk.has(target)) throw new Error(`${target} already exists`);
+    disk.delete(this.uri);
+    disk.set(target, data);
+    this.uri = target;
   }
 }
 

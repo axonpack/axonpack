@@ -131,11 +131,41 @@ The **⋮** menu on a row also carries two ways to answer a request yourself:
   response rather than type one from scratch. Set the status (any from 100 to 599), the content
   type and the body, and every later request to that URL gets your answer instead.
 
-Rules are keyed by the whole URL, not a pattern, so one can never match more than you meant. A row a
+Rules are keyed by the whole URL, not a pattern, so one can never match more than you meant. The
+order of the query parameters doesn't matter: a rule for `?a=1&b=2` also answers `?b=2&a=1`, but not
+`?a=1` or `?a=1&b=3`. A row a
 rule answered is badged **Blocked here** or **Overridden here** in the list, so it never reads as one
 of the server's own replies, and the filter panel's **Only overridden or blocked** narrows to them.
 
-Rules live in memory for the session, and are gone on the next launch. An AI agent can set, list and
+Rules apply to your app's own `fetch` and `XMLHttpRequest`, and to the same calls made by a page in an
+[in-app browser](/docs/expo-devtools/in-app-browsers) wired up with `useDevtoolsWebView`. A rule you
+add or change reaches a page that is already open.
+
+Rules live in memory for the session, and are gone on the next launch, unless you turn on
+`network.persist`. Then the rules and the network conditions are saved in a store you pick and come
+back on the next launch, and each rule in the Overrides list is marked **Persisted**:
+
+```tsx
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { asyncStorageAdapter } from '@axonpack/expo-devtools';
+
+<DevtoolsProvider
+  config={{ network: { persist: { adapter: asyncStorageAdapter({ driver: AsyncStorage }) } } }}
+/>
+```
+
+The saved rules are read as the devtools start. Until they are in, your app's `fetch` and
+`XMLHttpRequest` calls and a wired-up page's wait for them, so even the first request of a launch is
+answered by a saved rule. The wait is capped at 1.5 seconds, so a store that never answers can't hang
+the app. Without `network.persist` nothing waits.
+
+With `network.persist` set, the toolbar's **Preserve log** button also keeps the captured requests
+across launches. It is on by default. The newest 200 requests and 200 sockets are saved, with each body
+cut at 32,000 characters and socket messages and stream events left out. At the next launch they come
+back behind the new ones, badged **Previous launch**. Turn it off and nothing is saved, and the next
+launch starts empty. Without `network.persist` the button is shown greyed out and can't be pressed.
+
+An AI agent can set, list and
 remove the same rules from a terminal with `devtools network override`, `block`, `overrides` and
 `unoverride`; see [Use with AI agents](/docs/expo-devtools/ai-agents#mocking-and-sending-requests).
 

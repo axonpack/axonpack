@@ -30,9 +30,9 @@ type InjectableWebView = {
 /** What a `<WebView>` needs to report to the panel. Spread the lot onto it. */
 export type DevtoolsWebViewProps = {
   /**
-   * Lets the panel push network conditions — offline, throttling, a user agent — into a page that has
-   * already loaded. Replace it with a ref of your own and the page still logs, it just stops obeying
-   * a condition changed mid-session.
+   * Lets the panel push network conditions — offline, throttling, a user agent — and the overrides and
+   * blocks into a page that has already loaded. Replace it with a ref of your own and the page still
+   * logs, it just stops obeying a condition or rule changed mid-session.
    */
   ref: (instance: InjectableWebView | null) => void;
   /** Patches `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` and `console` inside the page. */

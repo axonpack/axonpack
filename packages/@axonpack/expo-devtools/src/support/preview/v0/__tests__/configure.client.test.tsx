@@ -179,7 +179,7 @@ describe('the prompt entry', () => {
     };
     previewSupportStore.setState({ status: STATUS as never, previews: ITEMS as never });
     expect(preview.download('pr-7')).toBe(
-      'error: pr-7 is downloaded. Only an available preview downloads'
+      'error: pr-7 is downloaded. Only an available or paused preview downloads'
     );
     expect(preview.update('pr-7')).toBe('error: pr-7 has no update. It is downloaded');
     expect(await preview.delete('pr-7')).toBe('# preview · deleted pr-7');

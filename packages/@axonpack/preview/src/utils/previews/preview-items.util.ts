@@ -5,6 +5,7 @@ import type { PreviewsState } from "../../stores/previews/previews.store";
 export type PreviewStatus =
   | "available"
   | "downloading"
+  | "paused"
   | "downloaded"
   | "update-available"
   | "unpublished"
@@ -15,7 +16,7 @@ export type PreviewItem = {
   /** The bucket's entry, or the one saved with the download once it is unpublished. */
   entry: IndexEntry;
   status: PreviewStatus;
-  /** 0 to 1 while downloading. */
+  /** 0 to 1 while downloading, or how far a paused download got. */
   progress: number | null;
   active: boolean;
   local: LocalPreview | null;
@@ -39,9 +40,15 @@ export function previewItems(state: PreviewsState): {
     local: LocalPreview | null,
     listed: boolean,
   ): PreviewItem => {
-    const progress = state.downloading[entry.id] ?? null;
+    const downloading = state.downloading[entry.id] ?? null;
+    // A stopped download of this revision, unless this revision is already on the device.
+    const partial =
+      downloading === null && listed && local?.revision !== entry.revision
+        ? (state.partial[entry.id] ?? 0)
+        : 0;
     let status: PreviewStatus = "available";
-    if (progress !== null) status = "downloading";
+    if (downloading !== null) status = "downloading";
+    else if (partial > 0) status = "paused";
     // Ahead of broken: a new revision may be the fix, and only this status offers Update.
     else if (local && listed && local.revision !== entry.revision)
       status = "update-available";
@@ -52,7 +59,8 @@ export function previewItems(state: PreviewsState): {
       id: entry.id,
       entry,
       status,
-      progress,
+      progress:
+        partial > 0 ? Math.min(1, partial / (entry.size || 1)) : downloading,
       active: state.runningId === entry.id,
       local,
     };

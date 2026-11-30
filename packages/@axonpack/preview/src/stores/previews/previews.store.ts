@@ -7,7 +7,10 @@ import {
   resolveBuildKey,
 } from "../../utils/config/config.util";
 import type { IndexEntry } from "../../utils/previews/layout.util";
-import { downloadPreview } from "../../services/previews/download.service";
+import {
+  downloadPreview,
+  partialBytes,
+} from "../../services/previews/download.service";
 import {
   LocalPreview,
   deleteLocalPreview,
@@ -33,6 +36,8 @@ export type PreviewsState = {
   local: LocalPreview[];
   /** Download progress by id, from 0 to 1. */
   downloading: Record<string, number>;
+  /** Bytes a stopped download left on the device, by id. */
+  partial: Record<string, number>;
   /** The preview the next start loads, or null for the default bundle. */
   activeId: string | null;
   /**
@@ -51,6 +56,7 @@ let state: PreviewsState = {
   remote: null,
   local: [],
   downloading: {},
+  partial: {},
   activeId: null,
   runningId: null,
   broken: [],
@@ -76,6 +82,18 @@ const readLocal = async () => {
     }),
     broken: nativeState.broken ?? [],
   });
+};
+
+const readPartial = () => {
+  const partial: Record<string, number> = {};
+  for (const entry of state.remote ?? []) {
+    // A folder it can't read is no reason to fail the list; the row just offers Download.
+    try {
+      const bytes = partialBytes(entry);
+      if (bytes > 0) partial[entry.id] = bytes;
+    } catch {}
+  }
+  set({ partial });
 };
 
 const message = (error: unknown) =>
@@ -104,6 +122,7 @@ export const previewsStore = {
         ? await fetchPreviews(config)
         : null;
       set({ remote: index?.previews ?? null, loading: false });
+      readPartial();
     } catch (error) {
       set({ loading: false, error: message(error) });
     }
@@ -131,6 +150,7 @@ export const previewsStore = {
       const { [id]: _, ...rest } = state.downloading;
       set({ downloading: rest });
       await readLocal();
+      readPartial();
     }
   },
 
@@ -169,7 +189,10 @@ export const previewsStore = {
     }
   },
 
-  /** Deletes a download. If it is the one running, the app goes back to the default bundle first. */
+  /**
+   * Deletes a download and what a stopped download of it left. If it is the one running, the app
+   * goes back to the default bundle first.
+   */
   async remove(id: string) {
     const platform = currentPlatform();
     if (!platform) return;
@@ -185,6 +208,7 @@ export const previewsStore = {
       set({ error: message(error) });
     }
     await readLocal();
+    readPartial();
   },
 
   clearError: () => set({ error: null }),

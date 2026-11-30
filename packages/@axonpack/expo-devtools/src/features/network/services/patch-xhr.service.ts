@@ -1,4 +1,5 @@
 import { captureInitiatorFrames } from './capture-initiator.service';
+import { savedRulesLoading } from './persist-network.service';
 import { isStreamCaptureEnabled, recordStreamEvents } from './record-stream-events.service';
 import { encodeBytesToBase64 } from '../../../core/utils/base64.util';
 import { EVENT_STREAM_MIME_TYPE } from '../constants/event-stream.const';
@@ -296,6 +297,27 @@ export function patchXHR() {
     this: XMLHttpRequest,
     body?: Document | XMLHttpRequestBodyInit | null
   ) {
+    // The same wait as the fetch patch's. `send` cannot be awaited, so it is called again once the
+    // saved rules are in, through the prototype so this patch runs on it.
+    const rulesLoading = savedRulesLoading();
+    if (rulesLoading) {
+      // Nothing was really sent yet, so an abort fires no event to listen for. Catch the call itself:
+      // a request the app gave up on must not go out, and sending it would throw from a promise.
+      let aborted = false;
+      const held = this as XMLHttpRequest & { abort: () => void };
+      held.abort = function () {
+        aborted = true;
+        return XMLHttpRequest.prototype.abort.call(this);
+      };
+      rulesLoading.then(() => {
+        delete (held as Partial<XMLHttpRequest>).abort;
+        if (aborted) return;
+        try {
+          XMLHttpRequest.prototype.send.call(held, body ?? null);
+        } catch {}
+      });
+      return;
+    }
     const xhr = this as unknown as {
       __networkLogId: string;
       __networkLogMethod?: string;

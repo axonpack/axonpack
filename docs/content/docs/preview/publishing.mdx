@@ -21,9 +21,11 @@ With bun, use `bunx preview`; with pnpm, `pnpm exec preview`; with yarn, `yarn p
 
 Publish builds in a copy of your project, the way an EAS build does, so it never writes to your
 app's folder. It only reads from it: the app config, the fingerprint, git and the publish
-settings. For each platform, Android then iOS:
+settings. Steps 1 to 3 run once, whatever the platforms. From step 4 each platform runs on its
+own, and Android and iOS run at the same time:
 
-1. **Copies the project** to a temp folder. See [The copy](#the-copy) for what goes in it.
+1. **Copies the project** to a temp folder, one copy for every platform. See
+   [The copy](#the-copy) for what goes in it.
 2. **Installs in the copy.** It runs your `eas-build-pre-install` script if `package.json` has
    one, then the install with a frozen lockfile, then `eas-build-post-install`. See
    [Install and hooks](#install-and-hooks).
@@ -36,15 +38,18 @@ settings. For each platform, Android then iOS:
 5. **Works out the key** from the `compatibility` option in your app config, the same way the
    [config plugin](/docs/preview/compatibility) did for the build. It records the app version and the
    native fingerprint either way. Both come from your own folder.
-6. **Uploads each file once**, under its sha256, four files at a time. Files already in the bucket
-   are skipped. It shows how many files are done and the one it started last, and a request whose
+6. **Uploads each file once**, under its sha256, twelve files at a time per platform. Files already
+   in the bucket are skipped, and a file both platforms carry, such as a file set's, goes up once. It shows how many files are done and the one it started last, and a request whose
    connection drops is sent again, up to 4 tries. See
    [Errors and retries](/docs/preview/cli#errors-and-retries).
 7. **Writes the manifest**: the files, their hashes and sizes, the changelog and the versions, and
    the EAS environment when `--environment` is passed. The app shows that as an `env: <name>` chip.
 8. **Adds the preview to the lists**, last. An app never sees a preview whose files are not all
    there yet.
-9. **Deletes the copy** in the background. Publish doesn't wait for it.
+9. **Deletes the copy** in the background once every platform is done. Publish doesn't wait for it.
+
+When one platform fails, the other still finishes and is published, then publish stops with the
+error.
 
 It prints the URL of the list it wrote, so you can open it and check. If it stops partway, run it
 again: the files already uploaded are skipped.
@@ -76,9 +81,9 @@ that repository. So it is left out, and publish prints
 The preview's branch and commit come from your folder either way. Outside a git repository publish
 still works, given `--id`, with no branch or commit, and no changelog unless you pass one.
 
-The copy goes in `<temp>/preview-publish-<random>/<platform>`, where `<temp>` is the system's temp
-folder (`$TMPDIR`). Each platform gets its own copy. Once a platform is published, its copy is
-deleted by a process of its own, and publish goes on without waiting for it. When publish fails or
+The copy goes in `<temp>/preview-publish-<random>/copy`, where `<temp>` is the system's temp
+folder (`$TMPDIR`). Both platforms share it. Once every platform is published, the copy is
+deleted by a process of its own, and publish exits without waiting for it. When publish fails or
 you stop it with Ctrl-C, the temp folder is deleted before it exits. Pass `--keep-copy` to keep it
 and look inside.
 
@@ -106,7 +111,7 @@ stops. It also stops, before copying anything, when Expo finds a package manager
 table. Publish that app with `--in-place`.
 
 Before the install, publish runs `eas-build-pre-install` from your app's `package.json`, and after
-it `eas-build-post-install`, each as `<package manager> run <name>` in the app's folder in the copy.
+it `eas-build-post-install`, once per publish, each as `<package manager> run <name>` in the app's folder in the copy.
 Under Yarn, `eas-build-pre-install` runs through npm, as on EAS. Under nub it runs as
 `nub run --node eas-build-pre-install`, without nub's TypeScript support: `nub run` reads your
 `tsconfig.json` first, and that fails while what it extends, such as `expo/tsconfig.base`, isn't
@@ -125,8 +130,12 @@ only makes sense on an EAS build:
 ## Build in place
 
 `--in-place` builds in your app's folder. There is no copy, no install
-and no `eas-build-*` script, and the file sets build once for both platforms. The export then
-writes to your folder, for example `.expo/`.
+and no `eas-build-*` script. The file sets' `build` commands still run, once for both platforms.
+The export then writes to your folder, for example `.expo/`.
+
+Since the scripts don't run, run what they do yourself before publishing. On CI that is a step
+before the publish step. If it needs the EAS environment's variables, run it with
+`eas env:exec <environment> "<command>"`.
 
 It's the faster option. For the package's example app in its monorepo, with bun and a warm package
 cache, an Android publish took 12 s in place and 30 s from a copy, most of it the copy's install

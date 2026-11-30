@@ -4,7 +4,11 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { HIT_SLOP, TOUCH_TARGET } from '../../../../core/constants/metrics.const';
 import { MONOSPACE } from '../../../../core/constants/typography.const';
 import { makeThemedStyles, useThemeColors } from '../../../../core/utils/themed-styles.util';
-import { networkOverridesStore, type NetworkOverride } from '../../stores/network-overrides.store';
+import {
+  networkOverridesStore,
+  useNetworkOverridesStore,
+  type NetworkOverride,
+} from '../../stores/network-overrides.store';
 import type { OverrideSource } from '../../utils/override-draft.util';
 
 export function OverrideRow({
@@ -17,6 +21,7 @@ export function OverrideRow({
   const styles = useStyles();
   const COLORS = useThemeColors();
   const [expanded, setExpanded] = useState(false);
+  const persisted = useNetworkOverridesStore(networkOverridesStore.isPersisted);
   const { url } = override;
   const blocked = override.action === 'block';
 
@@ -45,6 +50,8 @@ export function OverrideRow({
     <View style={styles.row}>
       <Text style={[styles.kind, blocked && { color: COLORS.error }]}>
         {blocked ? 'Blocked' : `Override ${override.status ?? 200}`}
+        {/* A saved rule comes back on the next launch, so it must not look like one from this session. */}
+        {persisted && <Text style={styles.persisted}> · Persisted</Text>}
       </Text>
       {/* One line until tapped, then the whole URL, selectable. */}
       <Text
@@ -81,6 +88,10 @@ const useStyles = makeThemedStyles((COLORS) => ({
     fontSize: 11,
     fontWeight: '600',
     color: COLORS.textSecondary,
+  },
+  persisted: {
+    color: COLORS.textSecondary,
+    fontWeight: '400',
   },
   url: {
     fontFamily: MONOSPACE,

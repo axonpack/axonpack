@@ -12,6 +12,7 @@ import {
  */
 export function NetworkOverridesPane() {
   const overrides = useNetworkOverridesStore(networkOverridesStore.getSnapshot);
+  const persisted = useNetworkOverridesStore(networkOverridesStore.isPersisted);
   const [editing, setEditing] = useState<string | null>(null);
 
   if (editing !== null) {
@@ -48,6 +49,7 @@ export function NetworkOverridesPane() {
           <div key={override.url} className="axonpack-net-override">
             <span className="axonpack-net-override-kind" data-tone={blocked ? 'error' : undefined}>
               {blocked ? 'Blocked' : `Override ${override.status ?? 200}`}
+              {persisted && ' · Persisted'}
             </span>
             <span className="axonpack-net-override-url" title={override.url}>
               {override.url}

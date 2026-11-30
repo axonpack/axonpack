@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -18,9 +18,9 @@ export const hermesVersion = (bundle: Buffer): number | null =>
 /**
  * The same release bundle and images the native build embeds, as Hermes bytecode, exported from
  * `root` (the app's folder in the copy, or the project root with --in-place) into `outDir`, which
- * is inside the publish's run folder and goes with it.
+ * is inside the publish's run folder and goes with it. Async, so every platform exports at once.
  */
-export function buildBundle(
+export async function buildBundle(
   root: string,
   platform: Platform,
   {
@@ -50,7 +50,26 @@ export function buildBundle(
     out,
   ];
   if (entryFile) args.push("--entry-file", entryFile);
-  execFileSync(process.execPath, args, { cwd: root, stdio: "inherit", env });
+  await new Promise<void>((done, fail) => {
+    const child = spawn(process.execPath, args, {
+      cwd: root,
+      stdio: "inherit",
+      env,
+    });
+    child.on("error", fail);
+    child.on("exit", (code, signal) =>
+      code === 0
+        ? done()
+        : fail(
+            Object.assign(
+              new Error(
+                `${platform}: expo export:embed failed with ${signal ?? `exit code ${code}`}`,
+              ),
+              { status: code },
+            ),
+          ),
+    );
+  });
 
   const files = listFiles(out);
   const bundle = readFileSync(join(out, BUNDLE_FILE[platform]));

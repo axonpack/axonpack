@@ -1,6 +1,25 @@
 import { networkLogStore } from '../../stores/network-log.store';
 import { networkOverridesStore } from '../../stores/network-overrides.store';
+import { defineStorageAdapter } from '../../../storage/services/define-adapter.service';
 import { patchFetch } from '../patch-fetch.service';
+import { persistNetwork } from '../persist-network.service';
+
+/** An adapter whose saved rules arrive only when the test says so, as a slow store's would. */
+function slowAdapter(saved: string) {
+  let release: () => void = () => {};
+  const arrived = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const adapter = defineStorageAdapter({
+    name: 'slow',
+    getAllKeys: () => [],
+    getItem: async () => {
+      await arrived;
+      return saved;
+    },
+  });
+  return { adapter, release };
+}
 
 type FetchModule = { fetch: typeof globalThis.fetch };
 
@@ -124,6 +143,23 @@ describe('patchFetch with a rule in the way', () => {
     await globalThis.fetch('https://example.test/other');
 
     expect(networkLogStore.getSnapshot()[0]?.intercepted).toBeUndefined();
+  });
+
+  // Last here: persistence stays on for the rest of the file once started.
+  it('holds a request at launch until the saved rules are read, then applies them', async () => {
+    const { adapter, release } = slowAdapter(
+      JSON.stringify({ overrides: [{ url: BLOCKED, action: 'block' }] })
+    );
+    const loaded = persistNetwork(adapter);
+
+    const request = globalThis.fetch(BLOCKED);
+    await Promise.resolve();
+    expect(networkLogStore.getSnapshot()).toEqual([]);
+
+    release();
+    await loaded;
+    await expect(request).rejects.toThrow(TypeError);
+    expect(networkLogStore.getSnapshot()[0]?.intercepted).toBe('blocked');
   });
 });
 

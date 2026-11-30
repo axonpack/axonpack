@@ -112,12 +112,14 @@ export const DEFAULT_LABELS: PreviewListLabels = {
   download: "Download",
   switchTo: "Switch",
   update: "Update",
+  resume: "Resume",
   delete: "Delete",
   statusName: "Status",
   statusPrefix: "status:",
   statusShort: {
     available: "Not downloaded",
     downloading: "Downloading",
+    paused: "Paused",
     downloaded: "Downloaded",
     "update-available": "Update available",
     unpublished: "Unpublished",
@@ -128,6 +130,7 @@ export const DEFAULT_LABELS: PreviewListLabels = {
   status: {
     available: "Not downloaded",
     downloading: "Downloading",
+    paused: "Paused",
     downloaded: "Downloaded",
     "update-available": "Update available",
     unpublished: "Unpublished",

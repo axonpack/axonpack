@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 
 import { ACTIVE_TONE } from "../../constants/preview-list/chip-tones.const";
-import { font } from "../../utils/preview-list/theme.util";
+import { font, formatSize } from "../../utils/preview-list/theme.util";
 import type { PreviewItem } from "../../utils/previews/preview-items.util";
 import { Changelog } from "./changelog.component";
 import { Button } from "./ui/button.ui";
@@ -33,12 +33,19 @@ export function PreviewRow(props: {
   const main =
     status === "available"
       ? { title: labels.download, onPress: () => props.onDownload(item.id) }
-      : status === "update-available"
-        ? { title: labels.update, onPress: () => props.onDownload(item.id) }
-        : status === "downloading" || active
-          ? null
-          : { title: labels.switchTo, onPress: () => props.onSwitch(item.id) };
-  const canDelete = item.local !== null && status !== "downloading";
+      : status === "paused"
+        ? { title: labels.resume, onPress: () => props.onDownload(item.id) }
+        : status === "update-available"
+          ? { title: labels.update, onPress: () => props.onDownload(item.id) }
+          : status === "downloading" || active
+            ? null
+            : {
+                title: labels.switchTo,
+                onPress: () => props.onSwitch(item.id),
+              };
+  // A paused one may have nothing downloaded, but its stopped download still takes space.
+  const canDelete =
+    (item.local !== null || status === "paused") && status !== "downloading";
   const percent =
     item.progress === null ? null : Math.round(item.progress * 100);
 
@@ -90,6 +97,11 @@ export function PreviewRow(props: {
             }}
           />
         </View>
+      ) : null}
+      {percent !== null ? (
+        <Text style={{ ...font(theme, "regular", 13), color: theme.muted }}>
+          {`${percent}% · ${formatSize((item.progress ?? 0) * entry.size)} of ${formatSize(entry.size)}`}
+        </Text>
       ) : null}
       {entry.changelog ? (
         <Changelog theme={theme} labels={labels} text={entry.changelog} />

@@ -230,6 +230,19 @@ describe("the list's actions", () => {
     expect(fakePreview.previewsStore.download).toHaveBeenCalledWith(CONFIG, 'pr-7');
   });
 
+  it('resumes a paused download through the same download', async () => {
+    withPreview({ status: 'paused', progress: 0.4 });
+    const reply = act('download', ['pr-7'], true);
+    expect(await answer(reply)).toBe('# preview · downloaded pr-7');
+    expect(fakePreview.previewsStore.download).toHaveBeenCalledWith(CONFIG, 'pr-7');
+  });
+
+  it('deletes what a paused download left, with nothing downloaded', async () => {
+    withPreview({ status: 'paused', progress: 0.4 });
+    expect(await answer(act('delete', ['pr-7'], true))).toBe('# preview · deleted pr-7');
+    expect(fakePreview.previewsStore.remove).toHaveBeenCalledWith('pr-7');
+  });
+
   it('deletes a download', async () => {
     withPreview({ ...ON_DEVICE, status: 'downloaded' });
     expect(await answer(act('delete', ['pr-7'], true))).toBe('# preview · deleted pr-7');
@@ -266,13 +279,13 @@ describe("the list's actions", () => {
       'download',
       { ...ON_DEVICE, status: 'downloaded' },
       'pr-7',
-      'error: pr-7 is downloaded. Only an available preview downloads',
+      'error: pr-7 is downloaded. Only an available or paused preview downloads',
     ],
     [
       'download',
       { status: 'downloading' },
       'pr-7',
-      'error: pr-7 is downloading. Only an available preview downloads',
+      'error: pr-7 is downloading. Only an available or paused preview downloads',
     ],
     [
       'download',

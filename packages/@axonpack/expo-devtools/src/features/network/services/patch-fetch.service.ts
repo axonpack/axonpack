@@ -1,4 +1,5 @@
 import { captureInitiatorFrames } from './capture-initiator.service';
+import { savedRulesLoading } from './persist-network.service';
 import { isStreamCaptureEnabled, recordStreamEvents } from './record-stream-events.service';
 import { encodeBytesToBase64 } from '../../../core/utils/base64.util';
 import { rememberUnpatchedFetch } from '../../../core/utils/unpatched-fetch.util';
@@ -252,6 +253,10 @@ function extractSize(
  */
 function instrument(rawFetch: typeof globalThis.fetch, source: string): typeof globalThis.fetch {
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    // With `network.persist`, a request at launch waits for the saved rules, so an override seeded
+    // in an earlier run answers the app's very first request. Bounded, see SAVED_RULES_TIMEOUT_MS.
+    const rulesLoading = savedRulesLoading();
+    if (rulesLoading) await rulesLoading;
     const id = nextRequestId();
     const startedAt = Date.now();
     const conditions = networkConditionsStore.resolve();

@@ -185,6 +185,8 @@ export type PreviewListLabels = {
   download: string;
   switchTo: string;
   update: string;
+  /** On a download that stopped partway. It carries on from where it stopped. */
+  resume: string;
   delete: string;
   /** What a screen reader says before a preview's status. */
   statusName: string;

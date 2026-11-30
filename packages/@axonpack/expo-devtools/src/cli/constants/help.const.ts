@@ -1,4 +1,4 @@
-const APP_FLAGS = `App flags (only needed when more than one app is running)
+const APP_FLAGS = `App flags (only needed when more than one app runs. See devtools apps --help)
   --app <slug>        the app's Expo slug, as \`devtools apps\` shows it
   --device <text>     part of the device name, any case
   --port <n>          look on this Metro port only (default: RCT_METRO_PORT, 8081 to 8090
@@ -44,7 +44,8 @@ pnpm: \`bunx devtools\`, \`yarn devtools\`, \`pnpm exec devtools\`.
 Needs Node 22 or newer, the app open in a dev build or Expo Go, and \`expo start\` running.
 
 Usage
-  devtools apps                  the apps running on Metro, and whether they have devtools
+  devtools apps                  the apps running on Metro, and whether they have devtools.
+                                 Run it first. It also says how to pick one when several run
   devtools topics                what you can query in the app, with row counts
   devtools <topic> [flags]       a topic's rows, newest first
   devtools get <topic> <id>      one row, whole
@@ -52,7 +53,9 @@ Usage
                                  one from the app. See devtools network --help
   devtools context call <name>   call a function the app exposed to the Console tab's > prompt.
                                  See devtools context --help
-  devtools <command> --help      more on one command
+  devtools preview <action> <id> switch, download or delete previews, with @axonpack/preview.
+                                 See devtools preview --help
+  devtools <command> --help      more on one command, also devtools help <command>
 
 \`ai-usage\` is the old name of the \`cli\` topic. It still works, but it is deprecated.
 
@@ -75,26 +78,56 @@ Examples
   devtools network override https://api.example.com/v1/me --status 500 --body '{"error":"down"}'
   devtools network send GET https://api.example.com/v1/me`;
 
-const APPS = `devtools apps: the apps running on Metro, on RCT_METRO_PORT, ports 8081 to 8090 or any
-port a node process listens on
+const APPS = `devtools apps: the apps running on Metro, and which one the other commands read
 
-One row per app and device:
+Run it first, to see what the tool can reach. It looks on RCT_METRO_PORT, ports 8081 to 8090
+and every port a node process listens on, and prints one row per app and device:
   app       the Expo slug, which --app takes
   name      the app's name
   device    the device name, which --device matches part of
   devtools  the @axonpack/expo-devtools version in the app, "-" without it, "?" when unknown
-  metro     the Metro port
+  metro     the Metro port, which --port takes
   note      why an app can't be queried as is
 
   --port <n>   look on this Metro port only
   --force      ask the "?" apps too, which closes a DevTools window open on them
   --json       JSON lines
 
-Exit code 2 when no app is running.
+devtools apps itself exits with code 2 only when no app is running.
+
+Choosing an app
+  With one app on one device, every command reads it and needs no flags. When more than one
+  runs, pick one with these, alone or together:
+    --app <slug>      the app column, whole, any case, e.g. --app my-app
+    --device <text>   part of the device column, any case, e.g. --device pixel
+    --port <n>        only the Metro on this port, e.g. --port 8082
+  The same app on two devices needs --device. Two apps on one device need --app. Two Metros,
+  such as two worktrees of one app, need --port.
+
+  When the flags leave no app, or more than one, the command stops with exit code 2 and lists
+  the flags that pick each app:
+    no app matches --app my-app. Running:
+      --app other-app --device 'iPhone 16 Pro'  (metro 8081)
+    2 apps match. Pick one:
+      --app my-app --device 'Pixel 8'  (metro 8081)
+      --app my-app --device 'iPhone 16 Pro'  (metro 8082)
+  Exit code 2 also comes with these:
+    no app found on Metro ...           nothing runs there. Run expo start, open the app, or
+                                        pass --port for a Metro on another port
+    <app> on <device> has no devtools agent
+                                        the app has no <DevtoolsProvider> mounted
+    <app> on <device> can't share its debugger ... Pass --force to attach anyway.
+                                        React Native below 0.86, or Expo started headless,
+                                        with no withDevtools in metro.config.js
+
+  --force attaches anyway. It closes a React Native DevTools window open on that app, so use it
+  only when no such window is open or you don't need it.
 
 Examples
   devtools apps
-  devtools apps --port 8082 --json`;
+  devtools apps --port 8082 --json
+  devtools network --app my-app --device pixel
+  devtools console --port 8082 --where level=error`;
 
 const TOPICS = `devtools topics: what you can query in the app
 
@@ -218,6 +251,40 @@ Examples
   devtools context call store.dispatch '{"type":"logout"}' --yes
   devtools context call preview.switch '"pr-7"' --yes`;
 
+const PREVIEW = `devtools preview <action> <id> --yes: switch, download or delete previews in the app
+
+Needs the app to pass @axonpack/preview's config to the devtools preview support. \`devtools
+preview\` lists what runs now (id now), the dev servers (id host:port) and the previews for this
+build, with their status. Each action is a button of preview's list, needs --yes, and is refused
+where the list shows no such button.
+
+  switch <id>         restart the app on a dev server or a preview. A preview that isn't on the
+                      device yet downloads first
+  default             restart the app on its default bundle, as Back to default does
+  download <id>       download an available preview, or carry on a paused one from the files
+                      already on the device. Waits until it is done
+  update <id>         download the new copy of a preview that shows update-available
+  delete <id>         delete a download, and what a stopped download left. On the preview the
+                      app is set to start, it goes back to the default bundle first
+  --yes               always needed, since each action changes the app or the device
+
+switch and default answer first, then the app restarts. download and update wait up to 5 s, then
+carry on in the app; \`devtools preview\` shows the status and the CLI tab how it ended.
+
+Exit codes: 0 done, 1 an "error:" reply (no such id, no such button on it, --yes missing, the
+download failed) or still downloading after 5 s, 2 no app.
+
+${APP_FLAGS}
+
+Examples
+  devtools preview --where kind=preview
+  devtools preview switch pr-7 --yes
+  devtools preview switch 192.168.1.20:8082 --yes
+  devtools preview default --yes
+  devtools preview download pr-7 --yes
+  devtools preview update pr-7 --yes
+  devtools preview delete pr-7 --yes`;
+
 export const HELP = {
   main: MAIN,
   apps: APPS,
@@ -226,4 +293,5 @@ export const HELP = {
   get: GET,
   network: NETWORK,
   context: CONTEXT,
+  preview: PREVIEW,
 };

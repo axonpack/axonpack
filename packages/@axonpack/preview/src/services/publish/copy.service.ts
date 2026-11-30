@@ -149,7 +149,8 @@ export const copyEnv = ({
   commit,
   env,
 }: {
-  platform: Platform;
+  /** `all` when one copy serves both platforms. */
+  platform: Platform | "all";
   root: string;
   commit: string | null;
   env: Env;
@@ -181,7 +182,8 @@ export function prepareCopy({
 }: {
   projectRoot: string;
   dest: string;
-  platform: Platform;
+  /** `all` when one copy serves both platforms. */
+  platform: Platform | "all";
   env?: Env;
 }): { appDir: string; env: Env } {
   // The app's own copy, the one its `expo` uses, finds the workspace root and its lockfile.

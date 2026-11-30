@@ -61,12 +61,18 @@ export async function listLocalPreviews(
   return previews;
 }
 
-/** Removes the download's files and its record. The folder for the id goes once it is empty. */
+/**
+ * Removes the download's files, its record and what a stopped download left. The folder for the id
+ * goes once it is empty.
+ */
 export function deleteLocalPreview(id: string, platform: Platform): void {
   const folder = previewDirectory(id, platform);
   if (folder.exists) folder.delete();
   const meta = metaFile(id, platform);
   if (meta.exists) meta.delete();
   const parent = new Directory(rootDirectory(), id);
+  if (parent.exists)
+    for (const item of parent.list())
+      if (item.name.startsWith(`.${platform}-partial`)) item.delete();
   if (parent.exists && parent.list().length === 0) parent.delete();
 }

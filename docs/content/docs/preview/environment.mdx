@@ -146,7 +146,7 @@ environment, with the EAS values after `--environment`, plus these:
 | Variable                    | Value                                                                       |
 | --------------------------- | --------------------------------------------------------------------------- |
 | `EAS_BUILD`                 | `1`, so scripts written for EAS Build run as they do there                  |
-| `EAS_BUILD_PLATFORM`        | `android` or `ios`                                                          |
+| `EAS_BUILD_PLATFORM`        | `android` or `ios`, or `all` in the scripts, the install and the file sets' `build` commands when both platforms publish, since those run once for both. The export always gets its own platform |
 | `EAS_BUILD_WORKINGDIR`      | The copy's root                                                             |
 | `EAS_BUILD_GIT_COMMIT_HASH` | The full hash of the commit your folder is on. Not set outside a git repository |
 | `PREVIEW_PUBLISH`           | `1`, so a script can tell a preview publish from an EAS build              |

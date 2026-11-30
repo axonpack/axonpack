@@ -95,14 +95,17 @@ function LogRowBase({
               />
             )}
             <View style={styles.urlTextGroup}>
-              {entry.intercepted !== undefined && (
+              {(entry.intercepted !== undefined || entry.fromPreviousLaunch) && (
                 // Said on the row itself: a rule that answered instead of the server must never
-                // read as one of the server's own answers.
+                // read as one of the server's own answers, and an old row never as this run's.
                 <View style={styles.badges}>
-                  <InfoBadge
-                    icon={entry.intercepted === 'blocked' ? 'block' : 'edit'}
-                    label={entry.intercepted === 'blocked' ? 'Blocked here' : 'Overridden here'}
-                  />
+                  {entry.intercepted !== undefined && (
+                    <InfoBadge
+                      icon={entry.intercepted === 'blocked' ? 'block' : 'edit'}
+                      label={entry.intercepted === 'blocked' ? 'Blocked here' : 'Overridden here'}
+                    />
+                  )}
+                  {entry.fromPreviousLaunch && <InfoBadge icon="history" label="Previous launch" />}
                 </View>
               )}
               {bigRows && (
@@ -265,6 +268,7 @@ export const LogRow = memo(
     // it out froze the row at PENDING while the body was still arriving.
     prev.entry.progress === next.entry.progress &&
     prev.entry.intercepted === next.entry.intercepted &&
+    prev.entry.fromPreviousLaunch === next.entry.fromPreviousLaunch &&
     prev.entry.eventStream === next.entry.eventStream &&
     // For the same reason as `progress` above: this is the number that keeps moving on an open
     // stream, and leaving it out froze the count at whatever it was when the row first rendered.

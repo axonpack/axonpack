@@ -1,11 +1,15 @@
+import { SAVED_RULES_TIMEOUT_MS } from './persist-network.service';
 import { recordStreamEvents } from './record-stream-events.service';
 import {
   buildConditionsScript,
   CONDITIONS_GLOBAL,
+  OVERRIDES_GLOBAL,
+  OVERRIDES_PENDING_GLOBAL,
   pushConditionsToWebView,
 } from './webview-conditions.service';
 import { networkLogStore } from '../stores/network-log.store';
 import type { NetworkLogEntry } from '../stores/network-log.store';
+import { OVERRIDE_URL_KEY_SCRIPT } from '../utils/override-url-key.util';
 
 const MESSAGE_MARKER = '__bruinDevtoolsNetwork';
 
@@ -93,8 +97,8 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
   return `(function () {
     var WEBVIEW_NAME = ${nameLiteral};
 
-    // Re-seeded on every navigation, and pushed over injectJavaScript whenever the store changes
-    // — see webview-conditions.service.ts.
+    // Conditions and overrides. Re-seeded on every navigation, and pushed over injectJavaScript
+    // whenever either store changes (see webview-conditions.service.ts).
     ${buildConditionsScript()}
 
     if (window.__bruinDevtoolsWebViewPatched) return;
@@ -102,6 +106,34 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
 
     function conditions() {
       return window.${CONDITIONS_GLOBAL} || { offline: false, throttle: null, userAgent: null };
+    }
+
+    ${OVERRIDE_URL_KEY_SCRIPT}
+
+    // Read per request, not captured, so a rule changed in the panel applies to the next request.
+    function findOverride(url) {
+      var rules = window.${OVERRIDES_GLOBAL};
+      var key = overrideUrlKey(url);
+      return rules && Object.prototype.hasOwnProperty.call(rules, key) ? rules[key] : undefined;
+    }
+
+    function rulesPending() {
+      return window.${OVERRIDES_PENDING_GLOBAL} === true;
+    }
+
+    // While the app is still reading the saved rules, a request waits for them to be pushed in. The
+    // app gives up after SAVED_RULES_TIMEOUT_MS and pushes anyway; the page's own cap is twice that,
+    // so a push that never comes cannot hold the page's requests for good.
+    function waitForRules() {
+      return new Promise(function (resolve) {
+        var waited = 0;
+        var timer = setInterval(function () {
+          waited += 25;
+          if (rulesPending() && waited < ${SAVED_RULES_TIMEOUT_MS * 2}) return;
+          clearInterval(timer);
+          resolve();
+        }, 25);
+      });
     }
 
     function sleep(ms) {
@@ -241,6 +273,34 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
       send(envelope('network', payload));
     }
 
+    function postBlocked(id, startedAt) {
+      post({ id: id, status: 'error', intercepted: 'blocked', error: 'Blocked by devtools', duration: Date.now() - startedAt });
+    }
+
+    // Logs the rule's answer the way the app's own fetch patch does, and hands back what to answer with.
+    function answerFromOverride(id, override, startedAt) {
+      var status = override.status == null ? 200 : override.status;
+      var contentType = override.contentType || 'application/json';
+      var body = override.body || '';
+      post({ id: id, status: status >= 400 ? 'error' : 'success', intercepted: 'overridden', statusCode: status, statusText: 'Overridden by devtools', responseBody: body, responseHeaders: { 'content-type': contentType }, mimeType: contentType.split(';')[0].trim().toLowerCase(), size: body.length, ttfb: 0, duration: Date.now() - startedAt });
+      return { status: status, contentType: contentType, body: body };
+    }
+
+    // Built with a 200 and the real status laid over it: the constructor throws for a status outside
+    // 200-599 and for a body on a 204, and a rule may ask for either.
+    function overriddenResponse(answer) {
+      var response = new Response(answer.body, { headers: { 'content-type': answer.contentType } });
+      try {
+        Object.defineProperties(response, {
+          status: { value: answer.status },
+          ok: { value: answer.status >= 200 && answer.status < 300 },
+          statusText: { value: 'Overridden by devtools' },
+          clone: { value: function () { return overriddenResponse(answer); } }
+        });
+      } catch (e) {}
+      return response;
+    }
+
     /**
      * What the page's own document can see. Not the same as what the request sent: the engine sets the
      * Cookie header itself and JavaScript is not allowed to read it, and an HttpOnly cookie is
@@ -320,7 +380,10 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
 
     var originalFetch = window.fetch;
     if (originalFetch) {
-      window.fetch = function (input, init) {
+      window.fetch = function devtoolsFetch(input, init) {
+        if (rulesPending()) {
+          return waitForRules().then(function () { return devtoolsFetch(input, init); });
+        }
         var id = nextId();
         var startedAt = Date.now();
         var method = (init && init.method) || (input && input.method) || 'GET';
@@ -331,6 +394,17 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
         // Reported from the page rather than stamped natively: an in-flight request keeps the
         // conditions the page had, even if a new set is pushed over before it finishes.
         post({ id: id, method: String(method).toUpperCase(), url: url, status: 'pending', requestBody: previewBody(init && init.body), requestHeaders: requestHeaders, pageCookies: pageCookies(), startedAt: startedAt, conditions: conditions() });
+
+        // Before the offline check and the network, as in the app's own fetch: the endpoint a rule
+        // answers for does not have to exist.
+        var override = findOverride(url);
+        if (override && override.action === 'block') {
+          postBlocked(id, startedAt);
+          return Promise.reject(new TypeError('Network request failed'));
+        }
+        if (override && override.action === 'respond') {
+          return Promise.resolve(overriddenResponse(answerFromOverride(id, override, startedAt)));
+        }
 
         if (conditions().offline) {
           post({ id: id, status: 'error', error: 'Network request failed (offline — simulated by devtools)', duration: Date.now() - startedAt });
@@ -521,6 +595,38 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
         });
       });
 
+      // The request never goes out, so the engine never fills these in. Laid over the instance, which
+      // shadows the prototype's getters, and then the events a finished request fires.
+      function answerXhr(xhr, answer) {
+        var values = {
+          readyState: OriginalXHR.DONE,
+          status: answer.status,
+          statusText: 'Overridden by devtools',
+          responseURL: xhr.__bruinUrl || '',
+          responseText: answer.body,
+          response: function () {
+            if (xhr.responseType !== 'json') return answer.body;
+            try { return JSON.parse(answer.body); } catch (e) { return null; }
+          }
+        };
+        Object.keys(values).forEach(function (name) {
+          var value = values[name];
+          try {
+            Object.defineProperty(xhr, name, {
+              configurable: true,
+              get: typeof value === 'function' ? value : function () { return value; }
+            });
+          } catch (e) {}
+        });
+        try {
+          Object.defineProperty(xhr, 'getAllResponseHeaders', { configurable: true, value: function () { return 'content-type: ' + answer.contentType + '\\r\\n'; } });
+          Object.defineProperty(xhr, 'getResponseHeader', { configurable: true, value: function (name) { return String(name).toLowerCase() === 'content-type' ? answer.contentType : null; } });
+        } catch (e) {}
+        ['readystatechange', 'load', 'loadend'].forEach(function (type) {
+          try { xhr.dispatchEvent(new Event(type)); } catch (e) {}
+        });
+      }
+
       OriginalXHR.prototype.open = function (method, url) {
         this.__bruinId = nextId();
         this.__bruinMethod = method;
@@ -534,19 +640,26 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
         return originalSetRequestHeader.apply(this, arguments);
       };
 
-      OriginalXHR.prototype.send = function (body) {
+      OriginalXHR.prototype.send = function devtoolsSend(body) {
         var xhr = this;
+        if (rulesPending()) {
+          waitForRules().then(function () { devtoolsSend.call(xhr, body); });
+          return;
+        }
         var id = xhr.__bruinId || nextId();
         var startedAt = Date.now();
         var activeConditions = conditions();
+        var override = findOverride(xhr.__bruinUrl || '');
 
-        if (activeConditions.throttle) {
+        if (activeConditions.throttle && !override) {
           xhr.__bruinThrottle = { profile: activeConditions.throttle, startedAt: startedAt };
         }
 
         post({ id: id, method: String(xhr.__bruinMethod || 'GET').toUpperCase(), url: xhr.__bruinUrl || '', status: 'pending', requestBody: previewBody(body), requestHeaders: xhr.__bruinHeaders, pageCookies: pageCookies(), startedAt: startedAt, conditions: activeConditions });
 
         xhr.addEventListener('readystatechange', function () {
+          // An overridden request is logged where it is answered, below.
+          if (xhr.__bruinAnswered) return;
           // Headers arrive one state before the body is complete, which is where the wait can be told
           // apart from the download — the same seam the app's own XHR patch measures. Nothing is held
           // back here: the throttle only defers the DONE transition, so this reading is the real one.
@@ -582,6 +695,23 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
           });
           relayResourceTiming(id, xhr.__bruinUrl || '');
         });
+
+        if (override) {
+          xhr.__bruinAnswered = true;
+          // A turn later, as a real response would be: the page may still be adding listeners.
+          setTimeout(function () {
+            if (override.action === 'block') {
+              postBlocked(id, startedAt);
+              try {
+                xhr.dispatchEvent(new Event('error'));
+                xhr.dispatchEvent(new Event('loadend'));
+              } catch (e) {}
+              return;
+            }
+            answerXhr(xhr, answerFromOverride(id, override, startedAt));
+          }, 0);
+          return;
+        }
 
         if (activeConditions.offline) {
           setTimeout(function () {

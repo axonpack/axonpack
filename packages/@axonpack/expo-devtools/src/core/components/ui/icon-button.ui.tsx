@@ -16,6 +16,8 @@ export function IconButton({
   active = false,
   label,
   dense = false,
+  disabled = false,
+  hint,
 }: {
   name: MaterialIconName;
   color: string;
@@ -29,6 +31,10 @@ export function IconButton({
    * 44pt floor on a control of its own would set the height of the line it sits on.
    */
   dense?: boolean;
+  /** Greyed out and not pressable. Say why in `hint`. */
+  disabled?: boolean;
+  /** Read out by a screen reader after the label, e.g. what turns a disabled button on. */
+  hint?: string;
 }) {
   const styles = useStyles();
   const [tooltipAnchor, setTooltipAnchor] = useState<{ x: number; y: number } | null>(null);
@@ -54,9 +60,13 @@ export function IconButton({
         onLongPress={label ? handleLongPress : undefined}
         onPressOut={label ? () => setTooltipAnchor(null) : undefined}
         hitSlop={hitSlop}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+        accessibilityState={{ disabled }}
         style={[styles.touchTarget, dense && styles.touchTargetDense]}>
-        {}
-        <View style={[styles.glyph, active && styles.glyphActive]}>
+        <View style={[styles.glyph, active && styles.glyphActive, disabled && styles.disabled]}>
           <MaterialIcons name={name} size={19} color={color} />
         </View>
       </TouchableOpacity>
@@ -84,5 +94,8 @@ const useStyles = makeThemedStyles((COLORS) => ({
   },
   glyphActive: {
     backgroundColor: COLORS.sectionTint,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 }));

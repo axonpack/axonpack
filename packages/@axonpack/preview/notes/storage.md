@@ -9,7 +9,8 @@ Where previews are kept: in the bucket they are published to, and on the device 
 - [x] Shows downloads made for another native build apart, with one button to delete them all
 
 A half-finished download is never offered, because it only becomes a preview once every file has
-been checked.
+been checked. What it finished stays on the device in a hidden folder, so Resume in the list
+carries on from there (see [files.md](./files.md)).
 
 ## Settings
 

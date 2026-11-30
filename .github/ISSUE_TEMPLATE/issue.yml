@@ -1,0 +1,60 @@
+name: Issue
+description: A bug, a feature or change, or a docs problem in any axonpack package.
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@axonpack/expo-devtools"
+        - "@axonpack/preview"
+        - "@axonpack/in-app-updates"
+        - "@axonpack/react-native-devtools-tab"
+        - "@axonpack/react-pretty-print"
+        - "@axonpack/core"
+        - Docs site
+        - Other or not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Bug
+        - Feature or change
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What's wrong or missing, as short bullets. For a bug, the steps, what you expected and what happened.
+      placeholder: |
+        - 
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What you'd change, if you have an idea. Name files and symbols in backticks.
+      placeholder: |
+        - 
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How to tell it's fixed or built.
+      placeholder: |
+        - 
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions
+      description: The package version, Expo and React Native versions, and the platform. Logs or a repro link go here too.
+      placeholder: |
+        - @axonpack/preview 0.3.0
+        - Expo 58, React Native 0.88
+        - iOS 26 simulator

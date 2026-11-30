@@ -15,7 +15,8 @@ Four capture paths feed one list:
 
 WebSocket connections and server-sent event streams share the same list. It holds the **1,000**
 most recent requests and, apart from them, the 1,000 most recent sockets. Older ones fall off the end. Request and response bodies are kept in full, never
-truncated, unless [redaction](/docs/expo-devtools/network#redaction) rewrites them first.
+truncated, unless [redaction](/docs/expo-devtools/network#redaction) rewrites them first. Only the copy
+saved by [Preserve log](#overrides) is cut.
 
 ## Toolbar
 
@@ -24,6 +25,7 @@ truncated, unless [redaction](/docs/expo-devtools/network#redaction) rewrites th
 | Record / Clear    | As on [the panel](/docs/expo-devtools/reference/panel#toolbar-row).                                                                 |
 | Sort (↑ / ↓)      | Flips the direction of whatever **Sort by** is set to. Its label says what pressing it would give you.                |
 | Filter (⌕ list)   | Opens the filters panel below.                                                                                        |
+| Preserve log      | Keeps the log across app launches and WebView page loads. Needs [`network.persist`](/docs/expo-devtools/reference/provider#network); without it the button is greyed out and can't be pressed. On by default. Off clears the log on a page load and saves nothing for the next launch. |
 | Export (⤓)        | Opens the OS share sheet with the **currently filtered** list as JSON, named `network-log-<timestamp>.json`.          |
 | Settings (⚙)      | Opens the settings panel below.                                                                                       |
 
@@ -103,7 +105,7 @@ Shown when **Show overview** is on, and only once at least one request is captur
 | Type icon       | Per response kind; JSON gets its own glyph.                                                 |
 | Name            | Last path segment plus the query string (large rows only).                                  |
 | URL             | Full URL, one line on large rows, two on compact.                                           |
-| Badges          | Resource type · source (only when it came from a WebView) · response size, or the event count for a stream (large rows only). **Blocked here** or **Overridden here** when a rule answered it. |
+| Badges          | Resource type · source (only when it came from a WebView) · response size, or the event count for a stream (large rows only). **Blocked here** or **Overridden here** when a rule answered it, **Previous launch** when [Preserve log](#overrides) brought it back. |
 | ⋮               | The copy menu, also on long-press anywhere in the row.                                      |
 
 The row menu: **Try in sandbox**, then **Copy URL**, **Copy as cURL**, **Copy as fetch**, **Copy as fetch (Node.js)**, then
@@ -148,12 +150,26 @@ status that is not a number between 100 and 599 is saved as 200. Any status in t
 included, reaches the app as set, through fetch and XMLHttpRequest alike.
 
 Rules are keyed by the **whole URL**, never a pattern: a rule that matched more than you meant is a
-request you cannot explain, and the row a rule is made from always knows its exact URL. A row a rule
+request you cannot explain, and the row a rule is made from always knows its exact URL. Only the order
+of the query parameters is ignored: scheme, host, path and every parameter and value still have to be
+the same, and a repeated parameter counts each time. A row a rule
 answered is badged **Blocked here** or **Overridden here** in the list, so it can never be mistaken
 for one of the server's own replies, and the filter panel's **Only overridden or blocked** narrows to
 exactly those.
 
-Rules live in memory for the session. There is no config option for them and nothing is persisted.
+Rules apply to the app's own `fetch` and `XMLHttpRequest` and to a page's, in a WebView wired up with
+`useDevtoolsWebView`. A page's request is answered inside the page and never reaches the network.
+
+Rules live in memory for the session, unless
+[`network.persist`](/docs/expo-devtools/reference/provider#network) is set. With it, the rules and the
+network conditions are saved under the key `axonpack-devtools:network` and restored at the next
+launch, and each rule in the Overrides panel reads `· Persisted` after its kind. Until the saved rules
+are read, the app's requests and a wired-up page's wait for them, for 1.5 seconds at most.
+
+With **Preserve log** on as well, the newest 200 requests and 200 sockets are saved under
+`axonpack-devtools:network-log`, each body cut at 32,000 characters, without socket messages or stream
+events. They come back at the next launch behind the new rows, each badged **Previous launch**. A
+request still in flight when the app closed comes back as canceled, and an open socket as closed.
 The `devtools` command line tool sets and removes the same rules; see
 [its network actions](/docs/expo-devtools/reference/cli#network-actions).
 

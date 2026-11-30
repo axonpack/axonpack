@@ -11,7 +11,8 @@ Publishing a preview so installed apps can find it.
 - [x] Records the EAS environment a preview was built with, so the app can show it
 - [x] Runs against a local S3 server while developing
 - [x] Shows upload progress, and says how many files the bucket already had
-- [x] Uploads four files at a time, and starts no new one after a failure
+- [x] Uploads twelve files at a time, and starts no new one after a failure
+- [x] Publishes both platforms at the same time, and uploads a file they share once
 - [x] Names the request and the network error when a request fails, and sends it again when the
       connection dropped
 
@@ -21,7 +22,10 @@ in.
 
 ## Commands
 
-Run from the app's root (`--project <dir>` otherwise). `preview --help` lists every option.
+Run from the app's root (`--project <dir>` otherwise). `preview --help` lists the commands and how
+to start, and `preview <command> --help` (or `preview help <command>`) gives one command's options,
+bucket variables and examples. The texts are in `src/constants/cli/help.const.ts`. An unknown
+command, a bad flag or a missing bucket variable stops with one line that points at the help.
 
 ```sh
 npx preview publish                  # id = git branch, both platforms; asks for the title
@@ -37,25 +41,32 @@ runs, so the bundle is Hermes bytecode with its images beside it. It runs the ap
 with its own install, unless `--in-place` (see [bundles.md](./bundles.md)). It reads the `compatibility`
 option from the app config (see [bundles.md](./bundles.md)), builds the same key the app was built
 with, records the app version and the native fingerprint either way, uploads each file once under
-its sha256 (four at a time), writes the preview's manifest, and only then adds it to the lists. `--compatibility`
+its sha256 (twelve at a time), writes the preview's manifest, and only then adds it to the lists. `--compatibility`
 overrides the option, with a warning, since a build of the app would then not list the preview. An app never sees a preview whose files
 are not all there. The changelog is the commit subjects since the branch left the base branch
 (`--base`, default: the repo's default branch); `--changelog=<text>` or `--changelog-file` replace it.
 
 ### Output and errors
 
-Each file is a `HEAD` and, when the bucket doesn't have it, a `PUT`. Four files go at once, through
-`forEachAtOnce` (`src/utils/s3/for-each-at-once.util.ts`), the same queue the app's download uses.
-Most of a request is waiting on the server, so one at a time a small file took about as long as a
-big one. Against a local fake bucket that added 300 ms to each `PUT`, the example's 44 Android files
-took 13.4 s one at a time and 3.4 s four at a time. After the first failure no file starts, the ones
-on the way are awaited, and the first error is thrown.
+Each file is a `HEAD` and, when the bucket doesn't have it, a `PUT`. Twelve files go at once per
+platform, through `forEachAtOnce` (`src/utils/s3/for-each-at-once.util.ts`), the same queue the
+app's download uses. Most of a request is waiting on the server, so one at a time a small file took
+about as long as a big one. Against a local fake bucket that added 300 ms to each `PUT`, the
+example's 44 Android files took 13.4 s one at a time and 3.4 s four at a time. Four still left a
+slow link idle between the small files of a web export, and S3 has no batch `PUT`, so the count went
+to twelve. After the first failure no file starts, the ones on the way are awaited, and the first
+error is thrown.
+
+Both platforms upload at once and share one promise per sha256, so a file both carry (a file set's)
+is sent once. Only the platform whose call started the upload counts it as new; the other counts it
+as already in the bucket, so the two summaries don't both claim it.
 
 While it uploads, `publish` prints `<platform>: uploading <n>/<total> (<done>/<all> MB) <path>`:
 the files finished, their MB, and the file started last. In a terminal that is one line redrawn in
 place as each file starts and finishes (cut to the terminal's width, since a wrapped line can't be
 redrawn) and cleared at the end; when a request fails it stays, so the error under it shows how far
-the upload got. Without a terminal it is printed after every 20th finished file. The summary is
+the upload got. With two platforms, or without a terminal, it is printed after every 20th finished
+file instead, since two platforms redrawing one line overwrite each other. The summary is
 `<platform>: <n> files, <new> new, <skipped> already in the bucket`.
 
 Every request goes through `s3Fetch` (`src/services/s3/s3.service.ts`), the app's too. When `fetch`

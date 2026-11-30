@@ -15,7 +15,21 @@ import { ENV, readConfig } from "../../cli/config.service";
 import { buildBundle } from "../bundle.service";
 import { applyEasEnv, pullEasEnv } from "../eas-env.service";
 
-jest.mock("node:child_process", () => ({ execFileSync: jest.fn() }));
+// The export's spawn goes through the same mock as eas, so one list holds every command.
+jest.mock("node:child_process", () => {
+  const execFileSync = jest.fn();
+  return {
+    execFileSync,
+    spawn: (cmd: string, args: string[], options: object) => {
+      const { EventEmitter } =
+        jest.requireActual<typeof import("node:events")>("node:events");
+      const child = new EventEmitter();
+      execFileSync(cmd, args, options);
+      setImmediate(() => child.emit("exit", 0, null));
+      return child;
+    },
+  };
+});
 jest.mock("../../cli/project.service", () => ({
   appRequire: () =>
     jest
@@ -90,7 +104,7 @@ test("the temp file is deleted when eas fails too", () => {
   expect(existsSync(dirname(pulledFile()))).toBe(false);
 });
 
-test("the values reach the export's environment, and the shell's own values win", () => {
+test("the values reach the export's environment, and the shell's own values win", async () => {
   const env = process.env;
   process.env = { ...env, SHARED: "from-shell" };
   try {
@@ -106,7 +120,10 @@ test("the values reach the export's environment, and the shell's own values win"
       return "";
     });
     // publish hands the export the CLI's env.
-    buildBundle("/app", "android", { outDir: outDir(), env: process.env });
+    await buildBundle("/app", "android", {
+      outDir: outDir(),
+      env: process.env,
+    });
     expect(run.mock.calls[1][0]).toBe(process.execPath);
     expect(exportEnv.API_URL).toBe("https://preview.example.com");
     expect(exportEnv.SHARED).toBe("from-shell");
@@ -156,12 +173,12 @@ describe("says what to do when eas", () => {
   });
 });
 
-test("without --environment the build never calls eas", () => {
+test("without --environment the build never calls eas", async () => {
   run.mockImplementationOnce((_cmd, args: string[]) => {
     writeFileSync(args[args.indexOf("--bundle-output") + 1], Buffer.alloc(16));
     return "";
   });
-  buildBundle("/app", "ios", { outDir: outDir(), env: process.env });
+  await buildBundle("/app", "ios", { outDir: outDir(), env: process.env });
   expect(run.mock.calls.map(([cmd]) => cmd)).toEqual([process.execPath]);
 });
 

@@ -47,7 +47,7 @@ a label: name each WebView when the app has more than one.
 | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `injectedJavaScriptBeforeContentLoaded` | Patches `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` and `console` in the page.  |
 | `onMessage`                             | Receives what the page reports. Returns `true` when the message was one of ours.          |
-| `ref`                                   | Lets a conditions change reach an already-loaded page.                                    |
+| `ref`                                   | Lets a conditions or override change reach an already-loaded page.                        |
 | `userAgent`                             | The current user-agent override, so the page identifies itself the way the panel says.    |
 | `onShouldStartLoadWithRequest`          | Blocks navigation while Offline is on.                                                    |
 
