@@ -18,6 +18,7 @@ export const KIND_TONE: Record<BundleKind, ChipTone> = {
 export const STATUS_TONE: Record<PreviewStatus, ChipTone> = {
   available: "neutral",
   downloading: "primary",
+  paused: "warning",
   downloaded: "success",
   "update-available": "warning",
   unpublished: "danger",

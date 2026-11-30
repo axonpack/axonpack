@@ -8,7 +8,7 @@ import { fingerprint } from "../../cli/project.service";
 import { buildBundle } from "../bundle.service";
 import { PublishOptions, prune, publish, unpublish } from "../commands.service";
 import { prepareCopy, removeInBackground } from "../copy.service";
-import { buildFileSets } from "../file-sets.service";
+import { buildFileSets, readFileSets } from "../file-sets.service";
 
 // Every temp folder a test makes, deleted after the file's tests.
 const made: string[] = [];
@@ -214,7 +214,7 @@ test("says how many files were already in the bucket, and redraws one line in a 
   expect(written()).toContain("ios: 1 files, 0 new, 1 already in the bucket\n");
 });
 
-describe("four files at a time", () => {
+describe("twelve files at a time", () => {
   const files = Array.from({ length: 45 }, (_, i) => ({
     absolutePath: mockBundle,
     path: `assets/${i}.png`,
@@ -244,7 +244,7 @@ describe("four files at a time", () => {
   };
   const sent = (list: typeof files) => list.map((f) => `files/${f.sha256}`);
 
-  test("never more than four, each new file sent once, a CI line every 20 done, and the summary", async () => {
+  test("never more than twelve, each new file sent once, a CI line every 20 done, and the summary", async () => {
     // Five are in the bucket from an earlier publish.
     for (const key of sent(files.slice(0, 5)))
       objects.set(`one/${key}`, { body: "x", etag: '"0"' });
@@ -261,7 +261,7 @@ describe("four files at a time", () => {
       Object.assign(process.stdout, { isTTY });
     }
 
-    expect(seen.most).toBe(4);
+    expect(seen.most).toBe(12);
     expect(seen.puts.sort()).toEqual(sent(files.slice(5)).sort());
     expect(
       written()
@@ -284,7 +284,7 @@ describe("four files at a time", () => {
       files,
       hermesVersion: 96,
     });
-    // The refused file answers at once, while the three beside it are still on their way.
+    // The refused file answers at once, while the eleven beside it are still on their way.
     const seen = slowly((key) => (key === bad ? 0 : 20), bad);
     let openWhenThrown = -1;
     const failed = publish(options("one", "task-1")).catch((error) => {
@@ -294,7 +294,7 @@ describe("four files at a time", () => {
 
     await expect(failed).rejects.toThrow(`S3 403 for ${bad}`);
     expect(openWhenThrown).toBe(0);
-    expect([...seen.asked].sort()).toEqual(sent(files.slice(0, 4)).sort());
+    expect([...seen.asked].sort()).toEqual(sent(files.slice(0, 12)).sort());
     expect(objects.has("one/index/ios/version-1.0.0.json")).toBe(false);
   });
 });
@@ -331,39 +331,34 @@ describe("where it builds", () => {
     expect(written().join("")).not.toContain("copy");
   });
 
-  test("by default: a copy per platform, the sets and the export in it, the fingerprint from the project", async () => {
+  test("by default: one copy for both platforms, the sets built once in it, each export with its own platform, the fingerprint from the project", async () => {
     const work = temp("run");
     await publish(both({ work, entryFile: "src/main.tsx" }));
 
+    const copy = join(work, "copy");
     expect(
       mocked(prepareCopy).mock.calls.map(([o]) => [o.dest, o.platform]),
-    ).toEqual([
-      [join(work, "android"), "android"],
-      [join(work, "ios"), "ios"],
-    ]);
+    ).toEqual([[copy, "all"]]);
     expect(
       mocked(buildFileSets).mock.calls.map(([root, , env]) => [root, env]),
-    ).toEqual([
-      [join(work, "android/app"), { COPY: "android" }],
-      [join(work, "ios/app"), { COPY: "ios" }],
-    ]);
+    ).toEqual([[join(copy, "app"), { COPY: "all" }]]);
     expect(mocked(buildBundle).mock.calls).toEqual([
       [
-        join(work, "android/app"),
+        join(copy, "app"),
         "android",
         {
-          entryFile: join(work, "android/app/src/main.tsx"),
+          entryFile: join(copy, "app/src/main.tsx"),
           outDir: join(work, "android-out"),
-          env: { COPY: "android" },
+          env: { COPY: "all", EAS_BUILD_PLATFORM: "android" },
         },
       ],
       [
-        join(work, "ios/app"),
+        join(copy, "app"),
         "ios",
         {
-          entryFile: join(work, "ios/app/src/main.tsx"),
+          entryFile: join(copy, "app/src/main.tsx"),
           outDir: join(work, "ios-out"),
-          env: { COPY: "ios" },
+          env: { COPY: "all", EAS_BUILD_PLATFORM: "ios" },
         },
       ],
     ]);
@@ -371,27 +366,58 @@ describe("where it builds", () => {
       ["/app", "android"],
       ["/app", "ios"],
     ]);
-    // Each copy goes to the background delete once its platform is published, out of the run
-    // folder and before the next is made.
+    // Once both are published, out of the run folder.
     expect(mocked(removeInBackground).mock.calls).toEqual([
-      [join(work, "android"), `${work}-android`],
-      [join(work, "ios"), `${work}-ios`],
+      [copy, `${work}-copy`],
     ]);
     const out = written();
     expect(
-      out.indexOf("android: deleting the copy in the background\n"),
-    ).toBeLessThan(out.indexOf("\nios: building task-1\n"));
+      out.indexOf("deleting the copy in the background\n"),
+    ).toBeGreaterThan(
+      out.indexOf("ios: published task-1 for build version-1.0.0\n"),
+    );
   });
 
-  test("--keep-copy keeps each copy and says where", async () => {
+  test("one platform's copy is named after it, for its hooks", async () => {
+    const work = temp("run");
+    await publish(both({ work, platforms: ["ios"] }));
+    expect(
+      mocked(prepareCopy).mock.calls.map(([o]) => [o.dest, o.platform]),
+    ).toEqual([[join(work, "copy"), "ios"]]);
+  });
+
+  test("both platforms export at once", async () => {
+    let open = 0;
+    let most = 0;
+    const exportSlowly = async () => {
+      most = Math.max(most, ++open);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      open--;
+      return {
+        files: [
+          {
+            absolutePath: mockBundle,
+            path: "main.jsbundle",
+            sha256: "a".repeat(64),
+            size: 12,
+          },
+        ],
+        hermesVersion: 96,
+      };
+    };
+    mocked(buildBundle)
+      .mockImplementationOnce(exportSlowly)
+      .mockImplementationOnce(exportSlowly);
+    await publish(both({ work: temp("run") }));
+    expect(most).toBe(2);
+  });
+
+  test("--keep-copy keeps the copy and says where", async () => {
     const work = temp("run");
     await publish(both({ work, keepCopy: true }));
-    expect(existsSync(join(work, "android/app"))).toBe(true);
-    expect(existsSync(join(work, "ios/app"))).toBe(true);
+    expect(existsSync(join(work, "copy/app"))).toBe(true);
     expect(removeInBackground).not.toHaveBeenCalled();
-    expect(written()).toContain(
-      `android: kept the copy at ${join(work, "android")}\n`,
-    );
+    expect(written()).toContain(`kept the copy at ${join(work, "copy")}\n`);
   });
 
   test("a stop before anything is copied says nothing about a copy, with --keep-copy too", async () => {
@@ -406,7 +432,7 @@ describe("where it builds", () => {
     expect(written().join("")).not.toContain("copy");
   });
 
-  test("a step in the copy that fails removes it and points at --keep-copy", async () => {
+  test("an export that fails lets the other platform finish, then removes the copy and points at --keep-copy", async () => {
     const work = temp("run");
     mocked(buildBundle).mockImplementationOnce(() => {
       throw new Error("Command failed: node expo/bin/cli export:embed");
@@ -414,8 +440,11 @@ describe("where it builds", () => {
     await expect(publish(both({ work }))).rejects.toThrow(
       "Command failed: node expo/bin/cli export:embed\nRun again with --keep-copy to look inside the copy.",
     );
-    expect(existsSync(join(work, "android"))).toBe(false);
-    expect(written()).toContain("android: removed the copy\n");
+    expect(existsSync(join(work, "copy"))).toBe(false);
+    expect(written()).toContain(
+      "ios: published task-1 for build version-1.0.0\n",
+    );
+    expect(written()).toContain("removed the copy\n");
     expect(removeInBackground).not.toHaveBeenCalled();
     expect(prepareCopy).toHaveBeenCalledTimes(1);
   });
@@ -428,7 +457,7 @@ describe("where it builds", () => {
     const failed = publish(both({ work }));
     await expect(failed).rejects.toThrow("S3 403");
     await expect(failed).rejects.not.toThrow("--keep-copy");
-    expect(existsSync(join(work, "android"))).toBe(false);
+    expect(existsSync(join(work, "copy"))).toBe(false);
     expect(removeInBackground).not.toHaveBeenCalled();
   });
 
@@ -442,4 +471,52 @@ describe("where it builds", () => {
     );
     expect(buildBundle).not.toHaveBeenCalled();
   });
+});
+
+test("a file both platforms carry goes up once, counts as new once, and progress prints as lines", async () => {
+  const shared = {
+    absolutePath: mockBundle,
+    path: "files/www/index.html",
+    sha256: "c".repeat(64),
+    size: 12,
+  };
+  const bundleOf = (sha: string) => ({
+    files: [
+      {
+        absolutePath: mockBundle,
+        path: "main.jsbundle",
+        sha256: sha,
+        size: 12,
+      },
+    ],
+    hermesVersion: 96,
+  });
+  (buildBundle as jest.Mock)
+    .mockReturnValueOnce(bundleOf("a".repeat(64)))
+    .mockReturnValueOnce(bundleOf("b".repeat(64)));
+  (readFileSets as jest.Mock).mockReturnValueOnce({ files: [shared] });
+  const puts: string[] = [];
+  global.fetch = jest.fn(async (input: string | URL, init?: RequestInit) => {
+    if (init?.method === "PUT") puts.push(new URL(String(input)).pathname);
+    return bucket(input, init);
+  }) as typeof fetch;
+  const { isTTY } = process.stdout;
+  try {
+    Object.assign(process.stdout, { isTTY: true });
+    await publish({
+      ...options("one", "task-1"),
+      platforms: ["android", "ios"],
+    });
+  } finally {
+    Object.assign(process.stdout, { isTTY });
+  }
+
+  expect(puts.filter((p) => p.endsWith("c".repeat(64)))).toHaveLength(1);
+  const summaries = written().filter((line) => / files, /.test(line));
+  expect(summaries.sort()).toEqual([
+    "android: 2 files, 2 new, 0 already in the bucket\n",
+    "ios: 2 files, 1 new, 1 already in the bucket\n",
+  ]);
+  // Two platforms on one terminal line would overwrite each other.
+  expect(written().some((line) => line.startsWith("\r"))).toBe(false);
 });

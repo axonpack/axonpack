@@ -36,6 +36,7 @@ const state = (patch: Partial<PreviewsState>): PreviewsState => ({
   remote: [],
   local: [],
   downloading: {},
+  partial: {},
   activeId: null,
   runningId: null,
   broken: [],
@@ -144,3 +145,42 @@ test.each([
     expect(incompatible.map((p) => p.id)).toEqual(["before"]);
   },
 );
+
+describe("a download that stopped partway", () => {
+  const sized = (id: string, revision = "r1") => ({
+    ...entry(id, revision),
+    size: 200,
+  });
+
+  test("is paused, with its progress at the bytes on the device", () => {
+    const [item] = previewItems(
+      state({ remote: [sized("a")], partial: { a: 50 } }),
+    ).items;
+    expect([item.status, item.progress]).toEqual(["paused", 0.25]);
+  });
+
+  test("over a download of an older revision is paused too, so Resume finishes the update", () => {
+    expect(
+      statuses(
+        state({
+          remote: [sized("a", "r2")],
+          local: [local("a")],
+          partial: { a: 50 },
+        }),
+      ),
+    ).toEqual({ a: "paused" });
+  });
+
+  test("is not paused once that revision is on the device, or while it downloads again", () => {
+    expect(
+      statuses(
+        state({
+          remote: [sized("done"), sized("busy")],
+          local: [local("done")],
+          partial: { done: 50, busy: 50 },
+          downloading: { busy: 0.5 },
+        }),
+      ),
+    ).toEqual({ done: "downloaded", busy: "downloading" });
+  });
+});

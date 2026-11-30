@@ -166,8 +166,9 @@ run publish again with `--keep-copy`.
 
 ## A script or the install fails in the copy
 
-For example `android: eas-build-post-install failed with exit code 1: bun run eas-build-post-install`,
-or `android: bun install --frozen-lockfile failed with exit code 1.` The message ends with
+For example `all: eas-build-post-install failed with exit code 1: bun run eas-build-post-install`,
+or `all: bun install --frozen-lockfile failed with exit code 1.` (`all` when both platforms
+publish, else the one platform's name). The message ends with
 `Run again with --keep-copy to look inside the copy.`
 
 **Cause.** Publish runs your `eas-build-pre-install` and `eas-build-post-install` scripts, and an
@@ -201,7 +202,7 @@ The message names the manager Expo found and its lockfile. Publish stops before 
 ## Publish is slow, or the copy is large
 
 **Cause.** Publish copies your workspace root, git-ignored files included, and installs in the copy,
-once per platform. A large generated folder that isn't on the [skip list](/docs/preview/publishing#the-copy),
+once per publish. A large generated folder that isn't on the [skip list](/docs/preview/publishing#the-copy),
 such as a web app's build cache, is copied each time.
 **Fix.** List big generated folders in a `.easignore` at the workspace root, in `.gitignore`
 syntax. For a quick publish from a folder that's already installed, use `--in-place`.

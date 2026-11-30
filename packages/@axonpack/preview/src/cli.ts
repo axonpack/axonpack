@@ -35,10 +35,11 @@ const HELP = `preview <command> [options]
 
   publish            build this app's JS bundle and upload it as a preview, with the folders
                      in the config plugin's files option (a set's build command runs first).
-                     It builds in a copy of the project in a temp folder, one per platform:
-                     the copy installs with a frozen lockfile and runs the eas-build-pre-install
-                     and eas-build-post-install scripts, then it's deleted in the background.
-                     The app's folder isn't written to
+                     It builds in one copy of the project in a temp folder: the copy installs
+                     with a frozen lockfile and runs the eas-build-pre-install and
+                     eas-build-post-install scripts once (EAS_BUILD_PLATFORM=all with both
+                     platforms), then both platforms export and upload at the same time, and
+                     it's deleted in the background. The app's folder isn't written to
     --id <id>          preview id (default: the git branch)
     --title <title>    name QA sees; without it a terminal asks, prefilled with a readable
                        form of the id (Enter keeps it). No prompt without a terminal (CI)
@@ -55,7 +56,7 @@ const HELP = `preview <command> [options]
                        The app shows its name on the preview.
     --in-place         build in this folder instead, with no copy, no install and no hooks.
                        Faster where the folder is already a clean checkout, as in CI
-    --keep-copy        keep the copies in the temp folder, to look inside
+    --keep-copy        keep the copy in the temp folder, to look inside
   unpublish <id>     remove a preview from every build's list
   prune              delete files no preview uses any more
   start [-- <expo start args>]

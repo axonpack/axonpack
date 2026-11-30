@@ -1,7 +1,7 @@
 import { IndexEntry, Manifest } from "../../../utils/previews/layout.util";
 import { sha256Hex } from "../../../utils/s3/sigv4.util";
-import { downloadPreview } from "../download.service";
-import { disk } from "./fake-file-system.test-helper";
+import { downloadPreview, partialBytes } from "../download.service";
+import { Directory, disk } from "./fake-file-system.test-helper";
 import { listLocalPreviews } from "../local-previews.service";
 import { fetchPreviews } from "../remote.service";
 
@@ -111,7 +111,7 @@ test("downloads every file into <id>/<platform> and records it", async () => {
   expect((await listLocalPreviews("ios")).map((p) => p.id)).toEqual(["task-1"]);
 });
 
-test("a file that fails its checksum leaves nothing half-done and keeps the old copy", async () => {
+test("a file that fails its checksum is not written, and the old copy stays", async () => {
   disk.set("file:/docs/preview/task-1/ios", "dir");
   disk.set("file:/docs/preview/task-1/ios/main.jsbundle", bundle);
   serve({
@@ -123,7 +123,9 @@ test("a file that fails its checksum leaves nothing half-done and keeps the old 
   await expect(downloadPreview(config, entry)).rejects.toThrow(
     "did not match its checksum",
   );
-  expect([...disk.keys()].some((k) => k.includes("partial"))).toBe(false);
+  expect([...disk.keys()].filter((k) => k.includes("partial"))).toEqual([
+    "file:/docs/preview/task-1/.ios-partial-r1",
+  ]);
   expect(disk.get("file:/docs/preview/task-1/ios/main.jsbundle")).toEqual(
     bundle,
   );
@@ -299,7 +301,7 @@ describe("file sets", () => {
   });
 });
 
-describe("four files at a time", () => {
+describe("eight files at a time", () => {
   const files = Array.from({ length: 10 }, (_, i) => ({
     path: `files/www/${i}.js`,
     data: new TextEncoder().encode(`file ${i}`),
@@ -338,28 +340,71 @@ describe("four files at a time", () => {
     ),
   });
 
-  test("never more than four, and every file lands checked", async () => {
+  test("never more than eight, and every file lands checked", async () => {
     const seen = serveSlowly(objectsFor(files), () => 5);
     await downloadPreview(config, entry);
-    expect(seen.most).toBe(4);
+    expect(seen.most).toBe(8);
     for (const f of files)
       expect(disk.get(`file:/docs/preview/task-1/ios/${f.path}`)).toEqual(
         f.data,
       );
   });
 
-  test("a failure waits for the downloads on the way, then leaves no folder behind", async () => {
+  test("a failure waits for the downloads on the way, keeps what finished, and a retry fetches only the rest", async () => {
     const bad = { ...files[1], sha: "0".repeat(64) };
-    const list = [files[0], bad, ...files.slice(2)];
-    // The bad file answers at once, while the three beside it are still on their way.
-    serveSlowly(objectsFor(list), (key) =>
-      key.endsWith("0".repeat(64)) ? 0 : 20,
-    );
+    const objects = objectsFor([files[0], bad, ...files.slice(2)]);
+    // The bad file answers at once, while the ones beside it are still on their way.
+    serveSlowly(objects, (key) => (key.endsWith("0".repeat(64)) ? 0 : 20));
     await expect(downloadPreview(config, entry)).rejects.toThrow(
       "files/www/1.js did not match its checksum",
     );
     // Let anything still running finish, as it would on a device.
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect([...disk.keys()].filter((k) => k.includes("task-1/"))).toEqual([]);
+    const PARTIAL = "file:/docs/preview/task-1/.ios-partial-r1";
+    const kept = files.filter((f) => disk.has(`${PARTIAL}/${f.path}`));
+    expect(kept.length).toBeGreaterThan(0);
+    expect(disk.has(`${PARTIAL}/files/www/1.js`)).toBe(false);
+    expect(partialBytes(entry)).toBe(
+      kept.reduce((sum, f) => sum + f.data.length, 0),
+    );
+    // A write cut short is smaller than the file, so it downloads again.
+    disk.set(`${PARTIAL}/${kept[0].path}`, kept[0].data.slice(1));
+
+    const asked: string[] = [];
+    global.fetch = jest.fn(async (url: string | URL) => {
+      const key = String(url).replace(
+        "http://localhost:9000/previews-public/",
+        "",
+      );
+      asked.push(key);
+      const body = objectsFor(files)[key];
+      return new Response(
+        (body instanceof Uint8Array ? body : JSON.stringify(body)) as BodyInit,
+      );
+    }) as typeof fetch;
+    await downloadPreview(config, entry);
+    expect(asked.sort()).toEqual(
+      [
+        `my-app/${entry.manifest}`,
+        ...files
+          .filter((f) => f === kept[0] || !kept.includes(f))
+          .map((f) => `my-app/files/${sha256Hex(f.data)}`),
+      ].sort(),
+    );
+    for (const f of files)
+      expect(disk.get(`file:/docs/preview/task-1/ios/${f.path}`)).toEqual(
+        f.data,
+      );
+    expect([...disk.keys()].some((k) => k.includes("partial"))).toBe(false);
+  });
+
+  test("what a download of another revision left is deleted, not reused", async () => {
+    const OLD = "file:/docs/preview/task-1/.ios-partial-r0";
+    new Directory(OLD).create({ intermediates: true });
+    disk.set(`${OLD}/${files[0].path}`, files[0].data);
+    disk.set("file:/docs/preview/task-1/.ios-partial", "dir");
+    serveSlowly(objectsFor(files), () => 0);
+    await downloadPreview(config, entry);
+    expect([...disk.keys()].filter((k) => k.includes("partial"))).toEqual([]);
   });
 });

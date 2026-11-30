@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { EventEmitter } from "node:events";
 import {
   mkdirSync,
   mkdtempSync,
@@ -11,8 +12,18 @@ import { join } from "node:path";
 
 import { buildBundle } from "../bundle.service";
 
-jest.mock("node:child_process", () => ({ execFileSync: jest.fn() }));
-const run = execFileSync as unknown as jest.Mock;
+jest.mock("node:child_process", () => ({ spawn: jest.fn() }));
+const run = spawn as unknown as jest.Mock;
+/** A child process that exits with `code` once `work` has run. */
+const exits = (code: number, work: (args: string[]) => void = () => {}) =>
+  run.mockImplementationOnce((_cmd, args: string[]) => {
+    const child = new EventEmitter();
+    setImmediate(() => {
+      work(args);
+      child.emit("exit", code, null);
+    });
+    return child;
+  });
 
 const app = realpathSync(mkdtempSync(join(tmpdir(), "preview-bundle-")));
 afterAll(() => rmSync(app, { recursive: true, force: true }));
@@ -23,7 +34,7 @@ writeFileSync(join(app, "package.json"), "{}");
 writeFileSync(join(expo, "package.json"), '{ "name": "expo" }');
 writeFileSync(join(expo, "bin/cli"), "");
 
-test("runs the app's own Expo CLI with Node, no package manager, in the app's folder with the env it is given", () => {
+test("runs the app's own Expo CLI with Node, no package manager, in the app's folder with the env it is given", async () => {
   const out = join(app, "out");
   // The copy's env, with an EAS value.
   const env = {
@@ -32,18 +43,17 @@ test("runs the app's own Expo CLI with Node, no package manager, in the app's fo
     EAS_BUILD: "1",
     API_URL: "from-eas",
   };
-  run.mockImplementationOnce((_cmd, args: string[]) => {
+  exits(0, (args) =>
     // Hermes bytecode's magic number, then version 96.
     writeFileSync(
       args[args.indexOf("--bundle-output") + 1],
       Buffer.from([
         0xc6, 0x1f, 0xbc, 0x03, 0xc1, 0x03, 0x19, 0x1f, 96, 0, 0, 0,
       ]),
-    );
-    return "";
-  });
+    ),
+  );
 
-  const result = buildBundle(app, "android", {
+  const result = await buildBundle(app, "android", {
     entryFile: join(app, "src/main.tsx"),
     outDir: out,
     env,
@@ -72,4 +82,11 @@ test("runs the app's own Expo CLI with Node, no package manager, in the app's fo
   ]);
   expect(result.hermesVersion).toBe(96);
   expect(result.files.map((f) => f.path)).toEqual(["index.android.bundle"]);
+});
+
+test("a failed export names the platform and the exit code", async () => {
+  exits(1);
+  await expect(
+    buildBundle(app, "ios", { outDir: join(app, "out-ios"), env: process.env }),
+  ).rejects.toThrow("ios: expo export:embed failed with exit code 1");
 });

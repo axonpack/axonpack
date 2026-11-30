@@ -210,7 +210,8 @@ published with `--environment`.
 | Status chip                | Meaning                                                  | Action     |
 | -------------------------- | -------------------------------------------------------- | ---------- |
 | `status: not downloaded`   | Published for this build, not on the device              | Download   |
-| `status: downloading`      | With a progress bar                                      | None       |
+| `status: downloading`      | With a progress bar, and how far it got under it         | None       |
+| `status: paused`           | A download that stopped partway, with its progress bar   | Resume     |
 | `status: downloaded`       | On the device and up to date                             | Switch     |
 | `status: update available` | Published again since it was downloaded                  | Update     |
 | `status: unpublished`      | Still on the device, but no longer in the bucket         | Switch     |
@@ -219,6 +220,14 @@ published with `--environment`.
 The one that runs shows no Switch, and no `status: downloaded` next to Active. **Download** puts a
 preview on the device and **Switch** restarts into it. Deleting the preview that runs goes back to the
 default bundle first.
+
+#### A download that stopped
+
+A download that fails, or stops when the app closes, keeps the files that finished. The row then
+shows `status: paused`, the progress bar at what is already on the device, and **Resume**, which
+downloads only the files still missing. Under the bar, while downloading and while paused, a line
+says how far it got, such as `42% · 26.6 MB of 63.3 MB`. A preview published again in the meantime
+starts over, and what the old download left is deleted.
 
 **Incompatible** lists downloads made for another native build in one grouped card, with their title,
 branch, environment, who published them and when, and size. They can't run here. **Delete all**

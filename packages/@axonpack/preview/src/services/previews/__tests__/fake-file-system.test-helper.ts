@@ -73,6 +73,10 @@ export class File {
   get exists() {
     return disk.get(this.uri) instanceof Uint8Array;
   }
+  get size() {
+    const data = disk.get(this.uri);
+    return data instanceof Uint8Array ? data.length : null;
+  }
   create(options: { intermediates?: boolean } = {}) {
     if (options.intermediates)
       parentsOf(this.uri).forEach((p) => disk.set(p, "dir"));

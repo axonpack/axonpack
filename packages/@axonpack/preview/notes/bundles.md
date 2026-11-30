@@ -13,7 +13,7 @@ A preview is the output of `expo export:embed --bytecode`: Hermes bytecode plus 
 it, in the folders the native build uses. React Native finds images beside a bundle loaded from a
 file, so nothing in JS has to map them.
 
-`publish` exports in a copy of the project, per platform, the way an EAS build does
+`publish` exports in one copy of the project for every platform, the way an EAS build does
 (`services/publish/copy.service.ts`). The copy is the app's workspace root, found with the app's own
 `@expo/package-manager`, copied with `fs.cpSync` and a filter. Git-ignored files go in, since the
 user asked for the folder as it is (`.env.local`, a built `web/out`); `.gitignore` isn't read. The
@@ -40,17 +40,22 @@ line about a copy. The end-of-build hooks never run. Every step in the copy gets
 `EAS_BUILD_WORKINGDIR`, `EAS_BUILD_GIT_COMMIT_HASH` (read from the user's folder) and
 `PREVIEW_PUBLISH=1`, and never a build id, profile or runner, since there is none. The fingerprint,
 app config and git info stay on the user's folder, as eas-cli computes them before upload. One copy
-per platform, so each hook sees an honest `EAS_BUILD_PLATFORM`. Node can't clone files on APFS
+serves both platforms, so the install, the hooks and the file-set builds run once (a web export
+built twice was the reason): with both platforms they see `EAS_BUILD_PLATFORM=all`, and each
+`export:embed` gets its own platform on top. `buildBundle` spawns the export instead of
+`execFileSync`, so both platforms export at the same time; a failed one says
+`<platform>: expo export:embed failed with exit code <n>`. Both run under `Promise.allSettled`, so
+one failing lets the other publish, and the copy is removed only after both are done. Node can't clone files on APFS
 (`COPYFILE_FICLONE_FORCE` is `ENOSYS`), so the copy is a plain one on macOS and Linux alike;
 `COPYFILE_FICLONE` clones only where a file system can. `--in-place` exports in the user's folder
 with no copy, install or hooks, and is what the CI samples pass, since a CI checkout is already a
-clean copy. The run's temp folder holds the copies, each export (`<platform>-out`) and the EAS file
+clean copy. The run's temp folder holds the copy (`copy/`), each export (`<platform>-out`) and the EAS file
 variables, and is deleted at the end, on failure and on Ctrl-C, unless `--keep-copy`. Deleting a
-copy with its `node_modules` takes about 20 s, so once a platform is published its copy is renamed
-out of the run folder to `<run>-<platform>` and deleted by a detached `process.execPath -e` running
-`fs.rmSync` (`removeInBackground`), which publish doesn't wait for. The rename keeps the run
-folder's own delete from reaching into it. A copy whose platform failed is still deleted before the
-error is printed.
+copy with its `node_modules` takes about 20 s, so once every platform is published the copy is
+renamed out of the run folder to `<run>-copy` and deleted by a detached `process.execPath -e`
+running `fs.rmSync` (`removeInBackground`), which publish doesn't wait for. The rename keeps the run
+folder's own delete from reaching into it. When a platform failed the copy is still deleted before
+the error is printed.
 
 Bytecode runs only on a build with the same native code and the same Hermes version. Each build
 gets a key, and the app lists only previews published under its own key. The developer picks how

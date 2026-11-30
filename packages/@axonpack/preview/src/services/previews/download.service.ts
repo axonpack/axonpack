@@ -3,6 +3,7 @@ import { Directory, File } from "expo-file-system";
 import {
   IndexEntry,
   ManifestFile,
+  Platform,
   fileKey,
 } from "../../utils/previews/layout.util";
 import { S3Config, s3Fetch } from "../s3/s3.service";
@@ -25,13 +26,25 @@ import { runPostDownload } from "./preview-files.service";
 export type DownloadProgress = { bytes: number; totalBytes: number };
 
 // A web export can be hundreds of small files, where one request at a time is mostly waiting.
-const DOWNLOADS_AT_ONCE = 4;
+const DOWNLOADS_AT_ONCE = 8;
+
+/** Where a download of this revision collects its files until all of them are checked. */
+const partialDirectory = (entry: IndexEntry, platform: Platform) =>
+  new Directory(
+    rootDirectory(),
+    entry.id,
+    `.${platform}-partial-${entry.revision}`,
+  );
 
 async function downloadFile(
   s3: S3Config,
   folder: Directory,
   file: ManifestFile,
 ): Promise<void> {
+  // A file is written only after its checksum passed, so one already here at full size came from
+  // an earlier try. A write cut short is smaller and downloads again.
+  const existing = new File(folder, ...file.path.split("/"));
+  if (existing.exists && existing.size === file.size) return;
   const res = await s3Fetch(s3, { method: "GET", key: fileKey(file.sha256) });
   if (!res.ok)
     throw new PreviewError(`Download of ${file.path} failed (${res.status}).`);
@@ -45,10 +58,32 @@ async function downloadFile(
 }
 
 /**
- * Downloads a preview into `preview/<id>/<platform>/`, four files at a time. Files go into a
+ * The bytes a stopped download of this revision left on the device, so the list can show how far
+ * it got and offer Resume. 0 when there is none.
+ */
+export function partialBytes(entry: IndexEntry): number {
+  const platform = currentPlatform();
+  if (!platform) return 0;
+  const partial = partialDirectory(entry, platform);
+  if (!partial.exists) return 0;
+  const sum = (dir: Directory): number =>
+    dir
+      .list()
+      .reduce(
+        (total, item) =>
+          total + (item instanceof Directory ? sum(item) : (item.size ?? 0)),
+        0,
+      );
+  return sum(partial);
+}
+
+/**
+ * Downloads a preview into `preview/<id>/<platform>/`, eight files at a time. Files go into a
  * hidden folder first and every one is checked against its sha256; only a complete, checked folder
- * is renamed into place. So an interrupted or corrupt download never looks like a preview. Its file
- * sets come along under `files/<name>/`, then each set's `onPostDownload` runs.
+ * is renamed into place. So an interrupted or corrupt download never looks like a preview. The
+ * hidden folder is named after the revision and kept after a failure, so the next try of the same
+ * revision skips the files it already has. Its file sets come along under `files/<name>/`, then
+ * each set's `onPostDownload` runs.
  */
 export async function downloadPreview(
   config: PreviewConfig,
@@ -65,27 +100,28 @@ export async function downloadPreview(
   const totalBytes = manifest.files.reduce((sum, f) => sum + f.size, 0);
 
   const parent = new Directory(rootDirectory(), entry.id);
-  const partial = new Directory(parent, `.${platform}-partial`);
-  if (partial.exists) partial.delete();
-  partial.create({ intermediates: true });
+  const partial = partialDirectory(entry, platform);
+  // What another revision left can't be reused, since its files may have changed.
+  if (parent.exists)
+    for (const item of parent.list())
+      if (
+        item.name.startsWith(`.${platform}-partial`) &&
+        item.name !== partial.name
+      )
+        item.delete();
+  if (!partial.exists) partial.create({ intermediates: true });
 
-  try {
-    let bytes = 0;
+  let bytes = 0;
+  onProgress?.({ bytes, totalBytes });
+  // After a failure the files on the way are waited for, and the folder stays for the next try.
+  await forEachAtOnce(manifest.files, DOWNLOADS_AT_ONCE, async (file) => {
+    await downloadFile(s3, partial, file);
+    bytes += file.size;
     onProgress?.({ bytes, totalBytes });
-    // After a failure the files on the way are waited for, so none of them writes into the folder
-    // after it is deleted below.
-    await forEachAtOnce(manifest.files, DOWNLOADS_AT_ONCE, async (file) => {
-      await downloadFile(s3, partial, file);
-      bytes += file.size;
-      onProgress?.({ bytes, totalBytes });
-    });
-    const destination = previewDirectory(entry.id, platform);
-    if (destination.exists) destination.delete();
-    partial.rename(platform);
-  } catch (error) {
-    if (partial.exists) partial.delete();
-    throw error;
-  }
+  });
+  const destination = previewDirectory(entry.id, platform);
+  if (destination.exists) destination.delete();
+  partial.rename(platform);
   // After the rename, since a step such as a path rewrite writes the final folder into the files.
   const onPostDownloadUris = await runPostDownload(
     config,

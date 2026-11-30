@@ -47,8 +47,8 @@ A set can also be an object, with the command that builds its folder:
 
 `preview publish` runs each set's `build` in its copy of the project, after the copy's install and
 before it reads the folders and builds the bundle. The command runs in a shell from the app's folder
-in the copy, and its output shows in the terminal. Each platform has its own copy, so the command
-runs once per platform. With `--in-place` it runs once, from the app's root. If it exits with an
+in the copy, and its output shows in the terminal. Both platforms share the copy, so the command
+runs once per publish. With `--in-place` it runs once too, from the app's root. If it exits with an
 error, nothing is published:
 
 ```
@@ -247,16 +247,18 @@ files www: building with npm --prefix ../web run build
 files www: 40 files from ../web/out
 ```
 
-The `building with` line shows only for a set with a `build` command. The lines come for each
-platform, or once with `--in-place`.
+The `building with` line shows only for a set with a `build` command. The lines come once per
+publish.
 
 Each file then goes up like a bundle file: once, under its sha256, so a file that didn't change is
-not sent again. The manifest lists the set's files under `files/www/`, and its `fileSets` field gives
+not sent again, and a publish for both platforms sends it once. The manifest lists the set's files under `files/www/`, and its `fileSets` field gives
 each set's file count and size. The files count toward the preview's revision, so a device holding an
 older copy of the web app shows **Update available**. The size in the list includes them.
 
-The app downloads them with the bundle into the preview's folder, four files at a time. Every file
-is checked against its sha256, and a download that fails anywhere leaves nothing behind.
+The app downloads them with the bundle into the preview's folder, eight files at a time. Every file
+is checked against its sha256, and a download that fails anywhere leaves no preview behind. The
+files that finished stay in a hidden folder, so **Resume** in the list carries on from there. See
+[A download that stopped](/docs/preview/app-setup#a-download-that-stopped).
 
 ## Builds made before file sets
 

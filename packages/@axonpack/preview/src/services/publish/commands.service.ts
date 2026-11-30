@@ -54,7 +54,8 @@ const mb = (bytes: number) => (bytes / 1e6).toFixed(1);
 const PROGRESS_EVERY = 20;
 // Each file is a HEAD and often a PUT, and over a slow link most of that is waiting on the
 // server, so a small file took as long as a big one when they went one at a time.
-const UPLOADS_AT_ONCE = 4;
+// S3 has no batch PUT, so more at once is the batch.
+const UPLOADS_AT_ONCE = 12;
 
 /**
  * Read, change, write back only if nobody else wrote in between (the ETag still matches), and
@@ -96,11 +97,11 @@ export type PublishOptions = {
   entryFile?: string;
   /** The EAS environment the bundle was built with, recorded for the app to show. */
   environment?: string;
-  /** The run's temp folder. Each platform's copy and export go in it. */
+  /** The run's temp folder. The copy and each platform's export go in it. */
   work: string;
   /** Build in the project folder itself, with no copy. */
   inPlace?: boolean;
-  /** Leave each copy in `work` after the publish, to look inside. */
+  /** Leave the copy in `work` after the publish, to look inside. */
   keepCopy?: boolean;
 };
 
@@ -117,24 +118,52 @@ export async function publish(options: PublishOptions) {
       log(`files ${name}: ${set.files} files from ${folders[name].folder}`);
     return sets;
   };
-  // In place, both platforms get the same files, built once.
-  let inPlaceSets: ReturnType<typeof readFileSets> | undefined;
+  const copy = join(work, "copy");
+  // Not when it stopped before copying, as with no lockfile or a package manager it can't use.
+  const withHint = (error: unknown) => {
+    if (
+      !options.inPlace &&
+      !options.keepCopy &&
+      existsSync(copy) &&
+      error instanceof Error
+    )
+      error.message += "\nRun again with --keep-copy to look inside the copy.";
+    return error;
+  };
+  const removeCopy = (published: boolean) => {
+    if (options.inPlace || !existsSync(copy)) return;
+    if (options.keepCopy) log(`kept the copy at ${copy}`);
+    else if (published) {
+      removeInBackground(copy, `${work}-copy`);
+      log("deleting the copy in the background");
+    } else {
+      rmSync(copy, { recursive: true, force: true });
+      log("removed the copy");
+    }
+  };
 
-  /** The copy and its install, the file sets and the export: everything that runs before upload. */
-  const build = (platform: Platform, copy: string) => {
+  // One copy for every platform: one install, one run of the hooks, one file-set build. With
+  // both platforms the hooks see EAS_BUILD_PLATFORM=all; each export still gets its own.
+  let root = projectRoot;
+  let env: Env = { ...process.env, PREVIEW_PUBLISH: "1" };
+  let sets: ReturnType<typeof readFileSets>;
+  try {
+    if (!options.inPlace)
+      ({ appDir: root, env } = prepareCopy({
+        projectRoot,
+        dest: copy,
+        platform: options.platforms.length === 1 ? options.platforms[0] : "all",
+      }));
+    sets = fileSets(root, env);
+  } catch (error) {
+    removeCopy(false);
+    throw withHint(error);
+  }
+
+  const build = async (platform: Platform) => {
     try {
-      let root = projectRoot;
-      let env: Env = { ...process.env, PREVIEW_PUBLISH: "1" };
-      if (options.inPlace) inPlaceSets ??= fileSets(root, env);
-      else
-        ({ appDir: root, env } = prepareCopy({
-          projectRoot,
-          dest: copy,
-          platform,
-        }));
-      const sets = inPlaceSets ?? fileSets(root, env);
       log(`\n${platform}: building ${id}`);
-      const bundle = buildBundle(root, platform, {
+      return await buildBundle(root, platform, {
         // Given from the project root, so it moves to the same place in the copy.
         entryFile:
           options.entryFile &&
@@ -143,28 +172,36 @@ export async function publish(options: PublishOptions) {
             relative(projectRoot, resolve(projectRoot, options.entryFile)),
           ),
         outDir: join(work, `${platform}-out`),
-        env,
+        env: options.inPlace ? env : { ...env, EAS_BUILD_PLATFORM: platform },
       });
-      return { sets, ...bundle };
     } catch (error) {
-      // Not when it stopped before copying, as with no lockfile or a package manager it can't use.
-      if (
-        !options.inPlace &&
-        !options.keepCopy &&
-        existsSync(copy) &&
-        error instanceof Error
-      )
-        error.message +=
-          "\nRun again with --keep-copy to look inside the copy.";
-      throw error;
+      throw withHint(error);
     }
   };
 
-  for (const platform of options.platforms) {
-    const copy = join(work, platform);
-    let published = false;
-    try {
-      const { sets, files: bundleFiles, hermesVersion } = build(platform, copy);
+  // A file both platforms carry, such as a web export, goes up once. Only the platform that sent
+  // it is told true, so it counts as new in one summary, not in both.
+  const uploads = new Map<string, Promise<boolean>>();
+  const upload = async (file: { sha256: string; absolutePath: string }) => {
+    const sent = uploads.get(file.sha256);
+    if (sent) return sent.then(() => false);
+    const sending = (async () => {
+      if (await exists(s3, fileKey(file.sha256))) return false;
+      await putObject(
+        s3,
+        fileKey(file.sha256),
+        readFileSync(file.absolutePath),
+      );
+      return true;
+    })();
+    uploads.set(file.sha256, sending);
+    return sending;
+  };
+
+  // Side by side. A platform that fails doesn't stop the other, and the copy goes once both are done.
+  const results = await Promise.allSettled(
+    options.platforms.map(async (platform) => {
+      const { files: bundleFiles, hermesVersion } = await build(platform);
       // Uploaded, downloaded, checked and counted in the revision like any bundle file.
       const files = [...bundleFiles, ...sets.files];
       // From the user's folder, as eas-cli does it, never from the copy.
@@ -176,7 +213,8 @@ export async function publish(options: PublishOptions) {
       );
 
       const total = files.reduce((sum, f) => sum + f.size, 0);
-      const tty = process.stdout.isTTY;
+      // Two platforms redrawing one terminal line would garble it, so they print lines instead.
+      const tty = process.stdout.isTTY && options.platforms.length === 1;
       let uploaded = 0;
       let finished = 0;
       let done = 0;
@@ -194,14 +232,7 @@ export async function publish(options: PublishOptions) {
         await forEachAtOnce(files, UPLOADS_AT_ONCE, async (file) => {
           latest = file.path;
           redraw();
-          if (!(await exists(s3, fileKey(file.sha256)))) {
-            await putObject(
-              s3,
-              fileKey(file.sha256),
-              readFileSync(file.absolutePath),
-            );
-            uploaded++;
-          }
+          if (await upload(file)) uploaded++;
           finished++;
           done += file.size;
           redraw();
@@ -281,21 +312,13 @@ export async function publish(options: PublishOptions) {
       );
       log(`${platform}: published ${id} for build ${key}`);
       log(`${platform}: ${objectUrl(s3, platformIndexKey(platform, key))}`);
-      published = true;
-    } finally {
-      // No copy to keep or remove when it stopped before copying, as with no lockfile.
-      const copied = !options.inPlace && existsSync(copy);
-      if (copied && options.keepCopy)
-        log(`${platform}: kept the copy at ${copy}`);
-      else if (copied && published) {
-        removeInBackground(copy, `${work}-${platform}`);
-        log(`${platform}: deleting the copy in the background`);
-      } else if (copied) {
-        rmSync(copy, { recursive: true, force: true });
-        log(`${platform}: removed the copy`);
-      }
-    }
-  }
+    }),
+  );
+  const failed = results.find(
+    (r): r is PromiseRejectedResult => r.status === "rejected",
+  );
+  removeCopy(!failed);
+  if (failed) throw failed.reason;
 }
 
 /** Removes the preview from every build's list. Its files stay until `prune`. */

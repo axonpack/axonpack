@@ -52,6 +52,12 @@ be run by hand (see [Run by hand](#run-by-hand)).
 
    `--in-place` is there because a CI checkout is already a clean, throwaway copy, so publish
    doesn't need to copy it again. See [Build in place](/docs/preview/publishing#build-in-place).
+   It runs no `eas-build-pre-install` or `eas-build-post-install` script. If your app has them,
+   see [Without --in-place](#without---in-place).
+
+One job publishes every platform. Publish exports Android and iOS at the same time and uploads a
+file both carry once, so there is no matrix and no job per platform: those would only repeat the
+checkout and the install, and upload the shared files twice.
 
 Pushing to the pull request publishes it again under the same id, so QA sees **Update available**.
 
@@ -112,12 +118,22 @@ any more with `preview prune`.
 
 ## Without --in-place
 
-Without `--in-place`, publish copies the checkout and installs again in the copy, once per platform,
-and runs your `eas-build-pre-install` and `eas-build-post-install` scripts there. The second install
-mostly comes from the package manager's cache, which the job's own install has just filled. It
-still adds a copy and an install per platform, about 20 s for the package's example app
-with bun on a Mac. Leave `--in-place` out only if the preview needs those scripts. They see
+Without `--in-place`, publish copies the checkout and installs again in the copy, and runs your
+`eas-build-pre-install` and `eas-build-post-install` scripts there. All of that happens once, for
+both platforms, and the scripts see `EAS_BUILD_PLATFORM=all`. The second install mostly comes from
+the package manager's cache, which the job's own install has just filled. It still adds a copy and
+an install, about 20 s for the package's example app with bun on a Mac. The scripts see
 `PREVIEW_PUBLISH=1`, so they can skip what only makes sense on EAS.
+
+If the preview needs what those scripts do, you can keep `--in-place` and run it in a step before
+publish instead. A step that needs the EAS environment's variables can run its command with
+`eas env:exec <environment> "<command>"`:
+
+```yaml
+- run: eas env:exec preview "<what your eas-build-post-install script does>"
+```
+
+Or leave `--in-place` out, and publish runs the scripts itself.
 
 ## Other CI systems
 

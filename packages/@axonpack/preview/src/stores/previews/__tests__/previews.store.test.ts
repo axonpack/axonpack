@@ -214,3 +214,21 @@ test("a relative bucket URL is set but wrong, so a refresh still errors", async 
   });
   expect(previewsStore.getState().error).toMatch(/is not a full address/);
 });
+
+test("a refresh reads what a stopped download of each listed preview left on the device", async () => {
+  const entry = { id: "t", revision: "r2", size: 10, manifest: "m.json" };
+  global.fetch = jest.fn(async (url: string | URL) =>
+    String(url).endsWith("/shop/index/ios/fp.json")
+      ? new Response(JSON.stringify({ previews: [entry] }))
+      : new Response("", { status: 404 }),
+  ) as typeof fetch;
+  const partial = "file:/docs/preview/t/.ios-partial-r2";
+  disk.set("file:/docs/preview", "dir");
+  disk.set("file:/docs/preview/t", "dir");
+  disk.set(partial, "dir");
+  disk.set(`${partial}/assets`, "dir");
+  disk.set(`${partial}/main.jsbundle`, new Uint8Array(3));
+  disk.set(`${partial}/assets/a.png`, new Uint8Array(1));
+  await previewsStore.refresh({ ...config, buildKey: "fp" });
+  expect(previewsStore.getState().partial).toEqual({ t: 4 });
+});
