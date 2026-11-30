@@ -123,7 +123,7 @@ Everything else is on the docs site.
 | [Cloudflare R2](https://axonpack.dev/docs/preview/cloudflare-r2)             | A bucket, a public address and both keys on R2                                                               |
 | [MinIO](https://axonpack.dev/docs/preview/minio)                             | Your own server on a VPS, or the local one for trying it out                                                 |
 | [Settings and env files](https://axonpack.dev/docs/preview/environment)      | Where the publish settings and the app's settings come from, and EAS                                         |
-| [Publishing](https://axonpack.dev/docs/preview/publishing)                   | Publish, replace, unpublish and prune                                                                        |
+| [Publishing](https://axonpack.dev/docs/preview/publishing)                   | Publish, replace, list, unpublish and prune                                                                  |
 | [CI](https://axonpack.dev/docs/preview/ci)                                   | Publish every pull request with GitHub Actions                                                               |
 | [Compatibility](https://axonpack.dev/docs/preview/compatibility)             | The config plugin, and app version or fingerprint                                                            |
 | [App setup](https://axonpack.dev/docs/preview/app-setup)                     | The provider, the list and its theme, your own screen, and the status                                        |

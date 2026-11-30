@@ -8,6 +8,8 @@ Publishing a preview so installed apps can find it.
 - [x] Keeps one list per native build for the app, and one list of everything for people
 - [x] Keeps each app in a folder named after its slug, so several apps can share one bucket
 - [x] Removes a preview, and cleans up files nothing uses any more
+- [x] Lists every published preview once, with where it's listed, from the CLI
+- [x] Removes several previews in one run, by id or ticked in a checklist in the terminal
 - [x] Records the EAS environment a preview was built with, so the app can show it
 - [x] Runs against a local S3 server while developing
 - [x] Shows upload progress, and says how many files the bucket already had
@@ -30,9 +32,27 @@ command, a bad flag or a missing bucket variable stops with one line that points
 ```sh
 npx preview publish                  # id = git branch, both platforms; asks for the title
 npx preview publish --id task-1 --changelog="- Fixes the login"
+npx preview list                     # one row per id, newest first
 npx preview unpublish task-1
+npx preview unpublish                # tick previews in a checklist
 npx preview prune
 ```
+
+`list` reads every `<slug>/index/<platform>/<key>.json` through `ListObjectsV2`, not `index.json`,
+which drops a list once it is empty and so can't show it with `--all`. `groupPreviews`
+(`src/utils/publish/list.util.ts`) makes one row per id, with the fields of its newest entry and
+every list it is on. `tableLines` fits the rows in 100 columns: env, branch and author shrink and
+then go, then the exact time, and only then are the title and LISTED cut; the id never is.
+`--current` builds the key as `publish` does (`compatibilityKey`, with a fingerprint per platform
+under `fingerprint` compatibility). 0.1.0's lists outside the slug folder aren't read, as
+`unpublish` and `prune` don't touch them either.
+
+`unpublish` warns about an id `index.json` doesn't list, with a pointer to `preview list`, and still
+removes the others with exit 0, since the sample workflows unpublish every closed pull request.
+Enter with nothing ticked takes the row under the cursor; Esc exits 0 and Ctrl-C 130. With no id and a terminal, it draws the same table as a checklist:
+`picker.util.ts` holds the state and the drawing (pure, tested key by key), and
+`pick.service.ts` reads keys with Node's own `readline` in raw mode and asks to confirm unless
+`--yes`. Without a terminal it needs an id.
 
 `publish` builds with `expo export:embed --dev false --bytecode`, the same step a release build
 runs, so the bundle is Hermes bytecode with its images beside it. It runs the app's own

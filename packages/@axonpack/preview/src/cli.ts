@@ -4,9 +4,25 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { PLATFORMS, Platform } from "./utils/previews/layout.util";
+import {
+  PLATFORMS,
+  Platform,
+  compatibilityKey,
+} from "./utils/previews/layout.util";
 import { prune, publish, unpublish } from "./services/publish/commands.service";
 import { applyEasEnv } from "./services/publish/eas-env.service";
+import { readIndexes } from "./services/publish/list.service";
+import {
+  groupPreviews,
+  listJson,
+  listText,
+  tableLines,
+} from "./utils/publish/list.util";
+import {
+  confirm,
+  pickRows,
+  requireTerminal,
+} from "./services/cli/pick.service";
 import {
   DEFAULT_PORT_RANGE,
   DEFAULT_REGISTRY_PORT,
@@ -20,6 +36,7 @@ import { start } from "./services/start/start.service";
 import { askTitle } from "./services/cli/title.service";
 import { previewTitle } from "./utils/previews/preview-title.util";
 import {
+  appVersionOf,
   compatibilityOf,
   resolveCompatibility,
 } from "./utils/config/expo-config.util";
@@ -28,9 +45,19 @@ import {
   appConfig,
   changelogSince,
   defaultBase,
+  fingerprint,
   gitInfo,
   gitTopLevel,
 } from "./services/cli/project.service";
+
+function platformsOf(value: string | undefined, command: string): Platform[] {
+  const platforms = value === "all" ? PLATFORMS : [value as Platform];
+  if (!platforms.every((p) => PLATFORMS.includes(p)))
+    throw new Error(
+      `--platform must be android, ios or all. Run \`preview ${command} --help\`.`,
+    );
+  return platforms;
+}
 
 async function main() {
   // Everything after `--` goes to `expo start` untouched.
@@ -58,6 +85,11 @@ async function main() {
         project: { type: "string" },
         port: { type: "string" },
         ports: { type: "string" },
+        key: { type: "string" },
+        current: { type: "boolean" },
+        json: { type: "boolean" },
+        all: { type: "boolean" },
+        yes: { type: "boolean", short: "y" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -71,7 +103,7 @@ async function main() {
     process.stdout.write(`${help}\n`);
     return;
   }
-  const [command, arg] = positionals;
+  const [command, ...rest] = positionals;
   const projectRoot = resolve(values.project ?? process.cwd());
   // Only the bucket commands need the publish settings. Everything goes under the app's slug, so
   // apps that share a bucket keep apart.
@@ -102,13 +134,7 @@ async function main() {
         throw new Error(
           "No git branch to name the preview after. Pass --id, e.g. --id task-1.",
         );
-      const platforms =
-        values.platform === "all" ? PLATFORMS : [values.platform as Platform];
-      if (!platforms.every((p) => PLATFORMS.includes(p))) {
-        throw new Error(
-          "--platform must be android, ios or all. Run `preview publish --help`.",
-        );
-      }
+      const platforms = platformsOf(values.platform, "publish");
       const changelog =
         values.changelog ??
         (values["changelog-file"]
@@ -146,12 +172,68 @@ async function main() {
     } finally {
       removeWork();
     }
-  } else if (command === "unpublish") {
-    if (!arg)
+  } else if (command === "list") {
+    const platforms = platformsOf(values.platform, "list");
+    if (values.key && values.current)
       throw new Error(
-        "Which preview? Usage: preview unpublish <id>. Run `preview unpublish --help`.",
+        "--key and --current don't go together. Run `preview list --help`.",
       );
-    await unpublish(s3(), arg);
+    // The key each platform's build of this project has, made as publish makes it.
+    const current: Partial<Record<Platform, string>> = {};
+    if (values.current) {
+      const config = appConfig(projectRoot);
+      const compatibility = compatibilityOf(config);
+      for (const p of platforms)
+        current[p] = compatibilityKey(
+          compatibility,
+          compatibility === "appVersion"
+            ? appVersionOf(config, p)
+            : await fingerprint(projectRoot, p),
+        );
+    }
+    const indexes = (await readIndexes(s3())).filter(
+      (i) =>
+        platforms.includes(i.platform) &&
+        (!values.key || i.key === values.key) &&
+        (!values.current || current[i.platform] === i.key),
+    );
+    const previews = groupPreviews(indexes);
+    const empty = values.all
+      ? indexes.filter((i) => i.previews.length === 0)
+      : [];
+    process.stdout.write(
+      values.json
+        ? listJson(previews, empty)
+        : listText(previews, empty, Date.now()),
+    );
+  } else if (command === "unpublish") {
+    let ids = rest;
+    if (ids.length === 0) {
+      requireTerminal();
+      const previews = groupPreviews(await readIndexes(s3()));
+      if (previews.length === 0) {
+        process.stdout.write("No previews are published.\n");
+        return;
+      }
+      // Room for the picker's cursor and box in front of each row.
+      const width = Math.min(100, process.stdout.columns || 100) - 6;
+      const picked = await pickRows(
+        tableLines(previews, Date.now(), { width, wide: false }),
+      );
+      if (!Array.isArray(picked)) {
+        process.stdout.write("Cancelled, nothing was unpublished.\n");
+        // Ctrl-C exits as it does during publish.
+        if (picked === "interrupt") process.exit(130);
+        return;
+      }
+      ids = picked.map((i) => previews[i].id);
+      const what = ids.length === 1 ? ids[0] : `these ${ids.length} previews`;
+      if (!values.yes && !(await confirm(`Unpublish ${what}?`))) {
+        process.stdout.write("Nothing was unpublished.\n");
+        return;
+      }
+    }
+    await unpublish(s3(), ids);
   } else if (command === "prune") {
     await prune(s3());
   } else if (command === "start") {

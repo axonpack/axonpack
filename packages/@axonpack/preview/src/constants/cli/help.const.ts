@@ -20,7 +20,8 @@ Usage
 
 Commands
   publish            build this branch's JS bundle and upload it as a preview
-  unpublish <id>     take a preview off the app's list
+  list               show the published previews, with the ids unpublish takes
+  unpublish [<id>]   take previews off the app's list, or pick them from a checklist
   prune              delete files in the bucket that no preview uses any more
   start              run Metro and announce it to the app's Dev preview servers list
   help <command>     the help for one command, the same as preview <command> --help
@@ -90,27 +91,83 @@ It prints each step, an uploading line with how many files are done, a summary s
 Exit codes: 0 done, 1 failed (the message starts with "preview:"), 130 stopped with Ctrl-C,
 which deletes the temp copy first unless --keep-copy.`;
 
-const UNPUBLISH = `preview unpublish <id>: take a preview off the app's list
+const LIST = `preview list [options]: show the published previews, with the ids unpublish takes
 
-Use it once a pull request is closed or a preview is no longer wanted. The preview leaves every
-build's list and its manifests are deleted. Its files stay in the bucket until \`preview prune\`.
-A copy already downloaded stays on the device, shown as Unpublished.
+Use it to see what is still live before you remove something, or to check that a publish
+landed. A preview published for both platforms, or for several builds, is one row. Each row has
+its title, its id, when it was last published and where it's listed: the platforms and build
+keys whose lists carry it. Newest first.
 
 Usage
-  preview unpublish <id>
+  preview list [--platform android|ios|all] [--key <key> | --current] [--json] [--all]
 
 Options
+  --platform <p>        only previews listed for android, ios or all (default: all), e.g. ios
+  --key <key>           only previews in this build key's list, e.g. version-1.0.0
+  --current             only the key this project's build has, made the way publish makes it.
+                        With fingerprint compatibility that hashes the native project for each
+                        platform, which takes a few seconds. Default: off
+  --json                JSON lines, one preview per line, with the exact published time and
+                        each platform and full key. Nothing for no previews. Default: off
+  --all                 also show build lists with no previews left (with --json, one
+                        {"platform","key","empty":true} line each). Default: off
 ${PROJECT}
 
 ${BUCKET}
 
 Examples
-  preview unpublish task-1
-  preview unpublish pr-42
+  preview list
+  preview list --current
+  preview list --platform ios --key version-1.0.0
+  preview list --json | jq -r .id
 
-It prints "unpublished <id> from <list>" for each list, or "<id> is not published".
+It prints the columns TITLE, ID, PUBLISHED (such as "2 hours ago, 2026-11-30T10:00Z"), ENV,
+BRANCH, AUTHOR and LISTED (such as "android+ios version-1.0.0") in 100 columns. When that is too
+wide, ENV, BRANCH and AUTHOR go first, then the exact time, then the title is cut. The id never is.
+It ends with "<n> previews. Remove one with \`preview unpublish <id>\`, ...", or prints
+"No previews are published.".
 
 ${EXIT}`;
+
+const UNPUBLISH = `preview unpublish [<id>...] [--yes]: take previews off the app's list
+
+Use it once a pull request is closed or a preview is no longer wanted. Each preview leaves every
+build's list and its manifests are deleted. Its files stay in the bucket until \`preview prune\`.
+A copy already downloaded stays on the device, shown as Unpublished. \`preview list\` shows the
+ids.
+
+With no id, in a terminal, it shows the published previews as a checklist:
+  up/down (or k/j)    move
+  space               tick or untick the row
+  a                   tick all, or untick all when all are ticked
+  enter               unpublish the ticked previews, or the row under the cursor when none is
+                      ticked (asks first, unless --yes)
+  esc or ctrl-c       leave, with nothing removed
+Without a terminal (CI, an AI agent) it needs at least one id.
+
+Usage
+  preview unpublish [<id>...] [--yes]
+
+Options
+  <id>...               the previews to remove, e.g. task-1 pr-42. An id no list has gets a
+                        warning, and the others are still removed
+  -y, --yes             don't ask before removing what the checklist ticked. Default: off
+${PROJECT}
+
+${BUCKET}
+
+Examples
+  preview unpublish                   pick from a checklist
+  preview unpublish task-1
+  preview unpublish pr-41 pr-42 pr-43
+
+It prints "unpublished <id> from <list>" for each list, and "unpublished <n> previews" when it
+removed more than one. An id no list has prints "warning: <id> is not published. Run
+\`preview list\` to see the published ids." and doesn't fail. Leaving the checklist prints
+"Cancelled, nothing was unpublished.".
+
+Exit codes: 0 done, also with an unknown id or after esc, 1 failed (the message starts with
+"preview:"), 130 left the checklist with ctrl-c.`;
 
 const PRUNE = `preview prune: delete files in the bucket that no preview uses any more
 
@@ -166,6 +223,7 @@ ${EXIT}`;
 export const HELP = {
   main: MAIN,
   publish: PUBLISH,
+  list: LIST,
   unpublish: UNPUBLISH,
   prune: PRUNE,
   start: START,

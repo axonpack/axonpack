@@ -8,7 +8,7 @@ There are two sets of settings, read by two different things:
 
 | Settings                   | Read by                        | Holds                                                   |
 | -------------------------- | ------------------------------ | ------------------------------------------------------- |
-| `PREVIEW_S3_*`             | `preview publish`, `unpublish`, `prune` | The bucket URL and the **write** key             |
+| `PREVIEW_S3_*`             | `preview publish`, `list`, `unpublish`, `prune` | The bucket URL and the **write** key             |
 | The app's config           | The app, through `PreviewProvider` | The bucket URL and, for a private bucket, a **read-only** key |
 
 The CLI never reads the app's settings, and the app never sees `PREVIEW_S3_*`.

@@ -57,7 +57,7 @@ a read key it must be the real `<endpoint>/<bucket>` URL, because the app signs 
 
 | Key       | Used by                          | Needs                                                        |
 | --------- | -------------------------------- | ------------------------------------------------------------ |
-| Write key | `preview publish`, `unpublish`, `prune` | Read, write, delete and list objects in the bucket     |
+| Write key | `preview publish`, `list`, `unpublish`, `prune` | Read, write, delete and list objects in the bucket     |
 | Read key  | The app, for a private bucket only | Read and list objects in the bucket. Nothing else          |
 
 As an S3 policy, the write key needs `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and
@@ -97,7 +97,7 @@ empty list on its own, so there is nothing to clean up on the server.
 Files are stored once per app under their sha256. A rebuild that only changed JS uploads one new
 bundle and reuses every image.
 
-`unpublish` and `prune` only touch the app's own folder.
+`list`, `unpublish` and `prune` only touch the app's own folder.
 
 Both lists are updated only if nobody wrote in between: the CLI sends `If-Match` with the ETag, or
 `If-None-Match: *` for a new file. On a clash it reads again and retries, so two publishes at the same

@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { HELP } from "../../../constants/cli/help.const";
 import { argvError, helpFor } from "../help.util";
 
-const COMMANDS = ["publish", "unpublish", "prune", "start"] as const;
+const COMMANDS = ["publish", "list", "unpublish", "prune", "start"] as const;
 
 test.each([
   [[], false, HELP.main],
@@ -52,7 +52,7 @@ test.each(Object.entries(HELP))(
 );
 
 test("the bucket commands' help names every bucket variable", () => {
-  for (const c of ["publish", "unpublish", "prune"] as const)
+  for (const c of ["publish", "list", "unpublish", "prune"] as const)
     for (const name of [
       "PREVIEW_S3_URL",
       "PREVIEW_S3_ACCESS_KEY_ID",
@@ -87,6 +87,7 @@ test("each command's help lists every option it takes", () => {
       "keep-copy",
       "project",
     ],
+    list: ["platform", "key", "current", "json", "all", "project"],
     unpublish: ["project"],
     prune: ["project"],
     start: ["title", "ports", "project"],
@@ -94,6 +95,27 @@ test("each command's help lists every option it takes", () => {
   for (const c of COMMANDS)
     for (const option of options[c])
       expect(HELP[c]).toMatch(new RegExp(`\\n {2}--${option}\\b`));
+});
+
+test("unpublish's help lists the picker's keys, --yes and what happens without a terminal", () => {
+  for (const words of [
+    "up/down",
+    "space",
+    "tick all",
+    "enter",
+    "esc or ctrl-c",
+    "-y, --yes",
+    "Without a terminal",
+    "preview list",
+    "the row under the cursor",
+    "130 left the checklist with ctrl-c",
+  ])
+    expect(HELP.unpublish).toContain(words);
+});
+
+test("list's help says --current can be slow with fingerprints", () => {
+  expect(HELP.list).toContain("fingerprint compatibility");
+  expect(HELP.list).toContain("JSON lines");
 });
 
 test("a bad flag is one sentence that points at the command's help", () => {
