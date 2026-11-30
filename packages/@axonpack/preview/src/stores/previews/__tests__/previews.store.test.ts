@@ -232,3 +232,35 @@ test("a refresh reads what a stopped download of each listed preview left on the
   await previewsStore.refresh({ ...config, buildKey: "fp" });
   expect(previewsStore.getState().partial).toEqual({ t: 4 });
 });
+
+test("delete clears what a stopped download left, with or without a download, and the list forgets it", async () => {
+  const entry = { id: "t", revision: "r2", size: 10, manifest: "m.json" };
+  global.fetch = jest.fn(async (url: string | URL) =>
+    String(url).endsWith("/shop/index/ios/fp.json")
+      ? new Response(JSON.stringify({ previews: [entry] }))
+      : new Response("", { status: 404 }),
+  ) as typeof fetch;
+  saveDownload("t", "fp");
+  const partial = "file:/docs/preview/t/.ios-partial-r2";
+  disk.set(partial, "dir");
+  disk.set(`${partial}/main.jsbundle`, new Uint8Array(3));
+  disk.set("file:/docs/preview/t/.android-partial-r2", "dir");
+  await previewsStore.refresh({ ...config, buildKey: "fp" });
+  expect(previewsStore.getState().partial).toEqual({ t: 3 });
+
+  await previewsStore.remove("t");
+  expect(
+    [...disk.keys()].filter((k) => k.startsWith("file:/docs/preview/t")),
+  ).toEqual([
+    "file:/docs/preview/t",
+    "file:/docs/preview/t/.android-partial-r2",
+  ]);
+  expect(previewsStore.getState().partial).toEqual({});
+
+  // Nothing downloaded, only a stopped download: the folder for the id goes too.
+  disk.delete("file:/docs/preview/t/.android-partial-r2");
+  disk.set(partial, "dir");
+  disk.set(`${partial}/main.jsbundle`, new Uint8Array(3));
+  await previewsStore.remove("t");
+  expect(disk.has("file:/docs/preview/t")).toBe(false);
+});

@@ -145,7 +145,7 @@ devPreviewServers: {
 | `download(id)`           | Downloads a preview, or its update, and takes it off `broken`. After a stopped download of the same revision it skips the files already on the device |
 | `switchTo(id)`           | Restarts into a preview, downloading it first if needed. Also stops a dev preview server |
 | `switchTo(null)`         | Back to the default bundle. Also stops a dev preview server              |
-| `remove(id)`             | Deletes a download. If it runs, goes back to the default bundle first    |
+| `remove(id)`             | Deletes a download and what a stopped download of it left. If it runs, goes back to the default bundle first |
 | `removeIncompatible()`   | Deletes every download made for another native build                     |
 
 ### PreviewItem

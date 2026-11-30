@@ -203,7 +203,7 @@ hosts the app checks, and **Add a host**, for another computer's address. See
 Each preview is a card: its title, its branch, chips, the changelog (cut to three lines with **Show
 more**), who published it and how long ago, its size, its [file sets](/docs/preview/files) and
 their sizes when it has any (`Files: www 2.1 MB`), one main action, and **Delete** once it is on the
-device. The one that
+device or paused. The one that
 runs takes the header card's tint and has an **Active** chip. `env: <name>` shows when it was
 published with `--environment`.
 
@@ -227,7 +227,8 @@ A download that fails, or stops when the app closes, keeps the files that finish
 shows `status: paused`, the progress bar at what is already on the device, and **Resume**, which
 downloads only the files still missing. Under the bar, while downloading and while paused, a line
 says how far it got, such as `42% · 26.6 MB of 63.3 MB`. A preview published again in the meantime
-starts over, and what the old download left is deleted.
+starts over, and what the old download left is deleted. **Delete** shows on a paused preview too,
+even with nothing downloaded yet, and on any preview it also deletes what a stopped download left.
 
 **Incompatible** lists downloads made for another native build in one grouped card, with their title,
 branch, environment, who published them and when, and size. They can't run here. **Delete all**

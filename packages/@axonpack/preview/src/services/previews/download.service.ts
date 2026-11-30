@@ -36,13 +36,16 @@ const partialDirectory = (entry: IndexEntry, platform: Platform) =>
     `.${platform}-partial-${entry.revision}`,
   );
 
+const PART_SUFFIX = ".part";
+
 async function downloadFile(
   s3: S3Config,
   folder: Directory,
   file: ManifestFile,
 ): Promise<void> {
-  // A file is written only after its checksum passed, so one already here at full size came from
-  // an earlier try. A write cut short is smaller and downloads again.
+  // A file gets its real name only once its checksum passed and its write finished, so one already
+  // here came from an earlier try. The size check also catches a cut-short file an older version
+  // wrote straight to its real name.
   const existing = new File(folder, ...file.path.split("/"));
   if (existing.exists && existing.size === file.size) return;
   const res = await s3Fetch(s3, { method: "GET", key: fileKey(file.sha256) });
@@ -52,9 +55,13 @@ async function downloadFile(
   if (sha256Hex(data) !== file.sha256) {
     throw new PreviewError(`${file.path} did not match its checksum.`);
   }
-  const target = new File(folder, ...file.path.split("/"));
-  target.create({ intermediates: true, overwrite: true });
-  await target.write(data);
+  // Written under a temporary name and renamed after, so a write the app dies in leaves only a
+  // `.part` file, which the next try overwrites and `partialBytes` doesn't count.
+  const temp = new File(folder, ...`${file.path}${PART_SUFFIX}`.split("/"));
+  temp.create({ intermediates: true, overwrite: true });
+  await temp.write(data);
+  if (existing.exists) existing.delete();
+  temp.rename(existing.name);
 }
 
 /**
@@ -71,7 +78,12 @@ export function partialBytes(entry: IndexEntry): number {
       .list()
       .reduce(
         (total, item) =>
-          total + (item instanceof Directory ? sum(item) : (item.size ?? 0)),
+          total +
+          (item instanceof Directory
+            ? sum(item)
+            : item.name.endsWith(PART_SUFFIX)
+              ? 0
+              : (item.size ?? 0)),
         0,
       );
   return sum(partial);

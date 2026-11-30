@@ -43,7 +43,9 @@ export function PreviewRow(props: {
                 title: labels.switchTo,
                 onPress: () => props.onSwitch(item.id),
               };
-  const canDelete = item.local !== null && status !== "downloading";
+  // A paused one may have nothing downloaded, but its stopped download still takes space.
+  const canDelete =
+    (item.local !== null || status === "paused") && status !== "downloading";
   const percent =
     item.progress === null ? null : Math.round(item.progress * 100);
 

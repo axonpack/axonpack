@@ -37,9 +37,11 @@ revision doesn't change.
 On the device the files land in `preview/<id>/<platform>/files/<name>/`. The download runs eight
 requests at a time over the bundle's files and the sets' together, from one shared queue. Files go
 into `.<platform>-partial-<revision>` first. After the first failure no new file starts, the ones on
-the way are awaited, and the folder stays. A file is written only after its sha256 passed, so on the
-next try of that revision a file already there at its full size is skipped; one cut short is smaller
-and downloads again. A download of another revision deletes what the old one left, since the files
+the way are awaited, and the folder stays. A file is written only after its sha256 passed, and under
+`<name>.part` until the write finishes, then renamed. So a file under its real name is always whole,
+and the next try of that revision skips it. A `.part` left by a write the app died in is not counted
+as progress and is overwritten on the next try. A file an older version cut short under its real name
+is smaller than the manifest says, so it downloads again. A download of another revision deletes what the old one left, since the files
 may have changed (and an older build's `.<platform>-partial` with no revision). A build made with 0.2.0 downloads them too
 and never reads them.
 

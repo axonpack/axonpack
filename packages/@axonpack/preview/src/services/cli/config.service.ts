@@ -39,7 +39,7 @@ export function readConfig(
   );
   if (missing.length > 0) {
     throw new Error(
-      `Set ${missing.join(", ")} in the environment (CI secrets), or locally in ${join(projectRoot, ".env.local")}. Any env file Expo loads for a release build works, but keep the write key out of a committed .env.`,
+      `Set ${missing.join(", ")} in the environment (CI secrets), or locally in ${join(projectRoot, ".env.local")}. Any env file Expo loads for a release build works, but keep the write key out of a committed .env. Run \`preview publish --help\` for what each one holds.`,
     );
   }
   return {

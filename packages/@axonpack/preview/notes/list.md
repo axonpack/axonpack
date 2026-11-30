@@ -21,8 +21,9 @@ The ready-made list QA uses in the app, and the hook that says what runs.
 A listed preview with a partial folder of its current revision (`partialBytes`, read into the
 store's `partial` on refresh and after each download) is `paused`, unless that revision is already
 downloaded. Its progress is the bytes on disk over the entry's size, and its button, labelled
-`resume`, runs the same download. Under the bar, while downloading or paused, a line says
-`42% · 26.6 MB of 63.3 MB`.
+`resume`, runs the same download. It also offers Delete, even with nothing downloaded, since
+`deleteLocalPreview` clears the preview's partial folders for this platform along with its
+download. Under the bar, while downloading or paused, a line says `42% · 26.6 MB of 63.3 MB`.
 
 The whole list is one FlatList with a header, so it can sit in a screen, a tab or a modal without a
 scroll view around it. The rows are built by a pure function, which is what the tests cover.

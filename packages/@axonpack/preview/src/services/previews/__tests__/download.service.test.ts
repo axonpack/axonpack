@@ -364,10 +364,15 @@ describe("eight files at a time", () => {
     const kept = files.filter((f) => disk.has(`${PARTIAL}/${f.path}`));
     expect(kept.length).toBeGreaterThan(0);
     expect(disk.has(`${PARTIAL}/files/www/1.js`)).toBe(false);
+    // A file is only ever under its real name once whole: what is mid-write has a `.part` name.
+    expect([...disk.keys()].some((k) => k.endsWith(".part"))).toBe(false);
+    // A write the app died in leaves a `.part` file, which is not progress.
+    const cut = files.find((f) => !kept.includes(f))!;
+    disk.set(`${PARTIAL}/${cut.path}.part`, cut.data.slice(1));
     expect(partialBytes(entry)).toBe(
       kept.reduce((sum, f) => sum + f.data.length, 0),
     );
-    // A write cut short is smaller than the file, so it downloads again.
+    // A file an older version cut short under its real name is smaller, so it downloads again.
     disk.set(`${PARTIAL}/${kept[0].path}`, kept[0].data.slice(1));
 
     const asked: string[] = [];
@@ -396,6 +401,7 @@ describe("eight files at a time", () => {
         f.data,
       );
     expect([...disk.keys()].some((k) => k.includes("partial"))).toBe(false);
+    expect([...disk.keys()].some((k) => k.endsWith(".part"))).toBe(false);
   });
 
   test("what a download of another revision left is deleted, not reused", async () => {

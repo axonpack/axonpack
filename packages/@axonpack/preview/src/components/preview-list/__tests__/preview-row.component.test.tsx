@@ -108,7 +108,7 @@ beforeEach(() => jest.clearAllMocks());
 test.each([
   ["available", "not downloaded", "neutral", ["Download"]],
   ["downloading", "downloading", "primary", []],
-  ["paused", "paused", "warning", ["Resume"]],
+  ["paused", "paused", "warning", ["Delete", "Resume"]],
   ["downloaded", "downloaded", "success", ["Delete", "Switch"]],
   ["update-available", "update available", "warning", ["Delete", "Update"]],
   ["unpublished", "unpublished", "danger", ["Delete", "Switch"]],
@@ -330,7 +330,7 @@ test.each(["downloading", "paused"] as const)(
 
 test("Resume runs the same download", () => {
   const tree = render(item("paused"));
-  const [resume] = buttons(tree);
+  const [, resume] = buttons(tree);
   expect(resume.props.accessibilityLabel).toBe("Resume, Login fix");
   act(() => resume.props.onPress());
   expect(actions.onDownload).toHaveBeenCalledWith("task-1");

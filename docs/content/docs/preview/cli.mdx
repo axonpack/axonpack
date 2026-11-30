@@ -1,58 +1,120 @@
 ---
 title: CLI
-description: Every command and option of the preview CLI.
+description: Every command and option of the preview CLI, with what each one is for and examples.
 icon: Terminal
 ---
 
-The CLI comes with the package as `preview`. Run it from your app's root with your package manager:
-`npx preview`, `bunx preview`, `pnpm exec preview` or `yarn preview`. `preview --help` prints the
-same list.
+`preview` is the command line tool that comes with `@axonpack/preview`. It puts a branch's
+JavaScript in your bucket as a preview, takes previews off the list again, cleans up the bucket,
+and runs a Metro server the app can find on the Wi-Fi.
+
+Run it from your app's root folder, through your package manager:
+
+```sh
+npx preview --help        # npm
+bunx preview --help       # bun
+pnpm exec preview --help  # pnpm
+yarn preview --help       # yarn
+```
+
+This page writes `preview` for short. `preview --help` lists the commands, and
+`preview <command> --help` (or `preview help <command>`) prints everything on this page about one
+command.
+
+## Common tasks
+
+| I want to                                     | Run                                                    | See                                   |
+| --------------------------------------------- | ------------------------------------------------------ | ------------------------------------- |
+| Publish my branch for QA                      | `preview publish`                                      | [publish](#publish)                   |
+| Publish from CI                               | `preview publish --id "$PREVIEW_ID" --in-place`        | [CI](/docs/preview/ci)                |
+| Publish only one platform                     | `preview publish --platform ios`                       | [publish](#publish)                   |
+| Remove a preview                              | `preview unpublish <id>`                               | [unpublish](#unpublish)               |
+| Free space in the bucket                      | `preview prune`                                        | [prune](#prune)                       |
+| Run a dev preview server the app can switch to | `preview start`                                       | [start](#start)                       |
+| Run it on other ports                         | `preview start --ports 8090-8099`                      | [start](#start)                       |
+
+## Before you start: the bucket settings
+
+`publish`, `unpublish` and `prune` read and write your bucket, so they need its address and a write
+key. `start` needs none of them. Put them in the environment (your shell, or CI secrets). On your
+own computer they can also go in the app's `.env.local`, or any env file Expo loads for a release
+build. The environment wins over the files. Keep the write key out of a committed `.env`.
+
+| Variable                       | Needed | What it is                                                     | Example                                 |
+| ------------------------------ | ------ | -------------------------------------------------------------- | --------------------------------------- |
+| `PREVIEW_S3_URL`               | Yes    | `<endpoint>/<bucket>`. Each app's previews go in a folder named after its slug, so apps can share a bucket | `http://localhost:9000/previews-public` |
+| `PREVIEW_S3_ACCESS_KEY_ID`     | Yes    | The write key                                                  |                                         |
+| `PREVIEW_S3_SECRET_ACCESS_KEY` | Yes    | Its secret                                                     |                                         |
+| `PREVIEW_S3_REGION`            | No     | The bucket's region. Default `us-east-1`                       | `eu-central-1`                          |
+
+```sh
+# .env.local in the app's root, not committed
+PREVIEW_S3_URL=http://localhost:9000/previews-public
+PREVIEW_S3_ACCESS_KEY_ID=minio-writer
+PREVIEW_S3_SECRET_ACCESS_KEY=change-me
+```
+
+Without them, a bucket command stops and names what's missing:
 
 ```
-preview <command> [options]
+preview: Set PREVIEW_S3_ACCESS_KEY_ID, PREVIEW_S3_SECRET_ACCESS_KEY in the environment (CI secrets), or locally in <app>/.env.local. Any env file Expo loads for a release build works, but keep the write key out of a committed .env. Run `preview publish --help` for what each one holds.
 ```
 
 ## publish
 
-Builds this app's JS bundle in a copy of the project and uploads it as a preview. The copy goes in a
-temp folder, one for every platform, and gets its own install and your `eas-build-pre-install` and
-`eas-build-post-install` scripts, run once. Then Android and iOS export and upload at the same
-time. Your app's folder isn't written to. `--in-place` builds in the
-folder instead. See [Publishing](/docs/preview/publishing#what-publish-does).
-
-With the config plugin's `files` option it uploads those folders too. Before it builds the bundle,
-it runs each set's `build` command in the copy, if it has one, after printing
-`files <name>: building with <command>`. A command that fails stops it with
-`files.<name>: the build command failed with exit code <n>: <command>`. Then it prints
-`files <name>: <n> files from <folder>` for each set, and it stops with
-`files.<name>: <folder> has no files in the copy.` when a folder is missing or empty (without
-`in the copy` with `--in-place`). That error ends with
-`Build it before publishing, or give the set a build command.` and, from a copy,
-`Check that .easignore doesn't list it.` For a set with a `build` command it ends with
-`Check that its build command writes there.`
-See [Files with a preview](/docs/preview/files).
-
-A `files` option it can't read stops it before the copy is made, with one of these:
-
-```
-@axonpack/preview: files must name each file set and its folder, such as { "www": "web/dist" }
-@axonpack/preview: "<name>" can't name a file set. Use letters, digits, ".", "_" and "-", not starting with a dot.
-@axonpack/preview: files.<name> must be a folder, such as "web/dist", or { "folder": "web/dist", "build": "<a command that builds it>" }
+```sh
+preview publish [--id <id>] [--platform android|ios|all] [options]
 ```
 
-| Option                     | Default                     | What it does                                                                   |
-| -------------------------- | --------------------------- | ------------------------------------------------------------------------------ |
-| `--id <id>`                | the git branch              | The preview's id. Publishing an id again replaces it                           |
-| `--title <title>`          | asked, prefilled from the id | The name QA sees. Without it a terminal asks; Enter keeps the readable id. No prompt without a terminal |
-| `--platform <p>`           | `all`                       | `android`, `ios` or `all`                                                      |
-| `--base <branch>`          | the repo's default branch   | The branch the changelog counts commits from                                   |
-| `--changelog=<text>`       | the commit subjects         | Changelog text. Use `=` when it starts with a dash, as a `- item` list does    |
-| `--changelog-file <path>`  |                             | Read the changelog from a file                                                 |
-| `--entry-file <path>`      | Expo's own                  | Passed to `expo export:embed`. A relative path is taken from the app's root, and points at the same file in the copy |
-| `--compatibility <c>`      | the plugin option           | `appVersion` or `fingerprint`. Overrides the app config, with a warning        |
-| `--environment <name>`     |                             | Build with this EAS environment's variables, like `eas update`, and record its name, which the app shows as `env: <name>`. The values also reach the copy's install, its `eas-build-*` scripts and each file set's `build` command. Needs eas-cli and a project linked to EAS; shell variables win. See [Settings and env files](/docs/preview/environment#building-with-an-eas-environment) |
-| `--in-place`               | off                         | Build in the app's folder: no copy, no install, no `eas-build-*` scripts. The file sets still build, once for both platforms. Faster where the folder is a clean checkout, as on CI. See [Build in place](/docs/preview/publishing#build-in-place) |
-| `--keep-copy`              | off                         | Keep the temp folder with the copy, to look inside. Delete it yourself after |
+Builds this branch's JavaScript bundle and uploads it to the bucket as a preview. Use it to put a
+branch in front of QA, from your computer or from CI. The installed app lists the previews made
+for its build; QA taps **Download**, then **Switch**. Publishing the same id again replaces the
+preview, and the app offers **Update**.
+
+How it works: publish copies the project to a temp folder, installs there with a frozen lockfile,
+and runs your `eas-build-pre-install` and `eas-build-post-install` scripts once. With both
+platforms they see `EAS_BUILD_PLATFORM=all`. It builds the config plugin's file sets, then exports
+and uploads Android and iOS at the same time. Files the bucket already has are skipped, and the
+preview goes on the list last, so the app never sees half of it. Your folder isn't written to, and
+the copy is deleted in the background. With `--in-place` there is no copy, no install and no
+`eas-build-*` scripts, but each file set's own `build` command still runs. [Publishing](/docs/preview/publishing#what-publish-does) has
+the details.
+
+| Option                    | What it does                                                                 | Default                      | Example                      |
+| ------------------------- | ---------------------------------------------------------------------------- | ---------------------------- | ---------------------------- |
+| `--id <id>`               | The preview's id. Publishing an id again replaces it                         | the git branch               | `--id task-1`                |
+| `--title <title>`         | The name QA sees. Without it a terminal asks, prefilled with a readable form of the id; Enter keeps it. Nothing is asked without a terminal, as in CI | asked                        | `--title "Login fix"`        |
+| `--platform <p>`          | `android`, `ios` or `all`                                                    | `all`                        | `--platform ios`             |
+| `--base <branch>`         | The branch the changelog counts commits from                                 | the repo's default branch    | `--base origin/main`         |
+| `--changelog=<text>`      | The changelog, instead of the commit subjects. Use `=` when it starts with a dash, as a `- item` list does | the commit subjects | `--changelog="- Fixes the login"` |
+| `--changelog-file <path>` | Read the changelog from a file                                               |                              | `--changelog-file CHANGES.md` |
+| `--entry-file <path>`     | The JS entry file, passed to `expo export:embed`. A relative path is taken from the app's root, and points at the same file in the copy | Expo's own | `--entry-file src/main.tsx`  |
+| `--compatibility <c>`     | `appVersion` or `fingerprint`. Overrides the config plugin's option, with a warning | the plugin option     | `--compatibility fingerprint` |
+| `--environment <name>`    | Build with this EAS environment's variables, as `eas update` does, and show its name on the preview as `env: <name>`. The values also reach the install, the `eas-build-*` scripts and each file set's `build` command. Needs eas-cli logged in and a project linked to EAS; shell variables win. See [Settings and env files](/docs/preview/environment#building-with-an-eas-environment) | | `--environment preview` |
+| `--in-place`              | Build in the app's folder: no copy, no install, no `eas-build-*` scripts. The file sets still build, once. Faster on a clean CI checkout. Run what your scripts do yourself first. See [Build in place](/docs/preview/publishing#build-in-place) | off | `--in-place` |
+| `--keep-copy`             | Keep the temp folder with the copy, to look inside. Delete it yourself after | off                          | `--keep-copy`                |
+| `--project <dir>`         | The app's root folder                                                        | the current folder           | `--project apps/mobile`      |
+
+Examples:
+
+```sh
+# First publish, from your computer: id from the branch, title asked
+preview publish
+
+# From CI, which has no terminal to ask for the title
+preview publish --id pr-42 --title "Login fix"
+
+# One platform only
+preview publish --platform ios
+
+# From CI on a clean checkout: build in place, with the EAS environment's variables
+preview publish --id pr-42 --in-place --environment preview
+
+# Your own changelog, and keep the copy to look inside
+preview publish --changelog="- Fixes the login" --keep-copy
+```
+
+### What it prints
 
 With one file set named `www` that has a `build` command, `--platform android` prints these lines,
 with the output of each command after its line:
@@ -106,14 +168,51 @@ The last two lines name the build key and the URL of that build's index in the b
 the build's compatibility key, so it has to match the key in the installed build for the preview to
 show in its list.
 
+### File sets
+
+With the config plugin's `files` option it uploads those folders too. Before it builds the bundle,
+it runs each set's `build` command in the copy, if it has one, after printing
+`files <name>: building with <command>`. A command that fails stops it with
+`files.<name>: the build command failed with exit code <n>: <command>`. Then it prints
+`files <name>: <n> files from <folder>` for each set, and it stops with
+`files.<name>: <folder> has no files in the copy.` when a folder is missing or empty (without
+`in the copy` with `--in-place`). That error ends with
+`Build it before publishing, or give the set a build command.` and, from a copy,
+`Check that .easignore doesn't list it.` For a set with a `build` command it ends with
+`Check that its build command writes there.`
+See [Files with a preview](/docs/preview/files).
+
+A `files` option it can't read stops it before the copy is made, with one of these:
+
+```
+@axonpack/preview: files must name each file set and its folder, such as { "www": "web/dist" }
+@axonpack/preview: "<name>" can't name a file set. Use letters, digits, ".", "_" and "-", not starting with a dot.
+@axonpack/preview: files.<name> must be a folder, such as "web/dist", or { "folder": "web/dist", "build": "<a command that builds it>" }
+```
+
 ## unpublish
 
 ```sh
 preview unpublish <id>
 ```
 
-Removes a preview from every build's list and deletes its manifests. Its files stay until `prune`.
-A copy already on a device stays there, shown as Unpublished.
+Takes a preview off the app's list. Use it once a pull request is closed or a preview is no longer
+wanted. It removes the preview from every build's list and deletes its manifests. Its files stay in
+the bucket until `prune`. A copy already on a device stays there, shown as **Unpublished**.
+
+| Option            | What it does          | Default            | Example                 |
+| ----------------- | --------------------- | ------------------ | ----------------------- |
+| `<id>`            | The preview to remove | needed             | `task-1`                |
+| `--project <dir>` | The app's root folder | the current folder | `--project apps/mobile` |
+
+Needs the [bucket settings](#before-you-start-the-bucket-settings).
+
+```sh
+preview unpublish task-1
+```
+
+It prints `unpublished <id> from <list>` for each list it was on, or `<id> is not published`. The
+[sample workflows](/docs/preview/ci) run it when a pull request closes.
 
 ## prune
 
@@ -121,7 +220,21 @@ A copy already on a device stays there, shown as Unpublished.
 preview prune
 ```
 
-Deletes every file in the bucket that no preview uses any more.
+Deletes every file in the bucket that no preview uses any more. Use it after unpublishing, to free
+space. A file stays while any preview, of any build, still lists it.
+
+| Option            | What it does          | Default            | Example                 |
+| ----------------- | --------------------- | ------------------ | ----------------------- |
+| `--project <dir>` | The app's root folder | the current folder | `--project apps/mobile` |
+
+Needs the [bucket settings](#before-you-start-the-bucket-settings).
+
+```sh
+preview prune
+preview unpublish task-1 && preview prune
+```
+
+It prints `pruned <n> files, kept <m>`.
 
 ## start
 
@@ -129,49 +242,86 @@ Deletes every file in the bucket that no preview uses any more.
 preview start [--title <title>] [--ports <from>-<to>] [-- <expo start args>]
 ```
 
-Runs Metro on a free port and announces it to the app's Dev preview servers, once Metro answers and
-on the port it really took. Phones on the same network find it with no address typed in, by
-sweeping their own network. See [Dev preview servers](/docs/preview/dev-preview-servers).
+Runs Metro for this folder and announces it to the app's **Dev preview servers** list. Use it when
+you work on several branches at once, each in its own folder (a git worktree) with its own Metro.
+Phones on the same Wi-Fi find it with no address typed in, and one debug build switches between
+them. It needs no bucket settings. See [Dev preview servers](/docs/preview/dev-preview-servers).
 
-Once Metro answers, it prints the port, then one line for each private IPv4 address of the
-computer, which is what a phone types in **Add a host** when the sweep doesn't reach the computer.
-A computer with no such address gets no line:
+| Option                | What it does                                                          | Default                          | Example                |
+| --------------------- | --------------------------------------------------------------------- | -------------------------------- | ---------------------- |
+| `--title <title>`     | The name the app's list shows. Asked like `publish`                   | asked, prefilled from the branch | `--title "Login fix"`  |
+| `--ports <from>-<to>` | The ports to pick from. It takes the first one nothing listens on and no other `start` has taken | `8081-8099`     | `--ports 8090-8099`    |
+| `-- <args>`           | Everything after `--` goes to `expo start` untouched                  |                                  | `-- --clear`           |
+| `--project <dir>`     | The app's root folder                                                 | the current folder               | `--project apps/mobile` |
+
+```sh
+preview start
+preview start --title "Login fix"
+preview start --ports 8090-8099 -- --clear
+```
+
+### How the app finds it
+
+`start` tells a small registry on your computer, on port 19150, which port it took. It starts the
+registry when none is running. While the app's list is on screen, the app asks
+`http://<address>:19150/servers` on every address of its own Wi-Fi network, so the server shows with
+no address typed in. A phone that the sweep doesn't reach, such as one on another network or a VPN,
+can type your computer's address in **Add a host**. See
+[The network sweep](/docs/preview/dev-preview-servers#the-network-sweep).
+
+Once Metro answers, `start` prints the port, then one line for each private IPv4 address of the
+computer, which is what a phone types in **Add a host**. A computer with no such address gets no
+line:
 
 ```
 preview: Login fix on port 8082, announced on http://127.0.0.1:19150
 preview: On a phone on this Wi-Fi: Add a host → 192.168.1.38
 ```
 
-| Option                 | Default                         | What it does                                                   |
-| ---------------------- | ------------------------------- | -------------------------------------------------------------- |
-| `--title <title>`      | asked, prefilled from the branch | The name the app's list shows. Asked like `publish`           |
-| `--ports <from>-<to>`  | `8081-8099`                     | The ports to pick from                                         |
-| `-- <args>`            |                                 | Everything after `--` goes to `expo start` untouched           |
-
 ## Every command
 
-| Option            | Default            | What it does    |
-| ----------------- | ------------------ | --------------- |
-| `--project <dir>` | the current folder | The app's root  |
-| `-h`, `--help`    |                    | Print the help  |
+| Option            | What it does                                          | Default            |
+| ----------------- | ----------------------------------------------------- | ------------------ |
+| `--project <dir>` | The app's root folder                                 | the current folder |
+| `-h`, `--help`    | Print the help for the command, instead of running it |                    |
 
-## Settings
+## Exit codes
 
-`publish`, `unpublish` and `prune` need the bucket and the write key. They come from the environment
-(the shell, or CI secrets). For local use they can also go in the app's `.env.local`, or any env file
-Expo loads for a release build; the environment wins over them. Keep the write key out of a committed
-`.env`.
+| Code  | When                                                                                          |
+| ----- | --------------------------------------------------------------------------------------------- |
+| `0`   | Done, or help printed                                                                         |
+| `1`   | Failed. The message starts with `preview:`. A command such as the install that was running stops with its own error |
+| `130` | Ctrl-C during `publish`. Its temp folder is deleted first, unless `--keep-copy`               |
 
-| Variable                       | Needed | What it is                                                                 |
-| ------------------------------ | ------ | -------------------------------------------------------------------------- |
-| `PREVIEW_S3_URL`               | Yes    | `<endpoint>/<bucket>`, for example `http://localhost:9000/previews-public`. Each app's previews go in a folder named after its slug |
-| `PREVIEW_S3_ACCESS_KEY_ID`     | Yes    | The write key                                                              |
-| `PREVIEW_S3_SECRET_ACCESS_KEY` | Yes    | Its secret                                                                 |
-| `PREVIEW_S3_REGION`            | No     | Default `us-east-1`                                                        |
+## Troubleshooting
 
-`start` needs none of them.
+| Message                                                                 | What to do                                                                  |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ``Unknown command "<word>". Run `preview --help` to see the commands.`` | Check the spelling. The commands are `publish`, `unpublish`, `prune` and `start` |
+| ``Unknown option '--<name>'. Run `preview <command> --help` to see the options.`` | The option isn't one this tool has. The command's help lists its options |
+| `Option '--<name> <value>' argument missing. ...`                       | Give the option a value, as in `--id task-1`                                |
+| `Set PREVIEW_S3_URL, ... in the environment (CI secrets), or locally in <app>/.env.local. ...` | Set the variables it names. See [the bucket settings](#before-you-start-the-bucket-settings) |
+| `<value> is not a URL: use <endpoint>/<bucket>` or `<value> has no bucket: use <endpoint>/<bucket>` | Fix `PREVIEW_S3_URL`, as in `http://localhost:9000/previews-public` |
+| `No git branch to name the preview after. Pass --id, e.g. --id task-1.` | Outside a git repository or on a detached HEAD (as in some CI), pass `--id` |
+| `--platform must be android, ios or all. ...`                           | Use one of those three                                                      |
+| `--compatibility must be appVersion or fingerprint, not <value>`        | Use one of those two                                                        |
+| `warning: --compatibility <c> differs from the app config (<c>), so a build of this app will not list this preview.` | Leave `--compatibility` out, or change the config plugin's option and rebuild |
+| `warning: Matched by app version: a native change without a version bump is not detected. ...` | Bump the app version after native changes, or use `fingerprint`. See [Compatibility](/docs/preview/compatibility) |
+| `--environment needs eas-cli: npm install -g eas-cli, then eas login.`  | Install eas-cli and log in                                                   |
+| `--environment needs an Expo login: run eas login, or set EXPO_TOKEN in CI.` | Log in, or give CI an `EXPO_TOKEN`                                     |
+| `--environment needs the project linked to EAS: run eas init in the app's root.` | Run `eas init`                                                     |
+| `eas env:pull --environment <name> failed: ...`                         | eas-cli's own output follows. Check the environment's name                  |
+| `Which preview? Usage: preview unpublish <id>. ...`                     | Give the id, as in `preview unpublish task-1`                               |
+| `--ports must look like 8081-8099. ...`                                 | Give two port numbers with a dash, the smaller first                        |
+| `No free port between <from> and <to>; pass --ports <from>-<to>.`      | Stop a Metro you don't need, or pass a wider range                          |
+| `The registry can't start while port 19150 is taken.`                   | Something else holds port 19150. Stop it, then run `start` again            |
+| `S3 403 for <key>: <body>`                                              | The bucket refused the write key. Check the key and the bucket's policy      |
+| `<method> <key> failed: <code> <reason>`                                | The bucket couldn't be reached. See [Errors and retries](#errors-and-retries) |
+| A script, the install or the export fails in the copy                   | See [Errors in the copy](#errors-in-the-copy)                               |
 
-## Errors and retries
+More problems and their fixes are on [Troubleshooting](/docs/preview/troubleshooting).
+
+### Errors and retries
 
 When a request to the bucket can't be sent, or the connection drops before the answer, the message
 names the request and the reason Node gave, with its error code:
@@ -200,7 +350,7 @@ the key and the start of the bucket's answer: `S3 403 for <key>: <body>`.
 
 A publish that stopped partway can be run again. The files already in the bucket are skipped.
 
-## Errors in the copy
+### Errors in the copy
 
 Each of these stops `publish`. `<platform>` is `all` in the first four when both platforms publish, since they
 share one copy. When it happens in the copy, the message gets a second line,
@@ -216,9 +366,3 @@ it before anything is copied, so they have no second line.
 | `<platform>: expo export:embed failed with exit code <n>` | The export failed. Its own output is above. It runs your app's own Expo CLI with Node. A signal's name, such as `SIGKILL`, replaces `exit code <n>` when one stopped it |
 
 See [Troubleshooting](/docs/preview/troubleshooting#a-script-or-the-install-fails-in-the-copy).
-
-## Exit codes
-
-A command that fails prints `preview: <message>` and exits with 1. Ctrl-C during `publish` deletes
-its temp folder, unless `--keep-copy`, and exits with 130. If a command such as the install was
-running, it stops with that command's error and exits with 1.

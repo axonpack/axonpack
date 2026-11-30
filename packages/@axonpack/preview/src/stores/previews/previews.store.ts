@@ -189,7 +189,10 @@ export const previewsStore = {
     }
   },
 
-  /** Deletes a download. If it is the one running, the app goes back to the default bundle first. */
+  /**
+   * Deletes a download and what a stopped download of it left. If it is the one running, the app
+   * goes back to the default bundle first.
+   */
   async remove(id: string) {
     const platform = currentPlatform();
     if (!platform) return;
@@ -205,6 +208,7 @@ export const previewsStore = {
       set({ error: message(error) });
     }
     await readLocal();
+    readPartial();
   },
 
   clearError: () => set({ error: null }),

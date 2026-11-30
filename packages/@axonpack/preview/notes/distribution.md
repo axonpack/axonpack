@@ -22,7 +22,10 @@ in.
 
 ## Commands
 
-Run from the app's root (`--project <dir>` otherwise). `preview --help` lists every option.
+Run from the app's root (`--project <dir>` otherwise). `preview --help` lists the commands and how
+to start, and `preview <command> --help` (or `preview help <command>`) gives one command's options,
+bucket variables and examples. The texts are in `src/constants/cli/help.const.ts`. An unknown
+command, a bad flag or a missing bucket variable stops with one line that points at the help.
 
 ```sh
 npx preview publish                  # id = git branch, both platforms; asks for the title
