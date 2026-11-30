@@ -11,6 +11,7 @@ and a git checkout, unless you pass `--id`.
 ```sh
 npx preview publish                  # id = git branch, both platforms; asks for the title
 npx preview publish --id task-1 --changelog="- Fixes the login"
+npx preview list
 npx preview unpublish task-1
 npx preview prune
 ```
@@ -170,13 +171,17 @@ npx preview publish --changelog-file CHANGES.md
 
 Use `=` with `--changelog` when the text starts with a dash, as a list does.
 
-## Replace, unpublish, prune
+## Replace, list, unpublish, prune
 
 **Replace.** Publishing the same id again overwrites its manifest and its entry in the list. A
 device that downloaded the old one shows **Update available**.
 
+**List.** `preview list` shows every published preview once, with its title, its id, when it was
+last published and the platforms and build keys whose lists carry it. See [list](/docs/preview/cli#list).
+
 **Unpublish.** `preview unpublish <id>` removes the preview from every build's list and deletes its
-manifests. A copy already downloaded stays on the device until QA deletes it, shown as
+manifests. It takes several ids, and with none, in a terminal, it lets you tick previews in a
+checklist. An id no list has gets a warning, and the others are still removed. A copy already downloaded stays on the device until QA deletes it, shown as
 **Unpublished**. The files stay in the bucket.
 
 **Prune.** `preview prune` deletes every file no manifest refers to any more. Run it now and then

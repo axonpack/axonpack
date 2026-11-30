@@ -321,27 +321,33 @@ export async function publish(options: PublishOptions) {
   if (failed) throw failed.reason;
 }
 
-/** Removes the preview from every build's list. Its files stay until `prune`. */
-export async function unpublish(s3: S3Config, id: string) {
+/**
+ * Removes each preview from every build's list. Its files stay until `prune`. An id no list has
+ * only gets a warning: CI unpublishes on every closed pull request, published or not.
+ */
+export async function unpublish(s3: S3Config, ids: string[]) {
   const root = await getJson<RootIndex>(s3, ROOT_INDEX_KEY);
-  const keys = indexesListing(root?.data ?? null, id);
-  if (keys.length === 0) {
-    log(`${id} is not published`);
-    return;
-  }
-  const now = new Date().toISOString();
-  for (const key of keys) {
-    const index = await updateJson<PlatformIndex>(s3, key, (current) => {
-      if (!current)
-        throw new Error(`${key} is listed in ${ROOT_INDEX_KEY} but missing`);
-      return removePreview(current, id, now);
-    });
-    await deleteObject(s3, manifestKey(index.platform, index.key, id));
-    await updateJson<RootIndex>(s3, ROOT_INDEX_KEY, (current) =>
-      syncRootVersion(current, index, now),
+  const listing = (id: string) => indexesListing(root?.data ?? null, id);
+  for (const id of ids.filter((id) => listing(id).length === 0))
+    process.stderr.write(
+      `warning: ${id} is not published. Run \`preview list\` to see the published ids.\n`,
     );
-    log(`unpublished ${id} from ${key}`);
-  }
+  const published = ids.filter((id) => listing(id).length > 0);
+  const now = new Date().toISOString();
+  for (const id of published)
+    for (const key of listing(id)) {
+      const index = await updateJson<PlatformIndex>(s3, key, (current) => {
+        if (!current)
+          throw new Error(`${key} is listed in ${ROOT_INDEX_KEY} but missing`);
+        return removePreview(current, id, now);
+      });
+      await deleteObject(s3, manifestKey(index.platform, index.key, id));
+      await updateJson<RootIndex>(s3, ROOT_INDEX_KEY, (current) =>
+        syncRootVersion(current, index, now),
+      );
+      log(`unpublished ${id} from ${key}`);
+    }
+  if (published.length > 1) log(`unpublished ${published.length} previews`);
 }
 
 /** Deletes every file that no manifest refers to. */

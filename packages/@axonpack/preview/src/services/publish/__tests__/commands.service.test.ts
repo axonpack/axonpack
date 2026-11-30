@@ -8,6 +8,8 @@ import { fingerprint } from "../../cli/project.service";
 import { buildBundle } from "../bundle.service";
 import { PublishOptions, prune, publish, unpublish } from "../commands.service";
 import { prepareCopy, removeInBackground } from "../copy.service";
+import { readIndexes } from "../list.service";
+import { groupPreviews } from "../../../utils/publish/list.util";
 import { buildFileSets, readFileSets } from "../file-sets.service";
 
 // Every temp folder a test makes, deleted after the file's tests.
@@ -147,7 +149,7 @@ test("two apps in one bucket each keep to their own folder", async () => {
       .sort(),
   ).toEqual(["task-1", "task-2"]);
 
-  await unpublish(s3("one"), "task-1");
+  await unpublish(s3("one"), ["task-1"]);
   expect(listed("one")).toEqual([]);
   expect(
     listed("two")
@@ -159,6 +161,74 @@ test("two apps in one bucket each keep to their own folder", async () => {
   await prune(s3("one"));
   expect(objects.has(`one/files/${"a".repeat(64)}`)).toBe(false);
   expect(objects.has(`two/files/${"a".repeat(64)}`)).toBe(true);
+});
+
+describe("list and unpublish", () => {
+  test("list reads every build list, the emptied one too, and one row per id", async () => {
+    await publish(options("one", "task-1"));
+    await publish({ ...options("one", "task-1"), platforms: ["android"] });
+    await publish(options("one", "task-2"));
+    await unpublish(s3("one"), ["task-2"]);
+    await publish({
+      ...options("one", "task-3"),
+      config: { version: "2.0.0" },
+    });
+    await unpublish(s3("one"), ["task-3"]);
+
+    const indexes = await readIndexes(s3("one"));
+    expect(indexes.map((i) => `${i.platform} ${i.key}`).sort()).toEqual([
+      "android version-1.0.0",
+      "ios version-1.0.0",
+      "ios version-2.0.0",
+    ]);
+    expect(
+      groupPreviews(indexes).map(({ id, listed }) => ({ id, listed })),
+    ).toEqual([
+      {
+        id: "task-1",
+        listed: [
+          { platform: "android", key: "version-1.0.0" },
+          { platform: "ios", key: "version-1.0.0" },
+        ],
+      },
+    ]);
+  });
+
+  test("an empty bucket lists nothing", async () => {
+    await expect(readIndexes(s3("one"))).resolves.toEqual([]);
+  });
+
+  test("unpublish takes several ids and sums up", async () => {
+    for (const id of ["a", "b", "c"]) await publish(options("one", id));
+    (process.stdout.write as jest.Mock).mockClear();
+    await unpublish(s3("one"), ["a", "c"]);
+    expect(listed("one").map((p) => p.id)).toEqual(["b"]);
+    expect(written()).toEqual([
+      "unpublished a from index/ios/version-1.0.0.json\n",
+      "unpublished c from index/ios/version-1.0.0.json\n",
+      "unpublished 2 previews\n",
+    ]);
+  });
+
+  test("an id no list has gets a warning pointing at list, and the others are still removed", async () => {
+    for (const id of ["a", "b"]) await publish(options("one", id));
+    const errors = jest
+      .spyOn(process.stderr, "write")
+      .mockImplementation(() => true);
+    (process.stdout.write as jest.Mock).mockClear();
+    await unpublish(s3("one"), ["nope", "a"]);
+    expect(errors.mock.calls.map(([text]) => String(text))).toEqual([
+      "warning: nope is not published. Run `preview list` to see the published ids.\n",
+    ]);
+    expect(written()).toEqual([
+      "unpublished a from index/ios/version-1.0.0.json\n",
+    ]);
+    expect(listed("one").map((p) => p.id)).toEqual(["b"]);
+    // Only unknown ids: warnings and nothing else, and no throw.
+    await expect(unpublish(s3("one"), ["x", "y"])).resolves.toBeUndefined();
+    expect(errors).toHaveBeenCalledTimes(3);
+    expect(listed("one").map((p) => p.id)).toEqual(["b"]);
+  });
 });
 
 test("a list write that landed before the connection dropped is read again, and the preview listed once", async () => {

@@ -5,8 +5,8 @@ icon: Terminal
 ---
 
 `preview` is the command line tool that comes with `@axonpack/preview`. It puts a branch's
-JavaScript in your bucket as a preview, takes previews off the list again, cleans up the bucket,
-and runs a Metro server the app can find on the Wi-Fi.
+JavaScript in your bucket as a preview, shows what is published, takes previews off the list
+again, cleans up the bucket, and runs a Metro server the app can find on the Wi-Fi.
 
 Run it from your app's root folder, through your package manager:
 
@@ -28,14 +28,17 @@ command.
 | Publish my branch for QA                      | `preview publish`                                      | [publish](#publish)                   |
 | Publish from CI                               | `preview publish --id "$PREVIEW_ID" --in-place`        | [CI](/docs/preview/ci)                |
 | Publish only one platform                     | `preview publish --platform ios`                       | [publish](#publish)                   |
-| Remove a preview                              | `preview unpublish <id>`                               | [unpublish](#unpublish)               |
+| See what's published                           | `preview list`                                         | [list](#list)                         |
+| See what this build of the app can load        | `preview list --current`                               | [list](#list)                         |
+| Remove a preview, picked from a checklist      | `preview unpublish`                                    | [unpublish](#unpublish)               |
+| Remove previews by id                          | `preview unpublish <id> [<id>...]`                     | [unpublish](#unpublish)               |
 | Free space in the bucket                      | `preview prune`                                        | [prune](#prune)                       |
 | Run a dev preview server the app can switch to | `preview start`                                       | [start](#start)                       |
 | Run it on other ports                         | `preview start --ports 8090-8099`                      | [start](#start)                       |
 
 ## Before you start: the bucket settings
 
-`publish`, `unpublish` and `prune` read and write your bucket, so they need its address and a write
+`publish`, `list`, `unpublish` and `prune` read and write your bucket, so they need its address and a write
 key. `start` needs none of them. Put them in the environment (your shell, or CI secrets). On your
 own computer they can also go in the app's `.env.local`, or any env file Expo loads for a release
 build. The environment wins over the files. Keep the write key out of a committed `.env`.
@@ -190,29 +193,130 @@ A `files` option it can't read stops it before the copy is made, with one of the
 @axonpack/preview: files.<name> must be a folder, such as "web/dist", or { "folder": "web/dist", "build": "<a command that builds it>" }
 ```
 
-## unpublish
+## list
 
 ```sh
-preview unpublish <id>
+preview list [--platform android|ios|all] [--key <key> | --current] [--json] [--all]
 ```
 
-Takes a preview off the app's list. Use it once a pull request is closed or a preview is no longer
-wanted. It removes the preview from every build's list and deletes its manifests. Its files stay in
-the bucket until `prune`. A copy already on a device stays there, shown as **Unpublished**.
+Shows the published previews, with the ids `unpublish` takes. Use it to see what is still live
+before you remove something, or to check that a publish landed. It reads every build's list in the
+bucket (`<slug>/index/<platform>/<key>.json`), and a preview published for both platforms, or for
+several builds, is one row. Each row has the preview's title, its id, when it was last published on
+any platform, and where it's listed. Newest first.
 
-| Option            | What it does          | Default            | Example                 |
-| ----------------- | --------------------- | ------------------ | ----------------------- |
-| `<id>`            | The preview to remove | needed             | `task-1`                |
-| `--project <dir>` | The app's root folder | the current folder | `--project apps/mobile` |
+| Option             | What it does                                                                         | Default            | Example                 |
+| ------------------ | ------------------------------------------------------------------------------------ | ------------------ | ----------------------- |
+| `--platform <p>`   | Only previews listed for `android`, `ios` or `all`                                   | `all`              | `--platform ios`        |
+| `--key <key>`      | Only previews in this build key's list                                               |                    | `--key version-1.0.0`   |
+| `--current`        | Only the key this project's build has, made the way `publish` makes it. With `fingerprint` compatibility that hashes the native project for each platform, which takes a few seconds. Not with `--key` | off | `--current` |
+| `--json`           | JSON lines, one preview per line, with the exact time and each platform and full key. Nothing for no previews | off | `--json`       |
+| `--all`            | Also show build lists with no previews left                                          | off                | `--all`                 |
+| `--project <dir>`  | The app's root folder                                                                | the current folder | `--project apps/mobile` |
 
 Needs the [bucket settings](#before-you-start-the-bucket-settings).
 
 ```sh
-preview unpublish task-1
+preview list
+preview list --current
+preview list --platform ios --key version-1.0.0
+preview list --json | jq -r .id
 ```
 
-It prints `unpublished <id> from <list>` for each list it was on, or `<id> is not published`. The
-[sample workflows](/docs/preview/ci) run it when a pull request closes.
+### What it prints
+
+```
+TITLE              ID                PUBLISHED                         LISTED
+Checkout redesign  pr-42             5 minutes ago, 2026-11-30T11:55Z  android version-1.0.0
+Login fix          task-1-login-fix  2 hours ago, 2026-11-30T10:00Z    android+ios version-1.0.0
+
+2 previews. Remove one with `preview unpublish <id>`, or run it with no id to pick.
+```
+
+The columns are `TITLE`, `ID`, `PUBLISHED`, `ENV`, `BRANCH`, `AUTHOR` and `LISTED`, and the rows
+fit in 100 columns. `PUBLISHED` is the newest publish of the preview on any platform, with the exact
+time in UTC when there is room. `LISTED` names the platforms and the build key of each list the
+preview is on, with a fingerprint key cut to 8 characters. When the rows are too wide, `ENV`,
+`BRANCH` and `AUTHOR` shrink and then are left out, as above. If that is not enough, the exact time
+goes, and then the title and `LISTED` are cut with `…`. The id is never cut, so you can copy it into
+`preview unpublish`. `ENV` is also left out when no preview has an environment. `--json` has every
+field. With a long id the time is relative only:
+
+```
+TITLE              ID                                       PUBLISHED      LISTED
+Checkout redesign  pr-42                                    5 minutes ago  android version-1.0.0
+Login fix          task-1-login-fix                         2 hours ago    android+ios version-1.0.0
+BM calibration u…  CAM-5074-cam-improvement-bm-calibration  1 day ago      ios version-1.0.0
+
+3 previews. Remove one with `preview unpublish <id>`, or run it with no id to pick.
+```
+
+With no previews it prints `No previews are published.`. With `--all`, build lists that have no
+previews left follow, under `Builds with no previews`, one `<platform> <key>` line each.
+
+`--json` prints one line per preview:
+
+```json
+{"id":"pr-42","title":"Checkout redesign","environment":"preview","branch":"pr-42","author":"Ana","publishedAt":"2026-11-30T11:55:00.000Z","listed":[{"platform":"android","key":"version-1.0.0"}]}
+```
+
+`environment` is missing on a preview published without `--environment`. With `--all`, each empty
+list adds `{"platform":"ios","key":"version-0.9.0","empty":true}`.
+
+## unpublish
+
+```sh
+preview unpublish [<id>...] [--yes]
+```
+
+Takes previews off the app's list. Use it once a pull request is closed or a preview is no longer
+wanted. It removes each preview from every build's list and deletes its manifests. Its files stay
+in the bucket until `prune`. A copy already on a device stays there, shown as **Unpublished**.
+[`preview list`](#list) shows the ids.
+
+With no id, in a terminal, it shows the same rows as `list` as a checklist:
+
+| Key                 | What it does                                               |
+| ------------------- | ---------------------------------------------------------- |
+| Up, Down (or `k`, `j`) | Move                                                    |
+| Space               | Tick or untick the row                                     |
+| `a`                 | Tick all, or untick all when all are ticked                |
+| Enter               | Unpublish the ticked previews, or the row under the cursor when none is ticked. It asks first, unless `--yes` |
+| Esc                 | Leave, with nothing removed. Exit code 0                   |
+| Ctrl-C              | Leave, with nothing removed. Exit code 130, as in `publish` |
+
+```
+↑/↓ move  space tick  a tick all  enter unpublish  esc cancel  (2 of 3 ticked)
+      TITLE             ID                                       PUBLISHED      LISTED
+  [x] Checkout redesi…  pr-42                                    5 minutes ago  android version-1.0…
+  [ ] Login fix         task-1-login-fix                         2 hours ago    android+ios version…
+> [x] BM calibration …  CAM-5074-cam-improvement-bm-calibration  1 day ago      ios version-1.0.0
+```
+
+Enter then asks `Unpublish these 2 previews? [y/N]` (or `Unpublish <id>?` for one), and only `y`
+or `yes` goes ahead. Without a terminal, as in CI or from an AI agent, it needs at least one id.
+
+| Option            | What it does                                                                         | Default            | Example                 |
+| ----------------- | ------------------------------------------------------------------------------------ | ------------------ | ----------------------- |
+| `<id>...`         | The previews to remove. An id no list has gets a warning, and the others are still removed | the checklist | `task-1 pr-42` |
+| `-y`, `--yes`     | Don't ask before removing what the checklist ticked                                  | off                | `--yes`                 |
+| `--project <dir>` | The app's root folder                                                                | the current folder | `--project apps/mobile` |
+
+Needs the [bucket settings](#before-you-start-the-bucket-settings).
+
+```sh
+preview unpublish                   # pick from a checklist
+preview unpublish task-1
+preview unpublish pr-41 pr-42 pr-43
+```
+
+It prints `unpublished <id> from <list>` for each list a preview was on, and
+`unpublished <n> previews` when it removed more than one. An id no list has prints
+``warning: <id> is not published. Run `preview list` to see the published ids.`` and exits 0, so
+the [sample workflows](/docs/preview/ci), which run it when a pull request closes, stay green for a
+pull request whose publish never finished. Leaving the checklist prints
+`Cancelled, nothing was unpublished.`, and answering no prints `Nothing was unpublished.`. With no
+previews it prints `No previews are published.`.
 
 ## prune
 
@@ -289,15 +393,15 @@ preview: On a phone on this Wi-Fi: Add a host → 192.168.1.38
 
 | Code  | When                                                                                          |
 | ----- | --------------------------------------------------------------------------------------------- |
-| `0`   | Done, or help printed                                                                         |
+| `0`   | Done, or help printed. Also when `unpublish` warned about an unknown id, or Esc left its checklist |
 | `1`   | Failed. The message starts with `preview:`. A command such as the install that was running stops with its own error |
-| `130` | Ctrl-C during `publish`. Its temp folder is deleted first, unless `--keep-copy`               |
+| `130` | Ctrl-C during `publish` (its temp folder is deleted first, unless `--keep-copy`), or in the `unpublish` checklist |
 
 ## Troubleshooting
 
 | Message                                                                 | What to do                                                                  |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| ``Unknown command "<word>". Run `preview --help` to see the commands.`` | Check the spelling. The commands are `publish`, `unpublish`, `prune` and `start` |
+| ``Unknown command "<word>". Run `preview --help` to see the commands.`` | Check the spelling. The commands are `publish`, `list`, `unpublish`, `prune` and `start` |
 | ``Unknown option '--<name>'. Run `preview <command> --help` to see the options.`` | The option isn't one this tool has. The command's help lists its options |
 | `Option '--<name> <value>' argument missing. ...`                       | Give the option a value, as in `--id task-1`                                |
 | `Set PREVIEW_S3_URL, ... in the environment (CI secrets), or locally in <app>/.env.local. ...` | Set the variables it names. See [the bucket settings](#before-you-start-the-bucket-settings) |
@@ -311,7 +415,9 @@ preview: On a phone on this Wi-Fi: Add a host → 192.168.1.38
 | `--environment needs an Expo login: run eas login, or set EXPO_TOKEN in CI.` | Log in, or give CI an `EXPO_TOKEN`                                     |
 | `--environment needs the project linked to EAS: run eas init in the app's root.` | Run `eas init`                                                     |
 | `eas env:pull --environment <name> failed: ...`                         | eas-cli's own output follows. Check the environment's name                  |
-| `Which preview? Usage: preview unpublish <id>. ...`                     | Give the id, as in `preview unpublish task-1`                               |
+| ``Which preview? Pass one or more ids, as in `preview unpublish task-1`, or run it in a terminal to pick from a list. ...`` | Without a terminal, give the ids. `preview list` shows them |
+| ``warning: <id> is not published. Run `preview list` to see the published ids.`` | No build's list has that id. The other ids were still removed. Check the id with `preview list` |
+| ``--key and --current don't go together. ...``                           | Pass one of them                                                            |
 | `--ports must look like 8081-8099. ...`                                 | Give two port numbers with a dash, the smaller first                        |
 | `No free port between <from> and <to>; pass --ports <from>-<to>.`      | Stop a Metro you don't need, or pass a wider range                          |
 | `The registry can't start while port 19150 is taken.`                   | Something else holds port 19150. Stop it, then run `start` again            |
@@ -331,7 +437,7 @@ preview: HEAD files/<sha256> failed: ENOTFOUND getaddrinfo ENOTFOUND minio.examp
 preview: HEAD files/<sha256> failed: CERT_HAS_EXPIRED certificate has expired
 ```
 
-Keys are shown as they are inside the app's slug folder. A listing, from `prune`, shows its prefix
+Keys are shown as they are inside the app's slug folder. A listing, from `list` or `prune`, shows its prefix
 with the slug instead, such as `GET <slug>/files/ failed: ...`.
 
 When the code says the connection was reset or refused, or timed out (`ECONNRESET`,
