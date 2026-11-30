@@ -172,6 +172,11 @@ not for another developer: plain language, one bullet per change, no internal fi
 A changeset is also what makes a merge publish. Without one, a merged PR publishes nothing, which is
 right for docs, CI and refactors that change no behaviour.
 
+## Opening an issue
+
+Use the issue form. It asks for the package, the problem, a proposal if you have one, what done
+looks like, and your versions.
+
 ## Submitting a pull request
 
 1. Fork the repo and create your branch from `main`.
@@ -179,7 +184,7 @@ right for docs, CI and refactors that change no behaviour.
 3. Add a changeset if the change is user-facing (see above).
 4. Make sure `bun run build`, `bun run lint`, `bun run check-types` and `CI=1 bun run test` pass
    from the root. CI runs the same four on the PR.
-5. Open a PR with a clear description of the change and why it's needed.
+5. Open a PR and fill in the template: what changed and why, the issue it closes, and the checks.
 6. Want someone to try the branch in an app? Add the `preview` label and CI publishes the packages
    to pkg.pr.new and posts an install link on the PR. Nothing reaches npm.
 
