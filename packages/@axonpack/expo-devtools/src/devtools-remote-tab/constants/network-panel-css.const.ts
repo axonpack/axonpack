@@ -155,6 +155,7 @@ ${iconRules}
   --icon: url("data:image/svg+xml,${encodeURIComponent(CHROME_ICONS.checkmark)}");
 }
 .axonpack-net-checkbox input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.axonpack-net-checkbox[data-disabled] { opacity: 0.4; }
 .axonpack-net-select {
   position: relative;
   display: inline-flex;

@@ -128,6 +128,8 @@ export type NetworkLogEntry = {
 
   /** Set when the panel stood in for the server, so a row never passes off a rule as a real answer. */
   intercepted?: 'blocked' | 'overridden';
+  /** Restored from an earlier launch by `network.persist` with Preserve log on. */
+  fromPreviousLaunch?: boolean;
 
   /**
    * The bytes the platform counted on the socket and after decoding. Measured rather than inferred,
@@ -222,6 +224,8 @@ export type WebSocketLogEntry = {
   closeReason?: string;
   /** The failure message, for a socket that errored. */
   error?: string;
+  /** Restored from an earlier launch by `network.persist` with Preserve log on. */
+  fromPreviousLaunch?: boolean;
 };
 
 /** A row in the Network tab: either a request or a socket. Both carry a `kind` to tell them apart. */
@@ -415,6 +419,17 @@ export const networkLogStore = {
       }
     }
     entries = next;
+    remerge();
+    notify();
+  },
+  /**
+   * Rows saved by an earlier launch, put behind this launch's own. Already redacted when they were
+   * saved, and not gated on `paused`: the record button is about what happens now.
+   */
+  restore(previous: { entries: NetworkLogEntry[]; sockets: WebSocketLogEntry[] }) {
+    if (!enabled) return;
+    entries = [...entries, ...previous.entries].slice(0, MAX_ENTRIES);
+    socketEntries = [...socketEntries, ...previous.sockets].slice(0, MAX_ENTRIES);
     remerge();
     notify();
   },

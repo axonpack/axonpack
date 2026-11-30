@@ -17,6 +17,8 @@ mocking, blocking or sending a request in it, and calling what the app exposed t
 - [x] Every redaction the app set up holds, and auth headers and cookies are always hidden
 - [x] Works on React Native below 0.86 through an open DevTools window, without closing it
 - [x] Runs with any package manager, from one npx line
+- [x] Help for every command, topic and action (`--help` or `devtools help <command>`), with
+      examples, and `devtools apps --help` explains choosing an app, a device or a Metro port
 - [ ] Walked end to end on iOS, Android and a phone on the local network
 - [x] Act on the network from the terminal: mock or block an exact URL, list and remove those
       overrides, send a request from the app, replay a logged one with edits

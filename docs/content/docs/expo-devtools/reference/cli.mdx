@@ -6,7 +6,9 @@ description: Every command, action, flag, topic, output line, error and exit cod
 
 The `devtools` command line tool reads what the devtools recorded in a running app, can mock,
 block or send a request in it, and can call a function the app exposed to the Console tab's `>`
-prompt. This page lists everything it takes and prints. [Use with AI agents](/docs/expo-devtools/ai-agents) shows how to use
+prompt. You run it in a terminal on the computer where `expo start` runs, while the app is open on
+a phone, a simulator or an emulator. It prints plain text, so a script or an AI agent can read it
+too. This page lists everything it takes and prints. [Use with AI agents](/docs/expo-devtools/ai-agents) shows how to use
 it, with a snippet for your agent.
 
 ## Running it
@@ -29,6 +31,23 @@ for whichever form you use.
 | A development bundle  | The app in a dev build or Expo Go, with `<DevtoolsProvider>` mounted and `enabled` on.       |
 | `expo start` running  | On this computer. The tool talks to Metro on `127.0.0.1`, on `RCT_METRO_PORT`, 8081 to 8090 and every port a node process listens on, unless `--port`. |
 
+## Common tasks
+
+| I want to                                  | Run                                                                    | See                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------- |
+| See which apps are running                 | `devtools apps`                                                        | [apps](#apps)                         |
+| Pick one app, device or Metro port         | `devtools network --app my-app --device pixel --port 8082`             | [Choosing an app](#choosing-an-app)   |
+| See what I can read in the app             | `devtools topics`                                                      | [topics](#listing-topics)             |
+| See the requests that failed               | `devtools network --where state=error --since 10m`                     | [network](#network)                   |
+| Read one request whole, with its body      | `devtools get network <id> --full`                                     | [get](#get)                           |
+| Mock a response                            | `devtools network override <url> --status 500 --body '{"error":"down"}'` | [network actions](#network-actions) |
+| Make a request fail, as if offline         | `devtools network block <url>`                                         | [network actions](#network-actions)   |
+| Read the console errors and warnings       | `devtools console --where 'level=error,warn'`                          | [console](#console)                   |
+| See only what is new since the last call   | `devtools console --after <id from "# next:">`                         | [Query flags](#query-flags)           |
+| Call a function the app exposed            | `devtools context call resetOnboarding --yes`                          | [context actions](#context-actions)   |
+| Switch the app to a preview                | `devtools preview switch pr-7 --yes`                                   | [preview actions](#preview-actions)   |
+| Get help on one command                    | `devtools <command> --help`, or `devtools help <command>`              | [Commands](#commands)                 |
+
 ## Commands
 
 | Command                     | What it prints                                                                                     |
@@ -38,11 +57,134 @@ for whichever form you use.
 | `devtools <topic> [flags]`  | The topic's rows, newest first, with the [query flags](#query-flags).                              |
 | `devtools get <topic> <id>` | One row as indented JSON.                                                                          |
 | `devtools <topic> <action> [args] [flags]` | Changes something in the app. See [Actions](#actions).                              |
-| `devtools <command> --help` | The help for that command. `devtools`, `devtools help` and `devtools --help` print the main help. `devtools network --help` adds the network actions, and `devtools network <action> --help` prints only them. The same for `context` and its `call`. |
+| `devtools <command> --help` | The help for that command, the same as `devtools help <command>`. `devtools`, `devtools help` and `devtools --help` print the main help. `devtools network --help` adds the network actions, and `devtools network <action> --help` prints only them. The same for `context` and its `call`, and for `preview` and its actions. Any other topic prints the query help. |
 
 `apps` and `topics` are probes: the [CLI tab](/docs/expo-devtools/reference/cli-tab)
 doesn't list them. In `apps`, the `devtools` column is the package version in the app, `-` when the
 app doesn't have it, and `?` when it can't be checked without `--force`.
+
+### apps
+
+```sh
+devtools apps [--port <n>] [--force] [--json]
+```
+
+Lists the apps running on Metro, one row per app and device. Run it first, to see what the tool can
+reach and which `--app` and `--device` pick each app. It exits with code 2 only when no app is
+running.
+
+| Column     | Value                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `app`      | The Expo slug, which `--app` takes                                                      |
+| `name`     | The app's name                                                                          |
+| `device`   | The device name, which `--device` matches part of                                       |
+| `devtools` | The `@axonpack/expo-devtools` version in the app, `-` without it, `?` when unknown       |
+| `metro`    | The Metro port, which `--port` takes                                                    |
+| `note`     | Why the app can't be queried as is, such as `no reply in 5 s: JS may be paused at a breakpoint` |
+
+```sh
+devtools apps
+devtools apps --port 8082 --json
+```
+
+### Listing topics
+
+```sh
+devtools topics [app flags] [--json]
+```
+
+Lists what you can read in the picked app: one row per topic with `topic`, `rows` (`off` when the
+app turned the topic off), `actions` and `about`. Use it to find a topic's name and whether it
+takes actions. See [Topics](#topics) for each one's fields.
+
+```sh
+devtools topics
+devtools topics --app my-app
+```
+
+### Query a topic
+
+```sh
+devtools <topic> [query flags] [app flags]
+```
+
+Prints a topic's rows, newest first, 50 at most. This is how you read the app's requests, console
+lines, crashes, stored values and the rest. The [query flags](#query-flags) filter, sort, count and
+page the rows, and the [output](#output) section explains each line.
+
+```sh
+devtools network --where 'code>=400' --where 'url~/v1/' --since 10m
+devtools network --where 'method=post,put' --sort -ms --limit 10
+devtools console --where 'level=error' --count
+devtools navigation --after <id from "# next:">
+```
+
+### get
+
+```sh
+devtools get <topic> <id> [--full] [--json] [--out <file>] [app flags]
+```
+
+Prints one row whole, as indented JSON: a request with its headers and bodies, a crash with its
+stack. Take the id from a list's `id` column. Strings over 2 KB are cut unless `--full`. It exits
+with code 1 when the row is gone, since each topic keeps only its newest rows.
+
+```sh
+devtools get network <id>
+devtools get network <id> --out response.json
+devtools get crash <id> --full
+```
+
+### Actions and help
+
+`devtools <topic> <action> [args] [flags]` changes something in the app. See [Actions](#actions).
+`devtools <command> --help` prints the help for any command above, and works without an app
+running.
+
+## Choosing an app
+
+With one app open on one device, every command reads it and needs no flags. When more than one
+runs, `devtools apps` lists them, and the app flags pick one. They work alone or together.
+
+| Flag              | Picks                                                           | Example           |
+| ----------------- | --------------------------------------------------------------- | ----------------- |
+| `--app <slug>`    | The app whose `app` column is this slug, whole, any case        | `--app my-app`    |
+| `--device <text>` | The app on a device whose name holds this text, any case        | `--device pixel`  |
+| `--port <n>`      | Only the Metro on this port                                     | `--port 8082`     |
+
+- The same app on two devices needs `--device`.
+- Two apps on one device need `--app`.
+- Two Metros, such as two worktrees of one app, need `--port`.
+
+Without `--port`, the tool looks on the port in `RCT_METRO_PORT` if it is set, ports 8081 to 8090,
+and every port a node process listens on. See [App flags](#app-flags).
+
+When the flags leave no app, or more than one, the command stops with exit code 2 and lists the
+flags that pick each app:
+
+```
+error: no app matches --app my-app. Running:
+  --app other-app --device 'iPhone 16 Pro'  (metro 8081)
+```
+
+```
+error: 2 apps match. Pick one:
+  --app my-app --device 'Pixel 8'  (metro 8081)
+  --app my-app --device 'iPhone 16 Pro'  (metro 8082)
+```
+
+Exit code 2 also comes with these:
+
+| Message starts with                                     | What to do                                                                 |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `no app found on Metro`                                 | Run `expo start` and open the app, or pass `--port` for a Metro on another port |
+| `<app> on <device> has no devtools agent`               | Mount `<DevtoolsProvider>` with `enabled` on, in a dev build or Expo Go     |
+| `<app> on <device> can't share its debugger`            | Add `withDevtools` to `metro.config.js`, or pass `--force`                  |
+
+`--force` attaches to an app that can't share its debugger: React Native below 0.86, or Expo
+started headless, with no `withDevtools` in `metro.config.js` to ask through. Attaching closes a
+React Native DevTools window open on that app, so use it when no such window is open or you can
+lose it.
 
 ## Flags
 
@@ -335,7 +477,7 @@ and looks for dev servers, behind a `# wait:` line. `get` prints preview's own o
 | `t`            | A preview's publish time. Empty for the other rows                                                      |
 | **`kind`**     | `now`, `server` or `preview`                                                                            |
 | **`title`**    | What runs now, a `preview start` server's title, or a preview's title. Empty for a plain `expo start` server |
-| **`status`**   | `now`: `built-in`, `expo-dev-server`, `dev-preview-server`, `preview` or `server`. A server: `compatible`, `incompatible` or `unknown`. A preview: `available`, `downloading`, `downloaded`, `update-available`, `unpublished` or `broken` |
+| **`status`**   | `now`: `built-in`, `expo-dev-server`, `dev-preview-server`, `preview` or `server`. A server: `compatible`, `incompatible` or `unknown`. A preview: `available`, `downloading`, `paused`, `downloaded`, `update-available`, `unpublished` or `broken` |
 | **`branch`**   | The branch it was built from                                                                            |
 | **`active`**   | True for the row that runs now, and always for `now`                                                    |
 | `environment`  | A preview's EAS environment                                                                             |
@@ -451,9 +593,9 @@ device. The restart clears the CLI tab, which keeps its list in memory. `downloa
 | ---------- | ------ | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `switch`   | `<id>` | `--yes` | on a server or preview that isn't running  | `# preview · restarting the app on <id>`, ending ` once it has downloaded` for a preview not on the device yet |
 | `default`  | none   | `--yes` | while something other than the default runs | `# preview · restarting the app on the default bundle`                                                       |
-| `download` | `<id>` | `--yes` | on an `available` preview                  | `# preview · downloaded <id>`                                                                                 |
+| `download` | `<id>` | `--yes` | on an `available` or `paused` preview      | `# preview · downloaded <id>`                                                                                 |
 | `update`   | `<id>` | `--yes` | on an `update-available` preview           | `# preview · updated <id>`, ending `. The app runs the new copy from its next start` for the running one       |
-| `delete`   | `<id>` | `--yes` | on a preview on the device, unless it is downloading | `# preview · deleted <id>`, or `# preview · deleting <id> and restarting the app on the default bundle` for the preview the app is set to start |
+| `delete`   | `<id>` | `--yes` | on a preview on the device, unless it is downloading, or a `paused` one | `# preview · deleted <id>`, or `# preview · deleting <id> and restarting the app on the default bundle` for the preview the app is set to start |
 
 `switch` takes an `id` from the list: a dev server's `host:port` or a preview's id. A preview that
 isn't on the device yet downloads first. `default` goes back to the default bundle, as **Back to
@@ -536,7 +678,7 @@ The app's own errors are one `error: ...` line on stdout. The tool's own errors 
 | `the default bundle runs now`                                                                 | 1    |
 | `download writes the preview to the device, so it needs --yes`, `update replaces the download on the device, so it needs --yes`, `delete removes the download from the device, so it needs --yes` | 1 |
 | `no preview "<id>". devtools preview --where kind=preview lists them`                         | 1    |
-| `<id> is <status>. Only an available preview downloads`                                       | 1    |
+| `<id> is <status>. Only an available or paused preview downloads`                             | 1    |
 | `<id> is on the device and has an update: devtools preview update <id> --yes`                 | 1    |
 | `<id> has no update. It is <status>`                                                          | 1    |
 | `<id> isn't on the device`                                                                    | 1    |
@@ -580,6 +722,27 @@ The app's own errors are one `error: ...` line on stdout. The tool's own errors 
 
 In `apps`, an app that couldn't be asked shows why in its `note` column instead, such as
 `no reply in 5 s: JS may be paused at a breakpoint`.
+
+## Troubleshooting
+
+| Message                                                                 | What to do                                                                 |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `devtools needs Node 22 or newer, ...`                                  | Update Node                                                                |
+| `unknown flag <flag>. See devtools --help`                              | Check the spelling. `devtools <command> --help` lists what a command takes |
+| `no app found on Metro ...`                                             | Start `expo start`, open the app, and run the command again. For a Metro on another port, pass `--port` |
+| `no app matches ...` or `<n> apps match. Pick one:`                     | Copy one of the `--app ... --device ...` lines it prints. See [Choosing an app](#choosing-an-app) |
+| `... has no devtools agent ...`                                         | Mount `<DevtoolsProvider>` with `enabled` on, and reload the app           |
+| `... can't share its debugger ...`                                      | Add `withDevtools` to `metro.config.js`, or pass `--force`. See [Choosing an app](#choosing-an-app) |
+| `no reply from <app> on <device> in 5 s. ...`                           | The app's JS is paused at a breakpoint. Resume it, then run the command again |
+| `still <what> after 5 s. The app keeps going, ...`                      | Run the same command again                                                 |
+| `still <what> after 5 s. It carries on in the app, ...`                 | Don't run it again. `devtools cli --where 'action?'` shows how it ended    |
+| `unknown topic "<name>". Topics: <list>`                                | Use a name from the list, or from `devtools topics`                        |
+| `unknown field "<name>" in <topic>. Fields: <list>`                     | Use a field from the list                                                  |
+| `no <topic> row "<id>", it may have aged out of the buffer`             | The row is gone. List the topic again for a newer id                       |
+| `... so it needs --yes`                                                 | Add `--yes` once you are sure about the change                             |
+| `query flags such as --where, --json and --out don't go with an action ...` | Drop the query flags, or the action                                    |
+
+Every message is in [Errors](#errors), with its exit code.
 
 ## Exit codes
 

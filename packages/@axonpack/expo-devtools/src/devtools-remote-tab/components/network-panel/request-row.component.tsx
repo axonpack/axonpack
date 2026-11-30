@@ -133,6 +133,9 @@ function RequestRowBase({
               {entry.intercepted === 'blocked' ? 'Blocked here' : 'Overridden here'}
             </span>
           )}
+          {entry.fromPreviousLaunch && (
+            <span className="axonpack-net-badge axonpack-net-intercepted">Previous launch</span>
+          )}
         </span>
         {!compact && (
           <>

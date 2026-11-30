@@ -23,7 +23,7 @@ export type PreviewAgentRow = {
   /**
    * `now`: where it comes from (`built-in`, `expo-dev-server`, `dev-preview-server`, `preview`,
    * `server`). A server: `compatible`, `incompatible` or `unknown`, for this build. A preview: its
-   * status in the list (`available`, `downloaded`, `update-available`, ...).
+   * status in the list (`available`, `paused`, `downloaded`, `update-available`, ...).
    */
   status: string;
   branch?: string | null;
@@ -205,8 +205,9 @@ export function previewAgent(
               `${id} is on the device and has an update: devtools preview update ${id} --yes`
             );
           }
-          if (status !== 'available') {
-            throw new Error(`${id} is ${status}. Only an available preview downloads`);
+          // A paused download carries on from the files it already has, as the list's Resume does.
+          if (status !== 'available' && status !== 'paused') {
+            throw new Error(`${id} is ${status}. Only an available or paused preview downloads`);
           }
           needsYes('download', 'writes the preview to the device', options.yes);
           return {
@@ -237,7 +238,8 @@ export function previewAgent(
         options: ['yes'],
         run: ([id], options) => {
           const { status, data } = previewRow(id);
-          if (!data.local) throw new Error(`${id} isn't on the device`);
+          // A paused one has only its stopped download on the device, which Delete clears too.
+          if (!data.local && status !== 'paused') throw new Error(`${id} isn't on the device`);
           if (status === 'downloading') {
             throw new Error(`${id} is downloading. Delete it once the download ends`);
           }

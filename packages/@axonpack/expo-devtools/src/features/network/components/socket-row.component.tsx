@@ -48,6 +48,7 @@ function SocketRowComponent({
           <InfoBadge icon="swap-vert" label={`${messageCount} msg`} />
           {entry.closeCode !== undefined && <InfoBadge label={`code ${entry.closeCode}`} />}
           {entry.error !== undefined && <InfoBadge icon="error-outline" label={entry.error} />}
+          {entry.fromPreviousLaunch && <InfoBadge icon="history" label="Previous launch" />}
         </View>
       )}
     </TouchableOpacity>

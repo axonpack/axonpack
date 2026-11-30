@@ -56,6 +56,8 @@ transfers.
 - [x] Overrides and blocks apply to a WebView page's `fetch` and `XMLHttpRequest` too, answered inside the page
 - [x] Override URLs match whatever order the query parameters come in
 - [x] Keep overrides and network conditions across launches through a storage adapter (`network.persist`)
+- [x] Requests at launch wait for the saved rules (app fetch, app XHR, a WebView page), capped at 1.5 s
+- [x] Preserve log keeps the newest 200 requests and sockets across launches with `network.persist`, marked Previous launch
 - [x] Server-sent event streams, with every event, whichever client opened them
 - [x] Queued, DNS, TCP and TLS time, measured by the platform's own HTTP stack
 - [x] What a compressed response cost on the wire, beside what the app was handed
@@ -349,9 +351,22 @@ Three paths, because no one of them can see the others' traffic:
   changed parameter is another request. The matcher exists twice, once in TypeScript and once as ES5
   source for the page, because a Hermes release build cannot hand back a function's source. One test
   runs both over the same cases.
-- **Persistence is opt-in and races the first requests.** `network.persist` reads its adapter in the
-  background, since every adapter is async, so a request made before the read finishes misses the
-  saved rules. Holding requests back until then would mean a gate in every transport.
+- **Persistence is opt-in, and the first requests wait for it.** Every adapter is async, so with
+  `network.persist` the app's fetch and XHR patches and the page script each hold a request until the
+  saved rules are read. The cap is `SAVED_RULES_TIMEOUT_MS` (1.5 s), so a broken adapter costs one
+  short delay and not a hung app. A read that lands later still restores, too late for those requests.
+  The page cannot await the app, so it polls a pending flag the app pushes in, and gives up on its own
+  after twice the cap. An XHR `send` cannot be awaited either, so it is called again once the rules
+  are in. One aborted meanwhile is not sent. A rule or a network condition
+  changed while the read was pending wins over the saved one. A read that throws leaves the store
+  untouched for the session, since writing then would replace rules that may still be there.
+- **Preserve log needs somewhere to keep the log.** The button was hidden while it had nothing to do
+  but stop a WebView navigation from clearing the list. With `network.persist` it saves the newest 200
+  requests and 200 sockets under `axonpack-devtools:network-log`, bodies cut at 32,000 characters, no
+  socket messages or stream events, written at most once a second. Without it the button is shown
+  disabled in both toolbars. Restored rows get new ids, since every counter starts again at launch and
+  an old row sharing an id would take a new request's updates. A request in flight at shutdown comes
+  back canceled, an open socket closed. A save still waiting on its delay when the app dies is lost.
 
 ## Won't do
 

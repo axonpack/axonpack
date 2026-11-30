@@ -38,7 +38,8 @@ export async function main(
 async function command(args: CliArgs): Promise<number> {
   const [name, ...rest] = args.words;
   if (args.help || name === undefined || name === 'help') {
-    print(helpFor(name, rest.length > 0));
+    // `devtools help network send` reads as `devtools network send --help`.
+    print(name === 'help' ? helpFor(rest[0], rest.length > 1) : helpFor(name, rest.length > 0));
     return 0;
   }
   const fixed = name === 'apps' || name === 'topics' || name === 'get';
@@ -108,12 +109,12 @@ async function command(args: CliArgs): Promise<number> {
 
 /**
  * `devtools network --help` adds the network actions, and `devtools network <action> --help` is
- * only them. The same for `context`.
+ * only them. The same for `context` and `preview`.
  */
-function helpFor(name: string | undefined, action: boolean): string {
+export function helpFor(name: string | undefined, action: boolean): string {
   if (name === undefined || name === 'help') return HELP.main;
   if (name === 'apps' || name === 'topics' || name === 'get') return HELP[name];
-  if (name !== 'network' && name !== 'context') return HELP.query;
+  if (name !== 'network' && name !== 'context' && name !== 'preview') return HELP.query;
   return action ? HELP[name] : `${HELP.query}\n\n${HELP[name]}`;
 }
 

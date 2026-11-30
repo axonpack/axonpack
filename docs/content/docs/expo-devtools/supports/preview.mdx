@@ -175,7 +175,7 @@ The first row is what runs now. Then come the dev servers, then the previews for
 | ------------ | --------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | What runs now | `now`                | The preview's title, a `preview start` server's title, `Default` for the Metro the app starts on, or an address | Where it comes from: `built-in`, `expo-dev-server`, `dev-preview-server`, `preview`, or `server` when no look has found it yet |
 | A dev server | Its `host:port`       | Its `preview start` title. Empty for a plain `expo start` server                             | `compatible`, `incompatible` or `unknown`: whether it was made for this build                 |
-| A preview    | Its id                | Its title                                                                                   | `available`, `downloading`, `downloaded`, `update-available`, `unpublished` or `broken`       |
+| A preview    | Its id                | Its title                                                                                   | `available`, `downloading`, `paused`, `downloaded`, `update-available`, `unpublished` or `broken` |
 
 The columns shown by default are `id`, `kind` (`now`, `server` or `preview`), `title`, `status`,
 `branch` and `active` (true for the row that runs now, and always for `now`). Two more fields are
@@ -240,9 +240,9 @@ a preview's `id`, needs `--yes`, and is refused where the list shows no such but
 
 | Action                | The list shows it on                                       | What it does                                                                 |
 | --------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `download <id> --yes` | An `available` preview                                     | Downloads it to the device, as **Download** does                             |
+| `download <id> --yes` | An `available` or `paused` preview                         | Downloads it to the device, as **Download** does. A `paused` one carries on from the files already there, as **Resume** does |
 | `update <id> --yes`   | An `update-available` preview                              | Downloads the new copy over the old one, as **Update** does                  |
-| `delete <id> --yes`   | A preview on the device that isn't downloading             | Deletes the download, as **Delete** does                                     |
+| `delete <id> --yes`   | A preview on the device that isn't downloading, or a `paused` one | Deletes the download and what a stopped download left, as **Delete** does |
 
 ```sh
 npx devtools preview download pr-6 --yes
@@ -268,10 +268,10 @@ Without `--yes` the reply says what the action changes, such as
 | Reply                                                                         | When                                              |
 | ----------------------------------------------------------------------------- | ------------------------------------------------- |
 | `error: no preview "<id>". devtools preview --where kind=preview lists them`  | The id isn't a preview in the list, such as a server or `now` |
-| `error: <id> is <status>. Only an available preview downloads`                | `download` on a preview that isn't `available`     |
+| `error: <id> is <status>. Only an available or paused preview downloads`      | `download` on a preview that isn't `available` or `paused` |
 | `error: <id> is on the device and has an update: devtools preview update <id> --yes` | `download` on an `update-available` preview |
 | `error: <id> has no update. It is <status>`                                   | `update` on a preview that isn't `update-available` |
-| `error: <id> isn't on the device`                                             | `delete` on a preview that isn't downloaded       |
+| `error: <id> isn't on the device`                                             | `delete` on a preview that isn't downloaded or `paused` |
 | `error: <id> is downloading. Delete it once the download ends`                | `delete` while it downloads                        |
 | `error: <preview's message>`                                                  | The download or the delete failed in the app      |
 

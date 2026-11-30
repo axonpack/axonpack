@@ -43,6 +43,7 @@ import { formatSource } from '../utils/formatters.util';
 import { groupBySource } from '../utils/group-by-source.util';
 import { startedInRange } from '../utils/overview-layout.util';
 import type { OverrideSource } from '../utils/override-draft.util';
+import { preserveLogControl } from '../utils/preserve-log-control.util';
 import { sortDirectionLabel, sortEntries } from '../utils/sort-entries.util';
 
 const SMALL_SCREEN_MAX_WIDTH = 768;
@@ -57,8 +58,11 @@ export function NetworkView() {
   const { width } = useWindowDimensions();
   const logs = useNetworkLogStore(networkLogStore.getMergedSnapshot);
   const paused = useNetworkLogStore(networkLogStore.isPaused);
-  // TODO(network): hidden for now, with its toolbar button below. Uncomment both to bring it back.
-  // const preserveLog = useNetworkLogStore(networkLogStore.isPreserveLogEnabled);
+  const preserveLog = useNetworkLogStore(networkLogStore.isPreserveLogEnabled);
+  const preserve = preserveLogControl(
+    useNetworkOverridesStore(networkOverridesStore.isPersisted),
+    preserveLog
+  );
 
   // Shared with the React Native DevTools tab's toolbar, so a change on either side shows on both.
   const {
@@ -263,17 +267,17 @@ export function NetworkView() {
 
         <ToolbarDivider />
 
-        {/* TODO(network): Preserve log, hidden for now.
         <IconButton
-          name={preserveLog ? 'bookmark' : 'bookmark-border'}
-          color={preserveLog ? COLORS.accent : COLORS.textSecondary}
-          active={preserveLog}
+          name={preserve.checked ? 'bookmark' : 'bookmark-border'}
+          color={preserve.checked ? COLORS.accent : COLORS.textSecondary}
+          active={preserve.checked}
+          disabled={preserve.disabled}
+          hint={preserve.hint}
           onPress={() => networkLogStore.setPreserveLog(!preserveLog)}
           label="Preserve log"
         />
 
         <ToolbarDivider />
-        */}
 
         <IconButton
           name="file-download"

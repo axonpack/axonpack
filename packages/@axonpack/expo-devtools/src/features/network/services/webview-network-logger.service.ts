@@ -1,8 +1,10 @@
+import { SAVED_RULES_TIMEOUT_MS } from './persist-network.service';
 import { recordStreamEvents } from './record-stream-events.service';
 import {
   buildConditionsScript,
   CONDITIONS_GLOBAL,
   OVERRIDES_GLOBAL,
+  OVERRIDES_PENDING_GLOBAL,
   pushConditionsToWebView,
 } from './webview-conditions.service';
 import { networkLogStore } from '../stores/network-log.store';
@@ -113,6 +115,25 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
       var rules = window.${OVERRIDES_GLOBAL};
       var key = overrideUrlKey(url);
       return rules && Object.prototype.hasOwnProperty.call(rules, key) ? rules[key] : undefined;
+    }
+
+    function rulesPending() {
+      return window.${OVERRIDES_PENDING_GLOBAL} === true;
+    }
+
+    // While the app is still reading the saved rules, a request waits for them to be pushed in. The
+    // app gives up after SAVED_RULES_TIMEOUT_MS and pushes anyway; the page's own cap is twice that,
+    // so a push that never comes cannot hold the page's requests for good.
+    function waitForRules() {
+      return new Promise(function (resolve) {
+        var waited = 0;
+        var timer = setInterval(function () {
+          waited += 25;
+          if (rulesPending() && waited < ${SAVED_RULES_TIMEOUT_MS * 2}) return;
+          clearInterval(timer);
+          resolve();
+        }, 25);
+      });
     }
 
     function sleep(ms) {
@@ -359,7 +380,10 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
 
     var originalFetch = window.fetch;
     if (originalFetch) {
-      window.fetch = function (input, init) {
+      window.fetch = function devtoolsFetch(input, init) {
+        if (rulesPending()) {
+          return waitForRules().then(function () { return devtoolsFetch(input, init); });
+        }
         var id = nextId();
         var startedAt = Date.now();
         var method = (init && init.method) || (input && input.method) || 'GET';
@@ -616,8 +640,12 @@ export function getWebViewInjectedJavaScriptBeforeContentLoaded(webviewName: str
         return originalSetRequestHeader.apply(this, arguments);
       };
 
-      OriginalXHR.prototype.send = function (body) {
+      OriginalXHR.prototype.send = function devtoolsSend(body) {
         var xhr = this;
+        if (rulesPending()) {
+          waitForRules().then(function () { devtoolsSend.call(xhr, body); });
+          return;
+        }
         var id = xhr.__bruinId || nextId();
         var startedAt = Date.now();
         var activeConditions = conditions();

@@ -8,6 +8,7 @@ type InjectableWebView = {
 
 export const CONDITIONS_GLOBAL = '__axonpackDevtoolsConditions';
 export const OVERRIDES_GLOBAL = '__axonpackDevtoolsOverrides';
+export const OVERRIDES_PENDING_GLOBAL = '__axonpackDevtoolsOverridesPending';
 
 const registry = new Map<string, InjectableWebView>();
 const refCallbacks = new Map<string, (instance: InjectableWebView | null) => void>();
@@ -23,7 +24,7 @@ function overridesByKey() {
 
 /** What the page script reads before every request: the conditions and the overrides in force. */
 export function buildConditionsScript(): string {
-  return `window.${CONDITIONS_GLOBAL} = ${JSON.stringify(networkConditionsStore.resolve())}; window.${OVERRIDES_GLOBAL} = ${JSON.stringify(overridesByKey())};`;
+  return `window.${CONDITIONS_GLOBAL} = ${JSON.stringify(networkConditionsStore.resolve())}; window.${OVERRIDES_GLOBAL} = ${JSON.stringify(overridesByKey())}; window.${OVERRIDES_PENDING_GLOBAL} = ${networkOverridesStore.getState().loading};`;
 }
 
 function pushTo(webview: InjectableWebView) {

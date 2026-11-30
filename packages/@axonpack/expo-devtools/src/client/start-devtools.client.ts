@@ -30,6 +30,7 @@ import { patchFetch } from '../features/network/services/patch-fetch.service';
 import { patchWebSocket } from '../features/network/services/patch-websocket.service';
 import { patchXHR } from '../features/network/services/patch-xhr.service';
 import { persistNetwork } from '../features/network/services/persist-network.service';
+import { persistNetworkLog } from '../features/network/services/persist-network-log.service';
 import { setStreamCapture } from '../features/network/services/record-stream-events.service';
 import { configureNetworkRedaction } from '../features/network/services/redact-network.service';
 import {
@@ -128,8 +129,13 @@ export type DevtoolsNetworkConfig = {
    * default, so they last until the app reloads. While it is on, the Overrides list marks each rule
    * as persisted.
    *
-   * The saved rules are read in the background as the devtools start, so a request made before the
-   * read finishes goes out without them. The adapter needs `setItem`, or nothing is saved.
+   * It also turns on the Network tab's Preserve log button, on by default. With it on, the newest
+   * 200 requests and 200 sockets are saved under `axonpack-devtools:network-log` (bodies cut at
+   * 32,000 characters, socket frames and stream events left out) and come back at the next launch,
+   * marked as from a previous launch. With it off, nothing is saved.
+   *
+   * Requests made while the saved rules are read wait for them, up to 1.5 seconds. The adapter
+   * needs `setItem`, or nothing is saved.
    *
    * ```ts
    * persist: { adapter: asyncStorageAdapter({ driver: AsyncStorage }) }
@@ -749,7 +755,10 @@ export function startDevtools<TThemeName extends string = never>(
   configureNetworkRedaction({ headers: redactHeaders, redact: redactNetwork });
   networkLogStore.setEnabled(true);
   if (networkStartsPaused) networkLogStore.setPaused(true);
-  if (persistNetworkTo) persistNetwork(persistNetworkTo.adapter);
+  if (persistNetworkTo) {
+    persistNetwork(persistNetworkTo.adapter);
+    persistNetworkLog(persistNetworkTo.adapter);
+  }
   if (captureHttp) {
     // Every transport a request can leave by, which is what one switch over requests has to mean.
     patchFetch();

@@ -154,8 +154,18 @@ import { asyncStorageAdapter } from '@axonpack/expo-devtools';
 />
 ```
 
-The saved rules are read as the devtools start, in the background, so a request your app makes before
-that read finishes goes out without them. An AI agent can set, list and
+The saved rules are read as the devtools start. Until they are in, your app's `fetch` and
+`XMLHttpRequest` calls and a wired-up page's wait for them, so even the first request of a launch is
+answered by a saved rule. The wait is capped at 1.5 seconds, so a store that never answers can't hang
+the app. Without `network.persist` nothing waits.
+
+With `network.persist` set, the toolbar's **Preserve log** button also keeps the captured requests
+across launches. It is on by default. The newest 200 requests and 200 sockets are saved, with each body
+cut at 32,000 characters and socket messages and stream events left out. At the next launch they come
+back behind the new ones, badged **Previous launch**. Turn it off and nothing is saved, and the next
+launch starts empty. Without `network.persist` the button is shown greyed out and can't be pressed.
+
+An AI agent can set, list and
 remove the same rules from a terminal with `devtools network override`, `block`, `overrides` and
 `unoverride`; see [Use with AI agents](/docs/expo-devtools/ai-agents#mocking-and-sending-requests).
 

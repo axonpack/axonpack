@@ -177,6 +177,35 @@ describe('overrides in a WebView page', () => {
   });
 });
 
+describe('a WebView page while the saved rules load', () => {
+  beforeAll(() => networkLogStore.setEnabled(true));
+  afterEach(() => {
+    networkOverridesStore.clear();
+    networkOverridesStore.setState({ loading: false });
+  });
+
+  it('holds fetch and XHR until the rules are pushed in, then applies them', async () => {
+    networkOverridesStore.setState({ loading: true });
+    const page = runInFakePage();
+
+    const fetched = page.fetch('https://api.test/seeded');
+    const xhr = page.xhr('https://api.test/seeded');
+    await settle();
+    expect(page.network).not.toHaveBeenCalled();
+    expect(xhr.sent).toBe(false);
+    expect(page.posted.filter((m) => m.type === 'network')).toEqual([]);
+
+    networkOverridesStore.set({ url: 'https://api.test/seeded', action: 'block' });
+    networkOverridesStore.setState({ loading: false });
+    page.push(buildConditionsScript());
+
+    await expect(fetched).rejects.toThrow('Network request failed');
+    await settle();
+    expect(xhr.fired).toEqual(['error', 'loadend']);
+    expect(page.network).not.toHaveBeenCalled();
+  });
+});
+
 describe('the WebView ref', () => {
   afterEach(() => networkOverridesStore.clear());
 

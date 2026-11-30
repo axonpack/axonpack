@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
-// TODO(network): only the hidden Preserve log checkbox below uses it.
-// import { Checkbox } from './checkbox.component';
+import { Checkbox } from './checkbox.component';
 import {
   THROTTLE_PRESET_IDS,
   THROTTLE_PRESET_LABELS,
@@ -34,6 +33,7 @@ import {
   hasActiveFilters,
 } from '../../../features/network/utils/filter-entries.util';
 import { startedInRange } from '../../../features/network/utils/overview-layout.util';
+import { preserveLogControl } from '../../../features/network/utils/preserve-log-control.util';
 import { sortDirectionLabel, sortEntries } from '../../../features/network/utils/sort-entries.util';
 
 /** Chrome's main Network toolbar, in its order: record, clear | filter | preserve | throttling | export … settings. */
@@ -53,8 +53,10 @@ export function NetworkToolbar({
   onToggleOverrides: () => void;
 }) {
   const recording = !useNetworkLogStore(networkLogStore.isPaused);
-  // TODO(network): hidden for now, with its checkbox below. Uncomment both to bring it back.
-  // const preserveLog = useNetworkLogStore(networkLogStore.isPreserveLogEnabled);
+  const preserve = preserveLogControl(
+    useNetworkOverridesStore(networkOverridesStore.isPersisted),
+    useNetworkLogStore(networkLogStore.isPreserveLogEnabled)
+  );
   const throttleId = useNetworkConditionsStore((state) => state.throttleId);
   const { filters, sort } = useNetworkViewStore();
   const timeRange = useNetworkViewStore(activeTimeRange);
@@ -116,15 +118,14 @@ export function NetworkToolbar({
         onClick={onToggleOverrides}>
         <span className="axonpack-material" data-material="rule" />
       </button>
-      {/* TODO(network): Preserve log, hidden for now.
       <span className="axonpack-net-divider" />
       <Checkbox
         label="Preserve log"
-        title="Do not clear log on page reload / navigation"
-        checked={preserveLog}
+        title={preserve.hint ?? 'Keep the log across app launches and page navigation'}
+        checked={preserve.checked}
+        disabled={preserve.disabled}
         onChange={networkLogStore.setPreserveLog}
       />
-      */}
       <span className="axonpack-net-divider" />
       <span className="axonpack-net-select" title="Throttling">
         <select

@@ -1,6 +1,25 @@
 import { networkLogStore } from '../../stores/network-log.store';
 import { networkOverridesStore } from '../../stores/network-overrides.store';
+import { defineStorageAdapter } from '../../../storage/services/define-adapter.service';
 import { patchXHR } from '../patch-xhr.service';
+import { persistNetwork } from '../persist-network.service';
+
+/** An adapter whose saved rules arrive only when the test says so, as a slow store's would. */
+function slowAdapter(saved: string) {
+  let release: () => void = () => {};
+  const arrived = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const adapter = defineStorageAdapter({
+    name: 'slow',
+    getAllKeys: () => [],
+    getItem: async () => {
+      await arrived;
+      return saved;
+    },
+  });
+  return { adapter, release };
+}
 
 type ProgressLike = { loaded: number; total: number; lengthComputable: boolean };
 
@@ -394,6 +413,42 @@ describe('patchXHR with a rule in the way', () => {
     xhr.finish();
 
     expect(networkLogStore.getSnapshot()[0]?.intercepted).toBeUndefined();
+  });
+
+  // Last here: persistence stays on for the rest of the file once started.
+  it('holds a send at launch until the saved rules are read, then applies them', async () => {
+    const { adapter, release } = slowAdapter(
+      JSON.stringify({ overrides: [{ url: URL, action: 'block' }] })
+    );
+    const loaded = persistNetwork(adapter);
+
+    open().send();
+    expect(networkLogStore.getSnapshot()).toEqual([]);
+
+    release();
+    await loaded;
+    await Promise.resolve();
+    expect(networkLogStore.getSnapshot()[0]?.intercepted).toBe('blocked');
+  });
+
+  it('never sends a request the app aborted while it waited for the saved rules', async () => {
+    const { adapter, release } = slowAdapter(JSON.stringify({ overrides: [] }));
+    const loaded = persistNetwork(adapter);
+    const sent = jest.spyOn(FakeXHR.prototype, 'send');
+
+    const xhr = open();
+    xhr.send();
+    xhr.abort();
+    release();
+    await loaded;
+    await Promise.resolve();
+
+    // The app's own call, and no second one once the rules were in.
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(networkLogStore.getSnapshot()).toEqual([]);
+    // The app's own abort still ran, and the stand-in is gone.
+    expect(Object.prototype.hasOwnProperty.call(xhr, 'abort')).toBe(false);
+    sent.mockRestore();
   });
 });
 

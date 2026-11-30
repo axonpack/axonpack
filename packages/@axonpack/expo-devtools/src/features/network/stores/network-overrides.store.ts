@@ -22,11 +22,12 @@ export const networkOverridesStore = createAxonStore(
     overrides: [] as NetworkOverride[],
     /** Whether `network.persist` keeps the rules across launches, so the panel can say so. */
     persisted: false,
+    /** While the saved rules are being read at launch, and requests are held back for them. */
+    loading: false,
   },
   (setState, get) => ({
     getSnapshot: (): NetworkOverride[] => get().overrides,
     isPersisted: (): boolean => get().persisted,
-    setPersisted: (persisted: boolean) => setState({ persisted }),
     /** The one question the patches ask, on every request, so it stays a plain lookup. */
     find: (url: string): NetworkOverride | undefined =>
       get().overrides.find((override) => sameRequest(override.url, url)),
