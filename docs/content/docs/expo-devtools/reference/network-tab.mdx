@@ -148,12 +148,20 @@ status that is not a number between 100 and 599 is saved as 200. Any status in t
 included, reaches the app as set, through fetch and XMLHttpRequest alike.
 
 Rules are keyed by the **whole URL**, never a pattern: a rule that matched more than you meant is a
-request you cannot explain, and the row a rule is made from always knows its exact URL. A row a rule
+request you cannot explain, and the row a rule is made from always knows its exact URL. Only the order
+of the query parameters is ignored: scheme, host, path and every parameter and value still have to be
+the same, and a repeated parameter counts each time. A row a rule
 answered is badged **Blocked here** or **Overridden here** in the list, so it can never be mistaken
 for one of the server's own replies, and the filter panel's **Only overridden or blocked** narrows to
 exactly those.
 
-Rules live in memory for the session. There is no config option for them and nothing is persisted.
+Rules apply to the app's own `fetch` and `XMLHttpRequest` and to a page's, in a WebView wired up with
+`useDevtoolsWebView`. A page's request is answered inside the page and never reaches the network.
+
+Rules live in memory for the session, unless
+[`network.persist`](/docs/expo-devtools/reference/provider#network) is set. With it, the rules and the
+network conditions are saved under the key `axonpack-devtools:network` and restored at the next
+launch, and each rule in the Overrides panel reads `· Persisted` after its kind.
 The `devtools` command line tool sets and removes the same rules; see
 [its network actions](/docs/expo-devtools/reference/cli#network-actions).
 

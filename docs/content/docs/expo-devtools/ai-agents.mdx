@@ -264,10 +264,10 @@ From then on the app's own requests to that URL get the mock, and its rows in `d
 show it. `--body-file <path>` reads a longer body from a file, and `--content-type` sets the type
 (default `application/json`). `devtools network block <url>` makes the requests fail as if offline,
 `devtools network overrides` lists what is active, and `devtools network unoverride <url>` or
-`--all` removes it. Overrides last until the app reloads.
+`--all` removes it. Overrides last until the app reloads, unless the app sets `network.persist`.
 
 An override matches the **exact URL** the app requests, scheme and query included, as the tab's own
-overrides do. There are no patterns or prefixes, so copy the URL from a `devtools network` row.
+overrides do. Only the order of the query parameters is ignored. There are no patterns or prefixes, so copy the URL from a `devtools network` row.
 
 ### Send a request
 

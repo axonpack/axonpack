@@ -125,7 +125,8 @@ flight has no duration yet.
 ### Overrides panel
 
 Every override and block you have set, newest first, also after its request has left the log. Each
-row says `Override <status>` or `Blocked` over the URL; tap the URL to see all of it and select it.
+row says `Override <status>` or `Blocked` over the URL, followed by `· Persisted` while
+`network.persist` is set; tap the URL to see all of it and select it.
 
 | Action        | What it does                                                                                  |
 | ------------- | --------------------------------------------------------------------------------------------- |
@@ -773,7 +774,8 @@ is on the request is not sent at all, so the endpoint does not have to exist.
 The app's overrides panel, under the toolbar: every override and block, with **Edit** (or
 **Override** on a block), **Block**, **Remove** and **Clear all**, which asks first. **Edit** opens the
 override editor in place of the list, and **Save** or **Cancel** goes back to it. Hover a URL for the
-whole of it. A rule changed here changes in the app too, and the other way round.
+whole of it. A rule changed here changes in the app too, and the other way round. With
+`network.persist` set, each rule's kind reads `· Persisted`.
 
 ### Sandbox
 
@@ -1172,9 +1174,11 @@ looks for an app. Every action, refused ones too, is listed in the
 #### network actions
 
 Overrides match the exact URL the app requests, scheme and query included, as the Network tab's
-own overrides do. There are no patterns or prefixes: copy the URL from a row. They are the same
-overrides the tab makes, so they show in its Overrides view and in React Native DevTools. They apply
-to `fetch` and `XMLHttpRequest`, and last until the app reloads or they are removed.
+own overrides do. Only the order of the query parameters is ignored. There are no patterns or
+prefixes: copy the URL from a row. They are the same overrides the tab makes, so they show in its
+Overrides view and in React Native DevTools. They apply to `fetch` and `XMLHttpRequest`, the app's
+own and a page's in a WebView wired up with `useDevtoolsWebView`, and last until the app reloads or
+they are removed, or across launches when the app sets `network.persist`.
 
 | Action       | Args             | Flags                                                   | Reply                                                                                                                                   |
 | ------------ | ---------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1450,6 +1454,7 @@ a key of `config.themes`.
 | `network.disabledByDefault`          | `boolean`                     | `false`     | Open the Network tab paused.                                                                                                                                                                     |
 | `network.redactHeaders`              | `readonly string[]`           | `[]`        | Header names stored as `[redacted]`, any case. `cookie` also redacts `document.cookie`.                                                                                                          |
 | `network.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactHeaders` each time a row changes, before it is stored. HTTP and WebSocket rows. `null` drops the row, and so does a throw.                                                     |
+| `network.persist`                    | `{ adapter }`                 | `undefined` | Save overrides, blocks and network conditions in this storage adapter under `axonpack-devtools:network`; restored at the next launch, read in the background. Needs `setItem`.                   |
 | `console.capture`                    | `boolean`                     | `true`      | Mirror `console.*` into the Console tab, including from declared WebViews.                                                                                                                       |
 | `console.repl`                       | `boolean`                     | `true`      | Show the `>` prompt. Not gated on `__DEV__`.                                                                                                                                                     |
 | `console.context`                    | `Record<string, unknown>`     | `undefined` | Extra names an expression can use, e.g. `{ store, queryClient }`.                                                                                                                                |

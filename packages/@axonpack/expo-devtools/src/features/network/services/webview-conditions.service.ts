@@ -1,17 +1,29 @@
 import { networkConditionsStore } from '../stores/network-conditions.store';
+import { networkOverridesStore, type NetworkOverride } from '../stores/network-overrides.store';
+import { overrideUrlKey } from '../utils/override-url-key.util';
 
 type InjectableWebView = {
   injectJavaScript: (script: string) => void;
 };
 
 export const CONDITIONS_GLOBAL = '__axonpackDevtoolsConditions';
+export const OVERRIDES_GLOBAL = '__axonpackDevtoolsOverrides';
 
 const registry = new Map<string, InjectableWebView>();
 const refCallbacks = new Map<string, (instance: InjectableWebView | null) => void>();
-let unsubscribe: (() => void) | null = null;
+let subscribed = false;
 
+/** Keyed by `overrideUrlKey`, so the page answers a request with one property read. */
+function overridesByKey() {
+  const byKey: Record<string, Omit<NetworkOverride, 'url'>> = {};
+  for (const { url, ...rule } of networkOverridesStore.getSnapshot())
+    byKey[overrideUrlKey(url)] = rule;
+  return byKey;
+}
+
+/** What the page script reads before every request: the conditions and the overrides in force. */
 export function buildConditionsScript(): string {
-  return `window.${CONDITIONS_GLOBAL} = ${JSON.stringify(networkConditionsStore.resolve())};`;
+  return `window.${CONDITIONS_GLOBAL} = ${JSON.stringify(networkConditionsStore.resolve())}; window.${OVERRIDES_GLOBAL} = ${JSON.stringify(overridesByKey())};`;
 }
 
 function pushTo(webview: InjectableWebView) {
@@ -42,7 +54,11 @@ export function getWebViewConditionsRef(source: string) {
         return;
       }
       registry.set(source, instance);
-      if (!unsubscribe) unsubscribe = networkConditionsStore.subscribe(pushToAll);
+      if (!subscribed) {
+        subscribed = true;
+        networkConditionsStore.subscribe(pushToAll);
+        networkOverridesStore.subscribe(pushToAll);
+      }
     };
     refCallbacks.set(source, callback);
   }

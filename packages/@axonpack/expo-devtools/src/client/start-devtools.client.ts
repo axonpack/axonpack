@@ -29,6 +29,7 @@ import { observeNitroFetch } from '../features/network/services/nitro-fetch.serv
 import { patchFetch } from '../features/network/services/patch-fetch.service';
 import { patchWebSocket } from '../features/network/services/patch-websocket.service';
 import { patchXHR } from '../features/network/services/patch-xhr.service';
+import { persistNetwork } from '../features/network/services/persist-network.service';
 import { setStreamCapture } from '../features/network/services/record-stream-events.service';
 import { configureNetworkRedaction } from '../features/network/services/redact-network.service';
 import {
@@ -121,6 +122,20 @@ export type DevtoolsNetworkConfig = {
    * ```
    */
   redact?: (entry: NetworkEntry) => NetworkEntry | null;
+  /**
+   * Keep the overrides, blocks and network conditions (throttling, offline, user agent) across app
+   * launches, saved in the store you hand it under the key `axonpack-devtools:network`. Off by
+   * default, so they last until the app reloads. While it is on, the Overrides list marks each rule
+   * as persisted.
+   *
+   * The saved rules are read in the background as the devtools start, so a request made before the
+   * read finishes goes out without them. The adapter needs `setItem`, or nothing is saved.
+   *
+   * ```ts
+   * persist: { adapter: asyncStorageAdapter({ driver: AsyncStorage }) }
+   * ```
+   */
+  persist?: { adapter: StorageAdapterDefinition };
 };
 
 /** Everything the Console tab does. Both switches default to `true`. */
@@ -619,6 +634,7 @@ export function startDevtools<TThemeName extends string = never>(
     disabledByDefault: networkStartsPaused = false,
     redactHeaders,
     redact: redactNetwork,
+    persist: persistNetworkTo,
   } = config?.network ?? {};
   const {
     capture: captureConsole = true,
@@ -733,6 +749,7 @@ export function startDevtools<TThemeName extends string = never>(
   configureNetworkRedaction({ headers: redactHeaders, redact: redactNetwork });
   networkLogStore.setEnabled(true);
   if (networkStartsPaused) networkLogStore.setPaused(true);
+  if (persistNetworkTo) persistNetwork(persistNetworkTo.adapter);
   if (captureHttp) {
     // Every transport a request can leave by, which is what one switch over requests has to mean.
     patchFetch();

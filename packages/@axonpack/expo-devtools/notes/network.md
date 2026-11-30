@@ -53,6 +53,9 @@ transfers.
 - [x] Sandbox: edit any captured request and send it for real
 - [x] Override a response with a chosen status and body, or block a request outright
 - [x] List every override and block in one place, to edit, switch, remove or clear them
+- [x] Overrides and blocks apply to a WebView page's `fetch` and `XMLHttpRequest` too, answered inside the page
+- [x] Override URLs match whatever order the query parameters come in
+- [x] Keep overrides and network conditions across launches through a storage adapter (`network.persist`)
 - [x] Server-sent event streams, with every event, whichever client opened them
 - [x] Queued, DNS, TCP and TLS time, measured by the platform's own HTTP stack
 - [x] What a compressed response cost on the wire, beside what the app was handed
@@ -337,6 +340,18 @@ Three paths, because no one of them can see the others' traffic:
   to plain requests, so a socket never appeared and a stream arrived without the events that are its
   body. Response _bytes_ are the one thing deliberately left out, since a base64 copy of a video makes
   a file nothing will open.
+- **A page's overrides are answered in the page.** The rules are pushed into it the same way the
+  network conditions are, through the WebView `ref` and `injectJavaScript`, keyed by the sorted URL,
+  so the page script looks one up with a property read and answers before the network. A page's XHR
+  is never sent, unlike the app's own, because a browser engine lets the getters be laid over the
+  instance and the events be fired by hand.
+- **Only the order of query parameters is ignored.** Everything else stays exact: a missing, extra or
+  changed parameter is another request. The matcher exists twice, once in TypeScript and once as ES5
+  source for the page, because a Hermes release build cannot hand back a function's source. One test
+  runs both over the same cases.
+- **Persistence is opt-in and races the first requests.** `network.persist` reads its adapter in the
+  background, since every adapter is async, so a request made before the read finishes misses the
+  saved rules. Holding requests back until then would mean a gate in every transport.
 
 ## Won't do
 
