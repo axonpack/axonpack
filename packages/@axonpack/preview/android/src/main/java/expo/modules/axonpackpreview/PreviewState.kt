@@ -315,24 +315,33 @@ internal object PreviewState {
    * A preview chosen on an earlier build (the app was updated since) is not loaded: with app
    * version matching, a new version is a new native build. The choice is cleared, so the app and
    * the list both show the base bundle. Without a key on either side there is nothing to compare.
+   * A preview QA chose for another build on purpose (`selectOtherBuild`) records the build it was
+   * chosen on as `allowedOn`, and loads as long as that is still the build that runs.
    */
   private fun madeForThisBuild(context: Context): Boolean {
     val json = readJson(context)
     val chosenFor = json.optString("key")
     val build = buildKey(context)
     if (chosenFor.isEmpty() || build == null || chosenFor == build) return true
+    if (json.optString("allowedOn") == build) {
+      Log.w(TAG, "The chosen preview was made for build $chosenFor, not this one ($build). It loads because it was chosen on purpose")
+      return true
+    }
     Log.w(TAG, "The chosen preview was made for build $chosenFor but this is $build, so the base bundle loads")
     json.remove("bundle")
     json.remove("key")
+    json.remove("allowedOn")
     json.remove("pending")
     writeJson(context, json)
     return false
   }
 
-  fun select(context: Context, bundle: String?, key: String? = null) {
+  /** `otherBuild` lets a preview made for another key load on this build (see `madeForThisBuild`). */
+  fun select(context: Context, bundle: String?, key: String? = null, otherBuild: Boolean = false) {
     val root = root(context)
     val json = readJson(context)
     json.remove("pending")
+    json.remove("allowedOn")
     if (bundle == null) {
       json.remove("bundle")
       json.remove("key")
@@ -342,6 +351,8 @@ internal object PreviewState {
       }
       json.put("bundle", bundle)
       if (key != null) json.put("key", key) else json.remove("key")
+      val build = buildKey(context)
+      if (otherBuild && build != null) json.put("allowedOn", build)
       json.put("broken", JSONArray(brokenIds(json) - bundle.substringBefore("/")))
     }
     writeJson(context, json)

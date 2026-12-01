@@ -31,6 +31,11 @@ type NativeModule = {
    * native side built before it.
    */
   localNetworks?(): LocalNetwork[];
+  /**
+   * `select` for a preview built for another build: native then starts it on this build, though
+   * its key differs, until the app is updated. Missing on a native side built before it.
+   */
+  selectOtherBuild?(bundle: string, key: string): void;
   /** Takes a preview off the broken list. Missing on a native side built before it. */
   clearBroken?(id: string): void;
 };
@@ -39,7 +44,7 @@ type NativeModule = {
 export const nativeModule = (): NativeModule | undefined =>
   requireOptionalNativeModule<NativeModule>("AxonpackPreview") ?? undefined;
 
-/** The id of the preview the next start loads, from `<id>/<platform>/<bundle>`. */
+/** The folder of the preview the next start loads, from `<folder>/<platform>/<bundle>`. */
 export const selectedPreviewId = (state: NativeState): string | null =>
   state.bundle ? state.bundle.split("/")[0] : null;
 

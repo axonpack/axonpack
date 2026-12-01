@@ -131,8 +131,10 @@ can't run this package.
 ## The selected preview is ignored
 
 **Cause.** The app runs on the old architecture, a preview was made with another Hermes version, or
-the preview was made for another native build.
+the preview was made for another native build and chosen before the app was updated.
 **Fix.** Turn on the New Architecture. Publish again from the code the installed build was made from.
+A preview made for another build that you switch to from the list does load; that needs a native
+build made with this version of the package.
 The device log has a warning for the first two cases.
 
 ## A preview shows the installed build's web app

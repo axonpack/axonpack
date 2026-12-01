@@ -52,10 +52,25 @@ Add the config plugin to `app.json`, then run a prebuild or a new native build:
 }
 ```
 
-The plugin bakes a key into the build. The app lists only previews published under that key.
-It also bakes in the app's slug: each app's previews go in a folder named after it, so several apps
+The plugin bakes a key into the build. It also bakes in the app's slug: each app's previews go in a folder named after it, so several apps
 can share one bucket.
 `appVersion` (the default) keys on the app version; `fingerprint` keys on the native fingerprint.
+
+`compatibility` decides how a preview matches a build. `compatibilityPolicy`, in the app's preview
+config, decides how strictly that match is enforced:
+
+| `compatibilityPolicy` | What QA can run                                                           |
+| --------------------- | ------------------------------------------------------------------------- |
+| `"strict"`            | Only previews made for this exact build                                   |
+| `"newer"` (default)   | Also other builds' previews made from the same app version or a newer one |
+| `"any"`               | Previews from every build                                                 |
+
+"Newer" is decided by the app version, then the build number, recorded on each published preview,
+never by the key. So it works in fingerprint mode too, where a hash has no order. A preview not made
+for this exact build asks QA once before it runs, is marked Crashed if it crashes, and shows a Built
+for line in the details. 0.6 only ran this build's previews; set `"strict"` to keep that. See
+[compatibilityPolicy](https://axonpack.dev/docs/preview/compatibility#compatibilitypolicy), with a
+worked example for each mode.
 
 Wrap the app in the provider and put the list on a screen QA can reach:
 

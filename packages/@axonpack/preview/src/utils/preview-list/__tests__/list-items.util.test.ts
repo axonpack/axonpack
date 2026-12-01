@@ -6,7 +6,7 @@ import { buildListItems } from "../list-items.util";
 type State = Parameters<typeof buildListItems>[0];
 
 const item = (id: string, active = false) =>
-  ({ id, entry: { title: id }, active }) as unknown as PreviewItem;
+  ({ id, folder: id, entry: { title: id }, active }) as unknown as PreviewItem;
 const server = (port: number) =>
   ({ hostPort: `localhost:${port}`, port }) as DevPreviewServer;
 const old = (id: string) => ({ id }) as LocalPreview;

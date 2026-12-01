@@ -1,12 +1,16 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  type CompatibilityPolicy,
   PreviewConfig,
   currentPlatform,
+  resolveCompatibilityPolicy,
   previewsConfigured,
   resolveBuildKey,
 } from "../../utils/config/config.util";
 import type { IndexEntry } from "../../utils/previews/layout.util";
+import { buildAllowed } from "../../utils/previews/preview-items.util";
+import { buildApp } from "../../services/native/build-info.service";
 import {
   downloadPreview,
   partialBytes,
@@ -14,7 +18,10 @@ import {
 import {
   LocalPreview,
   deleteLocalPreview,
+  folderFor,
   listLocalPreviews,
+  localFolder,
+  writeLocalPreview,
 } from "../../services/previews/local-previews.service";
 import {
   nativeModule,
@@ -23,7 +30,10 @@ import {
 } from "../../services/native/native.service";
 import { runningPreviewId } from "../../utils/previews/running.util";
 import { previewBundlePath } from "../../services/previews/select.service";
-import { fetchPreviews } from "../../services/previews/remote.service";
+import {
+  fetchOtherBuilds,
+  fetchPreviews,
+} from "../../services/previews/remote.service";
 import { checkFilesFolder } from "../../services/previews/preview-files.service";
 
 export type PreviewsState = {
@@ -33,10 +43,22 @@ export type PreviewsState = {
   buildKey: string | null;
   /** What the bucket lists for this build. Null until it has answered once. */
   remote: IndexEntry[] | null;
+  /**
+   * What the bucket lists for other builds of this platform, newest first, each with its `key`.
+   * Not read with the `strict` policy.
+   */
+  otherBuilds: IndexEntry[];
+  /** How strictly the config enforces the build match: `strict`, `newer` or `any`. */
+  compatibilityPolicy: CompatibilityPolicy;
+  /** This build's app version and build number, to tell newer and older builds apart. */
+  buildVersion: { appVersion: string; buildNumber: string } | null;
   local: LocalPreview[];
-  /** Download progress by id, from 0 to 1. */
+  /**
+   * The rest is by folder: the preview's id for this build's previews, `<id>~<key>` for a copy made
+   * for another build. Download progress, from 0 to 1.
+   */
   downloading: Record<string, number>;
-  /** Bytes a stopped download left on the device, by id. */
+  /** Bytes a stopped download left on the device. */
   partial: Record<string, number>;
   /** The preview the next start loads, or null for the default bundle. */
   activeId: string | null;
@@ -54,6 +76,9 @@ let state: PreviewsState = {
   error: null,
   buildKey: null,
   remote: null,
+  otherBuilds: [],
+  compatibilityPolicy: "newer",
+  buildVersion: null,
   local: [],
   downloading: {},
   partial: {},
@@ -84,16 +109,45 @@ const readLocal = async () => {
   });
 };
 
+/** The folder a preview of (id, key) has or would get; `key` left out means this build's. */
+const folderOf = (id: string, key?: string | null) => {
+  const k = key ?? state.buildKey;
+  return k === null ? id : folderFor(id, k, state.buildKey, state.local);
+};
+
+const isOther = (key?: string | null) =>
+  key !== undefined && key !== null && key !== state.buildKey;
+
+const findEntry = (id: string, key?: string | null) =>
+  isOther(key)
+    ? state.otherBuilds.find((p) => p.id === id && p.key === key)
+    : state.remote?.find((p) => p.id === id);
+
+const findLocal = (id: string, key?: string | null) => {
+  const k = key ?? state.buildKey;
+  return state.local.find((p) => p.id === id && p.key === k);
+};
+
 const readPartial = () => {
   const partial: Record<string, number> = {};
-  for (const entry of state.remote ?? []) {
+  for (const entry of [...(state.remote ?? []), ...state.otherBuilds]) {
     // A folder it can't read is no reason to fail the list; the row just offers Download.
     try {
-      const bytes = partialBytes(entry);
-      if (bytes > 0) partial[entry.id] = bytes;
+      const folder = folderOf(entry.id, entry.key);
+      const bytes = partialBytes(entry, folder);
+      if (bytes > 0) partial[folder] = bytes;
     } catch {}
   }
   set({ partial });
+};
+
+/** This build's version, or the one its key names when the native side is too old to say. */
+const installedVersion = (buildKey: string | null) => {
+  const app = buildApp();
+  const appVersion =
+    app.version ??
+    (buildKey?.startsWith("version-") ? buildKey.slice(8) : null);
+  return appVersion ? { appVersion, buildNumber: app.buildNumber ?? "" } : null;
 };
 
 const message = (error: unknown) =>
@@ -111,43 +165,59 @@ export const previewsStore = {
    * URL set it asks nothing, and the list says previews are not set up.
    */
   async refresh(config: PreviewConfig) {
+    const buildKey = resolveBuildKey(config);
+    const policy = resolveCompatibilityPolicy(config);
     set({
       loading: true,
       error: null,
-      buildKey: resolveBuildKey(config),
+      buildKey,
+      compatibilityPolicy: policy,
+      buildVersion: installedVersion(buildKey),
     });
     try {
       await readLocal();
-      const index = previewsConfigured(config)
-        ? await fetchPreviews(config)
-        : null;
-      set({ remote: index?.previews ?? null, loading: false });
+      const configured = previewsConfigured(config);
+      const [index, otherBuilds] = await Promise.all([
+        configured ? fetchPreviews(config) : null,
+        configured && policy !== "strict" ? fetchOtherBuilds(config) : [],
+      ]);
+      set({ remote: index?.previews ?? null, otherBuilds, loading: false });
       readPartial();
     } catch (error) {
       set({ loading: false, error: message(error) });
     }
   },
 
-  async download(config: PreviewConfig, id: string) {
-    const entry = state.remote?.find((p) => p.id === id);
-    if (!entry || id in state.downloading) return;
-    set({ downloading: { ...state.downloading, [id]: 0 }, error: null });
+  /**
+   * Downloads a preview. `key` is the build it was published for, for another build's copy of the
+   * id; left out, this build's.
+   */
+  async download(config: PreviewConfig, id: string, key?: string | null) {
+    const entry = findEntry(id, key);
+    const folder = folderOf(id, key);
+    if (!entry || folder in state.downloading) return;
+    if (isOther(key) && !buildAllowed(state, key as string, entry)) return;
+    set({ downloading: { ...state.downloading, [folder]: 0 }, error: null });
     try {
-      await downloadPreview(config, entry, ({ bytes, totalBytes }) =>
-        set({
-          downloading: {
-            ...state.downloading,
-            [id]: totalBytes ? bytes / totalBytes : 0,
-          },
-        }),
+      await downloadPreview(
+        config,
+        entry,
+        ({ bytes, totalBytes }) =>
+          set({
+            downloading: {
+              ...state.downloading,
+              [folder]: totalBytes ? bytes / totalBytes : 0,
+            },
+          }),
+        folder,
       );
       // The new copy may not have the fault that broke the old one, so it is offered again.
       const native = nativeModule();
-      if (typeof native?.clearBroken === "function") native.clearBroken(id);
+      if (typeof native?.clearBroken === "function") native.clearBroken(folder);
     } catch (error) {
       set({ error: message(error) });
     } finally {
-      const { [id]: _, ...rest } = state.downloading;
+      const { [folder]: _, ...rest } = state.downloading;
       set({ downloading: rest });
       await readLocal();
       readPartial();
@@ -157,20 +227,31 @@ export const previewsStore = {
   /**
    * Restarts into a preview, downloading it first when it is not on the device, or into the
    * default bundle with null. A preview with an update keeps its downloaded copy until QA updates it.
+   * `key` picks another build's copy of the id, when the config allows that build.
    */
-  async switchTo(config: PreviewConfig, id: string | null) {
+  async switchTo(
+    config: PreviewConfig,
+    id: string | null,
+    key?: string | null,
+  ) {
     const native = nativeModule();
     const platform = currentPlatform();
     if (!native || !platform) return;
     set({ error: null });
-    if (
-      id !== null &&
-      !state.local.some((p) => p.id === id && p.key === state.buildKey)
-    ) {
-      await previewsStore.download(config, id);
-      if (!state.local.some((p) => p.id === id)) return;
+    const other = id !== null && isOther(key);
+    if (other && typeof native.selectOtherBuild !== "function") {
+      set({
+        error:
+          "This app's native side is older than @axonpack/preview's JS, so it can't run a preview built for another build. Rebuild the app.",
+      });
+      return;
     }
-    const local = state.local.find((p) => p.id === id);
+    if (id !== null && !findLocal(id, key)) {
+      await previewsStore.download(config, id, key);
+      if (!findLocal(id, key)) return;
+    }
+    const local = id === null ? null : (findLocal(id, key) ?? null);
+    if (local && other && !buildAllowed(state, local.key, local.entry)) return;
     // A native side older than this JS (an app not rebuilt since the package changed) throws here.
     // The list shows the reason instead of the button silently doing nothing.
     try {
@@ -179,10 +260,16 @@ export const previewsStore = {
       if (typeof native.selectLocalServer === "function") {
         native.selectLocalServer(null, null);
       }
-      native.select(
-        id === null ? null : previewBundlePath(id),
-        local?.key ?? null,
-      );
+      if (local?.crash) {
+        const { crash: _, ...rest } = local;
+        await writeLocalPreview(rest);
+      }
+      const bundle = local ? previewBundlePath(localFolder(local)) : null;
+      // Native drops a choice whose key is not this build's, unless it was made through
+      // selectOtherBuild on this same build.
+      if (other && local && bundle)
+        native.selectOtherBuild?.(bundle, local.key);
+      else native.select(bundle, local?.key ?? null);
       native.reload();
     } catch (error) {
       set({ error: message(error) });
@@ -193,17 +280,18 @@ export const previewsStore = {
    * Deletes a download and what a stopped download of it left. If it is the one running, the app
    * goes back to the default bundle first.
    */
-  async remove(id: string) {
+  async remove(id: string, key?: string | null) {
     const platform = currentPlatform();
     if (!platform) return;
     const native = nativeModule();
+    const folder = folderOf(id, key);
     set({ error: null });
     try {
-      if (state.activeId === id && native) {
+      if (state.activeId === folder && native) {
         native.select(null, null);
         native.reload();
       }
-      deleteLocalPreview(id, platform);
+      deleteLocalPreview(folder, platform);
     } catch (error) {
       set({ error: message(error) });
     }
@@ -217,7 +305,7 @@ export const previewsStore = {
   async removeIncompatible() {
     for (const preview of state.local) {
       if (preview.key !== state.buildKey)
-        await previewsStore.remove(preview.id);
+        await previewsStore.remove(preview.id, preview.key);
     }
   },
 };

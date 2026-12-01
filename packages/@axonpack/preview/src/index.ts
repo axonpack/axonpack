@@ -11,6 +11,7 @@ export {
 } from "./services/previews/select.service";
 export { markLaunched } from "./services/native/native.service";
 export type {
+  CompatibilityPolicy,
   DevPreviewServersOptions,
   PreviewConfig,
   PreviewFilesOptions,
@@ -27,6 +28,7 @@ export type { PreviewsState } from "./stores/previews/previews.store";
 export { previewItems } from "./utils/previews/preview-items.util";
 export type {
   PreviewItem,
+  PreviewSection,
   PreviewStatus,
 } from "./utils/previews/preview-items.util";
 export { PreviewProvider } from "./components/preview-provider/preview-provider.component";

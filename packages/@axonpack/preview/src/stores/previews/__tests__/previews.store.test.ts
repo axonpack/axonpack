@@ -16,20 +16,21 @@ const mockNative = {
   markLaunched: jest.fn(),
   selectLocalServer: jest.fn(),
   clearBroken: jest.fn(),
+  selectOtherBuild: jest.fn() as jest.Mock | undefined,
   state: () => ({ bundle: mockNative.bundle, broken: [] as string[] }),
 };
 jest.mock("expo", () => ({ requireOptionalNativeModule: () => mockNative }));
 
 const config = { enabled: true, url: "http://localhost:9000/b" };
 
-const saveDownload = (id: string, buildKey: string) => {
+const saveDownload = (id: string, buildKey: string, folder = id) => {
   const root = "file:/docs/preview";
   disk.set(root, "dir");
-  disk.set(`${root}/${id}`, "dir");
-  disk.set(`${root}/${id}/ios`, "dir");
-  disk.set(`${root}/${id}/ios/main.jsbundle`, new Uint8Array([1]));
+  disk.set(`${root}/${folder}`, "dir");
+  disk.set(`${root}/${folder}/ios`, "dir");
+  disk.set(`${root}/${folder}/ios/main.jsbundle`, new Uint8Array([1]));
   disk.set(
-    `${root}/${id}/ios.json`,
+    `${root}/${folder}/ios.json`,
     new TextEncoder().encode(
       JSON.stringify({
         id,
@@ -153,10 +154,16 @@ test("each refresh replaces the list with what the bucket says now", async () =>
   global.fetch = jest.fn(
     async () => new Response(JSON.stringify({ previews })),
   ) as typeof fetch;
-  await previewsStore.refresh({ ...config, buildKey: "fp" });
+  // Other builds off, so only this build's list is asked for.
+  const own = {
+    ...config,
+    buildKey: "fp",
+    compatibilityPolicy: "strict" as const,
+  };
+  await previewsStore.refresh(own);
   expect(previewsStore.getState().remote?.map((p) => p.id)).toEqual(["one"]);
   previews = [entry("two"), entry("one")];
-  await previewsStore.refresh({ ...config, buildKey: "fp" });
+  await previewsStore.refresh(own);
   expect(previewsStore.getState().remote?.map((p) => p.id)).toEqual([
     "two",
     "one",
@@ -263,4 +270,65 @@ test("delete clears what a stopped download left, with or without a download, an
   disk.set(`${partial}/main.jsbundle`, new Uint8Array(3));
   await previewsStore.remove("t");
   expect(disk.has("file:/docs/preview/t")).toBe(false);
+});
+
+describe("the same id from another build", () => {
+  const other = {
+    ...config,
+    buildKey: "fp",
+    compatibilityPolicy: "any" as const,
+  };
+  const otherNative = mockNative.selectOtherBuild;
+  afterEach(() => {
+    mockNative.selectOtherBuild = otherNative;
+  });
+
+  test("switches through selectOtherBuild to its own folder, leaving this build's copy alone", async () => {
+    saveDownload("a", "fp");
+    saveDownload("a", "fingerprint-dev", "a~fingerprint-dev");
+    await previewsStore.refresh(other);
+    expect(
+      previewsStore
+        .getState()
+        .local.map((p) => [p.id, p.key, p.folder])
+        .sort(),
+    ).toEqual([
+      ["a", "fingerprint-dev", "a~fingerprint-dev"],
+      ["a", "fp", "a"],
+    ]);
+    await previewsStore.switchTo(other, "a", "fingerprint-dev");
+    expect(mockNative.selectOtherBuild).toHaveBeenCalledWith(
+      "a~fingerprint-dev/ios/main.jsbundle",
+      "fingerprint-dev",
+    );
+    expect(mockNative.select).not.toHaveBeenCalled();
+    await previewsStore.switchTo(other, "a");
+    expect(mockNative.select).toHaveBeenCalledWith("a/ios/main.jsbundle", "fp");
+  });
+
+  test("deletes only the copy asked for", async () => {
+    saveDownload("a", "fp");
+    saveDownload("a", "fingerprint-dev", "a~fingerprint-dev");
+    await previewsStore.refresh(other);
+    await previewsStore.remove("a", "fingerprint-dev");
+    expect(previewsStore.getState().local.map((p) => p.key)).toEqual(["fp"]);
+  });
+
+  test("a native side without selectOtherBuild says to rebuild", async () => {
+    mockNative.selectOtherBuild = undefined;
+    saveDownload("a", "fingerprint-dev", "a~fingerprint-dev");
+    await previewsStore.refresh(other);
+    await previewsStore.switchTo(other, "a", "fingerprint-dev");
+    expect(previewsStore.getState().error).toMatch(/Rebuild the app/);
+    expect(mockNative.select).not.toHaveBeenCalled();
+  });
+
+  test("with the strict policy, another build's copy can't be switched to", async () => {
+    saveDownload("a", "fingerprint-dev", "a~fingerprint-dev");
+    const off = { ...other, compatibilityPolicy: "strict" as const };
+    await previewsStore.refresh(off);
+    await previewsStore.switchTo(off, "a", "fingerprint-dev");
+    expect(mockNative.selectOtherBuild).not.toHaveBeenCalled();
+    expect(mockNative.reload).not.toHaveBeenCalled();
+  });
 });

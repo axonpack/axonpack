@@ -103,8 +103,8 @@ There is no server of your own to run. The bucket is the whole backend.
 | Preview         | One published JS bundle, with its images. Its id is the branch name                                      |
 | Default bundle  | What the app runs with no preview chosen: the bundle inside the app, an expo-updates update, or Metro   |
 | Key             | The native build a preview was made for: `version-<app version>` or `fingerprint-<hash>`                |
-| Compatible      | Made for the same key as the installed build. Only those are listed                                      |
-| Incompatible    | A download made for another key, for example before a native update. It is kept apart and can't run     |
+| Compatible      | Made for the same key as the installed build                                                             |
+| Other build     | Made for another key. Listed under Other builds, Older builds or Incompatible, and runnable only where `compatibilityPolicy` allows it, after a warning |
 | Write key       | The S3 key `preview publish` uses. It never goes in the app                                              |
 | Read key        | A read-only S3 key the app uses for a private bucket. Leave it out for a public bucket                   |
 
@@ -112,7 +112,7 @@ There is no server of your own to run. The bucket is the whole backend.
 
 - **Your own bucket.** AWS S3, Cloudflare R2, MinIO, or any host with the S3 API. Public or private.
 - **A ready-made list for QA.** What runs now, then download, switch, update, delete, and back to the default bundle. Light and dark, or your own theme.
-- **Only previews that can run.** Each build lists only previews made for its own native code.
+- **Previews matched to the build.** Each build lists the previews made for its own native code first. Ones made for other builds are kept apart, and run only where you allow it, after a warning.
 - **A fallback.** A preview that fails while starting is marked broken and the default bundle loads.
 - **CI in one file.** Sample GitHub Actions workflows publish every pull request and remove it on close.
 - **Several Metro servers in one debug build.** One per worktree, switched live, for people and AI agents.

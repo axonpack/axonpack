@@ -24,7 +24,10 @@ export type PreviewFiles = {
   uri: string;
   /** `preview` when the running preview carries the set, else `default`, the app's own copy. */
   source: "preview" | "default";
-  /** The preview whose copy it is; null for the default copy. */
+  /**
+   * The folder of the preview whose copy it is: its id, or `<id>~<key>` for a copy made for
+   * another build. Null for the default copy.
+   */
   previewId: string | null;
   /**
    * False while the preview's copy waits for its `onPostDownload` on start, and for the rest of the

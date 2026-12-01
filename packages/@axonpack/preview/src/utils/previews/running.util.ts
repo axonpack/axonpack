@@ -1,6 +1,7 @@
 import type { DevPreviewServer } from "../dev-preview-servers/merge-servers.util";
 import type { NativeLoaded } from "../../services/native/native.service";
 import type { PreviewItem } from "./preview-items.util";
+import { idOfFolder } from "./layout.util";
 import type { PreviewListLabels } from "../../components/preview-list/preview-list.types";
 
 /** Where the default bundle that runs now comes from. */
@@ -22,7 +23,17 @@ export type Running =
       /** Null until the dev preview servers list has found it. */
       server: DevPreviewServer | null;
     }
-  | { kind: "preview"; id: string; title: string }
+  | {
+      kind: "preview";
+      id: string;
+      title: string;
+      /** Its folder on the device: the id, or `<id>~<key>` for a copy made for another build. */
+      folder: string;
+      /** The build key it was published for, when the list knows it. */
+      key: string | null;
+      /** Built for another native build than this one. */
+      otherBuild: boolean;
+    }
   | {
       kind: "default";
       source: DefaultSource;
@@ -109,7 +120,7 @@ const findServer = (servers: DevPreviewServer[], hostPort: string) =>
   servers.find((s) => sameServer(s.hostPort, hostPort)) ?? null;
 
 /**
- * The preview that runs now, or null: what the header card shows and what makes a row Active.
+ * The folder of the preview that runs now, or null: what the header card shows and what makes a row Active.
  * Native says what it loaded. A native side built before it did leaves the file React Native
  * loaded, which must be the chosen preview's own, since one that could not load (another Hermes,
  * the crash fallback) leaves the default running.
@@ -128,6 +139,7 @@ export function runningPreviewId(input: {
 }
 
 export function runningNow(input: {
+  /** Every preview item, other builds' too, so the running one is found whichever build it is for. */
   items: PreviewItem[];
   activeId: string | null;
   /** The dev preview server picked in the list, from the native state. */
@@ -170,13 +182,18 @@ export function runningNow(input: {
         server,
       };
   }
-  const previewId = runningPreviewId(input);
-  if (previewId) {
-    const item = input.items.find((i) => i.id === previewId);
+  const folder = runningPreviewId(input);
+  if (folder) {
+    const item = input.items.find((i) => i.folder === folder);
+    // The folder is `<id>~<key>` for another build's copy; never show that as the id.
+    const id = item?.id ?? idOfFolder(folder);
     return {
       kind: "preview",
-      id: previewId,
-      title: item?.entry.title ?? previewId,
+      id,
+      title: item?.entry.title ?? id,
+      folder,
+      key: item?.key ?? null,
+      otherBuild: item?.otherBuild ?? false,
     };
   }
   if (metro) {

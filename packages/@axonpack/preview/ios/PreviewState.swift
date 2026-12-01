@@ -128,14 +128,21 @@ enum PreviewState {
   /// A preview chosen on an earlier build (the app was updated since) is not loaded: with app
   /// version matching, a new version is a new native build. The choice is cleared, so the app and
   /// the list both show the base bundle. Without a key on either side there is nothing to compare.
+  /// A preview QA chose for another build on purpose (`selectOtherBuild`) records the build it was
+  /// chosen on as `allowedOn`, and loads as long as that is still the build that runs.
   private static func madeForThisBuild() -> Bool {
     var json = readJson()
     guard let chosenFor = json["key"] as? String, let build = buildKey, chosenFor != build else {
       return true
     }
+    if json["allowedOn"] as? String == build {
+      previewLog.warning("The chosen preview was made for build \(chosenFor, privacy: .public), not this one (\(build, privacy: .public)). It loads because it was chosen on purpose")
+      return true
+    }
     previewLog.warning("The chosen preview was made for build \(chosenFor, privacy: .public) but this is \(build, privacy: .public), so the base bundle loads")
     json["bundle"] = nil
     json["key"] = nil
+    json["allowedOn"] = nil
     json["pending"] = nil
     writeJson(json)
     return false
@@ -153,7 +160,8 @@ enum PreviewState {
   /// Records the choice for the next start or reload. Nil clears it, so the base bundle loads. The
   /// path is relative to the preview folder and must stay inside it. Choosing a preview again takes
   /// it off the broken list, since it may have been fixed and downloaded again.
-  static func select(_ bundle: String?, key: String? = nil) throws {
+  /// `otherBuild` lets a preview made for another key load on this build (see `madeForThisBuild`).
+  static func select(_ bundle: String?, key: String? = nil, otherBuild: Bool = false) throws {
     guard let root else {
       return
     }
@@ -166,10 +174,12 @@ enum PreviewState {
       let id = bundle.components(separatedBy: "/").first ?? ""
       json["bundle"] = bundle
       json["key"] = key
+      json["allowedOn"] = otherBuild ? buildKey : nil
       json["broken"] = (json["broken"] as? [String] ?? []).filter { $0 != id }
     } else {
       json["bundle"] = nil
       json["key"] = nil
+      json["allowedOn"] = nil
     }
     writeJson(json)
   }

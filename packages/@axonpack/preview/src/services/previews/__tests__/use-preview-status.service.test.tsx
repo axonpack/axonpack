@@ -5,6 +5,8 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { PreviewProvider } from "../../../components/preview-provider/preview-provider.component";
 import { devPreviewServersStore } from "../../../stores/dev-preview-servers/dev-preview-servers.store";
 import type { NativeState } from "../../native/native.service";
+import type { PreviewConfig } from "../../../utils/config/config.util";
+import { disk } from "./fake-file-system.test-helper";
 import {
   type PreviewStatusInfo,
   usePreviewStatus,
@@ -83,7 +85,10 @@ function Probe() {
   return null;
 }
 
-async function render(url = "http://localhost:9000/b") {
+async function render(
+  url = "http://localhost:9000/b",
+  extra: Partial<PreviewConfig> = {},
+) {
   let tree!: ReactTestRenderer;
   await act(async () => {
     tree = create(
@@ -92,6 +97,7 @@ async function render(url = "http://localhost:9000/b") {
           enabled: true,
           s3Config: url ? { url } : undefined,
           devPreviewServers: true,
+          ...extra,
         }}
       >
         <Probe />
@@ -118,6 +124,7 @@ const NO_PREVIEW = {
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  disk.clear();
   mockNativeState = {};
   mockScriptUrl = null;
   global.fetch = bucket();
@@ -247,4 +254,67 @@ test("with no bucket URL, previews are not configured and that is no error", asy
     kind: "default",
   });
   await act(async () => tree.unmount());
+});
+
+describe("a running preview made for another build", () => {
+  const save = (folder: string, key: string, appVersion: string) => {
+    const root = "file:/docs/preview";
+    disk.set(root, "dir");
+    disk.set(`${root}/${folder}`, "dir");
+    disk.set(`${root}/${folder}/ios`, "dir");
+    disk.set(
+      `${root}/${folder}/ios.json`,
+      new TextEncoder().encode(
+        JSON.stringify({
+          id: "task-1",
+          platform: "ios",
+          key,
+          revision: "r9",
+          entry: {
+            id: "task-1",
+            title: "Login fix (old build)",
+            branch: "task-1-login",
+            appVersion,
+            buildNumber: "3",
+            environment: "preview",
+            publishedAt: PUBLISHED,
+          },
+        }),
+      ),
+    );
+  };
+
+  test.each([
+    ["0.9.0", "newer"],
+    ["2.0.0", "any"],
+    // Strict lists it under Incompatible only, so the list has no item: the download's record says.
+    ["2.0.0", "strict"],
+  ] as const)(
+    "shows its own id and title, never the folder, and what it was built for (from %s, %s)",
+    async (appVersion, compatibilityPolicy) => {
+      save(
+        "task-1~fingerprint-e6ffc790abc",
+        "fingerprint-e6ffc790abc",
+        appVersion,
+      );
+      mockNativeState = {
+        bundle: "task-1~fingerprint-e6ffc790abc/ios/main.jsbundle",
+        loaded: { kind: "preview", id: "task-1~fingerprint-e6ffc790abc" },
+      };
+      const tree = await render(undefined, { compatibilityPolicy });
+      expect(status).toMatchObject({
+        kind: "preview",
+        title: "Login fix (old build)",
+        id: "task-1",
+        environment: "preview",
+        builtFor: {
+          key: "fingerprint-e6ffc790abc",
+          appVersion,
+          buildNumber: "3",
+        },
+      });
+      expect(status.label).toBe("Preview, Login fix (old build)");
+      await act(async () => tree.unmount());
+    },
+  );
 });

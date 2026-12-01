@@ -31,7 +31,7 @@ export function useRunning(): Running {
       devPreviewServersStore.refresh();
   }, [showLocal, fromMetro]);
   return runningNow({
-    items: preview.items,
+    items: [...preview.items, ...preview.sections.flatMap((s) => s.items)],
     activeId: preview.activeId,
     localUrl,
     servers: local.servers,

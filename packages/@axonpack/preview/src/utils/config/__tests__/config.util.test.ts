@@ -1,6 +1,7 @@
 import {
   bucketSettings,
   devServersSetup,
+  resolveCompatibilityPolicy,
   previewsConfigured,
   toS3Config,
 } from "../config.util";
@@ -210,4 +211,14 @@ describe("devPreviewServers", () => {
       ],
     });
   });
+});
+
+test("compatibilityPolicy is newer unless the config says otherwise, in every build", () => {
+  expect(resolveCompatibilityPolicy({})).toBe("newer");
+  expect(resolveCompatibilityPolicy({ compatibilityPolicy: "strict" })).toBe(
+    "strict",
+  );
+  expect(resolveCompatibilityPolicy({ compatibilityPolicy: "any" })).toBe(
+    "any",
+  );
 });

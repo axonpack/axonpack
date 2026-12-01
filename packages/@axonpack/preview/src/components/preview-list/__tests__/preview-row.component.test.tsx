@@ -50,6 +50,12 @@ const item = (
   entryPatch: Partial<IndexEntry> = {},
 ): PreviewItem => ({
   id: "task-1",
+  key: "version-1.0.0",
+  folder: "task-1",
+  otherBuild: false,
+  allowed: true,
+  crash: null,
+  listed: true,
   entry: entry(entryPatch),
   status,
   progress: status === "downloading" || status === "paused" ? 0.4 : null,

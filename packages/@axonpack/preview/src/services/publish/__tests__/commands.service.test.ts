@@ -164,9 +164,11 @@ test("two apps in one bucket each keep to their own folder", async () => {
 });
 
 describe("list and unpublish", () => {
-  test("list reads every build list, the emptied one too, and one row per id", async () => {
-    await publish(options("one", "task-1"));
-    await publish({ ...options("one", "task-1"), platforms: ["android"] });
+  test("list reads every build list, the emptied one too, and one row per publish", async () => {
+    await publish({
+      ...options("one", "task-1"),
+      platforms: ["ios", "android"],
+    });
     await publish(options("one", "task-2"));
     await unpublish(s3("one"), ["task-2"]);
     await publish({
@@ -589,4 +591,73 @@ test("a file both platforms carry goes up once, counts as new once, and progress
   ]);
   // Two platforms on one terminal line would overwrite each other.
   expect(written().some((line) => line.startsWith("\r"))).toBe(false);
+});
+
+describe("unpublish one environment's copy", () => {
+  const onBuild = (version: string, environment: string): PublishOptions => ({
+    ...options("one", "feat-x"),
+    config: { version },
+    environment,
+  });
+  const ids = (version: string) =>
+    (
+      JSON.parse(
+        objects.get(`one/index/ios/version-${version}.json`)?.body ??
+          '{"previews":[]}',
+      ).previews as { id: string }[]
+    ).map((p) => p.id);
+
+  beforeEach(async () => {
+    await publish(onBuild("1.0.0", "development"));
+    await publish(onBuild("2.0.0", "preview"));
+    (process.stdout.write as jest.Mock).mockClear();
+  });
+
+  test("by environment, leaving the other build's copy listed", async () => {
+    await unpublish(s3("one"), [{ id: "feat-x", environment: "development" }]);
+    expect(ids("1.0.0")).toEqual([]);
+    expect(ids("2.0.0")).toEqual(["feat-x"]);
+    expect(written()).toEqual([
+      "unpublished feat-x (environment development) from index/ios/version-1.0.0.json\n",
+    ]);
+    expect(groupPreviews(await readIndexes(s3("one")))).toMatchObject([
+      { id: "feat-x", environment: "preview" },
+    ]);
+  });
+
+  test("by build key", async () => {
+    await unpublish(s3("one"), [{ id: "feat-x", key: "version-2.0.0" }]);
+    expect(ids("1.0.0")).toEqual(["feat-x"]);
+    expect(ids("2.0.0")).toEqual([]);
+  });
+
+  test("an environment with no copy only warns", async () => {
+    const errors = jest
+      .spyOn(process.stderr, "write")
+      .mockImplementation(() => true);
+    await unpublish(s3("one"), [{ id: "feat-x", environment: "staging" }]);
+    expect(errors.mock.calls.map(([text]) => String(text))).toEqual([
+      "warning: feat-x (environment staging) is not published. Run `preview list` to see the published ids.\n",
+    ]);
+    expect(ids("1.0.0")).toEqual(["feat-x"]);
+    expect(ids("2.0.0")).toEqual(["feat-x"]);
+  });
+
+  test("a plain id still removes every copy", async () => {
+    await unpublish(s3("one"), ["feat-x"]);
+    expect(ids("1.0.0")).toEqual([]);
+    expect(ids("2.0.0")).toEqual([]);
+  });
+});
+
+test("a ticked row removes only the lists that row is on", async () => {
+  await publish({ ...options("one", "feat-x"), config: { version: "1.0.0" } });
+  await publish({ ...options("one", "feat-x"), config: { version: "2.0.0" } });
+  const rows = groupPreviews(await readIndexes(s3("one")));
+  expect(rows).toHaveLength(2);
+  const older = rows.find((r) => r.listed[0].key === "version-1.0.0")!;
+  await unpublish(s3("one"), [{ id: "feat-x", listed: older.listed }]);
+  expect(
+    groupPreviews(await readIndexes(s3("one"))).map((r) => r.listed),
+  ).toEqual([[{ platform: "ios", key: "version-2.0.0" }]]);
 });

@@ -1,6 +1,9 @@
 import {
+  IndexEntry,
   Manifest,
   PlatformIndex,
+  ROOT_INDEX_KEY,
+  RootIndex,
   compatibilityOfKey,
   platformIndexKey,
 } from "../../utils/previews/layout.util";
@@ -64,6 +67,40 @@ export async function fetchPreviews(
       previews: [],
     }
   );
+}
+
+/**
+ * The previews published for every other build of this platform with the same compatibility
+ * setting, newest first, each with the key of the list it came from. The bucket's `index.json`
+ * names the builds, which the CLI keeps in step on every publish and unpublish. Empty when it is
+ * missing or can't be read, since these are extras on top of this build's own list.
+ */
+export async function fetchOtherBuilds(
+  config: PreviewConfig,
+): Promise<IndexEntry[]> {
+  const platform = currentPlatform();
+  const key = resolveBuildKey(config);
+  if (!platform || !key || !resolveSlug(config)) return [];
+  const s3 = toS3Config(config);
+  const root = await getJson<RootIndex>(s3, ROOT_INDEX_KEY).catch(() => null);
+  const builds = (root?.data.versions ?? []).filter(
+    (v) =>
+      v.platform === platform &&
+      v.key !== key &&
+      v.compatibility === compatibilityOfKey(key),
+  );
+  const lists = await Promise.all(
+    builds.map((v) =>
+      getJson<PlatformIndex>(s3, v.index)
+        .then((found) =>
+          (found?.data.previews ?? []).map((p) => ({ ...p, key: v.key })),
+        )
+        .catch(() => []),
+    ),
+  );
+  return lists
+    .flat()
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 export async function fetchManifest(

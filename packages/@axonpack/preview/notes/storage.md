@@ -7,6 +7,19 @@ Where previews are kept: in the bucket they are published to, and on the device 
 - [x] Downloads a preview into the app's documents folder and checks every file
 - [x] Keeps a download until QA deletes it; nothing expires on a timer
 - [x] Shows downloads made for another native build apart, with one button to delete them all
+- [x] Keeps another build's copy of an id beside this build's, so neither replaces the other
+
+A download lives in `preview/<folder>/<platform>/`, with its record at `<folder>/<platform>.json`
+and its partial folders beside it. Native reads the same paths, and takes the first part of the
+bundle path as the preview's name for the broken list and for what it loaded. It used to be
+always the id, and two builds can publish the same id, so another build's copy would
+have overwritten this build's. Now `folderFor(id, key)` decides: a copy already on the device keeps
+its folder, this build's copy gets the plain id (as before, so every download made by an older
+version is still found where it is), and a copy for another build gets `<id>~<key>`. Git branch
+names can't hold `~`, and keys are only `[A-Za-z0-9._-]`. If the plain folder already holds an older
+build's download (made before an app update), this build's copy is the one that goes to
+`<id>~<key>`. The folder is read back from where the record was found, never trusted from the
+record, so nothing on disk needs moving.
 
 A half-finished download is never offered, because it only becomes a preview once every file has
 been checked. What it finished stays on the device in a hidden folder, so Resume in the list

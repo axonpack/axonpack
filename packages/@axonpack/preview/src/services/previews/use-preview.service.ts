@@ -27,9 +27,13 @@ export function usePreview() {
       devPreviewServers:
         config.enabled && devServersSetup(config.devPreviewServers).enabled,
       refresh: () => previewsStore.refresh(config),
-      download: (id: string) => previewsStore.download(config, id),
-      switchTo: (id: string | null) => previewsStore.switchTo(config, id),
-      remove: (id: string) => previewsStore.remove(id),
+      // `key` names another build's copy of the id; left out, this build's.
+      download: (id: string, key?: string | null) =>
+        previewsStore.download(config, id, key),
+      switchTo: (id: string | null, key?: string | null) =>
+        previewsStore.switchTo(config, id, key),
+      remove: (id: string, key?: string | null) =>
+        previewsStore.remove(id, key),
       removeIncompatible: () => previewsStore.removeIncompatible(),
     }),
     [state, lists, config],

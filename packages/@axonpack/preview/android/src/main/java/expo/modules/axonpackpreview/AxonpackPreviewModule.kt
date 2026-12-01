@@ -30,6 +30,13 @@ class AxonpackPreviewModule : Module() {
       PreviewState.select(context, bundle, key)
     }
 
+    // A preview made for another build, chosen on purpose. A separate function, not a third
+    // argument on `select`, so JS can tell an older native side by its absence.
+    Function("selectOtherBuild") { bundle: String, key: String ->
+      val context = appContext.reactContext ?: return@Function
+      PreviewState.select(context, bundle, key, otherBuild = true)
+    }
+
     Function("selectLocalServer") { url: String?, hostPort: String? ->
       val context = appContext.reactContext ?: return@Function
       PreviewState.selectLocalServer(context, url, hostPort)

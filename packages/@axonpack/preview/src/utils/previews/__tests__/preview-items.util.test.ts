@@ -34,6 +34,9 @@ const state = (patch: Partial<PreviewsState>): PreviewsState => ({
   error: null,
   buildKey: "fp",
   remote: [],
+  otherBuilds: [],
+  compatibilityPolicy: "strict",
+  buildVersion: null,
   local: [],
   downloading: {},
   partial: {},
@@ -182,5 +185,159 @@ describe("a download that stopped partway", () => {
         }),
       ),
     ).toEqual({ done: "downloaded", busy: "downloading" });
+  });
+});
+
+describe("other builds", () => {
+  const other = (
+    id: string,
+    key: string,
+    patch: Partial<IndexEntry> = {},
+  ): IndexEntry => ({ ...entry(id), key, ...patch });
+  const otherLocal = (
+    id: string,
+    key: string,
+    e: IndexEntry,
+  ): LocalPreview => ({
+    ...local(id, key),
+    folder: `${id}~${key}`,
+    entry: e,
+  });
+  const v = (appVersion: string, buildNumber = "1") => ({
+    appVersion,
+    buildNumber,
+  });
+
+  test("one item per id and key, newest first, under Other builds", () => {
+    const { items, sections, incompatible } = previewItems(
+      state({
+        buildKey: "fingerprint-mine",
+        compatibilityPolicy: "any",
+        remote: [entry("feat-x")],
+        otherBuilds: [
+          other("feat-x", "fingerprint-dev", {
+            publishedAt: "2026-01-02",
+            environment: "development",
+          }),
+          other("feat-x", "fingerprint-prev", {
+            publishedAt: "2026-01-03",
+            environment: "preview",
+          }),
+        ],
+      }),
+    );
+    expect(items.map((i) => [i.folder, i.otherBuild])).toEqual([
+      ["feat-x", false],
+    ]);
+    expect(incompatible).toEqual([]);
+    expect(sections.map((s) => [s.kind, s.allowed])).toEqual([["other", true]]);
+    expect(
+      sections[0].items.map((i) => [i.folder, i.entry.environment, i.allowed]),
+    ).toEqual([
+      ["feat-x~fingerprint-prev", "preview", true],
+      ["feat-x~fingerprint-dev", "development", true],
+    ]);
+  });
+
+  test("tracks downloads, running and crashes per id and key", () => {
+    const theirs = other("a", "fingerprint-dev");
+    const { items, sections } = previewItems(
+      state({
+        buildKey: "fingerprint-mine",
+        compatibilityPolicy: "any",
+        remote: [entry("a")],
+        otherBuilds: [theirs],
+        local: [
+          local("a", "fingerprint-mine"),
+          {
+            ...otherLocal("a", "fingerprint-dev", theirs),
+            crash: { message: "boom", at: "t" },
+          },
+        ],
+        runningId: "a~fingerprint-dev",
+      }),
+    );
+    expect(items[0]).toMatchObject({ status: "downloaded", active: false });
+    expect(sections[0].items[0]).toMatchObject({
+      folder: "a~fingerprint-dev",
+      status: "crashed",
+      crash: "boom",
+      active: true,
+    });
+  });
+
+  test("an unpublished download of another build stays runnable", () => {
+    const gone = other("b", "fingerprint-dev");
+    const { sections } = previewItems(
+      state({
+        buildKey: "fingerprint-mine",
+        compatibilityPolicy: "any",
+        local: [otherLocal("b", "fingerprint-dev", gone)],
+      }),
+    );
+    expect(sections[0].items[0]).toMatchObject({
+      status: "unpublished",
+      allowed: true,
+      listed: false,
+    });
+  });
+
+  test("strict keeps other builds' downloads delete-only, as before", () => {
+    const { sections, incompatible } = previewItems(
+      state({
+        buildKey: "fingerprint-mine",
+        compatibilityPolicy: "strict",
+        local: [otherLocal("b", "fingerprint-dev", other("b", "x"))],
+      }),
+    );
+    expect(sections).toEqual([]);
+    expect(incompatible.map((p) => p.id)).toEqual(["b"]);
+  });
+
+  test.each([
+    ["fingerprint-mine", "fingerprint-"],
+    ["version-1.2.0", "version-"],
+  ])(
+    "newer compares the app version in each entry, whatever the key (%s)",
+    (buildKey, prefix) => {
+      const { sections } = previewItems(
+        state({
+          buildKey,
+          compatibilityPolicy: "newer",
+          buildVersion: v("1.2.0", "5"),
+          otherBuilds: [
+            other("same", `${prefix}same`, v("1.2.0", "5")),
+            other("n", `${prefix}n`, v("1.10.0")),
+            other("o", `${prefix}o`, v("1.1.9", "99")),
+          ],
+          local: [
+            otherLocal("old", `${prefix}old`, other("old", "x", v("1.0.0"))),
+          ],
+        }),
+      );
+      expect(
+        sections.map((s) => [
+          s.kind,
+          s.allowed,
+          s.items.map((i) => i.id).sort(),
+        ]),
+      ).toEqual([
+        ["other", true, ["n", "same"]],
+        ["older", false, ["o", "old"]],
+      ]);
+      expect(sections[1].items.every((i) => !i.allowed)).toBe(true);
+    },
+  );
+
+  test("any runs older ones too", () => {
+    const { sections } = previewItems(
+      state({
+        buildKey: "version-1.2.0",
+        compatibilityPolicy: "any",
+        buildVersion: v("1.2.0"),
+        otherBuilds: [other("o", "version-1.0.0", v("1.0.0"))],
+      }),
+    );
+    expect(sections.map((s) => s.kind)).toEqual(["other"]);
   });
 });

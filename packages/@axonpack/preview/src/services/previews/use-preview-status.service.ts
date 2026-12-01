@@ -34,6 +34,7 @@ import {
   subscribeFilesCheck,
 } from "./preview-files.service";
 import { usePreview } from "./use-preview.service";
+import { localFolder } from "./local-previews.service";
 import { useRunning } from "./use-running.service";
 
 /** Everything the list's header card shows, for a banner, badge or debug screen of your own. */
@@ -84,6 +85,11 @@ export type PreviewStatusInfo = {
     buildNumber: string | null;
     platform: Platform | null;
   };
+  /**
+   * Set when the running preview was published for another native build: that build's key, app
+   * version and build number. Null for this build's previews, and when no preview runs.
+   */
+  builtFor: { key: string; appVersion: string; buildNumber: string } | null;
   /** How this build is matched with previews, and the key it lists them under. */
   compatibility: { mode: Compatibility | null; key: string | null };
   /**
@@ -116,14 +122,36 @@ export function usePreviewStatus(
 ): PreviewStatusInfo {
   const preview = usePreview();
   const config = useContext(ConfigContext);
-  const running = useRunning();
+  const found = useRunning();
   const { alive, scanning, hosts } = useDevPreviewServersState();
   const words = { ...DEFAULT_LABELS, ...labels };
-  const kind = bundleKind(running);
-  const entry =
-    running.kind === "preview"
-      ? (preview.items.find((i) => i.id === running.id)?.entry ?? null)
+  const item =
+    found.kind === "preview"
+      ? ([...preview.items, ...preview.sections.flatMap((s) => s.items)].find(
+          (i) => i.folder === found.folder,
+        ) ?? null)
       : null;
+  // A download the list has no item for still has the entry saved with it.
+  const local =
+    found.kind === "preview"
+      ? (preview.local.find((p) => localFolder(p) === found.folder) ?? null)
+      : null;
+  const entry = item?.entry ?? local?.entry ?? null;
+  const runningKey = item?.key ?? local?.key ?? null;
+  const buildKeyNow = preview.buildKey ?? buildKey();
+  const otherBuild = Boolean(
+    runningKey && buildKeyNow && runningKey !== buildKeyNow,
+  );
+  const running: Running =
+    found.kind === "preview" && entry
+      ? {
+          ...found,
+          title: entry.title || found.title,
+          key: runningKey,
+          otherBuild,
+        }
+      : found;
+  const kind = bundleKind(running);
   const server = running.kind === "preview" ? null : running.server;
   const address =
     running.kind !== "preview" && running.hostPort
@@ -178,6 +206,14 @@ export function usePreviewStatus(
     author: entry?.author || null,
     commit: entry?.commit || null,
     publishedAt: entry?.publishedAt || null,
+    builtFor:
+      entry && runningKey && otherBuild
+        ? {
+            key: runningKey,
+            appVersion: entry.appVersion,
+            buildNumber: entry.buildNumber,
+          }
+        : null,
     app: { ...buildApp(), platform: currentPlatform() },
     compatibility: {
       mode: buildCompatibility(),

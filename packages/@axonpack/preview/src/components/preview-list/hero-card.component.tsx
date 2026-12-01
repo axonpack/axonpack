@@ -86,6 +86,16 @@ export function HeroCard(props: {
           : null,
     ],
     [labels.compatibilityKey, compatibility.key && shortKey(compatibility.key)],
+    // So a bug report says the preview wasn't made for the build it ran on.
+    [
+      labels.builtFor,
+      status.builtFor &&
+        [
+          `${status.builtFor.appVersion}${status.builtFor.buildNumber ? ` (${status.builtFor.buildNumber})` : ""}`,
+          shortKey(status.builtFor.key),
+          labels.otherBuildNote,
+        ].join(", "),
+    ],
     ...Object.entries(status.files).map(([name, files]): Row => [
       `${labels.files}: ${name}`,
       files.source === "preview" ? labels.filesPreview : labels.filesDefault,

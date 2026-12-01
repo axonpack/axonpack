@@ -1,6 +1,10 @@
 import { Text, View } from "react-native";
 
-import { ACTIVE_TONE } from "../../constants/preview-list/chip-tones.const";
+import {
+  ACTIVE_TONE,
+  OTHER_BUILD_TONE,
+} from "../../constants/preview-list/chip-tones.const";
+import { shortKey } from "../../utils/previews/layout.util";
 import { font, formatSize } from "../../utils/preview-list/theme.util";
 import type { PreviewItem } from "../../utils/previews/preview-items.util";
 import { Changelog } from "./changelog.component";
@@ -24,25 +28,40 @@ export function PreviewRow(props: {
   item: PreviewItem;
   /** The time "2 minutes ago" counts from. */
   now: number;
-  onDownload: (id: string) => void;
-  onSwitch: (id: string) => void;
-  onDelete: (id: string) => void;
+  /** `key` is set for another build's copy of the id. */
+  onDownload: (id: string, key?: string) => void;
+  onSwitch: (id: string, key?: string) => void;
+  onDelete: (id: string, key?: string) => void;
 }) {
   const { theme, labels, item } = props;
   const { entry, status, active } = item;
-  const main =
-    status === "available"
-      ? { title: labels.download, onPress: () => props.onDownload(item.id) }
+  const args = (): [string, string?] =>
+    item.otherBuild ? [item.id, item.key] : [item.id];
+  const download = () => props.onDownload(...args());
+  // A build the config doesn't allow only keeps Delete.
+  const main = !item.allowed
+    ? null
+    : status === "available"
+      ? { title: labels.download, onPress: download }
       : status === "paused"
-        ? { title: labels.resume, onPress: () => props.onDownload(item.id) }
+        ? { title: labels.resume, onPress: download }
         : status === "update-available"
-          ? { title: labels.update, onPress: () => props.onDownload(item.id) }
+          ? { title: labels.update, onPress: download }
           : status === "downloading" || active
             ? null
             : {
                 title: labels.switchTo,
-                onPress: () => props.onSwitch(item.id),
+                onPress: () => props.onSwitch(...args()),
               };
+  const build = item.otherBuild
+    ? [
+        `${entry.appVersion}${entry.buildNumber ? ` (${entry.buildNumber})` : ""}`,
+        // A version key says no more than the version does.
+        item.key.startsWith("fingerprint-") ? shortKey(item.key) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
   // A paused one may have nothing downloaded, but its stopped download still takes space.
   const canDelete =
     (item.local !== null || status === "paused") && status !== "downloading";
@@ -50,7 +69,12 @@ export function PreviewRow(props: {
     item.progress === null ? null : Math.round(item.progress * 100);
 
   return (
-    <Card theme={theme} tinted={active} testID={`preview-${item.id}`}>
+    <Card
+      theme={theme}
+      tinted={active}
+      dimmed={!item.allowed}
+      testID={`preview-${item.folder}`}
+    >
       <View style={{ gap: 6 }}>
         <TitleSubtitle theme={theme} title={entry.title} />
         {entry.branch ? (
@@ -72,10 +96,23 @@ export function PreviewRow(props: {
             name={entry.environment}
           />
         ) : null}
+        {build ? (
+          <Chip
+            theme={theme}
+            text={`${labels.buildPrefix} ${build}`}
+            accessibilityLabel={`${labels.builtFor} ${build}`}
+            tone={OTHER_BUILD_TONE}
+          />
+        ) : null}
       </ChipRow>
       {status === "broken" ? (
         <Text style={{ ...font(theme, "regular", 13), color: theme.muted }}>
           {labels.brokenHint}
+        </Text>
+      ) : null}
+      {status === "crashed" ? (
+        <Text style={{ ...font(theme, "regular", 13), color: theme.muted }}>
+          {`${labels.crashedHint} ${item.crash ?? ""}`.trim()}
         </Text>
       ) : null}
       {percent !== null ? (
@@ -126,7 +163,7 @@ export function PreviewRow(props: {
               theme={theme}
               title={labels.delete}
               accessibilityLabel={`${labels.delete}, ${entry.title}`}
-              onPress={() => props.onDelete(item.id)}
+              onPress={() => props.onDelete(...args())}
               kind="danger"
               quiet
             />

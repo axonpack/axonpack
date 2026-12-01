@@ -43,6 +43,14 @@ export type PreviewConfig = {
    * `usePreviewFiles(name)` returns this copy unless the running preview carries the set.
    */
   files?: Record<string, PreviewFilesOptions>;
+  /**
+   * How strictly the `compatibility` match is enforced. `"strict"`: only this build's previews
+   * run, as before. `"newer"` (default): also other builds' previews whose app version (then
+   * build number) is the same as this app's or newer, in either compatibility mode. `"any"`:
+   * every build's previews run. Any not made for this exact build ask QA first. The rest are
+   * listed under Older builds, and a download of one can only be deleted.
+   */
+  compatibilityPolicy?: CompatibilityPolicy;
   /** @deprecated Use `s3Config.url`. */
   url?: string;
   /** @deprecated Use `s3Config.readAccessKeyId`. */
@@ -103,6 +111,15 @@ export type PreviewFilesOptions = {
     info: { previousUri?: string },
   ) => void | Promise<void>;
 };
+
+export type CompatibilityPolicy = "strict" | "newer" | "any";
+
+export const DEFAULT_COMPATIBILITY_POLICY: CompatibilityPolicy = "newer";
+
+export const resolveCompatibilityPolicy = (
+  config: Pick<PreviewConfig, "compatibilityPolicy">,
+): CompatibilityPolicy =>
+  config.compatibilityPolicy ?? DEFAULT_COMPATIBILITY_POLICY;
 
 /** `devPreviewServers` as an object, for more than on or off. */
 export type DevPreviewServersOptions = {

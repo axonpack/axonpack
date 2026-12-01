@@ -29,10 +29,14 @@ export type DownloadProgress = { bytes: number; totalBytes: number };
 const DOWNLOADS_AT_ONCE = 8;
 
 /** Where a download of this revision collects its files until all of them are checked. */
-const partialDirectory = (entry: IndexEntry, platform: Platform) =>
+const partialDirectory = (
+  entry: IndexEntry,
+  platform: Platform,
+  folder: string,
+) =>
   new Directory(
     rootDirectory(),
-    entry.id,
+    folder,
     `.${platform}-partial-${entry.revision}`,
   );
 
@@ -68,10 +72,13 @@ async function downloadFile(
  * The bytes a stopped download of this revision left on the device, so the list can show how far
  * it got and offer Resume. 0 when there is none.
  */
-export function partialBytes(entry: IndexEntry): number {
+export function partialBytes(
+  entry: IndexEntry,
+  folder: string = entry.id,
+): number {
   const platform = currentPlatform();
   if (!platform) return 0;
-  const partial = partialDirectory(entry, platform);
+  const partial = partialDirectory(entry, platform, folder);
   if (!partial.exists) return 0;
   const sum = (dir: Directory): number =>
     dir
@@ -90,7 +97,8 @@ export function partialBytes(entry: IndexEntry): number {
 }
 
 /**
- * Downloads a preview into `preview/<id>/<platform>/`, eight files at a time. Files go into a
+ * Downloads a preview into `preview/<folder>/<platform>/` (the folder is the id unless the copy is
+ * another build's, see `folderFor`), eight files at a time. Files go into a
  * hidden folder first and every one is checked against its sha256; only a complete, checked folder
  * is renamed into place. So an interrupted or corrupt download never looks like a preview. The
  * hidden folder is named after the revision and kept after a failure, so the next try of the same
@@ -101,6 +109,7 @@ export async function downloadPreview(
   config: PreviewConfig,
   entry: IndexEntry,
   onProgress?: (progress: DownloadProgress) => void,
+  folder: string = entry.id,
 ): Promise<LocalPreview> {
   const platform = currentPlatform();
   if (!platform)
@@ -111,8 +120,8 @@ export async function downloadPreview(
   const manifest = await fetchManifest(s3, entry.manifest);
   const totalBytes = manifest.files.reduce((sum, f) => sum + f.size, 0);
 
-  const parent = new Directory(rootDirectory(), entry.id);
-  const partial = partialDirectory(entry, platform);
+  const parent = new Directory(rootDirectory(), folder);
+  const partial = partialDirectory(entry, platform, folder);
   // What another revision left can't be reused, since its files may have changed.
   if (parent.exists)
     for (const item of parent.list())
@@ -131,13 +140,13 @@ export async function downloadPreview(
     bytes += file.size;
     onProgress?.({ bytes, totalBytes });
   });
-  const destination = previewDirectory(entry.id, platform);
+  const destination = previewDirectory(folder, platform);
   if (destination.exists) destination.delete();
   partial.rename(platform);
   // After the rename, since a step such as a path rewrite writes the final folder into the files.
   const onPostDownloadUris = await runPostDownload(
     config,
-    entry.id,
+    folder,
     platform,
     Object.keys(manifest.fileSets ?? {}),
   );
@@ -150,6 +159,7 @@ export async function downloadPreview(
     downloadedAt: new Date().toISOString(),
     entry,
     onPostDownloadUris,
+    folder,
   };
   await writeLocalPreview(local);
   return local;

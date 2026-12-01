@@ -6,6 +6,8 @@ Starting the app from a downloaded bundle, and getting back again.
 - [x] Switches to another preview or back to the default bundle with one restart
 - [x] Works in debug builds too: a chosen preview loads instead of Metro, and going back to the default bundle returns to Metro
 - [x] Falls back to the default bundle when a preview crashes before it has started
+- [x] Runs a preview made for another native build when QA picks it on purpose, until the app is updated
+- [x] Falls back to the default bundle on the next start after a preview made for another build crashed while it ran
 - [x] Works next to expo-updates, which keeps managing the default bundle
 - [x] Needs the New Architecture; under the old one it logs a warning and always loads the default bundle
 
@@ -22,6 +24,18 @@ leaves a blank screen until the app is closed and opened again, and that next st
 bundle. Errors that do not come from a starting preview are thrown on as usual, so the app behaves as
 it would without this package. The mark stays until the preview is downloaded again or switched to,
 and a newer revision in the bucket shows as Update available, not Broken.
+
+A choice records the key the preview was made for, and a start on a build with another key drops it
+(`madeForThisBuild`). That is what keeps a preview chosen before an app update from running on the
+new native code. Running another build's preview on purpose needs a way past that check, so there
+is a second function, `selectOtherBuild(bundle, key)`. It writes the same choice plus `allowedOn`,
+the key of the build that runs now. `madeForThisBuild` lets a different key through only while
+`allowedOn` is still this build's key, so the next app update drops the choice as before. `select`
+clears `allowedOn`. It is a new function, not a third argument on `select`, because an Expo
+function called with more arguments than it declares throws: JS checks
+`typeof native.selectOtherBuild === "function"`, the way it checks `clearBroken`, and says to rebuild
+when it is missing. Old JS keeps calling the two-argument `select` unchanged. iOS and Android do the
+same, in `PreviewState.swift` and `PreviewState.kt`.
 
 With no preview chosen, the package changes nothing at startup: expo-updates, or the bundle inside
 the app, loads as usual.

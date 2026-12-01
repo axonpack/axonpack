@@ -48,6 +48,16 @@ export const shortKey = (key: string): string =>
     ? key.slice(0, "fingerprint-".length + 8)
     : key;
 
+/**
+ * Between the id and the key in the folder of a download made for another build, `<id>~<key>`.
+ * Git branch names can't hold it, and keys are only `[A-Za-z0-9._-]`.
+ */
+export const FOLDER_KEY_SEPARATOR = "~";
+
+/** The preview id a download folder holds: the folder itself, or what is before `~<key>`. */
+export const idOfFolder = (folder: string): string =>
+  folder.split(FOLDER_KEY_SEPARATOR)[0];
+
 /** What `expo export:embed` names the bundle, so a preview folder matches what a build embeds. */
 export const BUNDLE_FILE: Record<Platform, string> = {
   android: "index.android.bundle",
@@ -114,6 +124,11 @@ export type IndexEntry = PreviewInfo & {
    * folder, so its manifest and files are read from there too.
    */
   withoutSlug?: boolean;
+  /**
+   * Set by the app, never written: the build key of the list another build's entry came from, so
+   * the same id from two builds stays two entries. Absent on this build's own entries.
+   */
+  key?: string;
 };
 
 export type PlatformIndex = {

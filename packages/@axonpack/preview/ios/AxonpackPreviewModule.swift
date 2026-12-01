@@ -27,6 +27,12 @@ public final class AxonpackPreviewModule: Module {
       try PreviewState.select(bundle, key: key)
     }
 
+    // A preview made for another build, chosen on purpose. A separate function, not a third
+    // argument on `select`, so JS can tell an older native side by its absence.
+    Function("selectOtherBuild") { (bundle: String, key: String) in
+      try PreviewState.select(bundle, key: key, otherBuild: true)
+    }
+
     // `hostPort` is what Android needs; iOS loads the bundle URL itself.
     Function("selectLocalServer") { (url: String?, _: String?) in
       PreviewState.selectLocalServer(url)

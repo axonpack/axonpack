@@ -34,7 +34,6 @@ import { prepareCopy, removeInBackground } from "./copy.service";
 import { buildFileSets, readFileSets } from "./file-sets.service";
 import { shortChangelog } from "../../utils/publish/changelog.util";
 import {
-  indexesListing,
   removePreview,
   syncRootVersion,
   upsertPreview,
@@ -322,32 +321,103 @@ export async function publish(options: PublishOptions) {
 }
 
 /**
- * Removes each preview from every build's list. Its files stay until `prune`. An id no list has
- * only gets a warning: CI unpublishes on every closed pull request, published or not.
+ * One preview to unpublish, or only some of its copies. The same id can be published for several
+ * builds and environments (a branch with two pull requests into different base branches).
  */
-export async function unpublish(s3: S3Config, ids: string[]) {
+export type UnpublishTarget = {
+  id: string;
+  /**
+   * Only the copies published with this EAS environment, or with null those published without
+   * one. Left out, every copy.
+   */
+  environment?: string | null;
+  /** Only the copy in this build key's lists. Left out, every build's. */
+  key?: string;
+  /** Only these lists: one row of `preview list`, as the checklist ticks it. */
+  listed?: { platform: Platform; key: string }[];
+};
+
+const matchesEnvironment = (
+  entry: { environment?: string } | undefined,
+  environment: UnpublishTarget["environment"],
+) =>
+  entry !== undefined &&
+  (environment === undefined || (entry.environment ?? null) === environment);
+
+const describeTarget = (target: UnpublishTarget) =>
+  [
+    target.id,
+    target.environment !== undefined &&
+      `(environment ${target.environment ?? "none"})`,
+    target.key && `(build ${target.key})`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+/**
+ * Removes each preview from every build's list, or with `environment` or `key` only the copies
+ * that match. Its files stay until `prune`. A preview no list has only gets a warning: CI
+ * unpublishes on every closed pull request, published or not.
+ */
+export async function unpublish(
+  s3: S3Config,
+  targets: (string | UnpublishTarget)[],
+) {
   const root = await getJson<RootIndex>(s3, ROOT_INDEX_KEY);
-  const listing = (id: string) => indexesListing(root?.data ?? null, id);
-  for (const id of ids.filter((id) => listing(id).length === 0))
-    process.stderr.write(
-      `warning: ${id} is not published. Run \`preview list\` to see the published ids.\n`,
-    );
-  const published = ids.filter((id) => listing(id).length > 0);
   const now = new Date().toISOString();
-  for (const id of published)
-    for (const key of listing(id)) {
+  const found: { target: UnpublishTarget; indexes: string[] }[] = [];
+  for (const t of targets) {
+    const target = typeof t === "string" ? { id: t } : t;
+    let indexes = (root?.data.versions ?? [])
+      .filter((v) => v.previews.some((p) => p.id === target.id))
+      .filter((v) => !target.key || v.key === target.key)
+      .filter(
+        (v) =>
+          !target.listed ||
+          target.listed.some(
+            (l) => l.platform === v.platform && l.key === v.key,
+          ),
+      )
+      .map((v) => v.index);
+    // index.json doesn't record the environment, so each build's own list is read for it.
+    if (target.environment !== undefined) {
+      const lists = await Promise.all(
+        indexes.map((key) => getJson<PlatformIndex>(s3, key)),
+      );
+      indexes = indexes.filter((_, i) =>
+        matchesEnvironment(
+          lists[i]?.data.previews.find((p) => p.id === target.id),
+          target.environment,
+        ),
+      );
+    }
+    if (indexes.length === 0)
+      process.stderr.write(
+        `warning: ${describeTarget(target)} is not published. Run \`preview list\` to see the published ids.\n`,
+      );
+    else found.push({ target, indexes });
+  }
+  for (const { target, indexes } of found)
+    for (const key of indexes) {
+      let removed = false;
       const index = await updateJson<PlatformIndex>(s3, key, (current) => {
         if (!current)
           throw new Error(`${key} is listed in ${ROOT_INDEX_KEY} but missing`);
-        return removePreview(current, id, now);
+        // Checked again here: another run may have changed the list since it was read.
+        removed = matchesEnvironment(
+          current.previews.find((p) => p.id === target.id),
+          target.environment,
+        );
+        return removed ? removePreview(current, target.id, now) : current;
       });
-      await deleteObject(s3, manifestKey(index.platform, index.key, id));
+      if (!removed) continue;
+      await deleteObject(s3, manifestKey(index.platform, index.key, target.id));
       await updateJson<RootIndex>(s3, ROOT_INDEX_KEY, (current) =>
         syncRootVersion(current, index, now),
       );
-      log(`unpublished ${id} from ${key}`);
+      log(`unpublished ${describeTarget(target)} from ${key}`);
     }
-  if (published.length > 1) log(`unpublished ${published.length} previews`);
+  if (found.length > 1) log(`unpublished ${found.length} previews`);
 }
 
 /** Deletes every file that no manifest refers to. */
