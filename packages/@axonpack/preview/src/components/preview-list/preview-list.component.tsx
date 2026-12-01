@@ -215,9 +215,6 @@ export function PreviewList(props: PreviewListProps) {
         items: preview.items,
         incompatible: preview.incompatible,
         sections: preview.sections,
-        versions:
-          preview.otherBuildsRule.kind === "versions" &&
-          preview.sections.length > 0,
       }),
     [showLocal, appSlug, local, preview, setup],
   );
@@ -298,7 +295,7 @@ export function PreviewList(props: PreviewListProps) {
           <SectionHeader
             theme={theme}
             title={
-              item.thisVersion ? labels.thisVersionTitle : labels.previewsTitle
+              item.thisBuild ? labels.thisBuildTitle : labels.previewsTitle
             }
           />
         );
@@ -307,20 +304,14 @@ export function PreviewList(props: PreviewListProps) {
           <SectionHeader
             theme={theme}
             title={
-              item.section === "newer"
-                ? labels.newerTitle
-                : item.section === "older"
-                  ? labels.olderTitle
-                  : labels.incompatibleTitle
+              item.section === "other"
+                ? labels.otherBuildsTitle
+                : labels.olderBuildsTitle
             }
             hint={
-              item.section === "newer"
-                ? labels.newerHint
-                : item.section === "older"
-                  ? item.allowed
-                    ? labels.olderHint
-                    : labels.olderBlockedHint
-                  : labels.incompatibleAllowedHint
+              item.section === "other"
+                ? labels.otherBuildsHint
+                : labels.olderBuildsHint
             }
           />
         );

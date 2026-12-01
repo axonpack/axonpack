@@ -1406,11 +1406,11 @@ async function downloadedForOldBuild(id: string, title: string) {
 test("downloads for another build: one grouped card, and a quiet Delete all that clears them", async () => {
   await downloadedForOldBuild("old-1", "Checkout v1");
   await downloadedForOldBuild("old-2", "Search v1");
-  // Matching only this version is how every build behaved before allowBuilds.
+  // The strict policy is how every build behaved before it.
   const tree = await renderConfig({
     enabled: true,
     url: "http://localhost:9000/b",
-    allowBuilds: "matched",
+    compatibilityPolicy: "strict",
   });
   expect(texts(tree)).toContain("Incompatible");
   expect(texts(tree)).toContain(
@@ -1451,12 +1451,12 @@ test("downloads for another build: one grouped card, and a quiet Delete all that
   await act(async () => tree.unmount());
 });
 
-test("by default an older version's download is listed under Older versions, faded, with only Delete", async () => {
+test("by default an older version's download is listed under Older builds, faded, with only Delete", async () => {
   await downloadedForOldBuild("old-1", "Checkout v1");
   const tree = await render();
   expect(texts(tree)).toEqual(
     expect.arrayContaining([
-      "Older versions",
+      "Older builds",
       "Made for an older app version, so they can't run here.",
       "Checkout v1",
     ]),
@@ -1749,8 +1749,8 @@ describe("the same id published for a newer version", () => {
     const tree = await render();
     expect(texts(tree)).toEqual(
       expect.arrayContaining([
-        "This version",
-        "Newer versions",
+        "This build",
+        "Other builds",
         "Login fix (development)",
         "Login fix (preview)",
         "build: 1.1.0 (9)",

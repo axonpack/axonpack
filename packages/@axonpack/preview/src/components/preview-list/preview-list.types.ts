@@ -223,21 +223,16 @@ export type PreviewListLabels = {
   showLess: string;
   /** Above previews made for another fingerprint, and downloads that can't run here. */
   incompatibleTitle: string;
-  /** Under `incompatibleTitle` when those can't be run (`allowIncompatible` off). */
+  /** Under `incompatibleTitle`, with the `strict` policy, where those can only be deleted. */
   incompatibleHint: string;
-  /** Under `incompatibleTitle` when they can be run (`allowIncompatible` on). */
-  incompatibleAllowedHint: string;
-  /** In place of `previewsTitle` when other app versions are listed too (`allowBuilds`). */
-  thisVersionTitle: string;
-  /** Above previews made for a newer app version, with the hint under it. */
-  newerTitle: string;
-  newerHint: string;
-  /** Above previews made for an older app version. */
-  olderTitle: string;
-  /** Under `olderTitle` when they can be run (`allowBuilds: "all"`). */
-  olderHint: string;
-  /** Under `olderTitle` when they can't, so they are greyed out or delete-only. */
-  olderBlockedHint: string;
+  /** In place of `previewsTitle` when other builds' previews are listed too. */
+  thisBuildTitle: string;
+  /** Above other builds' previews the policy lets run, with the hint under it. */
+  otherBuildsTitle: string;
+  otherBuildsHint: string;
+  /** Above previews for an older app version, which the policy doesn't let run, and its hint. */
+  olderBuildsTitle: string;
+  olderBuildsHint: string;
   /** Before the build on a chip of a preview made for another build, as in "build: 3.8.3 (120)". */
   buildPrefix: string;
   /**

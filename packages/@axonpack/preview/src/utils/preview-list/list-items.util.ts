@@ -54,14 +54,14 @@ export type ListItem =
   | {
       type: "previews-header";
       key: string;
-      /** Other app versions are listed too, so this section is named "This version". */
-      thisVersion: boolean;
+      /** Other builds are listed too, so this section is named "This build". */
+      thisBuild: boolean;
     }
   /** No bucket URL in the config: one row saying previews are not set up. */
   | { type: "not-configured"; key: string }
   | { type: "preview"; key: string; item: PreviewItem }
   | { type: "incompatible-header"; key: string }
-  /** Above another build's previews: Incompatible, Newer or Older. */
+  /** Above other builds' previews: the ones the policy lets run, or the older ones. */
   | {
       type: "section-header";
       key: string;
@@ -95,8 +95,6 @@ export function buildListItems(state: {
   incompatible: LocalPreview[];
   /** Other builds' previews, when the config shows them. */
   sections?: PreviewSection[];
-  /** App version matching lists other versions, so the first section is "This version". */
-  versions?: boolean;
 }): ListItem[] {
   const list: ListItem[] = [];
   if (state.showDevServers) {
@@ -145,7 +143,7 @@ export function buildListItems(state: {
   list.push({
     type: "previews-header",
     key: "previews",
-    thisVersion: state.versions ?? false,
+    thisBuild: (state.sections ?? []).length > 0,
   });
   if (!state.configured)
     list.push({ type: "not-configured", key: "not-configured" });

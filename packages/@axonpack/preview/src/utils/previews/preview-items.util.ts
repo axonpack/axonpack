@@ -5,7 +5,7 @@ import {
   folderFor,
 } from "../../services/previews/local-previews.service";
 import type { PreviewsState } from "../../stores/previews/previews.store";
-import type { OtherBuildsRule } from "../config/config.util";
+import type { CompatibilityPolicy } from "../config/config.util";
 import { compareBuilds } from "./versions.util";
 
 export type PreviewStatus =
@@ -45,11 +45,11 @@ export type PreviewItem = {
 };
 
 /**
- * Previews of other builds, grouped. `incompatible` is every other fingerprint. `newer` and
- * `older` are other app versions.
+ * Previews of other builds, grouped. `other` are the ones the policy lets run, `older` the ones
+ * made for an older app version than this one, which it doesn't.
  */
 export type PreviewSection = {
-  kind: "incompatible" | "newer" | "older";
+  kind: "other" | "older";
   /** The config lets QA download and switch to these. */
   allowed: boolean;
   items: PreviewItem[];
@@ -57,33 +57,34 @@ export type PreviewSection = {
 
 type BuildVersion = { appVersion: string; buildNumber: string };
 
-/** Which section an entry of another build goes in under this rule; null when none is shown. */
-function sectionOf(
-  rule: OtherBuildsRule,
+/**
+ * Whether the policy lets a preview of another build run. The app version recorded in the entry
+ * decides, in either compatibility mode, since a fingerprint can't be put in order.
+ */
+const policyAllows = (
+  policy: CompatibilityPolicy,
   entry: BuildVersion,
   build: BuildVersion | null,
-): PreviewSection["kind"] | null {
-  if (rule.kind === "none") return null;
-  if (rule.kind === "incompatible") return "incompatible";
-  return build && compareBuilds(entry, build) < 0 ? "older" : "newer";
-}
-
-const sectionAllowed = (rule: OtherBuildsRule, kind: PreviewSection["kind"]) =>
-  rule.kind !== "none" &&
-  (kind !== "older" || (rule.kind === "versions" && rule.older));
+) =>
+  policy === "any" ||
+  (policy === "newer" && (!build || compareBuilds(entry, build) >= 0));
 
 /**
  * Whether the config lets the app run a preview built for `key`, published as `entry`. This build's
  * own always runs.
  */
 export function buildAllowed(
-  state: Pick<PreviewsState, "buildKey" | "otherBuildsRule" | "buildVersion">,
+  state: Pick<
+    PreviewsState,
+    "buildKey" | "compatibilityPolicy" | "buildVersion"
+  >,
   key: string,
   entry: BuildVersion,
 ): boolean {
-  if (key === state.buildKey) return true;
-  const kind = sectionOf(state.otherBuildsRule, entry, state.buildVersion);
-  return kind !== null && sectionAllowed(state.otherBuildsRule, kind);
+  return (
+    key === state.buildKey ||
+    policyAllows(state.compatibilityPolicy, entry, state.buildVersion)
+  );
 }
 
 const newestFirst = (a: PreviewItem, b: PreviewItem) =>
@@ -91,7 +92,7 @@ const newestFirst = (a: PreviewItem, b: PreviewItem) =>
 
 /**
  * The list QA sees: everything the bucket offers this build, plus downloads it no longer lists
- * (unpublished). Other builds' previews go to `sections` when the config shows them, one item per
+ * (unpublished). Other builds' previews go to `sections` unless the policy is `strict`, one item per
  * id and build key, so the same id from two builds stays two items. Otherwise downloads for
  * another build go to `incompatible`, delete-only. Nothing expires.
  */
@@ -100,7 +101,7 @@ export function previewItems(state: PreviewsState): {
   incompatible: LocalPreview[];
   sections: PreviewSection[];
 } {
-  const rule = state.otherBuildsRule;
+  const policy = state.compatibilityPolicy;
   const buildKey = state.buildKey;
   const remote = state.remote ?? [];
   const others = state.otherBuilds;
@@ -159,7 +160,7 @@ export function previewItems(state: PreviewsState): {
   }
 
   const otherLocal = state.local.filter((p) => p.key !== buildKey);
-  if (rule.kind === "none")
+  if (policy === "strict")
     return { items, incompatible: otherLocal, sections: [] };
 
   const same = (id: string, key: string) => (p: { id: string; key?: string }) =>
@@ -177,14 +178,14 @@ export function previewItems(state: PreviewsState): {
       otherItems.push(item(local.entry, local.key, local, false));
 
   const sections: PreviewSection[] = [];
-  for (const kind of ["incompatible", "newer", "older"] as const) {
+  for (const allowed of [true, false]) {
     const inSection = otherItems
-      .filter((i) => sectionOf(rule, i.entry, state.buildVersion) === kind)
+      .filter((i) => i.allowed === allowed)
       .sort(newestFirst);
     if (inSection.length > 0)
       sections.push({
-        kind,
-        allowed: sectionAllowed(rule, kind),
+        kind: allowed ? "other" : "older",
+        allowed,
         items: inSection,
       });
   }

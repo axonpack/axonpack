@@ -11,7 +11,7 @@ export {
 } from "./services/previews/select.service";
 export { markLaunched } from "./services/native/native.service";
 export type {
-  AllowBuilds,
+  CompatibilityPolicy,
   DevPreviewServersOptions,
   PreviewConfig,
   PreviewFilesOptions,

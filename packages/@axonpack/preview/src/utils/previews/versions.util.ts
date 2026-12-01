@@ -24,8 +24,8 @@ const compareVersion = (a?: string, b?: string) => {
 
 /**
  * Below 0 when `a` is the older build, above 0 when it is the newer one: the app version first,
- * then the build number. A fingerprint can't be ordered, which is why only app version matching
- * has Newer and Older.
+ * then the build number. A fingerprint can't be put in order, so the `newer` policy compares the
+ * versions recorded in the entries in both compatibility modes.
  */
 export const compareBuilds = (a: BuildVersion, b: BuildVersion): number =>
   compareVersion(a.appVersion, b.appVersion) ||

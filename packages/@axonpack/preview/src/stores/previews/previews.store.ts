@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 import {
-  type OtherBuildsRule,
+  type CompatibilityPolicy,
   PreviewConfig,
   currentPlatform,
-  otherBuildsRule,
+  resolveCompatibilityPolicy,
   previewsConfigured,
   resolveBuildKey,
 } from "../../utils/config/config.util";
@@ -45,11 +45,11 @@ export type PreviewsState = {
   remote: IndexEntry[] | null;
   /**
    * What the bucket lists for other builds of this platform, newest first, each with its `key`.
-   * Read only when the config shows other builds (`allowIncompatible`, `allowBuilds`).
+   * Not read with the `strict` policy.
    */
   otherBuilds: IndexEntry[];
-  /** What the config lets the list do with other builds' previews. */
-  otherBuildsRule: OtherBuildsRule;
+  /** How strictly the config enforces the build match: `strict`, `newer` or `any`. */
+  compatibilityPolicy: CompatibilityPolicy;
   /** This build's app version and build number, to tell newer and older builds apart. */
   buildVersion: { appVersion: string; buildNumber: string } | null;
   local: LocalPreview[];
@@ -77,7 +77,7 @@ let state: PreviewsState = {
   buildKey: null,
   remote: null,
   otherBuilds: [],
-  otherBuildsRule: { kind: "none" },
+  compatibilityPolicy: "newer",
   buildVersion: null,
   local: [],
   downloading: {},
@@ -166,12 +166,12 @@ export const previewsStore = {
    */
   async refresh(config: PreviewConfig) {
     const buildKey = resolveBuildKey(config);
-    const rule = otherBuildsRule(config, buildKey);
+    const policy = resolveCompatibilityPolicy(config);
     set({
       loading: true,
       error: null,
       buildKey,
-      otherBuildsRule: rule,
+      compatibilityPolicy: policy,
       buildVersion: installedVersion(buildKey),
     });
     try {
@@ -179,7 +179,7 @@ export const previewsStore = {
       const configured = previewsConfigured(config);
       const [index, otherBuilds] = await Promise.all([
         configured ? fetchPreviews(config) : null,
-        configured && rule.kind !== "none" ? fetchOtherBuilds(config) : [],
+        configured && policy !== "strict" ? fetchOtherBuilds(config) : [],
       ]);
       set({ remote: index?.previews ?? null, otherBuilds, loading: false });
       readPartial();

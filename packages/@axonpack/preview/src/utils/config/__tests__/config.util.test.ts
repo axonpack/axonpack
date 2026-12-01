@@ -1,7 +1,7 @@
 import {
   bucketSettings,
   devServersSetup,
-  otherBuildsRule,
+  resolveCompatibilityPolicy,
   previewsConfigured,
   toS3Config,
 } from "../config.util";
@@ -213,42 +213,12 @@ describe("devPreviewServers", () => {
   });
 });
 
-describe("otherBuildsRule", () => {
-  test("fingerprint matching: Incompatible is runnable in a debug build unless turned off", () => {
-    const key = "fingerprint-abc";
-    expect(otherBuildsRule({}, key, true)).toEqual({ kind: "incompatible" });
-    expect(otherBuildsRule({}, key, false)).toEqual({ kind: "none" });
-    expect(otherBuildsRule({ allowIncompatible: true }, key, false)).toEqual({
-      kind: "incompatible",
-    });
-    expect(otherBuildsRule({ allowIncompatible: false }, key, true)).toEqual({
-      kind: "none",
-    });
-  });
-
-  test("app version matching: newer by default, matched turns it off, all adds older", () => {
-    const key = "version-1.0.0";
-    expect(otherBuildsRule({}, key)).toEqual({
-      kind: "versions",
-      older: false,
-    });
-    expect(otherBuildsRule({ allowBuilds: "matched" }, key)).toEqual({
-      kind: "none",
-    });
-    expect(otherBuildsRule({ allowBuilds: "all" }, key)).toEqual({
-      kind: "versions",
-      older: true,
-    });
-    // allowIncompatible is for fingerprint matching only.
-    expect(otherBuildsRule({ allowIncompatible: false }, key)).toEqual({
-      kind: "versions",
-      older: false,
-    });
-  });
-
-  test("a build with no key shows no other builds", () => {
-    expect(otherBuildsRule({ allowBuilds: "all" }, null)).toEqual({
-      kind: "none",
-    });
-  });
+test("compatibilityPolicy is newer unless the config says otherwise, in every build", () => {
+  expect(resolveCompatibilityPolicy({})).toBe("newer");
+  expect(resolveCompatibilityPolicy({ compatibilityPolicy: "strict" })).toBe(
+    "strict",
+  );
+  expect(resolveCompatibilityPolicy({ compatibilityPolicy: "any" })).toBe(
+    "any",
+  );
 });

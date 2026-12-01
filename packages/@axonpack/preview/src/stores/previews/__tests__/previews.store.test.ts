@@ -155,7 +155,11 @@ test("each refresh replaces the list with what the bucket says now", async () =>
     async () => new Response(JSON.stringify({ previews })),
   ) as typeof fetch;
   // Other builds off, so only this build's list is asked for.
-  const own = { ...config, buildKey: "fp", allowIncompatible: false };
+  const own = {
+    ...config,
+    buildKey: "fp",
+    compatibilityPolicy: "strict" as const,
+  };
   await previewsStore.refresh(own);
   expect(previewsStore.getState().remote?.map((p) => p.id)).toEqual(["one"]);
   previews = [entry("two"), entry("one")];
@@ -269,7 +273,11 @@ test("delete clears what a stopped download left, with or without a download, an
 });
 
 describe("the same id from another build", () => {
-  const other = { ...config, buildKey: "fp", allowIncompatible: true };
+  const other = {
+    ...config,
+    buildKey: "fp",
+    compatibilityPolicy: "any" as const,
+  };
   const otherNative = mockNative.selectOtherBuild;
   afterEach(() => {
     mockNative.selectOtherBuild = otherNative;
@@ -315,9 +323,9 @@ describe("the same id from another build", () => {
     expect(mockNative.select).not.toHaveBeenCalled();
   });
 
-  test("with other builds off, another build's copy can't be switched to", async () => {
+  test("with the strict policy, another build's copy can't be switched to", async () => {
     saveDownload("a", "fingerprint-dev", "a~fingerprint-dev");
-    const off = { ...other, allowIncompatible: false };
+    const off = { ...other, compatibilityPolicy: "strict" as const };
     await previewsStore.refresh(off);
     await previewsStore.switchTo(off, "a", "fingerprint-dev");
     expect(mockNative.selectOtherBuild).not.toHaveBeenCalled();
