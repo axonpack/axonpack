@@ -610,3 +610,14 @@ test("a copy made for another build is found by its folder", () => {
     otherBuild: true,
   });
 });
+
+test("a running copy for another build the list doesn't know still shows its id, not its folder", () => {
+  expect(
+    runningNow({
+      items: [],
+      activeId: "task-1~fingerprint-abc",
+      localUrl: null,
+      servers: [],
+    }),
+  ).toMatchObject({ kind: "preview", id: "task-1", title: "task-1" });
+});

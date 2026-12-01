@@ -80,6 +80,15 @@ download's folder, which is the id for this build's copy and `<id>~<key>` for an
 [storage.md](./storage.md)), so one copy never marks the other. The row passes the key to its
 actions only for another build, so an app's own `onDownload(id)` calls stay as they were.
 
+The header card takes the running preview's id, title and build from its list item, and when the
+list has none (the `strict` policy keeps other builds' downloads out of the items, and the first
+render comes before the downloads are read) from the download's own record. The id is never the
+folder: without either it is what comes before `~` (`idOfFolder`).
+
+While a preview runs, the list is drawn by the preview's own JS, so a preview published with an
+older version of this package shows that version's list, folder name and all. Testing this needs
+a preview published with the new version, not only a build of the app with it.
+
 The warning is an `Alert`, asked once per JS run (`confirm.service.ts`). Deleting a download the
 bucket no longer lists asks too, once the bucket has answered, since it can't be downloaded again.
 

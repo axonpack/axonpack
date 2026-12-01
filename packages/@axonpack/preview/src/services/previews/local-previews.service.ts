@@ -1,6 +1,10 @@
 import { Directory, File, Paths } from "expo-file-system";
 
-import type { IndexEntry, Platform } from "../../utils/previews/layout.util";
+import {
+  FOLDER_KEY_SEPARATOR,
+  type IndexEntry,
+  type Platform,
+} from "../../utils/previews/layout.util";
 
 /**
  * A downloaded preview, as recorded next to its files. It keeps the index entry it was
@@ -44,7 +48,9 @@ export function folderFor(
   const found = local.find((p) => p.id === id && p.key === key);
   if (found) return localFolder(found);
   const plainTaken = local.some((p) => localFolder(p) === id);
-  return key === buildKey && !plainTaken ? id : `${id}~${key}`;
+  return key === buildKey && !plainTaken
+    ? id
+    : `${id}${FOLDER_KEY_SEPARATOR}${key}`;
 }
 
 /** The same folder the native side reads: Documents on iOS, the files folder on Android. */

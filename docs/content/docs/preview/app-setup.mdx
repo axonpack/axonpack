@@ -261,6 +261,11 @@ and the next start loads the default bundle. A preview that fails before it has 
 marked **Broken** as before. [`@axonpack/expo-devtools`](/docs/expo-devtools) records the crash itself
 too, with its stack.
 
+While a preview runs, the list on screen is drawn by that preview's own JS. A preview built with an
+older version of this package shows the older list, without these sections, chips or the Built for
+line, even on a build that has the new version. Publish the preview again with the new version to
+see them.
+
 ### Theme
 
 `theme` takes one of three things:

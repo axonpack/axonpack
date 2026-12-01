@@ -1,6 +1,7 @@
 import type { DevPreviewServer } from "../dev-preview-servers/merge-servers.util";
 import type { NativeLoaded } from "../../services/native/native.service";
 import type { PreviewItem } from "./preview-items.util";
+import { idOfFolder } from "./layout.util";
 import type { PreviewListLabels } from "../../components/preview-list/preview-list.types";
 
 /** Where the default bundle that runs now comes from. */
@@ -184,7 +185,8 @@ export function runningNow(input: {
   const folder = runningPreviewId(input);
   if (folder) {
     const item = input.items.find((i) => i.folder === folder);
-    const id = item?.id ?? folder;
+    // The folder is `<id>~<key>` for another build's copy; never show that as the id.
+    const id = item?.id ?? idOfFolder(folder);
     return {
       kind: "preview",
       id,
