@@ -1,7 +1,10 @@
 import type { DevPreviewServer } from "../dev-preview-servers/merge-servers.util";
 import type { DevServerHost } from "../dev-preview-servers/hosts.util";
 import type { LocalPreview } from "../../services/previews/local-previews.service";
-import type { PreviewItem } from "../previews/preview-items.util";
+import type {
+  PreviewItem,
+  PreviewSection,
+} from "../previews/preview-items.util";
 
 /** A line of plain text in the list; the component turns the name into the label. */
 export type ListHint =
@@ -48,11 +51,23 @@ export type ListItem =
       /** Set when the hint is a row of a grouped card. */
       position?: GroupPosition;
     }
-  | { type: "previews-header"; key: string }
+  | {
+      type: "previews-header";
+      key: string;
+      /** Other app versions are listed too, so this section is named "This version". */
+      thisVersion: boolean;
+    }
   /** No bucket URL in the config: one row saying previews are not set up. */
   | { type: "not-configured"; key: string }
   | { type: "preview"; key: string; item: PreviewItem }
   | { type: "incompatible-header"; key: string }
+  /** Above another build's previews: Incompatible, Newer or Older. */
+  | {
+      type: "section-header";
+      key: string;
+      section: PreviewSection["kind"];
+      allowed: boolean;
+    }
   | {
       type: "incompatible";
       key: string;
@@ -78,6 +93,10 @@ export function buildListItems(state: {
   buildKey: string | null;
   items: PreviewItem[];
   incompatible: LocalPreview[];
+  /** Other builds' previews, when the config shows them. */
+  sections?: PreviewSection[];
+  /** App version matching lists other versions, so the first section is "This version". */
+  versions?: boolean;
 }): ListItem[] {
   const list: ListItem[] = [];
   if (state.showDevServers) {
@@ -123,16 +142,30 @@ export function buildListItems(state: {
       });
     }
   }
-  list.push({ type: "previews-header", key: "previews" });
+  list.push({
+    type: "previews-header",
+    key: "previews",
+    thisVersion: state.versions ?? false,
+  });
   if (!state.configured)
     list.push({ type: "not-configured", key: "not-configured" });
   // Downloads on the device still run without a bucket, so they stay listed.
   for (const item of state.items)
-    list.push({ type: "preview", key: `preview:${item.id}`, item });
+    list.push({ type: "preview", key: `preview:${item.folder}`, item });
   // While the first answer is on its way, "nothing published" would be a guess.
   if (state.configured && state.items.length === 0 && !state.loading) {
     const hint = state.buildKey ? "empty" : "noBuildKey";
     list.push({ type: "hint", key: `hint:${hint}`, hint, tone: "muted" });
+  }
+  for (const section of state.sections ?? []) {
+    list.push({
+      type: "section-header",
+      key: `section:${section.kind}`,
+      section: section.kind,
+      allowed: section.allowed,
+    });
+    for (const item of section.items)
+      list.push({ type: "preview", key: `preview:${item.folder}`, item });
   }
   if (state.incompatible.length > 0) {
     list.push({ type: "incompatible-header", key: "incompatible" });

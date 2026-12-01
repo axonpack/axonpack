@@ -197,6 +197,11 @@ export type PreviewListLabels = {
   /** Under the chips of a preview that stopped while starting, saying what happened. */
   brokenHint: string;
   /**
+   * Under the chips of a preview made for another build that crashed while it ran, before the
+   * error's message.
+   */
+  crashedHint: string;
+  /**
    * @deprecated Use `statusShort`. An app's own text here still shows on the chip for any status
    * it sets no `statusShort` for.
    */
@@ -216,8 +221,40 @@ export type PreviewListLabels = {
   /** Open and close a long changelog. */
   showMore: string;
   showLess: string;
+  /** Above previews made for another fingerprint, and downloads that can't run here. */
   incompatibleTitle: string;
+  /** Under `incompatibleTitle` when those can't be run (`allowIncompatible` off). */
   incompatibleHint: string;
+  /** Under `incompatibleTitle` when they can be run (`allowIncompatible` on). */
+  incompatibleAllowedHint: string;
+  /** In place of `previewsTitle` when other app versions are listed too (`allowBuilds`). */
+  thisVersionTitle: string;
+  /** Above previews made for a newer app version, with the hint under it. */
+  newerTitle: string;
+  newerHint: string;
+  /** Above previews made for an older app version. */
+  olderTitle: string;
+  /** Under `olderTitle` when they can be run (`allowBuilds: "all"`). */
+  olderHint: string;
+  /** Under `olderTitle` when they can't, so they are greyed out or delete-only. */
+  olderBlockedHint: string;
+  /** Before the build on a chip of a preview made for another build, as in "build: 3.8.3 (120)". */
+  buildPrefix: string;
+  /**
+   * What a screen reader says before that build, and the header card's detail row for a running
+   * preview made for another build.
+   */
+  builtFor: string;
+  /** After that build in the header card's detail row. */
+  otherBuildNote: string;
+  /** The warning before the first download or switch of a preview made for another build. */
+  otherBuildConfirmTitle: string;
+  otherBuildConfirmMessage: string;
+  /** Its button that goes on. `cancel` is the other. */
+  otherBuildConfirm: string;
+  /** The question before deleting an unpublished download, which can't be downloaded again. */
+  deleteUnpublishedTitle: string;
+  deleteUnpublishedMessage: string;
   deleteAll: string;
   /** Above the published previews. */
   previewsTitle: string;

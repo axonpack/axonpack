@@ -13,7 +13,14 @@ import {
 } from "../running.util";
 
 const item = (id: string, title: string, active: boolean) =>
-  ({ id, entry: { title }, active }) as unknown as PreviewItem;
+  ({
+    id,
+    folder: id,
+    key: "version-1.0.0",
+    otherBuild: false,
+    entry: { title },
+    active,
+  }) as unknown as PreviewItem;
 const server = {
   url: "http://10.0.2.2:8082/index.bundle?platform=android",
   hostPort: "10.0.2.2:8082",
@@ -41,13 +48,27 @@ test("a picked preview gives its title and id", () => {
       localUrl: null,
       servers: [],
     }),
-  ).toEqual({ kind: "preview", id: "task-1", title: "Task 1 login fix" });
+  ).toEqual({
+    kind: "preview",
+    id: "task-1",
+    title: "Task 1 login fix",
+    folder: "task-1",
+    key: "version-1.0.0",
+    otherBuild: false,
+  });
 });
 
 test("a preview the list no longer has falls back to its id", () => {
   expect(
     runningNow({ items: [], activeId: "gone", localUrl: null, servers: [] }),
-  ).toEqual({ kind: "preview", id: "gone", title: "gone" });
+  ).toEqual({
+    kind: "preview",
+    id: "gone",
+    title: "gone",
+    folder: "gone",
+    key: null,
+    otherBuild: false,
+  });
 });
 
 test("a dev preview server wins over a picked preview", () => {
@@ -184,7 +205,14 @@ describe("a preview", () => {
         servers: [],
         scriptUrl: "file:///Users/x/Documents/preview/task-1/ios/main.jsbundle",
       }),
-    ).toEqual({ kind: "preview", id: "task-1", title: "Task 1" });
+    ).toEqual({
+      kind: "preview",
+      id: "task-1",
+      title: "Task 1",
+      folder: "task-1",
+      key: "version-1.0.0",
+      otherBuild: false,
+    });
   });
 
   test("picked but not loaded (the fallback ran) leaves the default", () => {
@@ -222,7 +250,14 @@ describe("what native says it loaded", () => {
       now({ kind: "preview", id: "task-1" }, "/data/files/x/task-1.bundle", {
         activeId: "task-1",
       }),
-    ).toEqual({ kind: "preview", id: "task-1", title: "Task 1" });
+    ).toEqual({
+      kind: "preview",
+      id: "task-1",
+      title: "Task 1",
+      folder: "task-1",
+      key: "version-1.0.0",
+      otherBuild: false,
+    });
   });
 
   test("a server runs, even one the list has not been told about", () => {
@@ -415,9 +450,16 @@ describe("runningLabel", () => {
         server: metro("127.0.0.1:8082", { announced: true }),
       }),
     ).toBe("Preview server, Main-Branch, localhost:8082");
-    expect(label({ kind: "preview", id: "t", title: "Login fix" })).toBe(
-      "Preview, Login fix",
-    );
+    expect(
+      label({
+        kind: "preview",
+        id: "t",
+        title: "Login fix",
+        folder: "t",
+        key: null,
+        otherBuild: false,
+      }),
+    ).toBe("Preview, Login fix");
   });
 
   test("a picked server the registry never announced is a plain Expo one", () => {
@@ -540,5 +582,31 @@ describe("serverOnline", () => {
     });
     expect(serverOnline(preview, ["localhost:8081"])).toBeNull();
     expect(serverOnline(onDefault(null), ["localhost:8081"])).toBeNull();
+  });
+});
+
+test("a copy made for another build is found by its folder", () => {
+  expect(
+    runningNow({
+      items: [
+        item("task-1", "Ours", false),
+        {
+          ...item("task-1", "Theirs", true),
+          folder: "task-1~fingerprint-abc",
+          key: "fingerprint-abc",
+          otherBuild: true,
+        },
+      ],
+      activeId: "task-1~fingerprint-abc",
+      localUrl: null,
+      servers: [],
+    }),
+  ).toEqual({
+    kind: "preview",
+    id: "task-1",
+    title: "Theirs",
+    folder: "task-1~fingerprint-abc",
+    key: "fingerprint-abc",
+    otherBuild: true,
   });
 });

@@ -114,6 +114,11 @@ export type IndexEntry = PreviewInfo & {
    * folder, so its manifest and files are read from there too.
    */
   withoutSlug?: boolean;
+  /**
+   * Set by the app, never written: the build key of the list another build's entry came from, so
+   * the same id from two builds stays two entries. Absent on this build's own entries.
+   */
+  key?: string;
 };
 
 export type PlatformIndex = {

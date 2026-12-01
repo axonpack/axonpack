@@ -84,6 +84,11 @@ export type PreviewStatusInfo = {
     buildNumber: string | null;
     platform: Platform | null;
   };
+  /**
+   * Set when the running preview was published for another native build: that build's key, app
+   * version and build number. Null for this build's previews, and when no preview runs.
+   */
+  builtFor: { key: string; appVersion: string; buildNumber: string } | null;
   /** How this build is matched with previews, and the key it lists them under. */
   compatibility: { mode: Compatibility | null; key: string | null };
   /**
@@ -120,10 +125,13 @@ export function usePreviewStatus(
   const { alive, scanning, hosts } = useDevPreviewServersState();
   const words = { ...DEFAULT_LABELS, ...labels };
   const kind = bundleKind(running);
-  const entry =
+  const item =
     running.kind === "preview"
-      ? (preview.items.find((i) => i.id === running.id)?.entry ?? null)
+      ? ([...preview.items, ...preview.sections.flatMap((s) => s.items)].find(
+          (i) => i.folder === running.folder,
+        ) ?? null)
       : null;
+  const entry = item?.entry ?? null;
   const server = running.kind === "preview" ? null : running.server;
   const address =
     running.kind !== "preview" && running.hostPort
@@ -178,6 +186,14 @@ export function usePreviewStatus(
     author: entry?.author || null,
     commit: entry?.commit || null,
     publishedAt: entry?.publishedAt || null,
+    builtFor:
+      item?.otherBuild && entry
+        ? {
+            key: item.key,
+            appVersion: entry.appVersion,
+            buildNumber: entry.buildNumber,
+          }
+        : null,
     app: { ...buildApp(), platform: currentPlatform() },
     compatibility: {
       mode: buildCompatibility(),

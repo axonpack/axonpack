@@ -6,12 +6,14 @@ import {
   checkRunningFiles,
   previewsStore,
 } from "../../stores/previews/previews.store";
+import { watchOtherBuildCrash } from "../../services/previews/crash.service";
 
 export const ConfigContext = createContext<PreviewConfig | null>(null);
 
 /**
  * Put it near the root. Once mounted it tells the native side this start worked (the crash
- * fallback waits for that), checks the running preview's file sets, and with `enabled` it reads
+ * fallback waits for that), watches a running preview made for another build for a crash, checks
+ * the running preview's file sets, and with `enabled` it reads
  * the downloads and the bucket's list.
  */
 export function PreviewProvider(props: {
@@ -21,6 +23,9 @@ export function PreviewProvider(props: {
   useEffect(() => {
     markLaunched();
   }, []);
+  useEffect(() => {
+    watchOtherBuildCrash(props.config).catch(() => undefined);
+  }, [props.config]);
   useEffect(() => {
     if (props.config.enabled)
       previewsStore.refresh(props.config).catch(() => undefined);

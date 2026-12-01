@@ -1,4 +1,5 @@
 import {
+  Alert,
   FlatList,
   Platform,
   ScrollView,
@@ -40,6 +41,8 @@ import {
 } from "../../../services/previews/local-previews.service";
 import type { IndexEntry } from "../../../utils/previews/layout.util";
 import { IncompatibleRow } from "../incompatible-row.component";
+import { previewsStore } from "../../../stores/previews/previews.store";
+import { resetOtherBuildConfirm } from "../../../services/preview-list/confirm.service";
 import type { NativeLoaded } from "../../../services/native/native.service";
 
 jest.mock("expo-file-system", () =>
@@ -1403,7 +1406,12 @@ async function downloadedForOldBuild(id: string, title: string) {
 test("downloads for another build: one grouped card, and a quiet Delete all that clears them", async () => {
   await downloadedForOldBuild("old-1", "Checkout v1");
   await downloadedForOldBuild("old-2", "Search v1");
-  const tree = await render();
+  // Matching only this version is how every build behaved before allowBuilds.
+  const tree = await renderConfig({
+    enabled: true,
+    url: "http://localhost:9000/b",
+    allowBuilds: "matched",
+  });
   expect(texts(tree)).toContain("Incompatible");
   expect(texts(tree)).toContain(
     "Made for another native build, so they can't run here.",
@@ -1440,6 +1448,28 @@ test("downloads for another build: one grouped card, and a quiet Delete all that
   await act(async () => deleteAll.props.onPress());
   expect(tree.root.findAllByType(IncompatibleRow)).toEqual([]);
   expect(texts(tree)).not.toContain("Incompatible");
+  await act(async () => tree.unmount());
+});
+
+test("by default an older version's download is listed under Older versions, faded, with only Delete", async () => {
+  await downloadedForOldBuild("old-1", "Checkout v1");
+  const tree = await render();
+  expect(texts(tree)).toEqual(
+    expect.arrayContaining([
+      "Older versions",
+      "Made for an older app version, so they can't run here.",
+      "Checkout v1",
+    ]),
+  );
+  const [row] = tree.root.findAll(
+    (n) => n.props.testID === "preview-old-1" && n.props.style !== undefined,
+  );
+  expect(row.props.style).toMatchObject({ opacity: 0.55 });
+  const buttons = tree.root
+    .findAll((n) => n.props.accessibilityRole === "button")
+    .map((n) => n.props.accessibilityLabel as string)
+    .filter((label) => label?.endsWith("Checkout v1"));
+  expect([...new Set(buttons)]).toEqual(["Delete, Checkout v1"]);
   await act(async () => tree.unmount());
 });
 
@@ -1651,4 +1681,113 @@ test("Show details says which copy of each file set the app uses", async () => {
   expect(card[card.indexOf("Files: docs") + 1]).toBe("Default copy");
   await act(async () => tree.unmount());
   previewDirectory("task-1", "ios").delete();
+});
+
+describe("the same id published for a newer version", () => {
+  const entry = (version: string, build: string, environment: string) => ({
+    id: "task-1",
+    title: `Login fix (${environment})`,
+    branch: "task-1",
+    commit: "abc1234def",
+    author: "Ana",
+    publishedAt: `2026-10-0${build === "7" ? 1 : 2}T10:00:00.000Z`,
+    appVersion: version,
+    buildNumber: build,
+    compatibility: "appVersion",
+    fingerprint: "fp",
+    environment,
+    revision: "r1",
+    size: 1000,
+    changelog: "",
+    manifest: `previews/ios/version-${version}/task-1.json`,
+  });
+  const bucket = () =>
+    jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const list = (version: string, build: string, environment: string) =>
+        Response.json({
+          schema: 1,
+          platform: "ios",
+          key: `version-${version}`,
+          compatibility: "appVersion",
+          updatedAt: "",
+          previews: [entry(version, build, environment)],
+        });
+      if (url.endsWith("/shop/index.json"))
+        return Response.json({
+          schema: 1,
+          updatedAt: "",
+          versions: [
+            {
+              platform: "ios",
+              key: "version-1.1.0",
+              compatibility: "appVersion",
+              appVersion: "1.1.0",
+              buildNumber: "9",
+              fingerprint: "fp",
+              count: 1,
+              updatedAt: "",
+              index: "index/ios/version-1.1.0.json",
+              previews: [],
+            },
+          ],
+        });
+      if (url.endsWith("/index/ios/version-1.0.0.json"))
+        return list("1.0.0", "7", "development");
+      if (url.endsWith("/index/ios/version-1.1.0.json"))
+        return list("1.1.0", "9", "preview");
+      return new Response("", { status: 404 });
+    }) as typeof fetch;
+
+  test("shows both copies as their own cards, and asks once before the other build's download", async () => {
+    resetOtherBuildConfirm();
+    global.fetch = bucket();
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const download = jest
+      .spyOn(previewsStore, "download")
+      .mockResolvedValue(undefined);
+    const tree = await render();
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining([
+        "This version",
+        "Newer versions",
+        "Login fix (development)",
+        "Login fix (preview)",
+        "build: 1.1.0 (9)",
+        "env: preview",
+      ]),
+    );
+    const press = (label: string) =>
+      act(async () =>
+        tree.root
+          .findAll(
+            (n) =>
+              n.props.accessibilityLabel === label &&
+              typeof n.props.onPress === "function",
+          )[0]
+          .props.onPress(),
+      );
+    await press("Download, Login fix (preview)");
+    expect(download).not.toHaveBeenCalled();
+    expect(alert.mock.calls[0][0]).toBe("Made for another build");
+    const buttons = alert.mock.calls[0][2] as { onPress?: () => void }[];
+    await act(async () => buttons[1].onPress?.());
+    expect(download).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "task-1",
+      "version-1.1.0",
+    );
+    // Once said yes to, it doesn't ask again, and this build's own never asks.
+    await press("Download, Login fix (preview)");
+    await press("Download, Login fix (development)");
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(download).toHaveBeenLastCalledWith(
+      expect.anything(),
+      "task-1",
+      undefined,
+    );
+    alert.mockRestore();
+    download.mockRestore();
+    await act(async () => tree.unmount());
+  });
 });

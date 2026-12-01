@@ -1,7 +1,7 @@
 import { Platform as RNPlatform } from "react-native";
 
 import { buildKey, buildSlug } from "../../services/native/build-info.service";
-import type { Platform } from "../previews/layout.util";
+import { type Platform, compatibilityOfKey } from "../previews/layout.util";
 import {
   type HostAddress,
   type HostProblem,
@@ -43,6 +43,19 @@ export type PreviewConfig = {
    * `usePreviewFiles(name)` returns this copy unless the running preview carries the set.
    */
   files?: Record<string, PreviewFilesOptions>;
+  /**
+   * Fingerprint matching only. True lists the previews published for other fingerprints under
+   * Incompatible, and QA can download and switch to them after a warning. False lists only the
+   * ones already downloaded, and they can only be deleted. Default: true in a debug build
+   * (`__DEV__`), false in a release build.
+   */
+  allowIncompatible?: boolean;
+  /**
+   * App version matching only. Which other app versions' previews QA can download and switch to:
+   * `"matched"` none (this version only), `"newer"` newer versions, `"all"` older ones too. The
+   * others are listed greyed out, and a download of one can only be deleted. Default `"newer"`.
+   */
+  allowBuilds?: AllowBuilds;
   /** @deprecated Use `s3Config.url`. */
   url?: string;
   /** @deprecated Use `s3Config.readAccessKeyId`. */
@@ -103,6 +116,34 @@ export type PreviewFilesOptions = {
     info: { previousUri?: string },
   ) => void | Promise<void>;
 };
+
+export type AllowBuilds = "matched" | "newer" | "all";
+
+/**
+ * What the list does with previews published for other builds. `none`: only downloads already on
+ * the device are shown, delete-only, as before. `incompatible`: every other fingerprint, all of them
+ * runnable. `versions`: other app versions, newer ones runnable, older ones only with `older`.
+ */
+export type OtherBuildsRule =
+  | { kind: "none" }
+  | { kind: "incompatible" }
+  | { kind: "versions"; older: boolean };
+
+export function otherBuildsRule(
+  config: Pick<PreviewConfig, "allowIncompatible" | "allowBuilds">,
+  buildKey: string | null,
+  dev: boolean = __DEV__,
+): OtherBuildsRule {
+  if (!buildKey) return { kind: "none" };
+  if (compatibilityOfKey(buildKey) === "fingerprint")
+    return (config.allowIncompatible ?? dev)
+      ? { kind: "incompatible" }
+      : { kind: "none" };
+  const allow = config.allowBuilds ?? "newer";
+  return allow === "matched"
+    ? { kind: "none" }
+    : { kind: "versions", older: allow === "all" };
+}
 
 /** `devPreviewServers` as an object, for more than on or off. */
 export type DevPreviewServersOptions = {

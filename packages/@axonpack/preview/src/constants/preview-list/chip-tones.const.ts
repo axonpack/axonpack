@@ -23,7 +23,10 @@ export const STATUS_TONE: Record<PreviewStatus, ChipTone> = {
   "update-available": "warning",
   unpublished: "danger",
   broken: "danger",
+  crashed: "danger",
 };
+/** On a preview made for another native build. */
+export const OTHER_BUILD_TONE: ChipTone = "warning";
 
 export const ACTIVE_TONE: ChipTone = "success";
 /** On the server the app runs from, when it stops answering. */

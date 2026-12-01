@@ -124,9 +124,12 @@ export const DEFAULT_LABELS: PreviewListLabels = {
     "update-available": "Update available",
     unpublished: "Unpublished",
     broken: "Broken",
+    crashed: "Crashed",
   },
   brokenHint:
     "It stopped while starting, so the default bundle loaded instead.",
+  crashedHint:
+    "It crashed while it ran, so the next start loads the default bundle. The error:",
   status: {
     available: "Not downloaded",
     downloading: "Downloading",
@@ -135,6 +138,7 @@ export const DEFAULT_LABELS: PreviewListLabels = {
     "update-available": "Update available",
     unpublished: "Unpublished",
     broken: "Broken: it stopped while starting",
+    crashed: "Crashed while it ran",
   },
   byline: "{author}, {time}",
   timeAgo: {
@@ -150,6 +154,24 @@ export const DEFAULT_LABELS: PreviewListLabels = {
   showLess: "Show less",
   incompatibleTitle: "Incompatible",
   incompatibleHint: "Made for another native build, so they can't run here.",
+  incompatibleAllowedHint:
+    "Made for another native build. They may crash or behave differently.",
+  thisVersionTitle: "This version",
+  newerTitle: "Newer versions",
+  newerHint: "Made for a newer app version. They may not work as expected.",
+  olderTitle: "Older versions",
+  olderHint: "Made for an older app version. They may not work as expected.",
+  olderBlockedHint: "Made for an older app version, so they can't run here.",
+  buildPrefix: "build:",
+  builtFor: "Built for",
+  otherBuildNote: "not this build",
+  otherBuildConfirmTitle: "Made for another build",
+  otherBuildConfirmMessage:
+    "This preview was built for a different native build. It may crash or behave differently.",
+  otherBuildConfirm: "Continue",
+  deleteUnpublishedTitle: "Delete this download?",
+  deleteUnpublishedMessage:
+    "It is no longer published, so it can't be downloaded again.",
   deleteAll: "Delete all",
   previewsTitle: "Published previews",
   previewsNotConfigured: "Previews aren't set up",

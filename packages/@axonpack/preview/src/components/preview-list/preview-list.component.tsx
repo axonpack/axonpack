@@ -32,6 +32,10 @@ import {
 import { runsFromServer, sameServer } from "../../utils/previews/running.util";
 import { describeListError } from "../../utils/preview-list/list-error.util";
 import { previewsStore } from "../../stores/previews/previews.store";
+import {
+  confirmDeleteUnpublished,
+  confirmOtherBuild,
+} from "../../services/preview-list/confirm.service";
 import { ConfigContext } from "../preview-provider/preview-provider.component";
 import { usePreview } from "../../services/previews/use-preview.service";
 import { usePreviewStatus } from "../../services/previews/use-preview-status.service";
@@ -210,6 +214,10 @@ export function PreviewList(props: PreviewListProps) {
         buildKey: preview.buildKey,
         items: preview.items,
         incompatible: preview.incompatible,
+        sections: preview.sections,
+        versions:
+          preview.otherBuildsRule.kind === "versions" &&
+          preview.sections.length > 0,
       }),
     [showLocal, appSlug, local, preview, setup],
   );
@@ -286,7 +294,36 @@ export function PreviewList(props: PreviewListProps) {
           />
         );
       case "previews-header":
-        return <SectionHeader theme={theme} title={labels.previewsTitle} />;
+        return (
+          <SectionHeader
+            theme={theme}
+            title={
+              item.thisVersion ? labels.thisVersionTitle : labels.previewsTitle
+            }
+          />
+        );
+      case "section-header":
+        return (
+          <SectionHeader
+            theme={theme}
+            title={
+              item.section === "newer"
+                ? labels.newerTitle
+                : item.section === "older"
+                  ? labels.olderTitle
+                  : labels.incompatibleTitle
+            }
+            hint={
+              item.section === "newer"
+                ? labels.newerHint
+                : item.section === "older"
+                  ? item.allowed
+                    ? labels.olderHint
+                    : labels.olderBlockedHint
+                  : labels.incompatibleAllowedHint
+            }
+          />
+        );
       case "not-configured":
         return (
           <Card theme={theme} testID="previews-not-configured">
@@ -297,18 +334,34 @@ export function PreviewList(props: PreviewListProps) {
             />
           </Card>
         );
-      case "preview":
+      case "preview": {
+        const row = item.item;
+        // The warning comes before the first download or switch of another build's preview.
+        const guarded = (action: () => unknown) =>
+          row.otherBuild ? confirmOtherBuild(labels, action) : action();
         return (
           <PreviewRow
             theme={theme}
             labels={labels}
-            item={item.item}
+            item={row}
             now={shownAt}
-            onDownload={run(preview.download)}
-            onSwitch={run(preview.switchTo)}
-            onDelete={run(preview.remove)}
+            onDownload={(id, key) =>
+              guarded(() => run(preview.download)(id, key))
+            }
+            onSwitch={(id, key) =>
+              guarded(() => run(preview.switchTo)(id, key))
+            }
+            onDelete={(id, key) =>
+              // Before the bucket answers, nothing is known to be unpublished.
+              row.local && !row.listed && preview.remote !== null
+                ? confirmDeleteUnpublished(labels, () =>
+                    run(preview.remove)(id, key),
+                  )
+                : run(preview.remove)(id, key)
+            }
           />
         );
+      }
       case "incompatible-header":
         return (
           <SectionHeader

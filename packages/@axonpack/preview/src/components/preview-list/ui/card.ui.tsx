@@ -19,6 +19,8 @@ export function Card(props: {
   position?: GroupPosition;
   /** For rows 44 high, which bring their own room: 4 above and below instead of 16, and no gap. */
   flush?: boolean;
+  /** Faded: a preview the config won't run here. */
+  dimmed?: boolean;
   testID?: string;
   children?: ReactNode;
 }) {
@@ -49,6 +51,7 @@ export function Card(props: {
         paddingHorizontal: 16,
         paddingVertical: props.flush ? 4 : 16,
         gap: props.flush ? 0 : 10,
+        opacity: props.dimmed ? 0.55 : 1,
       }}
     >
       {top ? null : (
