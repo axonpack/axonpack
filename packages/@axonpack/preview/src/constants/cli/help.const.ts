@@ -94,9 +94,10 @@ which deletes the temp copy first unless --keep-copy.`;
 const LIST = `preview list [options]: show the published previews, with the ids unpublish takes
 
 Use it to see what is still live before you remove something, or to check that a publish
-landed. A preview published for both platforms, or for several builds, is one row. Each row has
-its title, its id, when it was last published and where it's listed: the platforms and build
-keys whose lists carry it. Newest first.
+landed. A preview published for both platforms, or for several builds, is one row. The same id
+published with two EAS environments is two rows, one per environment. Each row has its title, its
+id, when it was last published and where it's listed: the platforms and build keys whose lists
+carry it. Newest first.
 
 Usage
   preview list [--platform android|ios|all] [--key <key> | --current] [--json] [--all]
@@ -107,8 +108,8 @@ Options
   --current             only the key this project's build has, made the way publish makes it.
                         With fingerprint compatibility that hashes the native project for each
                         platform, which takes a few seconds. Default: off
-  --json                JSON lines, one preview per line, with the exact published time and
-                        each platform and full key. Nothing for no previews. Default: off
+  --json                JSON lines, one per preview and environment, with the exact published
+                        time and each platform and full key. Nothing for no previews. Default: off
   --all                 also show build lists with no previews left (with --json, one
                         {"platform","key","empty":true} line each). Default: off
 ${PROJECT}
@@ -122,21 +123,25 @@ Examples
   preview list --json | jq -r .id
 
 It prints the columns TITLE, ID, PUBLISHED (such as "2 hours ago, 2026-11-30T10:00Z"), ENV,
-BRANCH, AUTHOR and LISTED (such as "android+ios version-1.0.0") in 100 columns. When that is too
-wide, ENV, BRANCH and AUTHOR go first, then the exact time, then the title is cut. The id never is.
+BRANCH, AUTHOR and LISTED (such as "android+ios version-1.0.0") in the terminal's width (100
+columns when it isn't a terminal). When that is too wide, ENV, BRANCH and AUTHOR go first, then
+the exact time, then the title is cut. The id never is: one too long to fit moves to the end of the
+line instead, so PUBLISHED and ENV stay in view.
 It ends with "<n> previews. Remove one with \`preview unpublish <id>\`, ...", or prints
 "No previews are published.".
 
 ${EXIT}`;
 
-const UNPUBLISH = `preview unpublish [<id>...] [--yes]: take previews off the app's list
+const UNPUBLISH = `preview unpublish [<id>...] [options]: take previews off the app's list
 
 Use it once a pull request is closed or a preview is no longer wanted. Each preview leaves every
-build's list and its manifests are deleted. Its files stay in the bucket until \`preview prune\`.
-A copy already downloaded stays on the device, shown as Unpublished. \`preview list\` shows the
-ids.
+build's list and its manifests are deleted. With --environment or --key, only its copies
+published with that EAS environment, or for that build, are removed. Its files stay in the bucket
+until \`preview prune\`. A copy already downloaded stays on the device, shown as Unpublished.
+\`preview list\` shows the ids.
 
-With no id, in a terminal, it shows the published previews as a checklist:
+With no id, in a terminal, it shows the published previews as a checklist, one row per id and
+environment as \`preview list\` shows them. A ticked row removes only that environment's copies:
   up/down (or k/j)    move
   space               tick or untick the row
   a                   tick all, or untick all when all are ticked
@@ -146,11 +151,16 @@ With no id, in a terminal, it shows the published previews as a checklist:
 Without a terminal (CI, an AI agent) it needs at least one id.
 
 Usage
-  preview unpublish [<id>...] [--yes]
+  preview unpublish [<id>...] [--environment <env>] [--key <key>] [--yes]
 
 Options
   <id>...               the previews to remove, e.g. task-1 pr-42. An id no list has gets a
                         warning, and the others are still removed
+  --environment <env>   only the copies published with this EAS environment, e.g. preview.
+                        \`none\` means the copies published without one. Needs an id. Default:
+                        every environment
+  --key <key>           only the copies in this build key's lists, e.g. version-1.0.0. Needs an
+                        id. Default: every build
   -y, --yes             don't ask before removing what the checklist ticked. Default: off
 ${PROJECT}
 
@@ -160,8 +170,10 @@ Examples
   preview unpublish                   pick from a checklist
   preview unpublish task-1
   preview unpublish pr-41 pr-42 pr-43
+  preview unpublish feat-login --environment development
 
-It prints "unpublished <id> from <list>" for each list, and "unpublished <n> previews" when it
+It prints "unpublished <id> from <list>" for each list (with "(environment <env>)" or
+"(build <key>)" after the id when one was given), and "unpublished <n> previews" when it
 removed more than one. An id no list has prints "warning: <id> is not published. Run
 \`preview list\` to see the published ids." and doesn't fail. Leaving the checklist prints
 "Cancelled, nothing was unpublished.".

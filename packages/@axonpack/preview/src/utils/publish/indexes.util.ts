@@ -75,9 +75,3 @@ export function syncRootVersion(
   versions.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return { schema: SCHEMA, updatedAt: now, versions };
 }
-
-/** Every platform index that lists the id, from the top-level list. */
-export const indexesListing = (root: RootIndex | null, id: string): string[] =>
-  (root?.versions ?? [])
-    .filter((v) => v.previews.some((p) => p.id === id))
-    .map((v) => v.index);

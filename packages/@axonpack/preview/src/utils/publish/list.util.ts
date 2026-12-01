@@ -1,14 +1,17 @@
 import { timeAgo } from "../preview-list/time-ago.util";
 import { Platform, PlatformIndex, shortKey } from "../previews/layout.util";
 
-/** One preview id, however many build lists carry it. */
+/**
+ * One preview id and EAS environment, however many build lists carry it. The same id built with
+ * two environments (one branch, two pull requests) is two rows, each with its own builds.
+ */
 export type ListedPreview = {
   id: string;
   title: string;
   environment?: string;
   branch: string;
   author: string;
-  /** The newest of its entries. The other fields come from that entry too. */
+  /** The newest of its entries with this environment. The other fields come from that entry too. */
   publishedAt: string;
   listed: { platform: Platform; key: string }[];
 };
@@ -30,11 +33,12 @@ export function groupPreviews(indexes: PlatformIndex[]): ListedPreview[] {
   for (const index of indexes)
     for (const entry of index.previews) {
       const where = { platform: index.platform, key: index.key };
-      const seen = byId.get(entry.id);
+      const group = `${entry.id}\n${entry.environment ?? ""}`;
+      const seen = byId.get(group);
       const listed = [...(seen?.listed ?? []), where];
       const { id, title, environment, branch, author, publishedAt } =
         !seen || entry.publishedAt > seen.publishedAt ? entry : seen;
-      byId.set(id, {
+      byId.set(group, {
         id,
         title,
         ...(environment && { environment }),
@@ -54,7 +58,9 @@ export function groupPreviews(indexes: PlatformIndex[]): ListedPreview[] {
     }))
     .sort(
       (a, b) =>
-        b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id),
+        b.publishedAt.localeCompare(a.publishedAt) ||
+        a.id.localeCompare(b.id) ||
+        (a.environment ?? "").localeCompare(b.environment ?? ""),
     );
 }
 
@@ -79,45 +85,65 @@ const cut = (text: string, width: number) =>
   text.length > width ? `${text.slice(0, width - 1)}…` : text;
 
 const GAP = 2;
-// What gives way, in turn, when a row is too wide. Env, branch and author shrink to 10 characters,
-// then go (the branch is usually the id, and --json has all three). Only then are the title and
-// LISTED cut, and `tableLines` first tries without the exact time. Id and time never shrink, so
-// the id can always be copied into `preview unpublish`; a line still too wide (a 70-character id)
-// is cut at the end.
+// What gives way, in turn, when a row is too wide. Branch and author shrink to 10 characters,
+// then go (the branch is usually the id, and --json has both). Then the title
+// and LISTED are cut, and `tableLines` first tries without the exact time. ENV goes last, since
+// it is what tells two rows of one id apart. Id and time never shrink, so
+// the id can always be copied into `preview unpublish`. When that still doesn't fit, or ENV had to
+// go, `tableLines` moves the id to the end of the line.
 const SHRINK: [columns: number[], min: number][] = [
-  [[3, 4, 5], 10],
+  [[4, 5], 10],
   [[4], 0],
   [[5], 0],
-  [[3], 0],
   [[0], 16],
   [[6], 8],
   [[0], 8],
+  [[3], 0],
 ];
 
 // From this step on the title or LISTED would be cut, which matters more than the exact time.
-const SQUEEZED = 4;
+const SQUEEZED = 3;
 
 /**
  * The header and one line per preview in columns that fit `width`: title first, the id, when it
  * was last published, then the rest. `wide` adds the exact time to the relative one, while it
- * leaves room for the title and LISTED.
+ * leaves room for the title and LISTED. A long id (over a third of the width) that would push ENV
+ * out, or the line past the width, moves to the end instead, so PUBLISHED and ENV stay on screen. It is never cut
+ * there, so it can still be copied, unless `clip` (the picker, whose lines can't wrap).
  */
 export function tableLines(
   previews: ListedPreview[],
   now: number,
-  { width = TABLE_WIDTH, wide = true }: { width?: number; wide?: boolean } = {},
+  {
+    width = TABLE_WIDTH,
+    wide = true,
+    clip = false,
+  }: { width?: number; wide?: boolean; clip?: boolean } = {},
 ): string[] {
-  const table = layout(previews, now, width, wide);
-  return wide && table.squeezed
-    ? layout(previews, now, width, false).lines
+  const pick = (idLast: boolean) => {
+    const table = layout(previews, now, width, wide, idLast);
+    return wide && table.squeezed
+      ? layout(previews, now, width, false, idLast)
+      : table;
+  };
+  const inPlace = pick(false);
+  // Only a long id is worth moving: in a narrow terminal with short ids it would only wrap too.
+  const longId = previews.some((p) => p.id.length > width / 3);
+  const table = inPlace.crowded && longId ? pick(true) : inPlace;
+  return clip
+    ? table.lines.map((line) => line.slice(0, width).trimEnd())
     : table.lines;
 }
+
+const ID = 1;
+const ENV = 3;
 
 function layout(
   previews: ListedPreview[],
   now: number,
   width: number,
   wide: boolean,
+  idLast: boolean,
 ) {
   const header = [
     "TITLE",
@@ -141,8 +167,14 @@ function layout(
     Math.max(h.length, ...rows.map((r) => r[i].length)),
   );
   // Previews published without --environment have none, so the column would be blank.
-  if (rows.every((r) => !r[3])) widths[3] = 0;
-  const total = () => widths.reduce((sum, w) => sum + (w && w + GAP), 0) - GAP;
+  const hasEnv = rows.some((r) => r[ENV]);
+  if (!hasEnv) widths[ENV] = 0;
+  // At the end the id takes what it needs, so the other columns share the width without it.
+  const total = () =>
+    widths.reduce(
+      (sum, w, i) => sum + (idLast && i === ID ? 0 : w && w + GAP),
+      0,
+    ) - GAP;
   let squeezed = false;
   for (const [step, [columns, min]] of SHRINK.entries())
     while (total() > width) {
@@ -152,16 +184,22 @@ function layout(
       // A minimum of 0 means the column goes whole, not one character at a time.
       widths[widest] = min === 0 ? 0 : widths[widest] - 1;
     }
+  const crowded = total() > width || (hasEnv && widths[ENV] === 0);
+  const order = idLast ? [0, 2, 3, 4, 5, 6, ID] : header.map((_, i) => i);
   const lines = [header, ...rows].map((cells) =>
-    cells
-      .map((cell, i) =>
-        widths[i] ? cut(cell, widths[i]).padEnd(widths[i] + GAP) : "",
+    order
+      .map((i) =>
+        idLast && i === ID
+          ? cells[i]
+          : widths[i]
+            ? cut(cells[i], widths[i]).padEnd(widths[i] + GAP)
+            : "",
       )
       .join("")
       .trimEnd()
-      .slice(0, width),
+      .slice(0, idLast ? undefined : width),
   );
-  return { lines, squeezed };
+  return { lines, squeezed, crowded };
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -171,11 +209,12 @@ export function listText(
   previews: ListedPreview[],
   empty: PlatformIndex[],
   now: number,
+  width: number = TABLE_WIDTH,
 ): string {
   const lines =
     previews.length > 0
       ? [
-          ...tableLines(previews, now),
+          ...tableLines(previews, now, { width }),
           "",
           `${plural(previews.length, "preview")}. Remove one with \`preview unpublish <id>\`, or run it with no id to pick.`,
         ]
@@ -189,7 +228,7 @@ export function listText(
   return `${lines.join("\n")}\n`;
 }
 
-/** JSON lines: one per preview, then with --all one `{ platform, key, empty: true }` per empty list. */
+/** JSON lines: one per preview and environment, then with --all one `{ platform, key, empty: true }` per empty list. */
 export const listJson = (
   previews: ListedPreview[],
   empty: PlatformIndex[],

@@ -170,3 +170,66 @@ test("--json is one line per preview, with the exact time and full keys", () => 
   });
   expect(listJson([], [])).toBe("");
 });
+
+describe("one id with two environments", () => {
+  const id =
+    "CAM-5097-cam-mobile-bm-calibration-calibration-pending-on-every-insulin-dose";
+  const both = groupPreviews([
+    index("ios", "fingerprint-dev0000000", [
+      entry(id, "2026-11-30T09:00:00.000Z", { environment: "development" }),
+    ]),
+    index("android", "fingerprint-dev0000000", [
+      entry(id, "2026-11-30T09:05:00.000Z", { environment: "development" }),
+    ]),
+    index("ios", "fingerprint-prev000000", [
+      entry(id, "2026-11-30T11:00:00.000Z", { environment: "preview" }),
+    ]),
+  ]);
+
+  test("is two rows, each with its own builds and newest time", () => {
+    expect(
+      both.map((r) => [r.environment, r.publishedAt, listedText(r.listed)]),
+    ).toEqual([
+      ["preview", "2026-11-30T11:00:00.000Z", "ios fingerprint-prev0000"],
+      [
+        "development",
+        "2026-11-30T09:05:00.000Z",
+        "android+ios fingerprint-dev00000",
+      ],
+    ]);
+    expect(
+      listJson(both, [])
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line).environment),
+    ).toEqual(["preview", "development"]);
+  });
+
+  test("a long id moves to the end, so PUBLISHED and ENV stay in view", () => {
+    const lines = tableLines(both, NOW, { width: 120 });
+    expect(lines[0]).toMatch(/PUBLISHED +ENV +LISTED +ID$/);
+    expect(lines[1]).toContain("  preview  ");
+    expect(lines[2]).toContain("  development  ");
+    expect(lines[1].endsWith(id)).toBe(true);
+    // The picker can't wrap, so its lines are cut to the width.
+    const picker = tableLines(both, NOW, {
+      width: 80,
+      wide: false,
+      clip: true,
+    });
+    for (const line of picker) expect(line.length).toBeLessThanOrEqual(80);
+    expect(picker[2]).toContain("development");
+  });
+
+  test("a short id keeps its place", () => {
+    const short = groupPreviews([
+      index("ios", "version-1.0.0", [
+        entry("feat-x", "2026-11-30T09:00:00.000Z", {
+          environment: "development",
+        }),
+        entry("feat-y", "2026-11-30T09:00:00.000Z", { environment: "preview" }),
+      ]),
+    ]);
+    expect(tableLines(short, NOW, { width: 60 })[0]).toMatch(/^TITLE +ID +/);
+  });
+});

@@ -590,3 +590,60 @@ test("a file both platforms carry goes up once, counts as new once, and progress
   // Two platforms on one terminal line would overwrite each other.
   expect(written().some((line) => line.startsWith("\r"))).toBe(false);
 });
+
+describe("unpublish one environment's copy", () => {
+  const onBuild = (version: string, environment: string): PublishOptions => ({
+    ...options("one", "feat-x"),
+    config: { version },
+    environment,
+  });
+  const ids = (version: string) =>
+    (
+      JSON.parse(
+        objects.get(`one/index/ios/version-${version}.json`)?.body ??
+          '{"previews":[]}',
+      ).previews as { id: string }[]
+    ).map((p) => p.id);
+
+  beforeEach(async () => {
+    await publish(onBuild("1.0.0", "development"));
+    await publish(onBuild("2.0.0", "preview"));
+    (process.stdout.write as jest.Mock).mockClear();
+  });
+
+  test("by environment, leaving the other build's copy listed", async () => {
+    await unpublish(s3("one"), [{ id: "feat-x", environment: "development" }]);
+    expect(ids("1.0.0")).toEqual([]);
+    expect(ids("2.0.0")).toEqual(["feat-x"]);
+    expect(written()).toEqual([
+      "unpublished feat-x (environment development) from index/ios/version-1.0.0.json\n",
+    ]);
+    expect(groupPreviews(await readIndexes(s3("one")))).toMatchObject([
+      { id: "feat-x", environment: "preview" },
+    ]);
+  });
+
+  test("by build key", async () => {
+    await unpublish(s3("one"), [{ id: "feat-x", key: "version-2.0.0" }]);
+    expect(ids("1.0.0")).toEqual(["feat-x"]);
+    expect(ids("2.0.0")).toEqual([]);
+  });
+
+  test("an environment with no copy only warns", async () => {
+    const errors = jest
+      .spyOn(process.stderr, "write")
+      .mockImplementation(() => true);
+    await unpublish(s3("one"), [{ id: "feat-x", environment: "staging" }]);
+    expect(errors.mock.calls.map(([text]) => String(text))).toEqual([
+      "warning: feat-x (environment staging) is not published. Run `preview list` to see the published ids.\n",
+    ]);
+    expect(ids("1.0.0")).toEqual(["feat-x"]);
+    expect(ids("2.0.0")).toEqual(["feat-x"]);
+  });
+
+  test("a plain id still removes every copy", async () => {
+    await unpublish(s3("one"), ["feat-x"]);
+    expect(ids("1.0.0")).toEqual([]);
+    expect(ids("2.0.0")).toEqual([]);
+  });
+});

@@ -1,10 +1,5 @@
 import { IndexEntry, PlatformIndex } from "../../previews/layout.util";
-import {
-  indexesListing,
-  removePreview,
-  syncRootVersion,
-  upsertPreview,
-} from "../indexes.util";
+import { removePreview, syncRootVersion, upsertPreview } from "../indexes.util";
 
 const entry = (
   id: string,
@@ -109,11 +104,10 @@ test("the top-level list mirrors each build and drops one with no previews", () 
   expect(root.versions.map((v) => `${v.platform}/${v.key}/${v.count}`)).toEqual(
     ["ios/fi/1", "android/fa/1"],
   );
-  expect(indexesListing(root, "a").sort()).toEqual([
+  expect(root.versions.map((v) => v.index).sort()).toEqual([
     "index/android/fa.json",
     "index/ios/fi.json",
   ]);
   root = syncRootVersion(root, removePreview(ios, "a", "t3"), "t3");
   expect(root.versions.map((v) => v.platform)).toEqual(["android"]);
-  expect(indexesListing(root, "missing")).toEqual([]);
 });

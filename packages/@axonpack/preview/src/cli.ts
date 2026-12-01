@@ -9,10 +9,16 @@ import {
   Platform,
   compatibilityKey,
 } from "./utils/previews/layout.util";
-import { prune, publish, unpublish } from "./services/publish/commands.service";
+import {
+  type UnpublishTarget,
+  prune,
+  publish,
+  unpublish,
+} from "./services/publish/commands.service";
 import { applyEasEnv } from "./services/publish/eas-env.service";
 import { readIndexes } from "./services/publish/list.service";
 import {
+  TABLE_WIDTH,
   groupPreviews,
   listJson,
   listText,
@@ -204,11 +210,27 @@ async function main() {
     process.stdout.write(
       values.json
         ? listJson(previews, empty)
-        : listText(previews, empty, Date.now()),
+        : listText(
+            previews,
+            empty,
+            Date.now(),
+            process.stdout.columns || TABLE_WIDTH,
+          ),
     );
   } else if (command === "unpublish") {
-    let ids = rest;
-    if (ids.length === 0) {
+    // `--environment none` picks the copies published without one.
+    const environment =
+      values.environment === "none" ? null : values.environment;
+    let targets: UnpublishTarget[] = rest.map((id) => ({
+      id,
+      ...(environment !== undefined && { environment }),
+      ...(values.key && { key: values.key }),
+    }));
+    if ((environment !== undefined || values.key) && rest.length === 0)
+      throw new Error(
+        "--environment and --key need an id. Run `preview unpublish --help`.",
+      );
+    if (targets.length === 0) {
       requireTerminal();
       const previews = groupPreviews(await readIndexes(s3()));
       if (previews.length === 0) {
@@ -216,9 +238,9 @@ async function main() {
         return;
       }
       // Room for the picker's cursor and box in front of each row.
-      const width = Math.min(100, process.stdout.columns || 100) - 6;
+      const width = (process.stdout.columns || TABLE_WIDTH) - 6;
       const picked = await pickRows(
-        tableLines(previews, Date.now(), { width, wide: false }),
+        tableLines(previews, Date.now(), { width, wide: false, clip: true }),
       );
       if (!Array.isArray(picked)) {
         process.stdout.write("Cancelled, nothing was unpublished.\n");
@@ -226,14 +248,21 @@ async function main() {
         if (picked === "interrupt") process.exit(130);
         return;
       }
-      ids = picked.map((i) => previews[i].id);
-      const what = ids.length === 1 ? ids[0] : `these ${ids.length} previews`;
+      // A row is one id and environment, so only that environment's copies go.
+      targets = picked.map((i) => ({
+        id: previews[i].id,
+        environment: previews[i].environment ?? null,
+      }));
+      const what =
+        targets.length === 1
+          ? targets[0].id
+          : `these ${targets.length} previews`;
       if (!values.yes && !(await confirm(`Unpublish ${what}?`))) {
         process.stdout.write("Nothing was unpublished.\n");
         return;
       }
     }
-    await unpublish(s3(), ids);
+    await unpublish(s3(), targets);
   } else if (command === "prune") {
     await prune(s3());
   } else if (command === "start") {
