@@ -141,12 +141,13 @@ export function tableLines(
   const longId = previews.some((p) => p.id.length > width / 3);
   const table = inPlace.crowded && longId ? pick(true) : inPlace;
   return clip
-    ? table.lines.map((line) => line.slice(0, width).trimEnd())
+    ? table.lines.map((line) => cut(line, width).trimEnd())
     : table.lines;
 }
 
 const ID = 1;
 const ENV = 3;
+const ID_START = 16;
 
 function layout(
   previews: ListedPreview[],
@@ -179,10 +180,12 @@ function layout(
   // Previews published without --environment have none, so the column would be blank.
   const hasEnv = rows.some((r) => r[ENV]);
   if (!hasEnv) widths[ENV] = 0;
-  // At the end the id takes what it needs, so the other columns share the width without it.
+  // At the end the id runs on as far as it needs, so the other columns leave it only the start
+  // of its width: enough to tell ids apart where the line is cut (the picker).
   const total = () =>
     widths.reduce(
-      (sum, w, i) => sum + (idLast && i === ID ? 0 : w && w + GAP),
+      (sum, w, i) =>
+        sum + (idLast && i === ID ? Math.min(w, ID_START) + GAP : w && w + GAP),
       0,
     ) - GAP;
   let squeezed = false;
