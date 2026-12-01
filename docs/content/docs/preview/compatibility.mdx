@@ -5,8 +5,9 @@ icon: GitCompare
 ---
 
 A preview is Hermes bytecode. It only runs on a build with the same native code and the same Hermes
-version. So every build gets a **key**, every preview is published under one, and the app lists only
-previews published under its own key.
+version. So every build gets a **key**, and every preview is published under one. The app lists
+previews published under its own key first. Previews made for other keys are listed apart, and run
+only where the config allows it (see [After a native update](#after-a-native-update)).
 
 You pick how the key is made, with one option on the config plugin. The build and `preview publish`
 both read it from the same app config, so the two cannot disagree.
@@ -60,9 +61,34 @@ The slug names the app's folder in the bucket, so apps can share one
 ## After a native update
 
 When QA installs a new native build, its key may change. Downloads made for the old key are not
-deleted. They move to an **Incompatible** section of the list, with one **Delete all** button, and
-can't be switched to. A preview chosen on the old build is not started by the new one; the
-default bundle starts instead.
+deleted. A preview chosen on the old build is not started by the new one; the default bundle
+starts instead. Where the old downloads go in the list depends on two options:
+
+- **App version matching:** `allowBuilds` (default `"newer"`). Previews published for a newer app
+  version are listed under **Newer versions** and can be downloaded and switched to. Older ones are
+  under **Older versions**, faded, and a download of one can only be deleted. `"all"` lets older
+  ones run too. `"matched"` lists only this version's previews, as before, and puts other
+  downloads under **Incompatible** with one **Delete all** button.
+- **Fingerprint matching:** `allowIncompatible` (default on in a debug build, off in a release
+  build). On, every other fingerprint's previews are listed under **Incompatible** and can be
+  downloaded and switched to. Off, only downloads already on the device are listed there, with
+  **Delete all**.
+
+A preview made for another build asks for a yes before its first download or switch, and the
+header card's details say which build it was made for. See
+[Other builds](/docs/preview/app-setup#other-builds).
+
+```ts
+const config: PreviewConfig = {
+  enabled: true,
+  s3Config: { url: '...' },
+  allowBuilds: 'matched', // only this app version's previews, as before
+  allowIncompatible: false, // fingerprint matching: other fingerprints stay delete-only
+};
+```
+
+The app finds the other builds in the bucket's `index.json`, which `publish` and `unpublish` keep up
+to date, so nothing new needs publishing.
 
 Nothing is deleted on a timer, and nothing on the device is deleted without QA asking.
 

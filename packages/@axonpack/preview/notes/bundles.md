@@ -6,7 +6,7 @@ Building a preview bundle, and which native build it can run on.
 - [x] Builds in a throwaway copy of the project, with its own install and the EAS install scripts, so the developer's folder is never written to
 - [x] Builds in the developer's folder instead when asked, for a CI checkout
 - [x] Names a preview after its branch, with a readable title QA sees
-- [x] Marks every preview with the native build it was made for, so an app only ever offers ones it can run
+- [x] Marks every preview with the native build it was made for, so an app offers its own first and others only where allowed
 - [x] Lets the developer match previews to builds by app version (the default) or by native fingerprint
 
 A preview is the output of `expo export:embed --bytecode`: Hermes bytecode plus the images next to
@@ -78,4 +78,6 @@ this mode. With `fingerprint`, any native change (a new native dependency, a con
 a prebuild with different settings) makes older previews incompatible.
 
 A preview chosen on one build is not started by a later build with another key; the app starts the
-default bundle and the download moves to Incompatible.
+default bundle and the download moves to another section of the list (see [list.md](./list.md)).
+A preview made for another build that QA picks on purpose does run, on that build only (see
+[native-loader.md](./native-loader.md)).

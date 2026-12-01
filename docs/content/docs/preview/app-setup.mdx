@@ -112,8 +112,10 @@ Put it on a screen QA can reach: a tab in internal builds, a settings row, or a 
 - **The header card:** what runs now, and **Back to default**.
 - **Dev preview servers**, in a debug build with that option on.
 - **Published previews** for this build, or one row saying previews aren't set up. See
-  [Not configured](#not-configured).
-- **Incompatible:** downloads made for another native build, with **Delete all**.
+  [Not configured](#not-configured). It is called **This version** when other app versions are
+  listed under it.
+- **Previews for other builds**: **Incompatible**, or **Newer versions** and **Older versions**.
+  See [Other builds](#other-builds).
 
 Pull the list down, or tap the Refresh icon on the header card, to ask the bucket again. A row of
 chips that does not fit scrolls sideways.
@@ -140,7 +142,9 @@ such as `localhost:8081`, is under it. Chips say what it is:
 
 A preview also shows who published it and when. **Show details** opens the rest: the branch, the
 preview id, the environment, the app's name, version and build, the commit, the platform, what the
-build is matched by (app version or fingerprint) and its build key. With `files` in the config, it
+build is matched by (app version or fingerprint) and its build key. A preview made for another
+build adds **Built for**, with that build's version and key and "not this build", so a bug report
+says so. With `files` in the config, it
 also has a row for each [file set](/docs/preview/files), such as `Files: www`, that says
 **Preview's copy** or **Default copy**.
 
@@ -214,8 +218,9 @@ published with `--environment`.
 | `status: paused`           | A download that stopped partway, with its progress bar   | Resume     |
 | `status: downloaded`       | On the device and up to date                             | Switch     |
 | `status: update available` | Published again since it was downloaded                  | Update     |
-| `status: unpublished`      | Still on the device, but no longer in the bucket         | Switch     |
+| `status: unpublished`      | Still on the device, but no longer in the bucket. Delete asks first, since it can't be downloaded again | Switch     |
 | `status: broken`           | It stopped while starting. A line under it says the default bundle loaded instead. Published again, it shows `update available`, and the new download clears Broken | Switch |
+| `status: crashed`          | Made for another build, it threw a fatal error while it ran. A line under it gives the error, and the next start is the default bundle. Switching to it again, or a new download, clears it | Switch |
 
 The one that runs shows no Switch, and no `status: downloaded` next to Active. **Download** puts a
 preview on the device and **Switch** restarts into it. Deleting the preview that runs goes back to the
@@ -230,9 +235,37 @@ says how far it got, such as `42% · 26.6 MB of 63.3 MB`. A preview published ag
 starts over, and what the old download left is deleted. **Delete** shows on a paused preview too,
 even with nothing downloaded yet, and on any preview it also deletes what a stopped download left.
 
-**Incompatible** lists downloads made for another native build in one grouped card, with their title,
-branch, environment, who published them and when, and size. They can't run here. **Delete all**
-removes them.
+### Other builds
+
+Two builds can publish the same id: one branch with two pull requests into different base branches,
+built with different EAS environments, gives two copies. Each copy is its own card, with its own
+environment chip and a `build:` chip naming the build it was made for (its app version and build
+number, and with fingerprint matching its short key). Each has its own Download, Switch and Delete,
+and its own Active, Broken and Crashed marks. A copy made for another build is downloaded into a
+folder of its own, so it never replaces this build's copy.
+
+What the list does with them depends on how builds are
+[matched](/docs/preview/compatibility):
+
+| Matched by    | Option                          | Sections                                                                                   |
+| ------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `fingerprint` | `allowIncompatible` on          | **Incompatible**: every other fingerprint's previews, newest first, all runnable            |
+| `fingerprint` | `allowIncompatible` off         | **Incompatible**: only downloads already on the device, delete-only, with **Delete all**    |
+| `appVersion`  | `allowBuilds: "newer"` (default) | **Newer versions**, runnable. **Older versions**, faded with no actions, or Delete for a download |
+| `appVersion`  | `allowBuilds: "all"`            | **Newer versions** and **Older versions**, both runnable                                   |
+| `appVersion`  | `allowBuilds: "matched"`        | **Incompatible**: only downloads already on the device, delete-only, with **Delete all**    |
+
+`allowIncompatible` is on in a debug build and off in a release build unless you set it. A
+fingerprint can't be put in order, so fingerprint matching has one section, not Newer and Older.
+
+The first Download or Switch of a preview made for another build in a run asks first: it was built
+for a different native build, so it may crash or behave differently. A download that is no longer
+published stays runnable wherever its build is allowed, marked `unpublished`.
+
+If such a preview throws a fatal JS error while it runs, its card says **Crashed** with the error,
+and the next start loads the default bundle. A preview that fails before it has started is still
+marked **Broken** as before. [`@axonpack/expo-devtools`](/docs/expo-devtools) records the crash itself
+too, with its stack.
 
 ### Theme
 

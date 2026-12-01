@@ -52,7 +52,11 @@ Add the config plugin to `app.json`, then run a prebuild or a new native build:
 }
 ```
 
-The plugin bakes a key into the build. The app lists only previews published under that key.
+The plugin bakes a key into the build. The app lists previews published under that key first.
+Previews made for other builds are listed apart, and QA can run them after a warning where the
+config allows it: newer app versions by default (`allowBuilds`), and other fingerprints in a debug
+build (`allowIncompatible`). See
+[Other builds](https://axonpack.dev/docs/preview/app-setup#other-builds).
 It also bakes in the app's slug: each app's previews go in a folder named after it, so several apps
 can share one bucket.
 `appVersion` (the default) keys on the app version; `fingerprint` keys on the native fingerprint.

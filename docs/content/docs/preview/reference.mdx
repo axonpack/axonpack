@@ -57,6 +57,8 @@ What the app passes to the provider. Nothing here is read from the environment.
 | `buildKey`          | No     | This build's key, only when the config plugin is not used to bake it in             |
 | `slug`              | No     | The app's Expo slug, only when the config plugin is not used to bake it in. Previews are read from the bucket folder named after it |
 | `files`             | No     | The app's own copy of each file set, by the name the config plugin's `files` option gives it (`PreviewFilesOptions`, below). See [Files with a preview](/docs/preview/files) |
+| `allowIncompatible` | No     | Fingerprint matching only. `true` lists every other fingerprint's previews under Incompatible, and QA can download and switch to them after a warning. `false` lists only downloads already on the device, delete-only. Default: `true` in a debug build (`__DEV__`), `false` in a release build. See [Other builds](/docs/preview/app-setup#other-builds) |
+| `allowBuilds`       | No     | App version matching only (`AllowBuilds`). `"matched"`: only this version's previews, as before. `"newer"` (default): newer versions can be downloaded and switched to, older ones are faded or delete-only. `"all"`: older ones too |
 
 `s3Config` (`PreviewS3Config`):
 
@@ -127,25 +129,32 @@ devPreviewServers: {
 | `previewsConfigured`   | A bucket URL is set. False when `s3Config.url` is undefined, empty or blank |
 | `devPreviewServers`    | Whether dev preview servers are on: `enabled` and `devPreviewServers` both |
 | `items`                | [`PreviewItem[]`](#previewitem): this build's previews, and downloads it no longer lists |
-| `incompatible`         | Downloads made for another native build                                    |
+| `sections`             | Other builds' previews, when the config shows them: `{ kind, allowed, items }[]`, `kind` being `incompatible`, `newer` or `older` (`PreviewSection`) |
+| `incompatible`         | Downloads made for another native build that can only be deleted, when no `sections` are shown |
 | `loading`              | A refresh is running                                                       |
 | `error`                | The last error, as text, or null                                           |
 | `buildKey`             | This build's key, or null without the plugin                               |
 | `remote`               | What the bucket lists for this build. Null until it has answered once      |
-| `local`                | Every download on the device                                               |
-| `downloading`          | Download progress by id, from 0 to 1                                       |
-| `partial`              | Bytes a stopped download left on the device, by id, for the listed previews |
-| `activeId`             | The preview the next start loads, or null for the default bundle          |
-| `runningId`            | The preview that runs now, or null. Not `activeId` when the chosen one did not load |
-| `broken`               | Ids of previews that stopped before they finished starting, until they are downloaded again or switched to |
+| `otherBuilds`          | What the bucket lists for other builds of this platform, each entry with its `key`. Read only when the config shows other builds |
+| `otherBuildsRule`      | What the config lets the list do with them: `{ kind: 'none' }`, `{ kind: 'incompatible' }` or `{ kind: 'versions', older }` |
+| `buildVersion`         | `{ appVersion, buildNumber }` of this build, to tell newer and older apart |
+| `local`                | Every download on the device, each with its `folder`                       |
+| `downloading`          | Download progress by folder, from 0 to 1                                   |
+| `partial`              | Bytes a stopped download left on the device, by folder, for the listed previews |
+| `activeId`             | The folder of the preview the next start loads, or null for the default bundle |
+| `runningId`            | The folder of the preview that runs now, or null. Not `activeId` when the chosen one did not load |
+| `broken`               | Folders of previews that stopped before they finished starting, until they are downloaded again or switched to |
+
+A folder is the preview's id for this build's copy, and `<id>~<build key>` for a copy made for
+another build, so the same id from two builds never shares one.
 
 | Action                   | What it does                                                             |
 | ------------------------ | ------------------------------------------------------------------------ |
 | `refresh()`              | Reads the downloads, then asks the bucket for this build's list. With no bucket URL it asks nothing |
-| `download(id)`           | Downloads a preview, or its update, and takes it off `broken`. After a stopped download of the same revision it skips the files already on the device |
-| `switchTo(id)`           | Restarts into a preview, downloading it first if needed. Also stops a dev preview server |
+| `download(id, key?)`     | Downloads a preview, or its update, and takes it off `broken`. After a stopped download of the same revision it skips the files already on the device. `key` picks another build's copy of the id, when the config allows that build |
+| `switchTo(id, key?)`     | Restarts into a preview, downloading it first if needed. Also stops a dev preview server. Another build's copy needs a native side built with this version |
 | `switchTo(null)`         | Back to the default bundle. Also stops a dev preview server              |
-| `remove(id)`             | Deletes a download and what a stopped download of it left. If it runs, goes back to the default bundle first |
+| `remove(id, key?)`       | Deletes a download and what a stopped download of it left. If it runs, goes back to the default bundle first |
 | `removeIncompatible()`   | Deletes every download made for another native build                     |
 
 ### PreviewItem
@@ -153,8 +162,14 @@ devPreviewServers: {
 | Field      | What it is                                                                       |
 | ---------- | -------------------------------------------------------------------------------- |
 | `id`       | The preview's id                                                                 |
+| `key`      | The build key it was published for                                               |
+| `folder`   | Its folder on the device: the id, or `<id>~<key>` for another build's copy        |
+| `otherBuild` | Published for another native build than this one                               |
+| `allowed`  | It can be downloaded and switched to. False for another build the config doesn't allow |
+| `crash`    | The error it threw while it ran, made for another build, or null                  |
+| `listed`   | The bucket lists it now                                                          |
 | `entry`    | The bucket's entry: `title`, `branch`, `commit`, `author`, `publishedAt`, `appVersion`, `buildNumber`, `compatibility`, `fingerprint`, `environment` (only when published with `--environment`), `fileSets` (only when published with file sets: `{ [name]: { files, size } }`), `size`, `changelog`, `revision`, `manifest` |
-| `status`   | `available`, `downloading`, `paused`, `downloaded`, `update-available`, `unpublished` or `broken`. `paused` is a listed preview whose download of this revision stopped partway |
+| `status`   | `available`, `downloading`, `paused`, `downloaded`, `update-available`, `unpublished`, `broken` or `crashed`. `paused` is a listed preview whose download of this revision stopped partway |
 | `progress` | 0 to 1 while downloading, how far it got while paused, else null                 |
 | `active`   | It runs now: what native started from, not only what was chosen                  |
 | `local`    | The download on the device, or null                                              |
@@ -164,7 +179,7 @@ devPreviewServers: {
 | `kind`     | Fields                                                             |
 | ---------- | ------------------------------------------------------------------ |
 | `default`  | `source` (`built-in`, `expo-dev-server` or `dev-preview-server`), `url`, `hostPort`, `server` |
-| `preview`  | `id`, `title`                                                      |
+| `preview`  | `id`, `title`, `folder`, `key` (null when the list doesn't know it) and `otherBuild` |
 | `local`    | `url`, `hostPort`, `server` (null until the list has found it)     |
 
 0.1.0 called the default bundle `kind: 'base'`, with no other fields. It is `kind: 'default'` now.
@@ -195,6 +210,7 @@ list's `labels` to name the kinds the same way. Its type is `PreviewStatusInfo`.
 | `publishedAt`   | The running preview's ISO publish date, or null                                |
 | `app`           | `{ name, version, buildNumber, platform }` of this build. Nulls on a native side older than the JS |
 | `compatibility` | `{ mode, key }`: `appVersion` or `fingerprint`, and the build key               |
+| `builtFor`      | `{ key, appVersion, buildNumber }` of the build the running preview was made for, when that is not this build. Null otherwise |
 | `files`         | Which copy of each file set in the config's `files` is in use, by name, as [`PreviewFiles`](#previewfiles). Empty without `files` |
 | `previewsConfigured` | A bucket URL is set. False when `s3Config.url` is undefined, empty or blank, and then nothing is read from a bucket |
 | `loading`       | The previews list is loading                                                   |
@@ -219,7 +235,7 @@ list's `labels` to name the kinds the same way. Its type is `PreviewStatusInfo`.
 | `buildCompatibility()`        | `appVersion` or `fingerprint`, as baked in, or null                          |
 | `buildSlug()`                 | The app's slug, as baked in, or null. It names the app's folder in the bucket |
 | `previewTitle(id)`            | The readable title for an id: `task-1-login-fix` becomes "Task 1 login fix"  |
-| `previewItems(state)`         | `{ items, incompatible }` from the store state                               |
+| `previewItems(state)`         | `{ items, incompatible, sections }` from the store state                     |
 | `runningNow(input)`           | The pure form of `useRunning()`                                              |
 | `runningLabel(running, labels)` | One sentence for what runs, as `usePreviewStatus().label`                  |
 | `runningKind(running, labels)` | The kind's name, such as "Expo server" or "Preview"                         |
@@ -227,7 +243,7 @@ list's `labels` to name the kinds the same way. Its type is `PreviewStatusInfo`.
 | `resolveTheme(theme, scheme)` | A full list theme from the `theme` prop and the device's colour scheme      |
 | `fromDevtoolsPalette(palette)` | The list theme keys an expo-devtools palette maps to                       |
 
-Types: `PreviewConfig`, `PreviewS3Config`, `PreviewFilesOptions`, `PreviewFiles`, `PreviewsState`, `PreviewItem`, `PreviewStatus`,
+Types: `PreviewConfig`, `AllowBuilds`, `PreviewSection`, `PreviewS3Config`, `PreviewFilesOptions`, `PreviewFiles`, `PreviewsState`, `PreviewItem`, `PreviewStatus`,
 `Running`, `DefaultSource`, `BundleKind`, `PreviewStatusInfo`, `PreviewListProps`,
 `PreviewListTheme`, `PreviewListThemeInput`, `PreviewListFonts`, `DevtoolsPaletteLike`,
 `PreviewListLabels`, `DevPreviewServersState`, `DevPreviewServer`, `DevPreviewServersOptions`,
@@ -283,9 +299,9 @@ that is not a hex colour gets an outline instead of a wash.
 | `muted`         | `#56637a` | `#94a3b8` | Quiet text: hints, who published and when, size, and plain chips |
 | `primary`       | `#2563eb` | `#5b8def` | Main buttons, Show details, the Preview chip and Downloading |
 | `primaryText`   | `#ffffff` | `#0b1220` | Text on main buttons                                       |
-| `danger`        | `#dc2626` | `#f87171` | Delete, the error snackbar's edge, Offline, Unpublished and Broken |
+| `danger`        | `#dc2626` | `#f87171` | Delete, the error snackbar's edge, Offline, Unpublished, Broken and Crashed |
 | `dangerSurface` | `#fff6f6` | `#3b1d1d` | Behind the error snackbar                                  |
-| `warning`       | `#d97706` | `#fbbf24` | Update available, Made for another native build, and the Metro note |
+| `warning`       | `#d97706` | `#fbbf24` | Update available, Made for another native build, the `build:` chip, and the Metro note |
 | `success`       | `#16a34a` | `#4ade80` | Active and Downloaded                                      |
 | `info`          | `#0e7490` | `#22d3ee` | The `server: Expo` chip and the branch line                |
 | `accent2`       | `#7c3aed` | `#a78bfa` | The `server: Preview` chip                                 |
@@ -297,7 +313,7 @@ that is not a hex colour gets an outline instead of a wash.
 
 `PreviewList`'s `labels` takes any of these. `DEFAULT_LABELS` has the defaults. A name in
 braces, such as `{host}`, is filled in. `status`, `statusShort` and `timeAgo` are merged per key, so
-`labels={{ statusShort: { broken: 'Crashed' } }}` changes only that one.
+`labels={{ statusShort: { broken: 'Failed to start' } }}` changes only that one.
 
 ### Header card
 
@@ -333,6 +349,8 @@ braces, such as `{host}`, is filled in. `status`, `statusShort` and `timeAgo` ar
 | `compatibilityAppVersion`  | App version                   | Its value in `appVersion` mode                         |
 | `compatibilityFingerprint` | Fingerprint                   | Its value in `fingerprint` mode                        |
 | `compatibilityKey`         | Build key                     | Fact name                                              |
+| `builtFor`                 | Built for                     | Fact name for a running preview made for another build, and what a screen reader says for the `build:` chip |
+| `otherBuildNote`           | not this build                | After that build in its fact                           |
 | `files`                    | Files                         | Before each file set's name in the details, as in "Files: www" |
 | `filesPreview`             | Preview's copy                | Its value when the running preview's copy is in use    |
 | `filesDefault`             | Default copy                  | Its value when the app's own copy is in use            |
@@ -394,8 +412,12 @@ Text between backticks shows in a code font.
 | `branchPrefix`      | Branch:                                   | Before the branch name on a row                    |
 | `statusPrefix`      | status:                                   | Before the status on its chip, which starts the status in lower case |
 | `statusName`        | Status                                    | What a screen reader says before the status        |
-| `statusShort`       | One per status: Not downloaded, Downloading, Paused, Downloaded, Update available, Unpublished, Broken | The status on its chip |
+| `statusShort`       | One per status: Not downloaded, Downloading, Paused, Downloaded, Update available, Unpublished, Broken, Crashed | The status on its chip |
 | `brokenHint`        | It stopped while starting, so the default bundle loaded instead. | Under the chips of a broken preview |
+| `crashedHint`       | It crashed while it ran, so the next start loads the default bundle. The error: | Under the chips of a crashed preview, before its error |
+| `deleteUnpublishedTitle` | Delete this download?                | The question before deleting an unpublished download |
+| `deleteUnpublishedMessage` | It is no longer published, so it can't be downloaded again. | Under it               |
+| `thisVersionTitle`  | This version                              | The heading in place of `previewsTitle` when other app versions are listed too |
 | `environmentPrefix` | env:                                      | Before the environment name on its chip            |
 | `byline`            | \{author\}, \{time\}                      | Who published it and when                          |
 | `files`             | Files                                     | Before a preview's file sets and their sizes, as in "Files: www 2.1 MB" |
@@ -408,13 +430,23 @@ Text between backticks shows in a code font.
 | `resume`            | Resume                                    | Action on a paused download                        |
 | `delete`            | Delete                                    | Action                                             |
 
-### Incompatible
+### Other builds
 
 | Label               | Default                                                  | Where it shows        |
 | ------------------- | -------------------------------------------------------- | --------------------- |
 | `incompatibleTitle` | Incompatible                                             | The section's heading |
-| `incompatibleHint`  | Made for another native build, so they can't run here.   | Under the heading     |
-| `deleteAll`         | Delete all                                               | The section's action  |
+| `incompatibleHint`  | Made for another native build, so they can't run here.   | Under the heading, when they can only be deleted |
+| `incompatibleAllowedHint` | Made for another native build. They may crash or behave differently. | Under the heading, with `allowIncompatible` on |
+| `deleteAll`         | Delete all                                               | The section's action, when they can only be deleted |
+| `newerTitle`        | Newer versions                                           | The heading over previews made for a newer app version |
+| `newerHint`         | Made for a newer app version. They may not work as expected. | Under it          |
+| `olderTitle`        | Older versions                                           | The heading over previews made for an older app version |
+| `olderHint`         | Made for an older app version. They may not work as expected. | Under it, with `allowBuilds: "all"` |
+| `olderBlockedHint`  | Made for an older app version, so they can't run here.  | Under it otherwise    |
+| `buildPrefix`       | build:                                                   | Before the build on a card's `build:` chip |
+| `otherBuildConfirmTitle` | Made for another build                              | The warning before the first download or switch of one in a run |
+| `otherBuildConfirmMessage` | This preview was built for a different native build. It may crash or behave differently. | Its text |
+| `otherBuildConfirm` | Continue                                                 | Its button that goes on. `cancel` is the other |
 
 ### Deprecated
 

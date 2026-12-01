@@ -61,7 +61,11 @@ checkout and the install, and upload the shared files twice.
 
 Pushing to the pull request publishes it again under the same id, so QA sees **Update available**.
 
-**`unpublish`** runs on `closed`, merged or not, and runs `preview unpublish "$PREVIEW_ID"`.
+**`unpublish`** runs on `closed`, merged or not, and runs `preview unpublish "$PREVIEW_ID"
+--environment "$EAS_ENVIRONMENT"`. It removes only the copy published with the same environment
+(`preview` for a pull request), so a branch with a second pull request into another base branch,
+published with another environment, keeps its own preview. With the `environment` input left
+empty, a dispatch removes every copy of the id.
 
 ## Run by hand
 
