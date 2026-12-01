@@ -238,24 +238,19 @@ even with nothing downloaded yet, and on any preview it also deletes what a stop
 ### Other builds
 
 Two builds can publish the same id: one branch with two pull requests into different base branches,
-built with different EAS environments, gives two copies. Each copy is its own card, with its own
+built with different EAS environments, gives two copies (see
+[Same id in two environments](/docs/preview/compatibility#same-id-in-two-environments)). Each copy is its own card, with its own
 environment chip and a `build:` chip naming the build it was made for (its app version and build
 number, and with fingerprint matching its short key). Each has its own Download, Switch and Delete,
 and its own Active, Broken and Crashed marks. A copy made for another build is downloaded into a
 folder of its own, so it never replaces this build's copy.
 
-`compatibility` decides how previews match a build. `compatibilityPolicy` decides how strictly that
-match is enforced. It works the same with app version and fingerprint matching, and is the same in
-debug and release builds:
-
-| `compatibilityPolicy` | Sections                                                                                                  |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| `"newer"` (default)   | **Other builds**: previews whose app version (then build number) is the same as this app's or newer, runnable. **Older builds**: the rest, faded with no actions, or Delete for a download |
-| `"any"`               | **Other builds**: every other build's previews, runnable                                                  |
-| `"strict"`            | **Incompatible**: only downloads already on the device, delete-only, with **Delete all**, as before      |
-
-The version compared is the one recorded in each preview when it was published, not the key, so
-`"newer"` works with fingerprint matching too, where hashes can't be put in order.
+`compatibility` decides how a preview matches a build. `compatibilityPolicy` decides how strictly
+that match is enforced. With the default, `"newer"`, other builds' previews from the same or a newer
+app version are under **Other builds** and can run. Older ones are under **Older builds**, faded.
+`"any"` runs them all, and `"strict"` keeps only this build's, with other downloads under
+**Incompatible**, delete-only. The values, how "newer" is decided in fingerprint mode, and a worked
+example for each mode are on [compatibilityPolicy](/docs/preview/compatibility#compatibilitypolicy).
 
 The first Download or Switch of a preview made for another build in a run asks first: it was built
 for a different native build, so it may crash or behave differently. A download that is no longer

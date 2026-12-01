@@ -7,7 +7,7 @@ icon: GitCompare
 A preview is Hermes bytecode. It only runs on a build with the same native code and the same Hermes
 version. So every build gets a **key**, and every preview is published under one. The app lists
 previews published under its own key first. Previews made for other keys are listed apart, and run
-only where `compatibilityPolicy` allows it (see [After a native update](#after-a-native-update)).
+only where `compatibilityPolicy` allows it (see [compatibilityPolicy](#compatibilitypolicy)).
 
 You pick how the key is made, with one option on the config plugin. The build and `preview publish`
 both read it from the same app config, so the two cannot disagree.
@@ -62,34 +62,136 @@ The slug names the app's folder in the bucket, so apps can share one
 
 When QA installs a new native build, its key may change. Downloads made for the old key are not
 deleted. A preview chosen on the old build is not started by the new one; the default bundle
-starts instead.
+starts instead. Where the old downloads show in the list, and whether they can still run, is up to
+[`compatibilityPolicy`](#compatibilitypolicy).
 
-`compatibility` decides how previews match a build. `compatibilityPolicy` decides how strictly that
-match is enforced, in both modes and in every build:
+Nothing is deleted on a timer, and nothing on the device is deleted without QA asking.
 
-- **`"newer"` (default):** other builds' previews also run when the app version (then build number)
-  recorded in them is the same as this app's or newer. They are under **Other builds**. The rest
-  are under **Older builds**, faded, and a download of one can only be deleted.
-- **`"any"`:** every build's previews run, under **Other builds**.
-- **`"strict"`:** only this build's previews run, as before. Other builds' downloads are under
-  **Incompatible**, with one **Delete all** button.
+## compatibilityPolicy
 
-A preview made for another build asks for a yes before its first download or switch, and the
-header card's details say which build it was made for. See
-[Other builds](/docs/preview/app-setup#other-builds).
+`compatibility` decides how a preview matches a build. `compatibilityPolicy` decides how strictly
+that match is enforced.
+
+`compatibility` is set in the config plugin, so the build and `publish` agree on the key.
+`compatibilityPolicy` is set in the app's preview config, and only changes what the list lets QA
+run. It works the same in both modes, and in debug and release builds.
 
 ```ts
 const config: PreviewConfig = {
   enabled: true,
   s3Config: { url: '...' },
-  compatibilityPolicy: 'strict', // only this build's previews, as before
+  compatibilityPolicy: 'newer', // the default
 };
 ```
 
-The app finds the other builds in the bucket's `index.json`, which `publish` and `unpublish` keep up
-to date, so nothing new needs publishing.
+| Value               | What QA can run                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| `"strict"`          | Only previews made for this exact build. Downloads for other builds are under **Incompatible**, and can only be deleted |
+| `"newer"` (default) | This build's previews, and other builds' previews made from the same app version or a newer one        |
+| `"any"`             | Previews from every build                                                                              |
 
-Nothing is deleted on a timer, and nothing on the device is deleted without QA asking.
+Anything not made for this exact build key is marked in the list with a `build:` chip, and:
+
+- asks QA to confirm once before the first download or switch in a run,
+- is marked **Crashed** with its error if it throws a fatal error while it runs, and the next start
+  loads the default bundle,
+- shows a **Built for** line in the header card's details while it runs, so a bug report says so.
+
+### How "newer" is decided
+
+Every published preview records the app version and build number it was built from. `"newer"`
+compares those with the installed app: first the app version, then the build number. It never looks
+at the key.
+
+That is why it works in fingerprint mode too. A fingerprint is a hash, so one fingerprint is not
+"newer" than another. The app version recorded on the preview still is.
+
+A preview with the same app version and the same build number as the installed app counts as newer.
+One with the same app version but a lower build number counts as older.
+
+### Fingerprint mode, worked through
+
+The installed app is 3.13.0, build 120, with fingerprint `fingerprint-aaaa1111`. Every preview below
+was built with build number 120.
+
+| Preview                                                       | `strict`         | `newer`             | `any`             |
+| ------------------------------------------------------------- | ---------------- | ------------------- | ----------------- |
+| Same fingerprint, from 3.13.0                                 | ✅ This build    | ✅ This build       | ✅ This build     |
+| Another fingerprint, from 3.14.0                              | ❌ Not listed     | ✅ Other builds     | ✅ Other builds   |
+| Another fingerprint, from 3.13.0 (a native change, no version bump) | ❌ Not listed | ✅ Other builds | ✅ Other builds |
+| Another fingerprint, from 3.8.3                               | ❌ Not listed     | ❌ Older builds     | ✅ Other builds   |
+
+With `strict`, a preview of another fingerprint is not listed at all. If QA downloaded one earlier,
+it shows under **Incompatible**, delete-only.
+
+The third row is the one people trip on. Same version, different native code: `"newer"` still lets
+it run, because the version recorded on it is not older. Use `"strict"` if that is too loose.
+
+### App version mode, worked through
+
+The installed app is 3.13.0, build 120. Its key is `version-3.13.0`.
+
+| Preview          | `strict`        | `newer`           | `any`           |
+| ---------------- | --------------- | ----------------- | --------------- |
+| `version-3.13.0` | ✅ This build   | ✅ This build     | ✅ This build   |
+| `version-3.14.0` | ❌ Not listed    | ✅ Other builds   | ✅ Other builds |
+| `version-3.8.3`  | ❌ Not listed    | ❌ Older builds   | ✅ Other builds |
+
+**Older builds** are listed faded, with no Download or Switch. A download of one can only be deleted.
+
+### Which should I pick?
+
+- **`"strict"`:** the safest. QA only runs previews built for the exact native code they have, as a
+  release would. Pick it when a wrong-build crash would waste QA's time more than it helps.
+- **`"newer"`:** the default, and right for most teams. QA can try a preview from a newer build
+  without installing it first. It may crash or behave differently, since its native code is not
+  the installed one.
+- **`"any"`:** for QA testing old branches, such as a pull request into an older release branch.
+  Older previews can expect native code the app no longer has, so crashes and odd behaviour are
+  more likely. The warning, Crashed and Built for are there to make that visible.
+
+### Coming from 0.6
+
+0.6 only listed this build's previews. Apps now get `"newer"` by default, so previews from the same
+or a newer app version also show and can run. Set `compatibilityPolicy: 'strict'` to get the old
+list back.
+
+## Same id in two environments
+
+CI names a preview after its branch. One branch with two pull requests, one into `development` and
+one into `preview`, is published twice under the same id, with two EAS environments. If the two base
+branches differ in native code, the copies also get two build keys. Nothing is merged.
+
+In the app, each copy is its own card, with its own environment chip, `build:` chip, Download,
+Switch and Delete:
+
+```
+This build
+  Login fix              env: preview      status: downloaded     [Switch]
+
+Other builds
+  Login fix              env: development  build: 3.13.0 (120) · fingerprint-bbbb2222   [Download]
+```
+
+In `preview list`, each copy is its own row:
+
+```
+TITLE      ID          PUBLISHED      ENV          LISTED
+Login fix  feat-login  5 minutes ago  development  android+ios fingerprint-bbbb2222
+Login fix  feat-login  2 hours ago    preview      android+ios fingerprint-aaaa1111
+```
+
+To remove only one of them:
+
+```sh
+npx preview unpublish feat-login --environment development
+```
+
+The `preview` copy stays listed. The sample workflows do the same when a pull request closes. See
+[CLI](/docs/preview/cli#unpublish).
+
+The app finds other builds in the bucket's `index.json`, which `publish` and `unpublish` keep up to
+date, so nothing new needs publishing.
 
 ## Without the plugin
 

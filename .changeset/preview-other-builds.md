@@ -3,7 +3,9 @@
 ---
 
 - **Previews from other builds**: the list shows previews published for other native builds, one card per build, with a `build:` chip naming the build each was made for
-- **Same or newer builds run by default**: previews made for another build with the same or a newer app version are under Other builds and can be downloaded and switched to. Older ones are under Older builds, faded. This is a change: set `compatibilityPolicy: "strict"` to list only this build's previews as before, or `"any"` to run every build's
+- **`compatibilityPolicy`**: `compatibility` decides how a preview matches a build, and this new option decides how strictly that match is enforced: `"strict"`, `"newer"` or `"any"`
+- **Same or newer builds run by default**: with `"newer"`, previews from another build made from the same or a newer app version are under Other builds and can run. Older ones are under Older builds, faded. It reads the app version on each preview, so it works with fingerprints too
+- **A change from 0.6**: set `compatibilityPolicy: "strict"` to list only this build's previews, as before
 - **A warning first**: the first download or switch of a preview made for another build asks you to confirm
 - **Same id, two builds**: a branch published for two builds or environments shows both copies, each with its own Download, Switch and Delete, and one never replaces the other on the device
 - **Crashed**: a preview made for another build that crashes while it runs is marked Crashed with the error, and the next start loads the default bundle

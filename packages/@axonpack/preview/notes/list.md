@@ -60,7 +60,9 @@ reads each one's list, and tags every entry with the `key` it came from (`fetchO
 new is written to the bucket. A failed read of either only leaves those sections empty.
 
 `compatibility` decides how previews match a build; `compatibilityPolicy` decides how strictly that
-match is enforced, the same way in both modes and in debug and release builds. `strict` is the old
+match is enforced, the same way in both modes and in debug and release builds. People expect
+`newer` to mean "newer key", and in fingerprint mode a key has no order, so the docs page
+(`docs/content/docs/preview/compatibility.mdx`) answers that with a worked table for each mode. `strict` is the old
 behaviour: other builds are not read, and downloads for them sit under Incompatible, delete-only,
 with Delete all. `newer` (the default) runs another build's preview when the app version, then the
 build number, recorded in its entry is the same as this app's or newer (`compareBuilds`, part by

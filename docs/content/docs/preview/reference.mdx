@@ -57,7 +57,7 @@ What the app passes to the provider. Nothing here is read from the environment.
 | `buildKey`          | No     | This build's key, only when the config plugin is not used to bake it in             |
 | `slug`              | No     | The app's Expo slug, only when the config plugin is not used to bake it in. Previews are read from the bucket folder named after it |
 | `files`             | No     | The app's own copy of each file set, by the name the config plugin's `files` option gives it (`PreviewFilesOptions`, below). See [Files with a preview](/docs/preview/files) |
-| `compatibilityPolicy` | No   | How strictly the build match is enforced (`CompatibilityPolicy`). `"strict"`: only this build's previews run, as before. `"newer"` (default, in every build): other builds' previews also run when the app version (then build number) recorded in them is the same as this app's or newer, with either `compatibility`. `"any"`: every build's previews run. See [Other builds](/docs/preview/app-setup#other-builds) |
+| `compatibilityPolicy` | No   | How strictly the build match is enforced (`CompatibilityPolicy`). `"strict"`: only this build's previews run, as before. `"newer"` (default, in every build): other builds' previews also run when the app version (then build number) recorded in them is the same as this app's or newer, with either `compatibility`. `"any"`: every build's previews run. See [compatibilityPolicy](/docs/preview/compatibility#compatibilitypolicy) |
 
 `s3Config` (`PreviewS3Config`):
 

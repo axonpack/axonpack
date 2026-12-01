@@ -77,6 +77,13 @@ starting falls back to the default bundle and is marked broken. `publish` prints
 this mode. With `fingerprint`, any native change (a new native dependency, a config plugin change,
 a prebuild with different settings) makes older previews incompatible.
 
+`compatibility` decides how a preview matches a build. `compatibilityPolicy`, in the app's config,
+decides how strictly that match is enforced: `strict` runs only this exact key, `newer` (the
+default) also runs other keys whose recorded app version, then build number, is the same or newer,
+and `any` runs every key. It reads the version on the entry, never the key, so it also works with
+`fingerprint`, where hashes have no order. With `fingerprint` that means a native change without a
+version bump still runs under `newer`. The list side is in [list.md](./list.md).
+
 A preview chosen on one build is not started by a later build with another key; the app starts the
 default bundle and the download moves to another section of the list (see [list.md](./list.md)).
 A preview made for another build that QA picks on purpose does run, on that build only (see
