@@ -18,8 +18,8 @@ The ready-made list QA uses in the app, and the hook that says what runs.
 - [x] Shown as a Preview tab in expo-devtools, when the app passes this package's config through its
       preview support
 - [x] Previews published for other builds, one card per id and build, never merged by id
-- [x] Other fingerprints under Incompatible, runnable in a debug build unless turned off
-- [x] Other app versions under Newer and Older, newer ones runnable by default, older ones too when allowed
+- [x] One policy for how strictly a build must match: this build only, the same or newer app version (the default), or any
+- [x] Other builds the policy runs under Other builds, older ones faded under Older builds
 - [x] A warning to say yes to before the first download or switch of another build's preview in a run
 - [x] Unpublished downloads stay runnable where their build is allowed, and Delete asks first
 - [x] A preview made for another build that crashes while it runs is marked Crashed, with the error
@@ -59,15 +59,17 @@ step (`syncRootVersion`): the app keeps the versions of its platform and compati
 reads each one's list, and tags every entry with the `key` it came from (`fetchOtherBuilds`). Nothing
 new is written to the bucket. A failed read of either only leaves those sections empty.
 
-`otherBuildsRule` turns the config into one of three rules. `none` is the old behaviour: other builds
-are not read, and downloads for them sit under Incompatible, delete-only, with Delete all. With
-`fingerprint` the rule is `incompatible` when `allowIncompatible` is on (default `__DEV__`): every
-other fingerprint goes in one section, newest first, since hashes can't be ordered. With
-`appVersion` the rule is `versions` unless `allowBuilds` is `"matched"`: `compareBuilds` orders by
-app version, part by part as numbers, then build number. Newer goes under Newer versions, runnable.
-Older goes under Older versions, faded with no actions, or Delete for a download, unless
-`allowBuilds` is `"all"`. The default is `"newer"`, which changed what an app on 0.6 saw; `"matched"`
-gives the old list back. The first heading reads This version only when another version is listed.
+`compatibility` decides how previews match a build; `compatibilityPolicy` decides how strictly that
+match is enforced, the same way in both modes and in debug and release builds. `strict` is the old
+behaviour: other builds are not read, and downloads for them sit under Incompatible, delete-only,
+with Delete all. `newer` (the default) runs another build's preview when the app version, then the
+build number, recorded in its entry is the same as this app's or newer (`compareBuilds`, part by
+part as numbers). It reads the entry, never the key, so it works with fingerprints too, which can't
+be put in order. `any` runs every build's. Runnable ones go under Other builds, the rest under
+Older builds, faded with no actions, or Delete for a download. The default changed what an app on
+0.6 saw; `strict` gives the old list back. The first heading reads This build only when another
+build is listed. An earlier draft had one option per mode; it never shipped, and one option that
+works the same in both is simpler to explain.
 
 `previewItems` builds the items and the `sections`; `buildAllowed` is the same check the store makes
 before a download or a switch, so an app calling the store directly can't run a build the config

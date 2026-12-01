@@ -57,8 +57,7 @@ What the app passes to the provider. Nothing here is read from the environment.
 | `buildKey`          | No     | This build's key, only when the config plugin is not used to bake it in             |
 | `slug`              | No     | The app's Expo slug, only when the config plugin is not used to bake it in. Previews are read from the bucket folder named after it |
 | `files`             | No     | The app's own copy of each file set, by the name the config plugin's `files` option gives it (`PreviewFilesOptions`, below). See [Files with a preview](/docs/preview/files) |
-| `allowIncompatible` | No     | Fingerprint matching only. `true` lists every other fingerprint's previews under Incompatible, and QA can download and switch to them after a warning. `false` lists only downloads already on the device, delete-only. Default: `true` in a debug build (`__DEV__`), `false` in a release build. See [Other builds](/docs/preview/app-setup#other-builds) |
-| `allowBuilds`       | No     | App version matching only (`AllowBuilds`). `"matched"`: only this version's previews, as before. `"newer"` (default): newer versions can be downloaded and switched to, older ones are faded or delete-only. `"all"`: older ones too |
+| `compatibilityPolicy` | No   | How strictly the build match is enforced (`CompatibilityPolicy`). `"strict"`: only this build's previews run, as before. `"newer"` (default, in every build): other builds' previews also run when the app version (then build number) recorded in them is the same as this app's or newer, with either `compatibility`. `"any"`: every build's previews run. See [Other builds](/docs/preview/app-setup#other-builds) |
 
 `s3Config` (`PreviewS3Config`):
 
@@ -129,14 +128,14 @@ devPreviewServers: {
 | `previewsConfigured`   | A bucket URL is set. False when `s3Config.url` is undefined, empty or blank |
 | `devPreviewServers`    | Whether dev preview servers are on: `enabled` and `devPreviewServers` both |
 | `items`                | [`PreviewItem[]`](#previewitem): this build's previews, and downloads it no longer lists |
-| `sections`             | Other builds' previews, when the config shows them: `{ kind, allowed, items }[]`, `kind` being `incompatible`, `newer` or `older` (`PreviewSection`) |
-| `incompatible`         | Downloads made for another native build that can only be deleted, when no `sections` are shown |
+| `sections`             | Other builds' previews, unless the policy is `strict`: `{ kind, allowed, items }[]` (`PreviewSection`), `kind` being `other` (runnable) or `older` (not) |
+| `incompatible`         | Downloads made for another native build, delete-only, with the `strict` policy |
 | `loading`              | A refresh is running                                                       |
 | `error`                | The last error, as text, or null                                           |
 | `buildKey`             | This build's key, or null without the plugin                               |
 | `remote`               | What the bucket lists for this build. Null until it has answered once      |
-| `otherBuilds`          | What the bucket lists for other builds of this platform, each entry with its `key`. Read only when the config shows other builds |
-| `otherBuildsRule`      | What the config lets the list do with them: `{ kind: 'none' }`, `{ kind: 'incompatible' }` or `{ kind: 'versions', older }` |
+| `otherBuilds`          | What the bucket lists for other builds of this platform, each entry with its `key`. Not read with the `strict` policy |
+| `compatibilityPolicy`  | The policy in use: `strict`, `newer` or `any`                              |
 | `buildVersion`         | `{ appVersion, buildNumber }` of this build, to tell newer and older apart |
 | `local`                | Every download on the device, each with its `folder`                       |
 | `downloading`          | Download progress by folder, from 0 to 1                                   |
@@ -243,7 +242,7 @@ list's `labels` to name the kinds the same way. Its type is `PreviewStatusInfo`.
 | `resolveTheme(theme, scheme)` | A full list theme from the `theme` prop and the device's colour scheme      |
 | `fromDevtoolsPalette(palette)` | The list theme keys an expo-devtools palette maps to                       |
 
-Types: `PreviewConfig`, `AllowBuilds`, `PreviewSection`, `PreviewS3Config`, `PreviewFilesOptions`, `PreviewFiles`, `PreviewsState`, `PreviewItem`, `PreviewStatus`,
+Types: `PreviewConfig`, `CompatibilityPolicy`, `PreviewSection`, `PreviewS3Config`, `PreviewFilesOptions`, `PreviewFiles`, `PreviewsState`, `PreviewItem`, `PreviewStatus`,
 `Running`, `DefaultSource`, `BundleKind`, `PreviewStatusInfo`, `PreviewListProps`,
 `PreviewListTheme`, `PreviewListThemeInput`, `PreviewListFonts`, `DevtoolsPaletteLike`,
 `PreviewListLabels`, `DevPreviewServersState`, `DevPreviewServer`, `DevPreviewServersOptions`,
@@ -417,7 +416,7 @@ Text between backticks shows in a code font.
 | `crashedHint`       | It crashed while it ran, so the next start loads the default bundle. The error: | Under the chips of a crashed preview, before its error |
 | `deleteUnpublishedTitle` | Delete this download?                | The question before deleting an unpublished download |
 | `deleteUnpublishedMessage` | It is no longer published, so it can't be downloaded again. | Under it               |
-| `thisVersionTitle`  | This version                              | The heading in place of `previewsTitle` when other app versions are listed too |
+| `thisBuildTitle`    | This build                                | The heading in place of `previewsTitle` when other builds' previews are listed too |
 | `environmentPrefix` | env:                                      | Before the environment name on its chip            |
 | `byline`            | \{author\}, \{time\}                      | Who published it and when                          |
 | `files`             | Files                                     | Before a preview's file sets and their sizes, as in "Files: www 2.1 MB" |
@@ -434,15 +433,13 @@ Text between backticks shows in a code font.
 
 | Label               | Default                                                  | Where it shows        |
 | ------------------- | -------------------------------------------------------- | --------------------- |
-| `incompatibleTitle` | Incompatible                                             | The section's heading |
-| `incompatibleHint`  | Made for another native build, so they can't run here.   | Under the heading, when they can only be deleted |
-| `incompatibleAllowedHint` | Made for another native build. They may crash or behave differently. | Under the heading, with `allowIncompatible` on |
-| `deleteAll`         | Delete all                                               | The section's action, when they can only be deleted |
-| `newerTitle`        | Newer versions                                           | The heading over previews made for a newer app version |
-| `newerHint`         | Made for a newer app version. They may not work as expected. | Under it          |
-| `olderTitle`        | Older versions                                           | The heading over previews made for an older app version |
-| `olderHint`         | Made for an older app version. They may not work as expected. | Under it, with `allowBuilds: "all"` |
-| `olderBlockedHint`  | Made for an older app version, so they can't run here.  | Under it otherwise    |
+| `incompatibleTitle` | Incompatible                                             | The heading over other builds' downloads with the `strict` policy |
+| `incompatibleHint`  | Made for another native build, so they can't run here.   | Under the heading, with the `strict` policy |
+| `deleteAll`         | Delete all                                               | The section's action, with the `strict` policy |
+| `otherBuildsTitle`  | Other builds                                             | The heading over other builds' previews the policy lets run |
+| `otherBuildsHint`   | Made for another native build. They may crash or behave differently. | Under it  |
+| `olderBuildsTitle`  | Older builds                                             | The heading over previews for an older app version, which `newer` doesn't run |
+| `olderBuildsHint`   | Made for an older app version, so they can't run here.  | Under it              |
 | `buildPrefix`       | build:                                                   | Before the build on a card's `build:` chip |
 | `otherBuildConfirmTitle` | Made for another build                              | The warning before the first download or switch of one in a run |
 | `otherBuildConfirmMessage` | This preview was built for a different native build. It may crash or behave differently. | Its text |

@@ -104,7 +104,7 @@ There is no server of your own to run. The bucket is the whole backend.
 | Default bundle  | What the app runs with no preview chosen: the bundle inside the app, an expo-updates update, or Metro   |
 | Key             | The native build a preview was made for: `version-<app version>` or `fingerprint-<hash>`                |
 | Compatible      | Made for the same key as the installed build                                                             |
-| Other build     | Made for another key. Listed under Newer, Older or Incompatible, and runnable only where the config allows it, after a warning |
+| Other build     | Made for another key. Listed under Other builds, Older builds or Incompatible, and runnable only where `compatibilityPolicy` allows it, after a warning |
 | Write key       | The S3 key `preview publish` uses. It never goes in the app                                              |
 | Read key        | A read-only S3 key the app uses for a private bucket. Leave it out for a public bucket                   |
 

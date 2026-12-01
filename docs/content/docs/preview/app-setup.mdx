@@ -112,10 +112,10 @@ Put it on a screen QA can reach: a tab in internal builds, a settings row, or a 
 - **The header card:** what runs now, and **Back to default**.
 - **Dev preview servers**, in a debug build with that option on.
 - **Published previews** for this build, or one row saying previews aren't set up. See
-  [Not configured](#not-configured). It is called **This version** when other app versions are
+  [Not configured](#not-configured). It is called **This build** when other builds' previews are
   listed under it.
-- **Previews for other builds**: **Incompatible**, or **Newer versions** and **Older versions**.
-  See [Other builds](#other-builds).
+- **Other builds** and **Older builds**: previews made for other native builds. See
+  [Other builds](#other-builds).
 
 Pull the list down, or tap the Refresh icon on the header card, to ask the bucket again. A row of
 chips that does not fit scrolls sideways.
@@ -244,19 +244,18 @@ number, and with fingerprint matching its short key). Each has its own Download,
 and its own Active, Broken and Crashed marks. A copy made for another build is downloaded into a
 folder of its own, so it never replaces this build's copy.
 
-What the list does with them depends on how builds are
-[matched](/docs/preview/compatibility):
+`compatibility` decides how previews match a build. `compatibilityPolicy` decides how strictly that
+match is enforced. It works the same with app version and fingerprint matching, and is the same in
+debug and release builds:
 
-| Matched by    | Option                          | Sections                                                                                   |
-| ------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
-| `fingerprint` | `allowIncompatible` on          | **Incompatible**: every other fingerprint's previews, newest first, all runnable            |
-| `fingerprint` | `allowIncompatible` off         | **Incompatible**: only downloads already on the device, delete-only, with **Delete all**    |
-| `appVersion`  | `allowBuilds: "newer"` (default) | **Newer versions**, runnable. **Older versions**, faded with no actions, or Delete for a download |
-| `appVersion`  | `allowBuilds: "all"`            | **Newer versions** and **Older versions**, both runnable                                   |
-| `appVersion`  | `allowBuilds: "matched"`        | **Incompatible**: only downloads already on the device, delete-only, with **Delete all**    |
+| `compatibilityPolicy` | Sections                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| `"newer"` (default)   | **Other builds**: previews whose app version (then build number) is the same as this app's or newer, runnable. **Older builds**: the rest, faded with no actions, or Delete for a download |
+| `"any"`               | **Other builds**: every other build's previews, runnable                                                  |
+| `"strict"`            | **Incompatible**: only downloads already on the device, delete-only, with **Delete all**, as before      |
 
-`allowIncompatible` is on in a debug build and off in a release build unless you set it. A
-fingerprint can't be put in order, so fingerprint matching has one section, not Newer and Older.
+The version compared is the one recorded in each preview when it was published, not the key, so
+`"newer"` works with fingerprint matching too, where hashes can't be put in order.
 
 The first Download or Switch of a preview made for another build in a run asks first: it was built
 for a different native build, so it may crash or behave differently. A download that is no longer

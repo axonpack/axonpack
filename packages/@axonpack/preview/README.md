@@ -54,8 +54,9 @@ Add the config plugin to `app.json`, then run a prebuild or a new native build:
 
 The plugin bakes a key into the build. The app lists previews published under that key first.
 Previews made for other builds are listed apart, and QA can run them after a warning where the
-config allows it: newer app versions by default (`allowBuilds`), and other fingerprints in a debug
-build (`allowIncompatible`). See
+config allows it. `compatibility` decides how previews match a build. `compatibilityPolicy` decides
+how strictly that match is enforced: `"newer"` (the default) also runs other builds' previews made
+for the same or a newer app version, `"any"` runs all of them, `"strict"` only this build's. See
 [Other builds](https://axonpack.dev/docs/preview/app-setup#other-builds).
 It also bakes in the app's slug: each app's previews go in a folder named after it, so several apps
 can share one bucket.
