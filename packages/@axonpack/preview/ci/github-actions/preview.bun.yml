@@ -104,9 +104,15 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - run: bunx preview unpublish "$PREVIEW_ID"
+      # Only the copy published with the same EAS environment goes, so a branch with a second
+      # pull request (into another base, built with another environment) keeps its own preview.
+      # An empty environment removes every copy of the id.
+      - run: >-
+          bunx preview unpublish "$PREVIEW_ID"
+          ${EAS_ENVIRONMENT:+--environment "$EAS_ENVIRONMENT"}
         env:
           PREVIEW_ID: ${{ github.head_ref || inputs.id || github.ref_name }}
+          EAS_ENVIRONMENT: ${{ github.event_name == 'pull_request' && 'preview' || inputs.environment }}
           PREVIEW_S3_URL: ${{ secrets.PREVIEW_S3_URL }}
           PREVIEW_S3_ACCESS_KEY_ID: ${{ secrets.PREVIEW_S3_ACCESS_KEY_ID }}
           PREVIEW_S3_SECRET_ACCESS_KEY: ${{ secrets.PREVIEW_S3_SECRET_ACCESS_KEY }}

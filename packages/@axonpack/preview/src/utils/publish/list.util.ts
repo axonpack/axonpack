@@ -2,8 +2,9 @@ import { timeAgo } from "../preview-list/time-ago.util";
 import { Platform, PlatformIndex, shortKey } from "../previews/layout.util";
 
 /**
- * One preview id and EAS environment, however many build lists carry it. The same id built with
- * two environments (one branch, two pull requests) is two rows, each with its own builds.
+ * One published copy of a preview: an id from one publish run, on each list that run wrote. Android
+ * and iOS from the same run share it. The same id published again for another environment or
+ * another build is another row, with its own environment, time and lists, so nothing is merged.
  */
 export type ListedPreview = {
   id: string;
@@ -11,7 +12,7 @@ export type ListedPreview = {
   environment?: string;
   branch: string;
   author: string;
-  /** The newest of its entries with this environment. The other fields come from that entry too. */
+  /** When that run published it. */
   publishedAt: string;
   listed: { platform: Platform; key: string }[];
 };
@@ -29,27 +30,35 @@ const AGO = {
 };
 
 export function groupPreviews(indexes: PlatformIndex[]): ListedPreview[] {
-  const byId = new Map<string, ListedPreview>();
+  const rows: (ListedPreview & { run: string })[] = [];
   for (const index of indexes)
     for (const entry of index.previews) {
       const where = { platform: index.platform, key: index.key };
-      const group = `${entry.id}\n${entry.environment ?? ""}`;
-      const seen = byId.get(group);
-      const listed = [...(seen?.listed ?? []), where];
-      const { id, title, environment, branch, author, publishedAt } =
-        !seen || entry.publishedAt > seen.publishedAt ? entry : seen;
-      byId.set(group, {
+      // One run writes the same publishedAt to every platform's entry. A row holds one list per
+      // platform, so two publishes that landed in the same millisecond still stay apart.
+      const run = `${entry.id}\n${entry.environment ?? ""}\n${entry.publishedAt}`;
+      const row = rows.find(
+        (r) =>
+          r.run === run && !r.listed.some((l) => l.platform === index.platform),
+      );
+      if (row) {
+        row.listed.push(where);
+        continue;
+      }
+      const { id, title, environment, branch, author, publishedAt } = entry;
+      rows.push({
+        run,
         id,
         title,
         ...(environment && { environment }),
         branch,
         author,
         publishedAt,
-        listed,
+        listed: [where],
       });
     }
-  return [...byId.values()]
-    .map((p) => ({
+  return rows
+    .map(({ run: _, ...p }) => ({
       ...p,
       listed: p.listed.sort(
         (a, b) =>
@@ -60,7 +69,8 @@ export function groupPreviews(indexes: PlatformIndex[]): ListedPreview[] {
       (a, b) =>
         b.publishedAt.localeCompare(a.publishedAt) ||
         a.id.localeCompare(b.id) ||
-        (a.environment ?? "").localeCompare(b.environment ?? ""),
+        (a.environment ?? "").localeCompare(b.environment ?? "") ||
+        listedText(a.listed).localeCompare(listedText(b.listed)),
     );
 }
 
@@ -228,7 +238,7 @@ export function listText(
   return `${lines.join("\n")}\n`;
 }
 
-/** JSON lines: one per preview and environment, then with --all one `{ platform, key, empty: true }` per empty list. */
+/** JSON lines: one per published copy (row), then with --all one `{ platform, key, empty: true }` per empty list. */
 export const listJson = (
   previews: ListedPreview[],
   empty: PlatformIndex[],

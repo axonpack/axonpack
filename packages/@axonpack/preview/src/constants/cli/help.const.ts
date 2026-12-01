@@ -94,10 +94,10 @@ which deletes the temp copy first unless --keep-copy.`;
 const LIST = `preview list [options]: show the published previews, with the ids unpublish takes
 
 Use it to see what is still live before you remove something, or to check that a publish
-landed. A preview published for both platforms, or for several builds, is one row. The same id
-published with two EAS environments is two rows, one per environment. Each row has its title, its
-id, when it was last published and where it's listed: the platforms and build keys whose lists
-carry it. Newest first.
+landed. Each row is one published copy: Android and iOS from one publish share a row, and the
+same id published again for another build or EAS environment gets a row of its own. Each row has
+its title, its id, when it was published, its environment and where it's listed: the platforms
+and build keys whose lists carry it. Newest first.
 
 Usage
   preview list [--platform android|ios|all] [--key <key> | --current] [--json] [--all]
@@ -108,8 +108,8 @@ Options
   --current             only the key this project's build has, made the way publish makes it.
                         With fingerprint compatibility that hashes the native project for each
                         platform, which takes a few seconds. Default: off
-  --json                JSON lines, one per preview and environment, with the exact published
-                        time and each platform and full key. Nothing for no previews. Default: off
+  --json                JSON lines, one per row, with the exact published time and each
+                        platform and full key. Nothing for no previews. Default: off
   --all                 also show build lists with no previews left (with --json, one
                         {"platform","key","empty":true} line each). Default: off
 ${PROJECT}
@@ -140,8 +140,8 @@ published with that EAS environment, or for that build, are removed. Its files s
 until \`preview prune\`. A copy already downloaded stays on the device, shown as Unpublished.
 \`preview list\` shows the ids.
 
-With no id, in a terminal, it shows the published previews as a checklist, one row per id and
-environment as \`preview list\` shows them. A ticked row removes only that environment's copies:
+With no id, in a terminal, it shows the published previews as a checklist, one row per published
+copy as \`preview list\` shows them. A ticked row removes only the lists that row is on:
   up/down (or k/j)    move
   space               tick or untick the row
   a                   tick all, or untick all when all are ticked

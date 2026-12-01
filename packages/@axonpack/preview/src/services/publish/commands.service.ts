@@ -333,6 +333,8 @@ export type UnpublishTarget = {
   environment?: string | null;
   /** Only the copy in this build key's lists. Left out, every build's. */
   key?: string;
+  /** Only these lists: one row of `preview list`, as the checklist ticks it. */
+  listed?: { platform: Platform; key: string }[];
 };
 
 const matchesEnvironment = (
@@ -369,6 +371,13 @@ export async function unpublish(
     let indexes = (root?.data.versions ?? [])
       .filter((v) => v.previews.some((p) => p.id === target.id))
       .filter((v) => !target.key || v.key === target.key)
+      .filter(
+        (v) =>
+          !target.listed ||
+          target.listed.some(
+            (l) => l.platform === v.platform && l.key === v.key,
+          ),
+      )
       .map((v) => v.index);
     // index.json doesn't record the environment, so each build's own list is read for it.
     if (target.environment !== undefined) {

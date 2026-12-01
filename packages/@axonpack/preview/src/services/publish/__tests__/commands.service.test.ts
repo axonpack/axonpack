@@ -164,9 +164,11 @@ test("two apps in one bucket each keep to their own folder", async () => {
 });
 
 describe("list and unpublish", () => {
-  test("list reads every build list, the emptied one too, and one row per id", async () => {
-    await publish(options("one", "task-1"));
-    await publish({ ...options("one", "task-1"), platforms: ["android"] });
+  test("list reads every build list, the emptied one too, and one row per publish", async () => {
+    await publish({
+      ...options("one", "task-1"),
+      platforms: ["ios", "android"],
+    });
     await publish(options("one", "task-2"));
     await unpublish(s3("one"), ["task-2"]);
     await publish({
@@ -646,4 +648,16 @@ describe("unpublish one environment's copy", () => {
     expect(ids("1.0.0")).toEqual([]);
     expect(ids("2.0.0")).toEqual([]);
   });
+});
+
+test("a ticked row removes only the lists that row is on", async () => {
+  await publish({ ...options("one", "feat-x"), config: { version: "1.0.0" } });
+  await publish({ ...options("one", "feat-x"), config: { version: "2.0.0" } });
+  const rows = groupPreviews(await readIndexes(s3("one")));
+  expect(rows).toHaveLength(2);
+  const older = rows.find((r) => r.listed[0].key === "version-1.0.0")!;
+  await unpublish(s3("one"), [{ id: "feat-x", listed: older.listed }]);
+  expect(
+    groupPreviews(await readIndexes(s3("one"))).map((r) => r.listed),
+  ).toEqual([[{ platform: "ios", key: "version-2.0.0" }]]);
 });

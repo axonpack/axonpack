@@ -248,10 +248,11 @@ async function main() {
         if (picked === "interrupt") process.exit(130);
         return;
       }
-      // A row is one id and environment, so only that environment's copies go.
+      // A row is one published copy, so only the lists it is on lose the id.
       targets = picked.map((i) => ({
         id: previews[i].id,
         environment: previews[i].environment ?? null,
+        listed: previews[i].listed,
       }));
       const what =
         targets.length === 1
