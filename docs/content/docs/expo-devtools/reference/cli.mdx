@@ -401,22 +401,6 @@ The moves the navigator made, the last 200. `off` with no Expo Router or React N
 | `container`   | The navigation container that moved                |
 | `noop`        | True when the action changed nothing               |
 
-### redux
-
-Dispatched actions, the last 200, each with what it changed. Never the whole state. `off` with no
-store using `devtoolsReduxEnhancer()`.
-
-| Field         | Value                                      |
-| ------------- | ------------------------------------------ |
-| **`id`**      | The row's id                               |
-| `t`           | When it was dispatched                     |
-| **`type`**    | The action's type                          |
-| `action`      | The whole action                           |
-| **`changed`** | The state paths it changed, comma-separated |
-| `changes`     | How many paths it changed                  |
-
-`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
-
 ### crash
 
 Captured crashes, newest first. `get` adds the stack, the breadcrumbs and the device. `off` when
@@ -463,6 +447,23 @@ A [support](/docs/expo-devtools/supports) in the devtools config's `supports` ad
 own. `devtools topics` lists it only while the support is configured, and it takes the same flags as
 every other topic. When the support's package isn't installed, or is on another major, the topic is
 `off`, and its reason is the error the start logs.
+
+#### redux
+
+From the [Redux support](/docs/expo-devtools/supports/redux), listed only while it is in `supports`.
+Dispatched actions, the last 200, each with what it changed. Never the whole state. `off` until a
+store uses `devtoolsReduxEnhancer()`.
+
+| Field         | Value                                      |
+| ------------- | ------------------------------------------ |
+| **`id`**      | The row's id                               |
+| `t`           | When it was dispatched                     |
+| **`type`**    | The action's type                          |
+| `action`      | The whole action                           |
+| **`changed`** | The state paths it changed, comma-separated |
+| `changes`     | How many paths it changed                  |
+
+`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
 
 #### preview
 

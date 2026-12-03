@@ -4,7 +4,8 @@ Optional integrations with other packages. Each one has its own entry point,
 `@axonpack/expo-devtools/support/<name>/v<major>`, and once the app passes it in `supports` it adds a
 tab, a DevTools panel, a `devtools` command line topic, optional names in the `>` prompt, and a
 `useSupport()` hook over a store of its own. The first is preview, `support/preview/v0`, for
-`@axonpack/preview` 0.x.
+`@axonpack/preview` 0.x. The second is Redux, `support/redux/v5`, moved out of the main entry
+(see [redux.md](./redux.md)).
 
 ## Features
 
@@ -36,6 +37,8 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
       preview functions, refused where the list shows no such button, and in the prompt's `preview`
 - [x] A support's names in the `>` prompt are reachable from the command line through the `context`
       topic, with the support's id as their `source`
+- [x] Redux: the tab, the `redux` topic and `redux` in the `>` prompt as a support that loads no
+      package, with the old main-entry setup kept as a deprecated bridge
 - [ ] Preview: the config plugin added for the app
 
 ## How it works
@@ -88,6 +91,14 @@ optional peers' names and the `./support/<name>/v<major>` export keys are in it 
 code is. An app that imports a support also carries the supported package's `package.json`, for its
 version.
 
+## Redux
+
+`src/support/redux/v5/`. Unlike preview it loads no package: the enhancer only needs `getState` and
+`dispatch`, so `configure()` has nothing to require, no version to check and no error to return,
+and there is no optional peer. It has no `Provider`, since the enhancer feeds its store directly, so
+its `useSupport()` reads the stream store (`createStoreHook`) rather than an AxonStore filled by a
+provider. The details, and the bridge for the deprecated setup, are in [redux.md](./redux.md).
+
 ## Preview
 
 `src/support/preview/v0/`, for preview 0.x. Its provider goes around the app with the devtools off as well. A preview is
@@ -96,7 +107,7 @@ provider never mounts on that start. The docs tell apps to keep the devtools on 
 switches between, since otherwise there is no panel to switch back from.
 
 The store (`stores/preview-support.store.ts`) holds `status`, `previews` and `servers`.
-`components/preview-store-feed.component.tsx` sits inside preview's provider, calls
+`components/shared/preview-store-feed.component.tsx` sits inside preview's provider, calls
 `usePreviewStatus()`, `usePreview()` and `useDevPreviewServersState()`, and writes their values to
 the store after each render. So with the support configured, `usePreviewStatus()` runs on every start,
 and in a debug build from Metro with preview's `enabled` and `devPreviewServers` on it does its one

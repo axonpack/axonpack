@@ -4,6 +4,30 @@ icon: ArrowUpCircle
 description: What moved where in 3.0, and the two lines most apps have to change.
 ---
 
+## Redux moves to a support
+
+The Redux tab now comes from a support, `@axonpack/expo-devtools/support/redux/v5`. The old setup
+still works and is deprecated: the main entry's `devtoolsReduxEnhancer` and the `redux` config key
+will be removed in the next major release. To move, import the enhancer from the support and put
+the options in its `configure()`:
+
+```ts
+// before
+import { devtoolsReduxEnhancer } from '@axonpack/expo-devtools';
+
+const devtoolsConfig = { redux: { deny: ['timer/tick'] } };
+```
+
+```ts
+// after
+import ReduxSupport, { devtoolsReduxEnhancer } from '@axonpack/expo-devtools/support/redux/v5';
+
+const devtoolsConfig = { supports: [ReduxSupport.configure({ deny: ['timer/tick'] })] };
+```
+
+The store keeps `devtoolsReduxEnhancer()` where it is. `devtools.reduxStore` is deprecated too; read
+the same data with the support's `useSupport()`. See [Redux](/docs/expo-devtools/supports/redux).
+
 ## 2.x to 3.0
 
 The setup API is replaced. There is no client object any more, so nothing has to be created at module

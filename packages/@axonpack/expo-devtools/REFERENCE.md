@@ -34,7 +34,7 @@ full-screen modal; the button itself never appears inside the modal. With
 
 | Item         | What it does                                                                                                                                                                                                                                                      |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tab bar      | **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Redux**, **Preview**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Redux and Preview show only when the app has one to show. Scrolls horizontally on a narrow screen. |
+| Tab bar      | **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Preview**, **Redux**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Preview and Redux show only when the app has one to show. Scrolls horizontally on a narrow screen. |
 | Error badge  | A red count on the Console tab when it isn't the active tab, showing captured `console.error`s. The Crashes tab carries the same badge for unread reports.                                                                                                        |
 | Palette (🎨) | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                              |
 | Close (✕)    | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                      |
@@ -1091,22 +1091,6 @@ The moves the navigator made, the last 200. `off` with no Expo Router or React N
 | `container`  | The navigation container that moved  |
 | `noop`       | True when the action changed nothing |
 
-#### redux
-
-Dispatched actions, the last 200, each with what it changed. Never the whole state. `off` with no
-store using `devtoolsReduxEnhancer()`.
-
-| Field         | Value                                       |
-| ------------- | ------------------------------------------- |
-| **`id`**      | The row's id                                |
-| `t`           | When it was dispatched                      |
-| **`type`**    | The action's type                           |
-| `action`      | The whole action                            |
-| **`changed`** | The state paths it changed, comma-separated |
-| `changes`     | How many paths it changed                   |
-
-`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
-
 #### crash
 
 Captured crashes, newest first. `get` adds the stack, the breadcrumbs and the device. `off` when
@@ -1153,6 +1137,22 @@ A [support](#supports) in the devtools config's `supports` adds a topic of its o
 lists it only while the support is configured, and it takes the same flags as every other topic.
 When the support's package isn't installed, or is on another major, the topic is `off`, and its
 reason is the error the start logs.
+
+##### redux
+
+From the Redux support, listed only while it is in `supports`. Dispatched actions, the last 200,
+each with what it changed. Never the whole state. `off` until a store uses `devtoolsReduxEnhancer()`.
+
+| Field         | Value                                       |
+| ------------- | ------------------------------------------- |
+| **`id`**      | The row's id                                |
+| `t`           | When it was dispatched                      |
+| **`type`**    | The action's type                           |
+| `action`      | The whole action                            |
+| **`changed`** | The state paths it changed, comma-separated |
+| `changes`     | How many paths it changed                   |
+
+`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
 
 ##### preview
 
@@ -1496,14 +1496,18 @@ a key of `config.themes`.
 | `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |
 | `navigation.disabledByDefault`       | `boolean`                     | `false`     | Open the Navigation tab paused. The route on screen is still shown.                                                                                                                                                                                                                                            |
 | `navigation.redact`                  | `(move) => move \| null`      | `undefined` | Runs on every move before it is stored. `null` drops the move, and so does a throw.                                                                                                                                                                                                                            |
-| `redux.disabledByDefault`            | `boolean`                     | `false`     | Open the Redux tab paused. The current state is still shown.                                                                                                                                                                                                                                                   |
-| `redux.allow`                        | `ActionTypeMatcher[]`         | `undefined` | Record only these action types: a string is exact, a `RegExp` is tested. Empty records all.                                                                                                                                                                                                                    |
-| `redux.deny`                         | `ActionTypeMatcher[]`         | `undefined` | Never record these types. Wins over `allow`; more can be added from the panel.                                                                                                                                                                                                                                 |
+| `redux.disabledByDefault`            | `boolean`                     | `false`     | Deprecated. Open the Redux tab paused. The current state is still shown.                                                                                                                                                                                                                                       |
+| `redux.allow`                        | `ActionTypeMatcher[]`         | `undefined` | Deprecated. Record only these action types: a string is exact, a `RegExp` is tested. Empty records all.                                                                                                                                                                                                        |
+| `redux.deny`                         | `ActionTypeMatcher[]`         | `undefined` | Deprecated. Never record these types. Wins over `allow`; more can be added from the panel.                                                                                                                                                                                                                     |
 | `cli.disabledByDefault`              | `boolean`                     | `false`     | Open the CLI tab paused. Agents can still query the app.                                                                                                                                                                                                                                                       |
 | `aiUsage.disabledByDefault`          | `boolean`                     | `false`     | Deprecated. The old name of `cli.disabledByDefault`, which wins when both are set.                                                                                                                                                                                                                             |
 | `supports`                           | `DevtoolsSupport[]`           | `undefined` | Tabs, command line topics and `>` prompt names for other packages, each from a support's `configure()`. Its provider wraps the app, with `enabled: false` too.                                                                                                                                                 |
 
-The Redux tab is there once a store was created with [`devtoolsReduxEnhancer()`](#devtoolsreduxenhancer).
+The `redux.*` options are deprecated and go in the next major. Pass them to the Redux support's
+`configure()` instead (see [Supports](#supports)). Until then the `redux` key adds that support for
+you, and so does a store using `devtoolsReduxEnhancer()` created before the provider starts. A Redux
+support in `supports` wins over the key, and the start logs once with `console.error` that the key
+is ignored.
 
 #### Supports
 
@@ -1546,9 +1550,10 @@ reason logged with `console.error` at start and shown in bold in its tab. Nothin
 of one support, the first is used and the start logs the other with `console.error`. Installed but
 not in `supports`, the package is never loaded. Each package is an optional peer dependency.
 
-| Support | Version | Entry point                                  | For                                     | Types                                                                                                   |
-| ------- | ------- | -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | `@axonpack/preview` 0.x, 0.2.0 or later | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport` |
+| Support | Version | Entry point                                  | For                                            | Types                                                                                                   |
+| ------- | ------- | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | `@axonpack/preview` 0.x, 0.2.0 or later        | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport` |
+| Redux   | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2, no package loaded | `ReduxSupportConfig`, `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher`        |
 
 The preview support mounts preview's provider and adds the [Preview tab](#preview-tab), the
 [`preview` topic](#preview) with its [actions](#preview-actions), and `preview` in the `>` prompt.
@@ -1564,6 +1569,17 @@ isn't installed. Install it with `npx expo install @axonpack/preview expo-file-s
 1.0.0 is installed. Import the support from `@axonpack/expo-devtools/support/preview/v1` instead, and
 update @axonpack/expo-devtools if it doesn't have that entry yet." The guide is
 [Preview](https://axonpack.dev/docs/expo-devtools/supports/preview).
+
+The Redux support, `@axonpack/expo-devtools/support/redux/v5`, is for Redux 5 and Redux Toolkit 2.
+It loads no package and checks no version, since its enhancer only needs a store with `getState`
+and `dispatch`, so it has no peer dependency and no install error. It exports `configure(config?)`
+(`disabledByDefault`, `allow`, `deny`: the options listed under the deprecated `redux` key above),
+`devtoolsReduxEnhancer()`, `useSupport()` (`{ actions, state, paused }`), the default export
+`{ configure, devtoolsReduxEnhancer, useSupport }`, and the types `ReduxSupportConfig`,
+`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` and `DevtoolsSupport`.
+It adds the Redux tab, the [`redux` topic](#redux) and `redux` in the `>` prompt, with `state`,
+`actions` and `dispatch(action)`, which returns an error message or `null`. The guide is
+[Redux](https://axonpack.dev/docs/expo-devtools/supports/redux).
 
 #### `crash`
 
@@ -1667,14 +1683,14 @@ A module-level object, imported from the package root. For the things the panel 
 import { devtools } from '@axonpack/expo-devtools';
 ```
 
-| Member                                                                                                                        | What it does                                                                                                                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mark(name, options?)`                                                                                                        | Records a user-timing mark. `options`: `{ detail?, startTime? }`.                                                                                                                      |
-| `measure(name, startOrOptions?, endMark?)`                                                                                    | Records a measure. Second argument is a start-mark name or `{ start?, end?, duration?, detail? }`. Passing `start`, `end` **and** `duration` together throws, since they can disagree. |
-| `clearMarks(name?)`                                                                                                           | Drops recorded marks, all of them or one name.                                                                                                                                         |
-| `clearMeasures(name?)`                                                                                                        | Drops recorded measures, all of them or one name.                                                                                                                                      |
-| `setCrashContext(context)`                                                                                                    | Keys attached to every crash record from here on. Replaces rather than merges; `null` clears.                                                                                          |
-| `networkLogStore`, `networkConditionsStore`, `consoleLogStore`, `storageStore`, `navigationStore`, `reduxStore`, `crashStore` | The underlying stores, if you want to read or drive them yourself. `navigationStore.getSnapshot()` and `reduxStore.getSnapshot()` return the last 200 moves and actions, newest first. |
+| Member                                                                                                                        | What it does                                                                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mark(name, options?)`                                                                                                        | Records a user-timing mark. `options`: `{ detail?, startTime? }`.                                                                                                                                                                                          |
+| `measure(name, startOrOptions?, endMark?)`                                                                                    | Records a measure. Second argument is a start-mark name or `{ start?, end?, duration?, detail? }`. Passing `start`, `end` **and** `duration` together throws, since they can disagree.                                                                     |
+| `clearMarks(name?)`                                                                                                           | Drops recorded marks, all of them or one name.                                                                                                                                                                                                             |
+| `clearMeasures(name?)`                                                                                                        | Drops recorded measures, all of them or one name.                                                                                                                                                                                                          |
+| `setCrashContext(context)`                                                                                                    | Keys attached to every crash record from here on. Replaces rather than merges; `null` clears.                                                                                                                                                              |
+| `networkLogStore`, `networkConditionsStore`, `consoleLogStore`, `storageStore`, `navigationStore`, `reduxStore`, `crashStore` | The underlying stores, if you want to read or drive them yourself. `navigationStore.getSnapshot()` and `reduxStore.getSnapshot()` return the last 200 moves and actions, newest first. `reduxStore` is deprecated: use the Redux support's `useSupport()`. |
 
 Nothing on it does anything until a provider has started with `enabled: true`, so call sites need no
 guard of their own.
@@ -1745,7 +1761,10 @@ useDevtoolsNavigation(navigationRef);
 `name` (default `'root'`) files this container's moves under that name, which tells two containers
 apart. It does nothing until the devtools are running, so it is safe in a release build.
 
-### `devtoolsReduxEnhancer()`
+### `devtoolsReduxEnhancer()` (deprecated)
+
+Deprecated in the main entry, which drops it in the next major. Import it from
+`@axonpack/expo-devtools/support/redux/v5`; it is the same function.
 
 A Redux store enhancer that feeds the Redux tab. The package takes no redux dependency, so you add it
 to the store you already create, after `applyMiddleware`:
@@ -1821,7 +1840,7 @@ property if you override it.
 ### Exported types
 
 `DevtoolsConfig`, `DevtoolsNetworkConfig`, `DevtoolsConsoleConfig`, `DevtoolsPerformanceConfig`,
-`DevtoolsStorageConfig`, `DevtoolsQueryConfig`, `DevtoolsNavigationConfig`, `DevtoolsReduxConfig`,
+`DevtoolsStorageConfig`, `DevtoolsQueryConfig`, `DevtoolsNavigationConfig`, `DevtoolsReduxConfig` (deprecated),
 `DevtoolsCrashConfig`, `DevtoolsCliConfig` (`DevtoolsAiUsageConfig` is its deprecated old name), `DevtoolsProviderProps`, `DevtoolsPanelControls`,
 `DevtoolsWebViewProps`, `BuiltInThemeId`, `ThemeId`, `ThemeConfig`, `Palette`,
 `NetworkEntry`, `NetworkLogEntry`, `WebSocketLogEntry`, `NetworkLogStatus`, `ResolvedNetworkConditions`, `ThrottlePresetId`,
@@ -1837,7 +1856,8 @@ property if you override it.
 `NavigationContainerRefLike`, `NavigationContainerLike`, `ReduxAction`, `ReduxActionEntry`,
 `ActionTypeMatcher`, `DevtoolsSupport`. From `@axonpack/expo-devtools/support/preview/v0`:
 `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData` and
-`DevtoolsSupport`.
+`DevtoolsSupport`. From `@axonpack/expo-devtools/support/redux/v5`: `ReduxSupportConfig`,
+`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` and `DevtoolsSupport`.
 
 ---
 

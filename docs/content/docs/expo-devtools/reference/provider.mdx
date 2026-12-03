@@ -207,10 +207,12 @@ navigation: {
 
 See [Navigation](/docs/expo-devtools/navigation) and the [Navigation tab](/docs/expo-devtools/reference/navigation-tab).
 
-## Redux
+## Redux (deprecated)
 
-The Redux tab is there once a store was created with
-[`devtoolsReduxEnhancer()`](/docs/expo-devtools/reference/hooks#devtoolsreduxenhancer).
+Deprecated, and removed in the next major release. Use the
+[Redux support](/docs/expo-devtools/supports/redux) instead: its `configure()` takes the same
+options. Until then the `redux` key adds that support for you. A Redux support in `supports` wins
+over the key, and the start logs once with `console.error` that the key is ignored.
 
 | Option                    | Type                  | Default     | What it does                                                                                       |
 | ------------------------- | --------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
@@ -283,6 +285,24 @@ It mounts preview's provider and adds the Preview tab, the `preview` topic of th
 | `DevPreviewServersOptions` | type     | `devPreviewServers` as an object: `enabled`, `allowCustomHosts` and `hosts` |
 | `PreviewSupportData`       | type     | What `useSupport()` returns |
 | `DevtoolsSupport`          | type     | What `configure` returns |
+
+### Redux support
+
+`@axonpack/expo-devtools/support/redux/v5`, for Redux 5 and Redux Toolkit 2. It loads no package and
+checks no version, since the enhancer only needs a store with `getState` and `dispatch`. It adds the
+Redux tab, the [`redux`](/docs/expo-devtools/reference/cli#redux) topic and `redux` in the `>`
+prompt. See [Redux support](/docs/expo-devtools/supports/redux).
+
+| Export                    | Kind     | What it is |
+| ------------------------- | -------- | ---------- |
+| `configure(config?)`      | function | Takes a `ReduxSupportConfig` (`disabledByDefault`, `allow`, `deny`) and returns a `DevtoolsSupport` |
+| `devtoolsReduxEnhancer()` | function | The store enhancer that feeds the tab. Goes after `applyMiddleware` |
+| `useSupport()`            | hook     | `{ actions, state, paused }`: the last 200 actions, newest first, and the store's state now |
+| default export            | object   | `{ configure, devtoolsReduxEnhancer, useSupport }` |
+| `ReduxSupportConfig`      | type     | What `configure` takes |
+| `ReduxSupportData`        | type     | What `useSupport()` returns |
+| `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` | types | An action, one recorded row, and a type matcher for `allow` and `deny` |
+| `DevtoolsSupport`         | type     | What `configure` returns |
 
 In the `>` prompt, `preview` has `status`, `previews` and `servers`, the same as `useSupport()`, and
 `switch(id)` and `default()`, the topic's actions with no `--yes`. Each returns the line the

@@ -11,7 +11,7 @@ import type { DevtoolsConfig, Palette } from '@axonpack/expo-devtools';
 ## Configuration
 
 `DevtoolsConfig`, `DevtoolsNetworkConfig`, `DevtoolsConsoleConfig`, `DevtoolsPerformanceConfig`,
-`DevtoolsStorageConfig`, `DevtoolsQueryConfig`, `DevtoolsNavigationConfig`, `DevtoolsReduxConfig`,
+`DevtoolsStorageConfig`, `DevtoolsQueryConfig`, `DevtoolsNavigationConfig`, `DevtoolsReduxConfig` (deprecated, the same as the Redux support's `ReduxSupportConfig`),
 `DevtoolsCrashConfig`, `DevtoolsCliConfig`, `DevtoolsProviderProps`, `DevtoolsPanelControls`,
 `DevtoolsWebViewProps`, `DevtoolsErrorBoundaryProps`, `DevtoolsSupport` (an entry of `supports`).
 `DevtoolsAiUsageConfig` is the deprecated old name of `DevtoolsCliConfig`.
@@ -65,8 +65,10 @@ and `refetchQueries`, `invalidateQueries`, `resetQueries` and `removeQueries`.
 ## Redux
 
 `ReduxAction` (a plain object with a string `type`), `ReduxActionEntry` (one row: `id`, `timestamp`,
-`type`, `action`, `prevState`, `state`), `ActionTypeMatcher` (`string | RegExp`, for `redux.allow` and
-`redux.deny`).
+`type`, `action`, `prevState`, `state`), `ActionTypeMatcher` (`string | RegExp`, for `allow` and
+`deny`). Exported from the [Redux support](/docs/expo-devtools/supports/redux), with
+`ReduxSupportConfig` and `ReduxSupportData`. The main entry still exports the first three until the
+next major.
 
 ## Crash
 

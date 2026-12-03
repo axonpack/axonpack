@@ -1,10 +1,16 @@
 # Redux
 
 The actions a Redux store reduced, what each one changed, and a way to dispatch one from the panel.
+Since the move to a support it lives in `src/support/redux/v5/`, published as
+`./support/redux/v5`, and nothing of it is hardwired in the tab bar, the panel or the topic list.
 
 ## Features
 
-- [x] The tab is there only when the app's store was created with the enhancer
+- [x] A support, `support/redux/v5`: its tab, topic and `>` prompt name come through `supports`
+- [x] `useSupport()` with the actions, the state and whether it is paused
+- [x] `redux` in the `>` prompt: `state`, `actions`, `dispatch(action)`
+- [x] The old setup still works, deprecated until the next major: the main entry's enhancer (the
+      same function) and the `redux` key, which the start turns into the support
 - [x] Works with Redux Toolkit's `configureStore` and with plain `createStore`
 - [x] A list of actions: type, time and payload
 - [x] Open an action to see it, the state after it, and a diff against the state before
@@ -32,6 +38,32 @@ of the functions the thunk middleware already handled. Placed outside the middle
 would see the thunk function and miss what the thunk dispatched, because middleware dispatches
 through its own chain.
 
+## The move to a support
+
+- **The only code is in `src/support/redux/v5/`.** The main entry re-exports the enhancer as a
+  deprecated binding of the same function, and `client/legacy-redux-config.service.ts` is the whole
+  bridge for the deprecated `redux` key: at start it calls the support's own `configure()` with the
+  key's options and adds the result to `supports`, so both ways run the same path. It also does that
+  with no key when a store already used the enhancer before the start, since that alone used to
+  show the tab. A store created after the start that way gets no tab; the support in `supports`
+  covers that case.
+- **The bridge `require`s `configure` inside the function.** Metro still bundles the support's files
+  (it bundles every reachable `require`), but an app on neither way never evaluates the tab's code.
+  The enhancer re-export already pulled the store, the enhancer and the type-list util into the main
+  bundle before the move, so that part is unchanged. Both go with the deprecated API.
+- **An explicit support wins over the key**, and the start logs that once with `console.error`, after
+  the console patch like a support's own error. With `enabled: false` the bridge does nothing.
+- **No package to require and no version to check.** The enhancer is structural, so `configure()`
+  can't fail and has no error case. `v5` names Redux 5, which Redux Toolkit 2 uses. There is no
+  optional peer dependency.
+- **`configure()` sets the lists and the pause at call time**, not in a provider: the support has no
+  provider, and the enhancer reads the lists on every dispatch. Recording waits for both
+  `configure()` and the end of the start (`devtoolsReadyStore`), so the enhancer still only passes
+  actions on until the provider has started with `enabled: true`.
+- **The tab is in the support order**, so it now sits after the feature tabs and next to the other
+  supports, before Crashes. With the support in `supports` it shows before any store uses the
+  enhancer; the topic stays `off` until one does.
+
 ## Decisions worth knowing
 
 - **States are held by reference.** Redux never mutates a state, so the row keeps the object the
@@ -48,6 +80,7 @@ through its own chain.
   holds the store underneath that middleware. The reducer runs and the row is recorded, but a
   saga or a listener middleware does not see the action.
 - **One store.** A second store created with the enhancer replaces the first in the tab.
+- **No panel in React Native DevTools yet**, which a support could add as `Panel`.
 - **The example app's Redux tab is a Redux Toolkit store.** It has a counter, a todo list for
   nested diffs, a thunk, a ticker that fires an action 20 times a second to deny from the panel, and
   an `analytics/*` action the config denies. Installing the real toolkit there is what typechecks
