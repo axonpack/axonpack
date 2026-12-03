@@ -1,7 +1,8 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRef, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { PreviousToolChip } from './previous-tool-chip.component';
 import { ToolPickerPopup } from './tool-picker-popup.component';
 import {
   navigationStore,
@@ -62,9 +63,18 @@ export function shownTabs(
   return tabs;
 }
 
+/** The tool to offer going back to: the one open before, while it is still on the list. */
+export function previousTool(
+  tabs: TabEntry[],
+  previous: string | null,
+  current: string | undefined
+): TabEntry | undefined {
+  return previous === current ? undefined : tabs.find(({ key }) => key === previous);
+}
+
 /**
  * The panel header's left side: the app's logo, then the open tool as a button. The button opens a
- * bubble with every tool in a grid.
+ * bubble with every tool in a grid. After the first switch, the tool open before follows it.
  */
 export function DevtoolsTabBar({
   tab,
@@ -91,6 +101,12 @@ export function DevtoolsTabBar({
 
   const trigger = useRef<View>(null);
   const [anchor, setAnchor] = useState<BubbleAnchor | null>(null);
+  const [previous, setPrevious] = useState<string | null>(null);
+  const back = previousTool(tabs, previous, current?.key);
+  const select = (next: string) => {
+    if (current && next !== current.key) setPrevious(current.key);
+    onChange(next);
+  };
   const open = () =>
     trigger.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
 
@@ -101,33 +117,39 @@ export function DevtoolsTabBar({
       ) : (
         <AxonpackLogo size={24} />
       )}
-      {current ? (
-        <Pressable
-          ref={trigger}
-          onPress={open}
-          accessibilityRole="button"
-          accessibilityLabel={`${current.label}, choose a tool`}
-          style={styles.trigger}>
-          <View style={styles.triggerTint} />
-          <MaterialIcons name={current.icon} size={16} color={COLORS.toolbarTextActive} />
-          <Text style={styles.label} numberOfLines={1}>
-            {current.label}
-          </Text>
-          {badges?.[current.key] ? <Text style={styles.badge}>{badges[current.key]}</Text> : null}
-          {otherHasBadge ? <View style={styles.dot} /> : null}
-          <MaterialIcons
-            name={anchor ? 'expand-less' : 'expand-more'}
-            size={18}
-            color={COLORS.toolbarText}
-          />
-        </Pressable>
-      ) : null}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}>
+        {current ? (
+          <Pressable
+            ref={trigger}
+            onPress={open}
+            accessibilityRole="button"
+            accessibilityLabel={`${current.label}, choose a tool`}
+            style={styles.trigger}>
+            <View style={styles.triggerTint} />
+            <MaterialIcons name={current.icon} size={16} color={COLORS.toolbarTextActive} />
+            <Text style={styles.label} numberOfLines={1}>
+              {current.label}
+            </Text>
+            {badges?.[current.key] ? <Text style={styles.badge}>{badges[current.key]}</Text> : null}
+            {otherHasBadge ? <View style={styles.dot} /> : null}
+            <MaterialIcons
+              name={anchor ? 'expand-less' : 'expand-more'}
+              size={18}
+              color={COLORS.toolbarText}
+            />
+          </Pressable>
+        ) : null}
+        {back ? <PreviousToolChip tool={back} onPress={() => select(back.key)} /> : null}
+      </ScrollView>
       <ToolPickerPopup
         anchor={anchor}
         tabs={tabs}
         tab={current?.key ?? tab}
         badges={badges}
-        onSelect={onChange}
+        onSelect={select}
         onClose={() => setAnchor(null)}
       />
     </View>
@@ -142,13 +164,16 @@ const useStyles = makeThemedStyles((COLORS) => ({
     gap: 10,
     minHeight: TOUCH_TARGET.min,
   },
+  chips: {
+    alignItems: 'center',
+    gap: 10,
+  },
   logo: {
     width: 24,
     height: 24,
     borderRadius: 5,
   },
   trigger: {
-    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -169,7 +194,6 @@ const useStyles = makeThemedStyles((COLORS) => ({
     opacity: 0.14,
   },
   label: {
-    flexShrink: 1,
     fontSize: 13,
     fontWeight: '600',
     color: COLORS.toolbarTextActive,
