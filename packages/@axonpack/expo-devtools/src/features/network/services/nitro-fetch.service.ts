@@ -99,9 +99,10 @@ function timestampOrigin(): number {
 
 function toEpochMs(timestamp: number): number {
   const origin = timestampOrigin();
-  // A runtime with no `performance` at all leaves the stamp unusable, so the row takes the time it was
-  // read instead of a number fifty-six years out.
-  return origin === 0 ? Date.now() : Math.round(origin + timestamp);
+  // A runtime with no `performance`, or one whose `now()` is itself epoch time (so the subtraction
+  // lands near 0), leaves the stamp unusable: the row takes the time it was read instead of a number
+  // fifty-six years out. Anything before 2001 cannot be a real clock origin.
+  return origin < 1e12 ? Date.now() : Math.round(origin + timestamp);
 }
 
 function loadNitro(): NitroModule | null {
