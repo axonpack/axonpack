@@ -1535,11 +1535,11 @@ entry, and the old one stays until a major release of expo-devtools removes it. 
 [Supports](https://axonpack.dev/docs/expo-devtools/supports).
 
 ```ts
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
-// or: import * as PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
+// or: import * as PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 // or: import { configure, type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
-supports: [PreviewV0Support.configure(previewConfig)],
+supports: [PreviewSupport.configure(previewConfig)],
 ```
 
 Every support module exports the same shape:

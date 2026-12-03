@@ -257,13 +257,13 @@ What a support adds besides its tab, its panel and `useSupport()`:
 | Names in the `>` prompt | Optional. Reachable next to `console.context`, which wins a clash |
 
 ```ts
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 // or
-import * as PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import * as PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 // or
 import { configure, type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
-supports: [PreviewV0Support.configure(previewConfig)],
+supports: [PreviewSupport.configure(previewConfig)],
 ```
 
 ### Preview support

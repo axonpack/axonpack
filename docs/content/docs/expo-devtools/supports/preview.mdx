@@ -37,7 +37,7 @@ with the app's other plugins.
 
 ```tsx
 import { DevtoolsProvider } from '@axonpack/expo-devtools';
-import PreviewV0Support, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
 const previewConfig: PreviewConfig = {
   enabled: true,
@@ -50,7 +50,7 @@ export default function Root() {
     <DevtoolsProvider
       config={{
         enabled: process.env.EXPO_PUBLIC_DEVTOOLS === 'on',
-        supports: [PreviewV0Support.configure(previewConfig)],
+        supports: [PreviewSupport.configure(previewConfig)],
       }}
     >
       <App />

@@ -49,7 +49,7 @@ add a Preview tab with the list. For this package's 0.x versions the support is
 
 ```tsx
 import { DevtoolsProvider } from '@axonpack/expo-devtools';
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 import { previewConfig } from './preview-config';
 
 export default function Root() {
@@ -57,7 +57,7 @@ export default function Root() {
     <DevtoolsProvider
       config={{
         enabled: process.env.EXPO_PUBLIC_DEVTOOLS === 'on',
-        supports: [PreviewV0Support.configure(previewConfig)],
+        supports: [PreviewSupport.configure(previewConfig)],
       }}
     >
       <App />

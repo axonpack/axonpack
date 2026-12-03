@@ -102,7 +102,7 @@ the list is their **Preview** tab:
 
 ```tsx title="App.tsx"
 import { DevtoolsProvider } from '@axonpack/expo-devtools';
-import PreviewV0Support, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
 const previewConfig: PreviewConfig = {
   enabled: true,
@@ -112,7 +112,7 @@ const previewConfig: PreviewConfig = {
 export default function App() {
   return (
     <DevtoolsProvider
-      config={{ enabled: true, supports: [PreviewV0Support.configure(previewConfig)] }}
+      config={{ enabled: true, supports: [PreviewSupport.configure(previewConfig)] }}
     >
       <YourApp />
     </DevtoolsProvider>

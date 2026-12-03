@@ -82,9 +82,9 @@ that returns the package's state. `<major>` is the major version of the package 
 first is preview, for [`@axonpack/preview`](https://axonpack.dev/docs/preview) 0.x:
 
 ```tsx
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 
-<DevtoolsProvider config={{ enabled: __DEV__, supports: [PreviewV0Support.configure(previewConfig)] }}>
+<DevtoolsProvider config={{ enabled: __DEV__, supports: [PreviewSupport.configure(previewConfig)] }}>
 ```
 
 A support whose package isn't installed, or is on another major, logs what to do and shows it in its

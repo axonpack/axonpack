@@ -73,14 +73,14 @@ is used and the start logs the other with `console.error`.
 
    ```tsx
    import { DevtoolsProvider } from '@axonpack/expo-devtools';
-   import PreviewV0Support, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
+   import PreviewSupport, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
    const previewConfig: PreviewConfig = { enabled: true };
 
    export default function Root() {
      return (
        <DevtoolsProvider
-         config={{ enabled: __DEV__, supports: [PreviewV0Support.configure(previewConfig)] }}
+         config={{ enabled: __DEV__, supports: [PreviewSupport.configure(previewConfig)] }}
        >
          <App />
        </DevtoolsProvider>
@@ -98,8 +98,8 @@ Open the panel. Each support's tab is there, before Crashes.
 Every support can be imported three ways:
 
 ```ts
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
-import * as PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
+import * as PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 import { configure, type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 ```
 

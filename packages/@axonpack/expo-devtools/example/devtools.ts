@@ -6,7 +6,7 @@ import {
   secureStoreAdapter,
   type DevtoolsConfig,
 } from '@axonpack/expo-devtools';
-import PreviewV0Support, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
 import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 import { QueryClient } from '@tanstack/react-query';
@@ -156,7 +156,7 @@ export const devtoolsConfig = {
   // panel. Without EXPO_PUBLIC_PREVIEW_S3_URL in .env (see the preview example's .env.example) the
   // tab says previews aren't set up, and the dev preview servers still show.
   supports: [
-    PreviewV0Support.configure(previewConfig),
+    PreviewSupport.configure(previewConfig),
     // `analytics/*` never reaches the Redux tab; the Redux demo dispatches one to show it.
     ReduxSupport.configure({ deny: [/^analytics\//] }),
     ZustandSupport.configure(),

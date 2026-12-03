@@ -1,14 +1,24 @@
+import type { PreviewConfig } from '@axonpack/preview';
+
 import { configure } from './configure.client';
-import { useSupport } from './stores/preview-support.store';
+import { useSupport, type PreviewSupportData } from './stores/preview-support.store';
+import type { DevtoolsSupportModule } from '../../../core/stores/supports.store';
 
 export { configure, useSupport };
-export type { PreviewSupportData } from './stores/preview-support.store';
+export type { PreviewSupportData };
+/** @deprecated Import `DevtoolsSupport` from `@axonpack/expo-devtools`. Removed in the next major. */
 export type { DevtoolsSupport } from '../../../core/stores/supports.store';
 export type { DevPreviewServersOptions, PreviewConfig, PreviewS3Config } from '@axonpack/preview';
 
 /**
- * The named exports as one object, so `import PreviewV0Support from` and
- * `import * as PreviewV0Support from` work the same way. Types are named exports only.
+ * The named exports as one object, so `import PreviewSupport from` and
+ * `import * as PreviewSupport from` work the same way. Types are named exports only.
  */
-const PreviewV0Support = { configure, useSupport };
-export default PreviewV0Support;
+const PreviewSupport = { configure, useSupport } satisfies DevtoolsSupportModule<
+  PreviewConfig,
+  PreviewSupportData
+>;
+export default PreviewSupport;
+
+/** @deprecated The old name of the default export. Use `PreviewSupport`. Removed in the next major. */
+export const PreviewV0Support = PreviewSupport;
