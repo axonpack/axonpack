@@ -1,4 +1,4 @@
-import { devtoolsReduxEnhancer } from '@axonpack/expo-devtools';
+import { devtoolsReduxEnhancer } from '@axonpack/expo-devtools/support/redux/v5';
 import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { useState, useSyncExternalStore } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
