@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
 
-import {
-  type DevServerHost,
-  type HostAddress,
-  checkNewHost,
-  formatHost,
-  parseHost,
+import type {
+  DevServerHost,
+  HostAddress,
 } from "../../utils/dev-preview-servers/hosts.util";
+import { hostToAdd } from "../../utils/preview-list/host-to-add.util";
 import { font } from "../../utils/preview-list/theme.util";
 import { Button } from "./ui/button.ui";
 import { CrossIcon } from "./ui/cross-icon.ui";
@@ -40,20 +38,9 @@ export function AddHostField(props: {
     setError(null);
   };
   const add = () => {
-    const host = checkNewHost(text, props.hosts);
-    if (typeof host !== "string") {
-      props.onAdd(host);
-      return;
-    }
-    const typed = parseHost(text);
-    setError(
-      host === "invalid" || !typed
-        ? labels.hostInvalid
-        : (host === "duplicate"
-            ? labels.hostDuplicate
-            : labels.hostBuiltIn
-          ).replace("{host}", formatHost(typed)),
-    );
+    const result = hostToAdd(text, props.hosts, labels);
+    if ("host" in result) props.onAdd(result.host);
+    else setError(result.error);
   };
   const edge = error ? theme.danger : focused ? theme.primary : theme.border;
 
