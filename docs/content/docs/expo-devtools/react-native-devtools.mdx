@@ -5,7 +5,7 @@ description: The panel on your computer, in its own Axonpack tab beside Console 
 ---
 
 The package puts an **Axonpack** tab in React Native DevTools, the debugger that opens when you press
-`j` in Metro. It holds the device's Network, Console, Performance, Storage, Preview, Crashes, CLI and Debug tabs,
+`j` in Metro. It holds the device's Network, Console, Performance, Storage, Preview, Redux, Zustand, Crashes, CLI and Debug tabs,
 laid out like Chrome's own panels, and it reads the app's own stores: a request made on the phone is a
 row on the desktop the moment it starts, and a filter set on one side is set on the other.
 
@@ -111,6 +111,19 @@ There when the app passes the [preview support](/docs/expo-devtools/supports/pre
 `supports`. It is the device's Preview tab: what runs now, the dev preview servers, the published
 previews and the incompatible downloads, with the same buttons. Every row is drawn at once and there
 is no pull to refresh, so use Refresh on the header card. Switching restarts the app.
+
+## Redux
+
+There when the app passes the [Redux support](/docs/expo-devtools/supports/redux) in `supports`.
+The actions on the left, and on the right the open action with its changes and the state after, the
+current state, or a box to dispatch an action typed as JSON. The search, the types not recorded and
+the record button are the device tab's.
+
+## Zustand
+
+There when the app passes the [Zustand support](/docs/expo-devtools/supports/zustand) in
+`supports`. The changes on the left, and on the right the open change with its diff, each store's
+state, or a form to set a value. The search and the record button are the device tab's.
 
 ## Crashes
 

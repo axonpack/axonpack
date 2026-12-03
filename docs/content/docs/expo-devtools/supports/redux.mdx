@@ -4,16 +4,18 @@ icon: Braces
 description: The actions your Redux store reduced, what each one changed, and dispatching one from the panel.
 ---
 
-The Redux support adds a Redux tab to the panel. It lists every action your store reduced, with its
-time and payload. Open one to see the state after it and a diff against the state before it. The
-current state of the store is there as a tree, and you can dispatch an action typed as JSON, or a
-recorded one again.
+The Redux support shows what your Redux store does. The Redux tab lists every action the store
+reduced, with its time and payload. Open an action to see the state after it and a diff against the
+state before it. The tab also shows the store's current state as a tree. You can type an action as
+JSON and dispatch it, or dispatch a recorded one again.
 
-It works with Redux Toolkit's `configureStore` and with plain `createStore`.
+It works with Redux Toolkit's `configureStore` and with plain `createStore`. You need nothing
+installed beyond the Redux library your app already uses.
 
 ## Set it up
 
-1. Import the support and pass `configure()` in `supports`:
+1. Import the support and pass `configure()` in `supports`. A support is an add-on you list in the
+   devtools config. See the [Overview](/docs/expo-devtools/supports) for how they work.
 
    ```ts title="devtools.ts"
    import type { DevtoolsConfig } from '@axonpack/expo-devtools';
@@ -24,7 +26,8 @@ It works with Redux Toolkit's `configureStore` and with plain `createStore`.
    } satisfies DevtoolsConfig;
    ```
 
-2. Add the enhancer to the store you already create, after `applyMiddleware`:
+2. Add the enhancer to the store you already create, after `applyMiddleware`. An enhancer is a
+   function that wraps a Redux store. This one lets the tab watch every action.
 
    ```ts
    import { devtoolsReduxEnhancer } from '@axonpack/expo-devtools/support/redux/v5';
@@ -40,15 +43,15 @@ It works with Redux Toolkit's `configureStore` and with plain `createStore`.
    ```
 
 Placed after `applyMiddleware`, the enhancer sees every plain action that reaches the reducer,
-including the ones a thunk dispatches. Until the provider has started with `enabled: true` it only
-passes actions on.
+including the ones a thunk dispatches. Until the provider starts with `enabled: true`, the enhancer
+only passes actions on.
 
 ## No package to install
 
-Other supports load the package they are for and check its major version. This one loads nothing:
-the enhancer only needs a store with `getState` and `dispatch`, and expo-devtools does not depend on
-redux. So it can't report a missing package or a wrong major. The entry is `v5` because Redux 5 is
-the version Redux Toolkit 2 uses.
+Other supports load the package they are for and check its major version. This one loads nothing.
+The enhancer only needs a store with `getState` and `dispatch`, and expo-devtools does not depend on
+Redux. So the support can't report a missing package or a wrong major. The entry is `v5` because
+Redux Toolkit 2 uses Redux 5.
 
 ## Options
 
@@ -56,23 +59,45 @@ the version Redux Toolkit 2 uses.
 
 | Option              | Type                  | Default     | What it does                                                                                       |
 | ------------------- | --------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
-| `disabledByDefault` | `boolean`             | `false`     | Open the Redux tab paused. The current state is still shown.                                       |
-| `allow`             | `ActionTypeMatcher[]` | `undefined` | Record only these action types. A string matches one type exactly, a `RegExp` is tested against it. Empty or left out, every type is recorded. |
-| `deny`              | `ActionTypeMatcher[]` | `undefined` | Never record these types. Wins over `allow`. Open an action in the tab to add its type while the app runs. |
+| `disabledByDefault` | `boolean`             | `false`     | Open the Redux tab paused. The tab still shows the current state.                                  |
+| `allow`             | `ActionTypeMatcher[]` | `undefined` | Record only these action types. A string matches one type exactly, a `RegExp` is tested against it. If you leave it out or empty, the tab records every type. |
+| `deny`              | `ActionTypeMatcher[]` | `undefined` | Never record these types. Wins over `allow`. You can also add a type from an open action while the app runs. |
 
 ## What it adds
 
 | Part                    | In the Redux support                                                                     |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | Tab                     | The Redux tab, before Crashes                                                            |
+| Panel                   | The Redux panel in the Axonpack tab of React Native DevTools                             |
 | `useSupport()`          | `{ actions, state, paused }`: the last 200 actions, newest first, and the state now      |
 | Command line topic      | `redux`: each action with the state paths it changed, never the whole state ([fields](/docs/expo-devtools/reference/cli#redux)) |
 | Names in the `>` prompt | `redux`, with `redux.state`, `redux.actions` and `redux.dispatch(action)`                |
 
-There is no panel in React Native DevTools yet.
+## In React Native DevTools
 
-Dispatching from the panel skips middleware placed outside the enhancer, so a saga or a listener
-middleware does not see that action. The reducer runs and the row is recorded.
+The Axonpack tab in [React Native DevTools](/docs/expo-devtools/react-native-devtools) has a Redux
+panel, laid out for a wide screen: the actions on the left and the open one on the right. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part           | What it does                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Toolbar        | Record, Clear, Filter, **Current state**, **Dispatch**, and the count of rows shown.                              |
+| Filter bar     | The search over each action's JSON, with match case, whole word and regular expression, the types `allow` keeps, and the types not recorded. Click one of those to record it again. |
+| The table      | Time, type and payload of each action, newest first.                                                             |
+| Action pane    | Click a row: the action, its changes against the state before, and the state after. **Dispatch again**, **Stop recording this type** and copy as JSON. |
+| Current state  | The store's state now, as a tree.                                                                                |
+| Dispatch pane  | Type an action as JSON and press **Dispatch**. A bad action shows why under the box.                             |
+
+A dispatch from the panel skips any middleware placed outside the enhancer. A saga or a listener
+middleware does not see that action. The reducer still runs and the tab records the row.
+
+## What it does not do
+
+- It has no time travel. You can dispatch an action again, but you can't jump the store back to an
+  earlier state.
+- It records plain actions only, as the reducer receives them. It does not record a thunk itself,
+  only the plain actions the thunk dispatches.
+- With the devtools off (`enabled: false`) it records nothing, so the action list stays empty.
+- The command line tool never returns the whole state, only the paths each action changed.
 
 ## Types
 
@@ -80,16 +105,20 @@ middleware does not see that action. The reducer runs and the row is recorded.
 `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`. `DevtoolsSupport`, the type `configure`
 returns, comes from `@axonpack/expo-devtools`.
 
-## The old setup
+## What is deprecated
 
-Before this support, the enhancer came from the main entry and the options went in the `redux` key
-of the devtools config. Both still work and are deprecated. They will be removed in the next major
-release:
+Before this support existed, the enhancer came from the main entry and the options went in the
+`redux` key of the devtools config. Both still work. They are deprecated and the next major release
+removes them. Use the support instead:
 
-- `devtoolsReduxEnhancer` from `@axonpack/expo-devtools` is the same function as this entry's.
-- The `redux` key adds this support for you, with the same options. A store that uses the
-  enhancer, created before the provider starts, also gets the tab with no config at all.
-- With both the `redux` key and this support in `supports`, the support is used, and the start logs
-  once with `console.error` that the key is ignored.
+- `devtoolsReduxEnhancer` from `@axonpack/expo-devtools` is the same function as the one in this
+  entry. Import it from here.
+- The `redux` key turns this support on for you, with the same options. Put those options in
+  `ReduxSupport.configure()` instead. A store that uses the enhancer and exists before the provider
+  starts also gets the tab with no config at all.
+- `devtools.reduxStore` from the main entry still reads the same store. Use this entry's
+  `useSupport()` instead.
+- If you set both the `redux` key and this support, the support wins. The start logs once with
+  `console.error` that it ignores the key.
 
-See [Upgrading](/docs/expo-devtools/upgrading#redux-moves-to-a-support) for the change.
+See [Upgrading](/docs/expo-devtools/upgrading#redux-moves-to-a-support) for the steps.

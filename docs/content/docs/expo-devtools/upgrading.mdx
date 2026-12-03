@@ -7,9 +7,9 @@ description: What moved where in 3.0, and the two lines most apps have to change
 ## Redux moves to a support
 
 The Redux tab now comes from a support, `@axonpack/expo-devtools/support/redux/v5`. The old setup
-still works and is deprecated: the main entry's `devtoolsReduxEnhancer` and the `redux` config key
-will be removed in the next major release. To move, import the enhancer from the support and put
-the options in its `configure()`:
+still works, but it is deprecated. The next major release removes the main entry's
+`devtoolsReduxEnhancer` and the `redux` config key. To move, import the enhancer from the support
+and put the options in its `configure()`:
 
 ```ts
 // before
@@ -25,8 +25,43 @@ import ReduxSupport, { devtoolsReduxEnhancer } from '@axonpack/expo-devtools/sup
 const devtoolsConfig = { supports: [ReduxSupport.configure({ deny: ['timer/tick'] })] };
 ```
 
-The store keeps `devtoolsReduxEnhancer()` where it is. `devtools.reduxStore` is deprecated too; read
-the same data with the support's `useSupport()`. See [Redux](/docs/expo-devtools/supports/redux).
+The store keeps `devtoolsReduxEnhancer()` where it is. `devtools.reduxStore` is deprecated too. Read
+the same data with the support's `useSupport()` instead. If you set both the `redux` key and the
+support in `supports`, the support wins, and the start logs once with `console.error` that it
+ignores the key. See [Redux](/docs/expo-devtools/supports/redux).
+
+## The preview support's default export is `PreviewSupport`
+
+The docs now import the preview support as `PreviewSupport`. A default import can take any name, so
+nothing breaks. The named export `PreviewV0Support` and the `DevtoolsSupport` type from
+`support/preview/v0` still work, but they are deprecated and the next major release removes them.
+Use the default export, and import the type from the main entry:
+
+```ts
+// before
+import { PreviewV0Support, type DevtoolsSupport } from '@axonpack/expo-devtools/support/preview/v0';
+```
+
+```ts
+// after
+import type { DevtoolsSupport } from '@axonpack/expo-devtools';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
+```
+
+## Adding the Zustand tab
+
+The Zustand tab is new and comes from its own support. Add the support to `supports` and wrap each
+store you want in the tab:
+
+```ts
+import ZustandSupport, { withDevtools } from '@axonpack/expo-devtools/support/zustand/v5';
+
+const devtoolsConfig = { supports: [ZustandSupport.configure()] };
+
+const useCart = create(withDevtools((set) => ({ items: [] }), { name: 'cart' }));
+```
+
+See [Zustand](/docs/expo-devtools/supports/zustand).
 
 ## 2.x to 3.0
 

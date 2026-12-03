@@ -4,19 +4,22 @@ icon: GitPullRequest
 description: Set up @axonpack/preview through the devtools config, and switch previews and dev servers from a Preview tab, the devtools command line tool or the console prompt.
 ---
 
-The preview support sets up [`@axonpack/preview`](/docs/preview) from the devtools config. Its
-entry point is `@axonpack/expo-devtools/support/preview/v0`, for preview 0.x. It puts preview's
-provider around the app, so the app mounts no `PreviewProvider` of its own, and adds a **Preview**
-tab to the panel and to the Axonpack tab in React Native DevTools. It also adds a `preview` topic to
-the `devtools` command line tool, `preview` to the Console tab's `>` prompt, and a `useSupport()`
-hook. How supports work in general, and how their versions work, is on the
+The preview support lets you switch previews and dev servers from inside the devtools. A preview is
+a build of your app that a teammate or a pull request published. The support sets up
+[`@axonpack/preview`](/docs/preview) from the devtools config, so the app does not mount a
+`PreviewProvider` of its own. It adds a **Preview** tab to the panel and to the Axonpack tab in React
+Native DevTools. It also adds a `preview` topic to the `devtools` command line tool, `preview` to the
+Console tab's `>` prompt, and a `useSupport()` hook.
+
+You need `@axonpack/preview` 0.x, version 0.2.0 or later. The support's entry point is
+`@axonpack/expo-devtools/support/preview/v0`. How supports and their versions work is on the
 [Overview](/docs/expo-devtools/supports).
 
 ## Install preview
 
-Install the latest `@axonpack/preview` 0.x (0.2.0 or later), and add its config plugin to `app.json`. It has native
-code, so make a new build after. Every step, with its checks, is on preview's
-[Installation](/docs/preview/installation).
+Install the latest `@axonpack/preview` 0.x (0.2.0 or later) and add its config plugin to
+`app.json`. The package has native code, so make a new build afterward. Preview's
+[Installation](/docs/preview/installation) page lists every step and check.
 
 ```sh
 npx expo install @axonpack/preview expo-file-system
@@ -30,8 +33,8 @@ npx expo install @axonpack/preview expo-file-system
 }
 ```
 
-The devtools don't add the config plugin for you. It changes native code, so it goes in `app.json`
-with the app's other plugins.
+The devtools do not add the config plugin for you. It changes native code, so you put it in
+`app.json` with the app's other plugins.
 
 ## Turn it on
 
@@ -59,22 +62,23 @@ export default function Root() {
 }
 ```
 
-`configure` takes the same object as preview's own `PreviewProvider`. Every field is on preview's
-[Reference](/docs/preview/reference#previewconfig), and where each value comes from is on
-[Settings and env files](/docs/preview/environment#the-apps-settings). If the app already mounts
-`<PreviewProvider>`, remove it.
+`configure` takes the same object as preview's own `PreviewProvider`. Preview's
+[Reference](/docs/preview/reference#previewconfig) lists every field, and
+[Settings and env files](/docs/preview/environment#the-apps-settings) says where each value comes
+from. If the app already mounts `<PreviewProvider>`, remove it.
 
-Preview's hooks, such as `usePreview()`, `usePreviewStatus()` and `usePreviewFiles()`, and a
-`PreviewList` of your own work anywhere inside `DevtoolsProvider`, since its provider is above them.
+Preview's hooks, such as `usePreview()`, `usePreviewStatus()` and `usePreviewFiles()`, work anywhere
+inside `DevtoolsProvider`, and so does a `PreviewList` of your own, because the support's provider
+sits above them.
 
-A folder can go with each preview, such as the web app a WebView shows. Its default copy goes under
+A preview can carry a folder, such as the web app a WebView shows. Put its default copy under
 `files` in this same config. See [Files with a preview](/docs/preview/files#with-expo-devtools).
 
 ## Read its state with useSupport
 
-`useSupport()` returns the support's store: the state the `preview` topic and the `>` prompt read.
-The support's provider fills it from preview's own `usePreviewStatus()`, `usePreview()` and
-dev server list, so it changes when they do.
+`useSupport()` returns the support's store, which is the state the `preview` topic and the `>`
+prompt read. The support's provider fills the store from preview's own `usePreviewStatus()`,
+`usePreview()` and dev server list, so it changes when they do.
 
 ```tsx
 import { useSupport } from '@axonpack/expo-devtools/support/preview/v0';
@@ -91,9 +95,10 @@ function PreviewBadge() {
 | `previews` | `PreviewItem[]`              | The previews published for this build, and downloads the bucket no longer lists, as `usePreview().items`.                    |
 | `servers`  | `DevPreviewServer[]`         | The dev servers preview's last look found. Empty in a release build, and while preview's `enabled` or `devPreviewServers` is off. |
 
-The hook works with the devtools off too, since preview's provider is there either way. Because the
-support runs `usePreviewStatus()`, a debug build that starts from Metro with preview's `enabled` and
-`devPreviewServers` on looks for dev servers once at start, as any screen using that hook does.
+The hook also works with the devtools off, because preview's provider is there either way. The
+support runs `usePreviewStatus()`. So a debug build that starts from Metro, with preview's `enabled`
+and `devPreviewServers` on, looks for dev servers once at start, as any screen that uses that hook
+does.
 
 ## Exports
 
@@ -101,33 +106,34 @@ support runs `usePreviewStatus()`, a debug build that starts from Metro with pre
 | -------------------------- | -------- | -------------------------------------------------------------------------- |
 | `configure(config)`        | function | Takes a `PreviewConfig` and returns a `DevtoolsSupport` for `supports`      |
 | `useSupport()`             | hook     | The support's state: `{ status, previews, servers }`                        |
-| default export             | object   | `{ configure, useSupport }`                                                |
+| default export             | object   | `PreviewSupport` in the docs: `{ configure, useSupport }`                  |
+| `PreviewV0Support`         | object   | Deprecated. The old name of the default export. Goes in the next major     |
 | `PreviewConfig`            | type     | Preview's config, the object its `PreviewProvider` takes                   |
 | `PreviewS3Config`          | type     | `s3Config`: the bucket and how to read it                                  |
 | `DevPreviewServersOptions` | type     | `devPreviewServers` as an object: `enabled`, `allowCustomHosts` and `hosts` |
 | `PreviewSupportData`       | type     | What `useSupport()` returns                                                |
-| `DevtoolsSupport`          | type     | What `configure` returns                                                   |
+| `DevtoolsSupport`          | type     | Deprecated here. What `configure` returns; import it from `@axonpack/expo-devtools` |
 
 ## Keep the devtools on inside a preview
 
 A preview is a release bundle, so `__DEV__` is `false` while one runs. With `enabled: __DEV__`, the
-devtools are off inside every preview, and with them the panel and the Preview tab: QA can switch to
-a preview but has no way back from inside it. Give `enabled` a value that is also on in the bundles
-QA switches between, such as an env value set for internal builds and for `preview publish`, as in
-the example above.
+devtools are off inside every preview. The panel and the Preview tab go with them, so QA can switch
+to a preview but can't switch back from inside it. Give `enabled` a value that is also on in the
+bundles QA switches between, such as an env value you set for internal builds and for
+`preview publish`, as in the example above.
 
 Or keep `enabled: __DEV__` and put preview's list on a screen of your own as well. See
 [Show the list anywhere](/docs/preview/app-setup#show-the-list-anywhere).
 
 ## With the devtools off
 
-Preview's provider goes around the app with `enabled: false` too, because preview has to confirm
-each start: a preview whose start is never confirmed is marked broken, and the next start loads the
+Preview's provider goes around the app with `enabled: false` too. Preview has to confirm each
+start: if a preview's start is never confirmed, preview marks it broken and the next start loads the
 default bundle. Preview's own `enabled` still decides whether previews are on.
 
 ## The Preview tab
 
-The tab shows preview's own list, in the panel's theme, after Redux in the tab bar. From the top:
+The tab shows preview's own list, in the panel's theme. From the top:
 
 - An error snackbar, only when something went wrong.
 - The header card: what runs now, **Back to default**, Refresh, and **Show details**.
@@ -135,16 +141,16 @@ The tab shows preview's own list, in the panel's theme, after Redux in the tab b
 - Published previews for this build, with Download, Switch, Update and Delete.
 - Incompatible downloads, with **Delete all**.
 
-Each part is described on preview's [App setup](/docs/preview/app-setup#the-ready-made-list).
-Switching to a preview or a server restarts the app, as it does from preview's own list.
+Preview's [App setup](/docs/preview/app-setup#the-ready-made-list) describes each part. Switching
+to a preview or a server restarts the app, as it does from preview's own list.
 
 ## In React Native DevTools
 
 The Axonpack tab on your computer has a Preview panel with the same list, after Navigation. Set it
 up on [React Native DevTools](/docs/expo-devtools/react-native-devtools). Two things differ:
 
-- Every row is drawn at once and there is no pull to refresh, since a FlatList there draws only its
-  first rows. The header card's Refresh asks again.
+- The panel draws every row at once and has no pull to refresh, because a FlatList there draws only
+  its first rows. The header card's Refresh asks again.
 - The panel reads the list again each time you open it.
 
 ## From the command line
@@ -169,7 +175,7 @@ pr-6	preview	Onboarding	available	feat/onboarding	false
 # next: --after now
 ```
 
-The first row is what runs now. Then come the dev servers, then the previews for this build.
+The first row is what runs now. The dev servers come next, then the previews for this build.
 
 | Row          | `id`                  | `title`                                                                                     | `status`                                                                                     |
 | ------------ | --------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -212,8 +218,8 @@ npx devtools preview default --yes
 # preview · my-app · iPhone 16 Pro · restarting the app on pr-7
 ```
 
-Each one needs `--yes`, since it restarts the app. Without it the reply is
-`error: switch restarts the app, so it needs --yes`. These are refused too:
+Each action needs `--yes` because it restarts the app. Without it the reply is
+`error: switch restarts the app, so it needs --yes`. The tool also refuses these:
 
 | Reply                                                               | When                                       |
 | ------------------------------------------------------------------- | ------------------------------------------ |
@@ -222,21 +228,21 @@ Each one needs `--yes`, since it restarts the app. Without it the reply is
 | `error: <id> is downloading. Switch to it once its status is downloaded` | The preview is still downloading          |
 | `error: the default bundle runs now`                                | `default` with nothing else picked         |
 
-The app answers, then restarts a moment later, or once a preview it has to download is on the device.
-If the download fails, the app stays on what it runs, and `devtools get preview now` shows the error
-in `error`. The CLI tab logs each action, refused ones too, but its log is kept in memory, so the
-restart clears it. After a switch to a dev server or `default`, run `npx devtools preview` again once
+The app answers, then restarts a moment later, or once a preview it has to download is on the
+device. If the download fails, the app stays on what it runs, and `devtools get preview now` shows
+the error in `error`. The CLI tab logs each action, refused ones too. It keeps that log in memory,
+so the restart clears it. After a switch to a dev server or `default`, run `npx devtools preview` again once
 the app is back to see what runs.
 
 While a preview runs, the CLI can't reach the app. A preview is a release bundle, and the agent the
-CLI talks to is only in development bundles, so every command answers `has no devtools agent` and
-`devtools apps` shows `-` under `devtools`. Press **Back to default** in the app's Preview tab, and
+CLI talks to exists only in development bundles. So every command answers `has no devtools agent`
+and `devtools apps` shows `-` under `devtools`. Press **Back to default** in the app's Preview tab, and
 the CLI works again.
 
 ### Download, update and delete from the command line
 
-These are the buttons on a preview's card in the list, and they call the same functions. Each takes
-a preview's `id`, needs `--yes`, and is refused where the list shows no such button.
+These actions match the buttons on a preview's card in the list and call the same functions. Each
+takes a preview's `id` and needs `--yes`. The tool refuses it where the list shows no such button.
 
 | Action                | The list shows it on                                       | What it does                                                                 |
 | --------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -254,8 +260,8 @@ npx devtools preview delete pr-7 --yes
 # preview · my-app · iPhone 16 Pro · downloaded pr-6
 ```
 
-`download` and `update` answer once the download is done. Until then the tool waits, and after
-5 seconds it stops with `still downloading pr-6 after 5 s` while the download carries on in the app;
+`download` and `update` answer once the download is done. Until then the tool waits. After
+5 seconds it stops with `still downloading pr-6 after 5 s`, and the download carries on in the app.
 `npx devtools preview` shows its status, and the CLI tab shows how the action ended. `update` on the
 preview that runs now ends `. The app runs the new copy from its next start`. `delete` on the preview
 the app is set to start goes back to the default bundle first, as the list's **Delete** does, so it
@@ -263,7 +269,7 @@ answers `# preview · deleting pr-7 and restarting the app on the default bundle
 restarts a moment later.
 
 Without `--yes` the reply says what the action changes, such as
-`error: download writes the preview to the device, so it needs --yes`. These are refused too:
+`error: download writes the preview to the device, so it needs --yes`. The tool also refuses these:
 
 | Reply                                                                         | When                                              |
 | ----------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -294,7 +300,7 @@ The support adds `preview` to the Console tab's `>` prompt, next to your `consol
 | `preview.update(id)`  | The `update` action, with no `--yes`                                          |
 | `preview.delete(id)`  | The `delete` action, with no `--yes`                                          |
 
-Each action returns the line the command line tool would print, such as
+Each action returns the line the command line tool prints, such as
 `# preview · restarting the app on pr-7`, or an `error:` line. `download`, `update` and a `delete`
 that doesn't restart the app return a promise of that line, which the prompt fills in once it
 settles. A `preview` of your own in `console.context` wins over this one.
@@ -303,6 +309,13 @@ The command line tool reaches this `preview` too, through its
 [`context` topic](/docs/expo-devtools/reference/cli#context): `devtools get context preview.status`
 reads it, and `devtools context call preview.switch '"pr-7"' --yes` calls one of its functions. The
 `preview` topic's actions above do the same with shorter commands.
+
+## What it does not do
+
+- It does not add preview's config plugin to `app.json`. You add that yourself.
+- It does not install or update `@axonpack/preview`.
+- It does not work with another major of preview. It reports the mismatch instead (see below).
+- Inside a running preview, the command line tool can't reach the app.
 
 ## When preview isn't installed
 

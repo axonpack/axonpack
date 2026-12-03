@@ -1,7 +1,7 @@
 ---
 title: React Native DevTools tab
 icon: PanelTop
-description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, Preview, Crashes, CLI and Debug panels."
+description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, Preview, Redux, Zustand, Crashes, CLI and Debug panels."
 ---
 
 The tab reads the same stores as the panel on the device, so a filter, a sort, a setting or a rule
@@ -334,6 +334,32 @@ preview's own list, the same as the Preview tab on the device, in the panel's th
 Every row is drawn at once, and there is no pull to refresh: Refresh on the header card asks again.
 The panel reads the list again each time it opens. Each part is described on preview's
 [App setup](/docs/preview/app-setup#the-ready-made-list).
+
+## Redux
+
+There once the [Redux support](/docs/expo-devtools/supports/redux) is in `supports`. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part           | What it does                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Toolbar        | Record, Clear, Filter, **Current state**, **Dispatch**, and the count of rows shown.                              |
+| Filter bar     | The search over each action's JSON, with match case, whole word and regular expression, the types `allow` keeps, and the types not recorded. Click one of those to record it again. |
+| The table      | Time, type and payload of each action, newest first.                                                             |
+| Action pane    | Click a row: the action, its changes against the state before, and the state after. **Dispatch again**, **Stop recording this type** and copy as JSON. |
+| Current state  | The store's state now, as a tree.                                                                                |
+| Dispatch pane  | Type an action as JSON and press **Dispatch**. A bad action shows why under the box.                             |
+
+## Zustand
+
+There once the [Zustand support](/docs/expo-devtools/supports/zustand) is in `supports`. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part          | What it does                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| Toolbar       | Record, Clear, Filter, **Stores**, **Set**, and the count of rows shown.                            |
+| Filter bar    | The search over store names and changed keys, with match case, whole word and regular expression.  |
+| The table     | Time, store and the keys each change touched, newest first.                                         |
+| Change pane   | Click a row: the changes against the state before, and the state after, with copy as JSON.          |
+| Stores pane   | Each store's state now, as a tree.                                                                  |
+| Set pane      | Pick the store, type the key and the value as JSON, and press **Set**.                              |
 
 ## Crashes
 
