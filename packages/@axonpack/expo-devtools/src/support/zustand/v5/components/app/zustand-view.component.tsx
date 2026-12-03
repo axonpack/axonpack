@@ -13,12 +13,12 @@ import { InsetPadding } from '../../../../../core/components/ui/inset-padding.ui
 import { SearchInput } from '../../../../../core/components/ui/search-input.ui';
 import { HIT_SLOP } from '../../../../../core/constants/metrics.const';
 import { animateNextLayout } from '../../../../../core/utils/layout-animation.util';
-import { buildMatcher, testMatch } from '../../../../../core/utils/text-search.util';
+import { buildMatcher } from '../../../../../core/utils/text-search.util';
 import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
 import { useZustandViewStore, zustandViewStore } from '../../stores/zustand-view.store';
 import { useZustandStore, zustandStore } from '../../stores/zustand.store';
 import type { ZustandChangeEntry } from '../../types/zustand.type';
-import { formatChangedPaths } from '../../utils/format-zustand.util';
+import { visibleChanges } from '../../utils/format-zustand.util';
 
 function keyExtractor(entry: ZustandChangeEntry): string {
   return entry.id;
@@ -39,11 +39,7 @@ export function ZustandView() {
     () => buildMatcher({ text: filters.search, ...filters.modes }),
     [filters.search, filters.modes]
   );
-  const visible = useMemo(
-    () =>
-      entries.filter((entry) => testMatch(`${entry.store} ${formatChangedPaths(entry)}`, matcher)),
-    [entries, matcher]
-  );
+  const visible = useMemo(() => visibleChanges(entries, matcher), [entries, matcher]);
 
   const renderRow = useCallback(
     ({ item }: { item: ZustandChangeEntry }) => (

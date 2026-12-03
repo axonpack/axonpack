@@ -3,6 +3,7 @@ import {
   formatStatePath,
   type StateChange,
 } from '../../../../core/utils/diff-state.util';
+import { testMatch, type Matcher } from '../../../../core/utils/text-search.util';
 import type { ZustandChangeEntry } from '../types/zustand.type';
 
 const changes = new WeakMap<ZustandChangeEntry, StateChange[]>();
@@ -22,6 +23,16 @@ export function formatChangedPaths(entry: ZustandChangeEntry): string {
   return changesOf(entry)
     .map((change) => formatStatePath(change.path))
     .join(', ');
+}
+
+/** The rows the search keeps, by store name and changed path, the same on both surfaces. */
+export function visibleChanges(
+  entries: ZustandChangeEntry[],
+  matcher: Matcher | null
+): ZustandChangeEntry[] {
+  return entries.filter((entry) =>
+    testMatch(`${entry.store} ${formatChangedPaths(entry)}`, matcher)
+  );
 }
 
 export function formatClockTime(timestamp: number): string {

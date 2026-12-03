@@ -1,4 +1,5 @@
 import { ZustandView } from './components/app/zustand-view.component';
+import { ZustandPanel } from './components/panel/zustand-panel.component';
 import { ZUSTAND_AGENT } from './constants/zustand-agent.const';
 import { zustandStore } from './stores/zustand.store';
 import type { ZustandSupportConfig } from './types/zustand.type';
@@ -37,6 +38,7 @@ export function configure(config: ZustandSupportConfig = {}): DevtoolsSupport {
     title: 'Zustand',
     icon: 'account-tree',
     Tab: ZustandView,
+    Panel: ZustandPanel,
     topic: ZUSTAND_AGENT,
     context: {
       zustand: {
