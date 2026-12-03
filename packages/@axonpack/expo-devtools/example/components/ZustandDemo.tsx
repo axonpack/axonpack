@@ -47,8 +47,106 @@ export const settingsStore = createStore<{ theme: 'light' | 'dark' }>()(() => ({
 }));
 attachStore(settingsStore, { name: 'settings' });
 
+export const useCartStore = create<{
+  items: { sku: string; qty: number }[];
+  add: (sku: string) => void;
+  clear: () => void;
+}>()(
+  withDevtools(
+    (set) => ({
+      items: [],
+      add: (sku) =>
+        set((state) => {
+          const found = state.items.find((i) => i.sku === sku);
+          return {
+            items: found
+              ? state.items.map((i) => (i.sku === sku ? { ...i, qty: i.qty + 1 } : i))
+              : [...state.items, { sku, qty: 1 }],
+          };
+        }),
+      clear: () => set({ items: [] }),
+    }),
+    { name: 'cart' }
+  )
+);
+
+export const useSessionStore = create<{
+  user: { id: number; name: string } | null;
+  signIn: () => void;
+  signOut: () => void;
+}>()(
+  withDevtools(
+    (set) => ({
+      user: null,
+      signIn: () => set({ user: { id: 7, name: 'Ada' } }),
+      signOut: () => set({ user: null }),
+    }),
+    { name: 'session' }
+  )
+);
+
+export const useFiltersStore = create<{
+  query: string;
+  sort: 'new' | 'price';
+  tags: string[];
+  setSort: () => void;
+  addTag: () => void;
+  reset: () => void;
+}>()(
+  withDevtools(
+    (set) => ({
+      query: '',
+      sort: 'new',
+      tags: [],
+      setSort: () => set((state) => ({ sort: state.sort === 'new' ? 'price' : 'new' })),
+      addTag: () => set((state) => ({ tags: [...state.tags, `tag-${state.tags.length + 1}`] })),
+      reset: () => set({ query: '', sort: 'new', tags: [] }),
+    }),
+    { name: 'filters' }
+  )
+);
+
+// A large store that changes fast, to see the panels keep up: 5,000 items, 20 updates a second.
+let heavyTimer: ReturnType<typeof setInterval> | null = null;
+
+export const useHeavyStore = create<{
+  items: { id: number; value: number }[];
+  ticks: number;
+  running: boolean;
+  toggle: () => void;
+}>()(
+  withDevtools(
+    (set, get) => ({
+      items: Array.from({ length: 5000 }, (_, id) => ({ id, value: 0 })),
+      ticks: 0,
+      running: false,
+      toggle: () => {
+        if (heavyTimer) {
+          clearInterval(heavyTimer);
+          heavyTimer = null;
+          set({ running: false });
+          return;
+        }
+        heavyTimer = setInterval(() => {
+          const { items, ticks } = get();
+          const index = ticks % items.length;
+          const next = items.slice();
+          next[index] = { id: index, value: items[index].value + 1 };
+          set({ items: next, ticks: ticks + 1 });
+        }, 50);
+        set({ running: true });
+      },
+    }),
+    { name: 'heavy' }
+  )
+);
+
 export function ZustandDemo() {
+  const cart = useCartStore();
+  const session = useSessionStore();
+  const filters = useFiltersStore();
   const counter = useCounterStore();
+  const heavy = useHeavyStore();
   const settings = useStore(settingsStore);
 
   return (
@@ -72,6 +170,32 @@ export function ZustandDemo() {
             settingsStore.setState({ theme: settings.theme === 'light' ? 'dark' : 'light' })
           }
         />
+      </View>
+
+      <Text style={styles.header}>More stores</Text>
+      <Text style={styles.state}>
+        {JSON.stringify({
+          cart: cart.items,
+          session: session.user,
+          filters: { sort: filters.sort, tags: filters.tags },
+        })}
+      </Text>
+      <View style={styles.grid}>
+        <ActionButton label="Cart: add shirt" onPress={() => cart.add('shirt')} />
+        <ActionButton label="Cart: clear" onPress={cart.clear} />
+        <ActionButton label="Sign in" onPress={session.signIn} />
+        <ActionButton label="Sign out" onPress={session.signOut} />
+        <ActionButton label="Filters: sort" onPress={filters.setSort} />
+        <ActionButton label="Filters: add tag" onPress={filters.addTag} />
+        <ActionButton label="Filters: reset" onPress={filters.reset} />
+      </View>
+
+      <Text style={styles.header}>Heavy store</Text>
+      <Text style={styles.state}>
+        {JSON.stringify({ items: heavy.items.length, ticks: heavy.ticks })}
+      </Text>
+      <View style={styles.grid}>
+        <ActionButton label={heavy.running ? 'Stop' : 'Start'} onPress={heavy.toggle} />
       </View>
     </ScrollView>
   );
