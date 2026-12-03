@@ -64,7 +64,7 @@ test("a message reaches the app as ASCII source that reads back as the same text
   const message = { type: "change", value: "Hello, café 🚀" };
   const source = asciiOnly(JSON.stringify(JSON.stringify(message)));
 
-  expect(/^[\x00-\x7e]*$/.test(source)).toBe(true);
+  expect(/[\x7f-\uffff]/.test(source)).toBe(false);
   expect(JSON.parse(new Function(`return ${source}`)() as string)).toEqual(
     message,
   );

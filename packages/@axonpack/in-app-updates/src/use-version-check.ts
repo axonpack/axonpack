@@ -88,12 +88,12 @@ export const useVersionCheck = (
   useEffect(() => {
     mounted.current = true;
     if (!enabled) return undefined;
-    void refresh();
+    refresh();
     const subscription =
       latest.current.refreshOnForeground === false
         ? undefined
         : reactNative()?.AppState.addEventListener("change", (next) => {
-            if (next === "active") void refresh();
+            if (next === "active") refresh();
           });
     return () => {
       mounted.current = false;

@@ -44,13 +44,13 @@ export const UpdatePrompt = ({
       const state = await getNativeUpdateState();
       if (!alive) return;
       setDownloaded(state === "downloaded");
-      if (state === "in-progress") void startNativeUpdate("immediate");
+      if (state === "in-progress") startNativeUpdate("immediate");
     };
-    void sync();
+    sync();
     const subscription = reactNative()?.AppState.addEventListener(
       "change",
       (next) => {
-        if (next === "active") void sync();
+        if (next === "active") sync();
       },
     );
     return () => {
@@ -91,8 +91,7 @@ export const UpdatePrompt = ({
         const outcome = await startNativeUpdate(
           result.isForced ? "immediate" : "flexible",
           (s) => {
-            if (s.status === INSTALL_STATUS_DOWNLOADED)
-              void completeNativeUpdate();
+            if (s.status === INSTALL_STATUS_DOWNLOADED) completeNativeUpdate();
           },
         );
         // Play had nothing to start, or could not start it: the store page is the way left.
@@ -110,6 +109,6 @@ export const UpdatePrompt = ({
     },
     onDismiss: () => !result.isForced && setDismissedFor(result.latestVersion),
     canSkip: result.canSkip,
-    onSkip: () => void check.skipVersion(),
+    onSkip: () => check.skipVersion(),
   });
 };
