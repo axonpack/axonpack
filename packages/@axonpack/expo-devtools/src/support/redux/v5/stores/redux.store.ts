@@ -1,6 +1,7 @@
 import { EventEmitter } from 'expo';
 
 import { createStoreHook } from '../../../../core/stores/axon.store';
+import { devtoolsReadyStore } from '../../../../core/stores/devtools-ready.store';
 import { coalesceNotify } from '../../../../core/utils/coalesce-notify.util';
 import { isActionTypeRecorded, type ActionTypeMatcher } from '../utils/action-type-lists.util';
 
@@ -69,8 +70,12 @@ export const reduxStore = {
   isPaused(): boolean {
     return paused;
   },
+  /**
+   * Whether actions are recorded: the support is configured and the provider has started with
+   * `enabled: true`. Until then the enhancer only passes actions on.
+   */
   isEnabled(): boolean {
-    return enabled;
+    return enabled && devtoolsReadyStore.isReady();
   },
   subscribe(listener: () => void) {
     const subscription = emitter.addListener('change', listener);
@@ -117,7 +122,7 @@ export const reduxStore = {
    * or not: pausing and the lists stop the history, and the state is a live reading, not a row.
    */
   record(action: ReduxAction, prevState: unknown, state: unknown) {
-    if (!enabled) return;
+    if (!reduxStore.isEnabled()) return;
     if (!paused && isActionTypeRecorded(action.type, allow, deny)) {
       sequence += 1;
       const entry = {
@@ -163,3 +168,21 @@ export const reduxStore = {
 };
 
 export const useReduxStore = createStoreHook(reduxStore.subscribe);
+
+/** What `useSupport()` returns. */
+export type ReduxSupportData = {
+  /** The recorded actions, newest first, the last 200. */
+  actions: ReduxActionEntry[];
+  /** The store's state now, read live. `undefined` until a store uses the enhancer. */
+  state: unknown;
+  paused: boolean;
+};
+
+/** The hook every support entry exports under this name. It reads the store the tab and topic read. */
+export function useSupport(): ReduxSupportData {
+  return {
+    actions: useReduxStore(reduxStore.getSnapshot),
+    state: useReduxStore(reduxStore.getCurrentState),
+    paused: useReduxStore(reduxStore.isPaused),
+  };
+}

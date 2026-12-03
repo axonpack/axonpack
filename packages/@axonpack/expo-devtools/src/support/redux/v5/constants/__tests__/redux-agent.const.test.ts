@@ -1,4 +1,5 @@
 import { runQuery, type AgentQuery } from '../../../../../agent/utils/run-query.util';
+import { devtoolsReadyStore } from '../../../../../core/stores/devtools-ready.store';
 import { reduxStore } from '../../stores/redux.store';
 import { REDUX_AGENT } from '../redux-agent.const';
 
@@ -8,6 +9,7 @@ const ask = (rest: Partial<AgentQuery> = {}) =>
 // Once, since the store numbers its ids for the life of the module. The off test goes last.
 beforeAll(() => {
   reduxStore.reset();
+  devtoolsReadyStore.markReady();
   reduxStore.setEnabled(true);
   reduxStore.attach({ getState: () => ({}), dispatch: () => undefined });
   const empty = { todos: [] as string[] };

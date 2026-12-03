@@ -6,7 +6,6 @@ import {
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
-import { reduxStore, useReduxStore } from '../../../support/redux/v5/stores/redux.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { supportsStore, useSupportsStore, type DevtoolsSupport } from '../../stores/supports.store';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
@@ -19,7 +18,6 @@ export type DevtoolsTab =
   | 'storage'
   | 'query'
   | 'navigation'
-  | 'redux'
   | 'crashes'
   | 'ai-usage'
   | 'debug';
@@ -33,7 +31,6 @@ const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'storage', label: 'Storage', icon: 'storage' },
   { key: 'query', label: 'Query', icon: 'cached' },
   { key: 'navigation', label: 'Navigation', icon: 'alt-route' },
-  { key: 'redux', label: 'Redux', icon: 'data-object' },
   { key: 'crashes', label: 'Crashes', icon: 'bug-report' },
   // The tab was called AI Usage. Its key, its panel id and its code in features/ai-usage keep that
   // name.
@@ -71,14 +68,13 @@ export function DevtoolsTabBar({
 }) {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  // Tabs that are not always there: an app with no router, one that handed over no TanStack
-  // Query client, or one with no store using the Redux enhancer.
+  // Tabs that are not always there: an app with no router, or one that handed over no TanStack
+  // Query client.
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
   const hasQueryClient = useQueryStore(queryStore.hasClient);
-  const reduxAttached = useReduxStore(reduxStore.isAttached);
   const supports = useSupportsStore(supportsStore.getSupports);
   const tabs = shownTabs(
-    { navigation: routerKind !== null, query: hasQueryClient, redux: reduxAttached },
+    { navigation: routerKind !== null, query: hasQueryClient },
     supports
   );
   return (

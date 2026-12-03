@@ -1,3 +1,4 @@
+import { devtoolsReadyStore } from '../../../../../core/stores/devtools-ready.store';
 import { reduxStore, type ReduxAction } from '../../stores/redux.store';
 import { devtoolsReduxEnhancer } from '../redux-enhancer.service';
 
@@ -22,8 +23,10 @@ function reducer(state: State = { count: 0 }, action: ReduxAction): State {
   return state;
 }
 
+// The provider has started with `enabled: true`; `setEnabled` stands in for the support's configure().
 beforeEach(() => {
   reduxStore.reset();
+  devtoolsReadyStore.markReady();
 });
 
 describe('devtoolsReduxEnhancer', () => {

@@ -10,11 +10,11 @@ describe('shownTabs', () => {
   it('puts each support tab before Crashes', () => {
     const tabs = keys({}, [{ id: 'extra', title: 'Extra', icon: 'rule' }]);
     expect(tabs.indexOf('extra')).toBe(tabs.indexOf('crashes') - 1);
-    expect(tabs.indexOf('extra')).toBe(tabs.indexOf('redux') + 1);
+    expect(tabs.indexOf('extra')).toBe(tabs.indexOf('navigation') + 1);
   });
 
   it('leaves out every tab the app has nothing for', () => {
-    expect(keys({ navigation: false, query: false, redux: false })).toEqual([
+    expect(keys({ navigation: false, query: false })).toEqual([
       'network',
       'console',
       'performance',
