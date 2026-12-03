@@ -18,8 +18,16 @@ const QUERY_FLAGS = `Query flags (the same for every topic)
   --after <id>        only rows newer than this one, oldest first. Poll with the "# next:" line
   --before <id>       only rows older than this one. Page with the "# more:" line
   --sort <field>      -<field> for descending (default: newest first, no cursors when sorted)
-  --fields <a,b,c>    columns to print (default: the topic's own). A wrong name lists them all
+  --fields <a,b,c>    columns to print (default: the topic's own). A wrong name lists them all.
+                      Dot paths work here and in --where: --fields id,response.status
+                      row-bytes is every row's size in bytes, on every topic, for --fields,
+                      --where and --sort (network's own size is the response's bytes)
   --count             print only how many rows match
+  --exists            print nothing; exit 0 when a row matches, 1 when none does
+  --context <n>       with --grep: a match column with the field and n characters each side
+                      of the first hit, in place of the row's columns
+  --max-chars <n>     cut every string at n characters, marked ...[+<rest> chars]
+  --max-bytes <n>     stop the reply at n bytes and end it with a "# truncated:" line
   --group-by <field>  how many rows have each value, most first
   --full              strings whole, not cut at 2 KB
   --json              JSON lines, with no # lines
@@ -32,7 +40,8 @@ const OUTPUT = `Output
 
 Exit codes
   0  ok
-  1  an "error:" reply (bad flag, unknown topic or field, no such row), or no reply in 5 s
+  1  an "error:" reply (bad flag, unknown topic or field, no such row), or no reply in 5 s,
+     or no row matches --exists
   2  no app found, several apps match, the app has no devtools agent, or it needs --force`;
 
 const MAIN = `devtools: read what @axonpack/expo-devtools recorded in a running app
@@ -57,6 +66,11 @@ Usage
                                  See devtools preview --help
   devtools <command> --help      more on one command, also devtools help <command>
 
+Narrow before you read: every line printed costs an agent tokens. Go topics, then --count or
+--exists, then a list with --where, --fields and --limit, then get <id> --shape and --pick for
+the one part you need. --grep <text> --context 40, --max-chars and --max-bytes keep replies small.
+Ask for the field you need, never the whole row.
+
 \`ai-usage\` is the old name of the \`cli\` topic. It still works, but it is deprecated.
 
 ${QUERY_FLAGS}
@@ -71,6 +85,9 @@ Examples
   devtools network --where state=error --since 10m   requests that failed (4xx, 5xx, no answer)
   devtools network --grep timeout --fields id,method,url,error
   devtools network --group-by code
+  devtools network --where state=error --exists     exit code 0 if any request failed
+  devtools network --grep token --context 40
+  devtools network --sort -row-bytes --fields id,url,row-bytes --limit 5
   devtools console --where 'level=error,warn' --limit 20
   devtools console --after <id from "# next:">     what is new since the last call
   devtools get network <id> --full
@@ -167,6 +184,11 @@ const GET = `devtools get <topic> <id>: one row, whole, as indented JSON
 
 Strings over 2 KB are cut unless you pass --full. Take the id from a list's id column.
 
+  --pick <a,b>    only these paths of the row: response.status,request.headers.accept or
+                  items[0].id. A list column name works too. A wrong path lists the paths
+  --shape         every path with its type and size, and no values. Read it, then --pick
+  --max-chars <n> cut every string at n characters, marked ...[+<rest> chars]
+  --max-bytes <n> stop at n bytes and end with a "# truncated:" line
   --full          strings whole
   --json          one line of JSON
   --out <file>    write it whole to a file instead of printing it
@@ -177,6 +199,8 @@ Exit code 1 when there is no such row (it may have aged out of the buffer).
 
 Examples
   devtools get network <id>
+  devtools get network <id> --shape
+  devtools get network <id> --pick code,responseHeaders.content-type
   devtools get network <id> --out response.json
   devtools get crash <id> --full`;
 

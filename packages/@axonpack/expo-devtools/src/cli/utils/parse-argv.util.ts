@@ -18,8 +18,14 @@ export type CliArgs = {
   help: boolean;
 };
 
-const QUERY_TEXT = ['grep', 'since', 'until', 'after', 'before', 'sort', 'fields'] as const;
-const QUERY_SWITCHES = ['count', 'full', 'json'] as const;
+const QUERY_TEXT = ['grep', 'since', 'until', 'after', 'before', 'sort', 'fields', 'pick'] as const;
+const QUERY_SWITCHES = ['count', 'full', 'json', 'shape', 'exists'] as const;
+const QUERY_NUMBERS = {
+  limit: 'limit',
+  'max-chars': 'maxChars',
+  context: 'context',
+  'max-bytes': 'maxBytes',
+} as const;
 const ACTION_TEXT = { status: 'status', body: 'body', 'content-type': 'contentType' } as const;
 
 /** Throws a one-line message on a flag it does not know or one missing its value. */
@@ -53,8 +59,11 @@ export function parseArgv(argv: readonly string[]): CliArgs {
       (parsed.query.where ??= []).push(value());
     } else if (name === 'group-by') {
       parsed.query.groupBy = value();
-    } else if (name === 'limit') {
-      parsed.query.limit = wholeNumber('--limit', value());
+    } else if (Object.prototype.hasOwnProperty.call(QUERY_NUMBERS, name)) {
+      parsed.query[QUERY_NUMBERS[name as keyof typeof QUERY_NUMBERS]] = wholeNumber(
+        `--${name}`,
+        value()
+      );
     } else if (name === 'port') {
       parsed.port = wholeNumber('--port', value());
     } else if (name === 'app' || name === 'device' || name === 'out') {
