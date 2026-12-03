@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { previewSupportStore } from '../stores/preview-support.store';
+import { previewSupportStore } from '../../stores/preview-support.store';
 
 /**
  * Copies preview's own state into the support's store after each change, from inside preview's

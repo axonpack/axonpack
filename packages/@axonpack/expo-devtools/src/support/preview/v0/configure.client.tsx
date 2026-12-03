@@ -1,7 +1,7 @@
 import type { PreviewConfig } from '@axonpack/preview';
 import type { ReactNode } from 'react';
 
-import { PreviewStoreFeed } from './components/preview-store-feed.component';
+import { PreviewStoreFeed } from './components/shared/preview-store-feed.component';
 import { PreviewTab } from './components/app/preview-tab.component';
 import { PreviewPanel } from './components/panel/preview-panel.component';
 import { previewAgent } from './constants/preview-agent.const';
