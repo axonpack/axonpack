@@ -1,7 +1,8 @@
 import type { PreviewConfig } from '@axonpack/preview';
 
 import { configure } from './configure.client';
-import { useSupport, type PreviewSupportData } from './stores/preview-support.store';
+import { useSupport } from './stores/preview-support.store';
+import type { PreviewSupportData } from './types/preview-support.type';
 import type { DevtoolsSupportModule } from '../../../core/types/devtools-support.type';
 
 export { configure, useSupport };
