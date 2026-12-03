@@ -5,7 +5,8 @@ Optional integrations with other packages. Each one has its own entry point,
 tab, a DevTools panel, a `devtools` command line topic, optional names in the `>` prompt, and a
 `useSupport()` hook over a store of its own. The first is preview, `support/preview/v0`, for
 `@axonpack/preview` 0.x. The second is Redux, `support/redux/v5`, moved out of the main entry
-(see [redux.md](./redux.md)).
+(see [redux.md](./redux.md)). The third is Zustand, `support/zustand/v5` (see
+[zustand.md](./zustand.md)).
 
 ## Features
 
@@ -39,6 +40,8 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
       topic, with the support's id as their `source`
 - [x] Redux: the tab, the `redux` topic and `redux` in the `>` prompt as a support that loads no
       package, with the old main-entry setup kept as a deprecated bridge
+- [x] Zustand: the tab, the `zustand` topic and `zustand` in the `>` prompt as a support that loads
+      no package
 - [ ] Preview: the config plugin added for the app
 
 ## How it works
@@ -98,6 +101,15 @@ version.
 and there is no optional peer. It has no `Provider`, since the enhancer feeds its store directly, so
 its `useSupport()` reads the stream store (`createStoreHook`) rather than an AxonStore filled by a
 provider. The details, and the bridge for the deprecated setup, are in [redux.md](./redux.md).
+
+## Zustand
+
+`src/support/zustand/v5/`. Like Redux it loads no package, checks no version and has no optional
+peer, since a store only needs `getState`, `setState` and `subscribe`. It has no `Provider`. Stores
+register through `withDevtools` or `attachStore` at any time; `configure()` subscribes to the ready
+store and activates the registrations only once the start has finished with the support in
+`supports`, so nothing subscribes with the devtools off. Its `useSupport()` reads the stream store.
+The details are in [zustand.md](./zustand.md).
 
 ## Preview
 

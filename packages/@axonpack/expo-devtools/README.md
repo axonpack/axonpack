@@ -6,10 +6,10 @@
 
 **Browser-style devtools that live inside your React Native or Expo app.**
 
-Tap a floating button for eleven tabs on the device itself: **Network** (every request, resendable,
+Tap a floating button for twelve tabs on the device itself: **Network** (every request, resendable,
 with throttling), **Console** (every log, plus a prompt that answers), **Performance** (frame rate,
 memory, the moments the app froze), **Storage** (every key you've saved), **Query**, **Navigation**,
-**Preview** and **Redux** (both from supports), **Crashes**, **CLI** and **Debug**. No desktop
+**Preview**, **Redux** and **Zustand** (all three from supports), **Crashes**, **CLI** and **Debug**. No desktop
 debugger, no cable, and nothing captured unless you switch it on.
 
 **[Documentation](https://axonpack.dev/docs/expo-devtools)** · [Quick start](https://axonpack.dev/docs/expo-devtools/quick-start) · [Reference](https://axonpack.dev/docs/expo-devtools/reference) · [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading) · [Changelog](https://axonpack.dev/docs/expo-devtools/changelog)

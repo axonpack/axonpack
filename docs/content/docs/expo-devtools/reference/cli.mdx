@@ -465,6 +465,22 @@ store uses `devtoolsReduxEnhancer()`.
 
 `get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
 
+#### zustand
+
+From the [Zustand support](/docs/expo-devtools/supports/zustand), listed only while it is in
+`supports`. Changes to the stores shown with `withDevtools()` or `attachStore()`, the last 200, each
+with what it changed. Never the whole state. `off` until a store is shown.
+
+| Field         | Value                                       |
+| ------------- | ------------------------------------------- |
+| **`id`**      | The row's id                                |
+| `t`           | When the store changed                      |
+| **`store`**   | The store's name                            |
+| **`changed`** | The state paths it changed, comma-separated |
+| `changes`     | How many paths it changed                   |
+
+`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
+
 #### preview
 
 From the [preview support](/docs/expo-devtools/supports/preview#from-the-command-line): what runs

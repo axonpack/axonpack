@@ -286,6 +286,28 @@ It mounts preview's provider and adds the Preview tab, the `preview` topic of th
 | `PreviewSupportData`       | type     | What `useSupport()` returns |
 | `DevtoolsSupport`          | type     | What `configure` returns |
 
+### Zustand support
+
+`@axonpack/expo-devtools/support/zustand/v5`, for Zustand stores. It loads no package and checks no
+version, since a store only needs `getState`, `setState` and `subscribe`. It adds the Zustand tab,
+the [`zustand`](/docs/expo-devtools/reference/cli#zustand) topic and `zustand` in the `>` prompt. See
+[Zustand support](/docs/expo-devtools/supports/zustand).
+
+| Export                         | Kind     | What it is |
+| ------------------------------ | -------- | ---------- |
+| `configure(config?)`           | function | Takes a `ZustandSupportConfig` (`disabledByDefault`) and returns a `DevtoolsSupport` |
+| `withDevtools(initializer, options)` | function | Wraps a store's initializer so the store shows in the tab. Returns the initializer unchanged in type |
+| `attachStore(store, options)`  | function | Shows a store you can't wrap. Returns a function that takes it off again |
+| `useSupport()`                 | hook     | `{ stores, changes, paused }`: the store names, the last 200 changes, newest first |
+| default export                 | object   | `{ configure, useSupport, withDevtools, attachStore }` |
+| `ZustandSupportConfig`         | type     | What `configure` takes |
+| `ZustandStoreOptions`          | type     | `{ name, redact? }`, what `withDevtools` and `attachStore` take. A later store with the same `name` replaces the earlier one |
+| `ZustandStoreLike`, `ZustandChangeEntry` | types | A store, and one recorded change |
+| `ZustandSupportData`           | type     | What `useSupport()` returns |
+
+In the `>` prompt, `zustand` has `stores`, `state(name)` and `set(name, path, value)`, which returns
+an error message or `null`.
+
 ### Redux support
 
 `@axonpack/expo-devtools/support/redux/v5`, for Redux 5 and Redux Toolkit 2. It loads no package and

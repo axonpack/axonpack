@@ -32,12 +32,12 @@ full-screen modal; the button itself never appears inside the modal. With
 
 ### Header row
 
-| Item         | What it does                                                                                                                                                                                                                                                      |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tab bar      | **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Preview**, **Redux**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Preview and Redux show only when the app has one to show. Scrolls horizontally on a narrow screen. |
-| Error badge  | A red count on the Console tab when it isn't the active tab, showing captured `console.error`s. The Crashes tab carries the same badge for unread reports.                                                                                                        |
-| Palette (🎨) | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                              |
-| Close (✕)    | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                      |
+| Item         | What it does                                                                                                                                                                                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tab bar      | **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Scrolls horizontally on a narrow screen. |
+| Error badge  | A red count on the Console tab when it isn't the active tab, showing captured `console.error`s. The Crashes tab carries the same badge for unread reports.                                                                                                                              |
+| Palette (🎨) | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                    |
+| Close (✕)    | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                            |
 
 In a debug build whose bundle came from Metro, a strip under the header says **Metro server
 detected**. Its **Open DevTools** button opens React Native DevTools on the Axonpack tab, the same
@@ -1154,6 +1154,22 @@ each with what it changed. Never the whole state. `off` until a store uses `devt
 
 `get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
 
+##### zustand
+
+From the Zustand support, listed only while it is in `supports`. Changes to the stores shown with
+`withDevtools()` or `attachStore()`, the last 200, each with what it changed. Never the whole state.
+`off` until a store is shown.
+
+| Field         | Value                                       |
+| ------------- | ------------------------------------------- |
+| **`id`**      | The row's id                                |
+| `t`           | When the store changed                      |
+| **`store`**   | The store's name                            |
+| **`changed`** | The state paths it changed, comma-separated |
+| `changes`     | How many paths it changed                   |
+
+`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
+
 ##### preview
 
 From the [preview support](https://axonpack.dev/docs/expo-devtools/supports/preview#from-the-command-line):
@@ -1550,10 +1566,11 @@ reason logged with `console.error` at start and shown in bold in its tab. Nothin
 of one support, the first is used and the start logs the other with `console.error`. Installed but
 not in `supports`, the package is never loaded. Each package is an optional peer dependency.
 
-| Support | Version | Entry point                                  | For                                            | Types                                                                                                   |
-| ------- | ------- | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | `@axonpack/preview` 0.x, 0.2.0 or later        | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport` |
-| Redux   | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2, no package loaded | `ReduxSupportConfig`, `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher`        |
+| Support | Version | Entry point                                  | For                                            | Types                                                                                                         |
+| ------- | ------- | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | `@axonpack/preview` 0.x, 0.2.0 or later        | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport`       |
+| Redux   | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2, no package loaded | `ReduxSupportConfig`, `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher`              |
+| Zustand | `v5`    | `@axonpack/expo-devtools/support/zustand/v5` | Zustand stores, no package loaded              | `ZustandSupportConfig`, `ZustandStoreOptions`, `ZustandStoreLike`, `ZustandChangeEntry`, `ZustandSupportData` |
 
 The preview support mounts preview's provider and adds the [Preview tab](#preview-tab), the
 [`preview` topic](#preview) with its [actions](#preview-actions), and `preview` in the `>` prompt.
@@ -1580,6 +1597,22 @@ and `dispatch`, so it has no peer dependency and no install error. It exports `c
 comes from the main entry. It adds the Redux tab, the [`redux` topic](#redux) and `redux` in the `>` prompt, with `state`,
 `actions` and `dispatch(action)`, which returns an error message or `null`. The guide is
 [Redux](https://axonpack.dev/docs/expo-devtools/supports/redux).
+
+The Zustand support, `@axonpack/expo-devtools/support/zustand/v5`, loads no package and checks no
+version, since a store only needs `getState`, `setState` and `subscribe`. It exports
+`configure(config?)` (`disabledByDefault`), `withDevtools(initializer, { name, redact? })`, which
+wraps a store's initializer and works as `create(withDevtools(...))`, inside `create<T>()(...)` and
+with `createStore`, `attachStore(store, { name, redact? })` for a store you can't wrap, which returns
+a function that takes it off again, `useSupport()` (`{ stores, changes, paused }`), the default
+export `{ configure, useSupport, withDevtools, attachStore }`, and the types `ZustandSupportConfig`,
+`ZustandStoreOptions`, `ZustandStoreLike`, `ZustandChangeEntry` and `ZustandSupportData`.
+`DevtoolsSupport` comes from the main entry. `name` is required, and a later store with the same
+name replaces the earlier one. `redact` runs on every state before the tab, the CLI or the prompt
+sees it, and a change is not recorded when it throws. Stores registered before the start are picked
+up at the start. With the devtools off, or without the support in `supports`, nothing subscribes. It
+adds the Zustand tab, the [`zustand` topic](#zustand) and `zustand` in the `>` prompt, with
+`stores`, `state(name)` and `set(name, path, value)`, which returns an error message or `null`. The
+guide is [Zustand](https://axonpack.dev/docs/expo-devtools/supports/zustand).
 
 #### `crash`
 
@@ -1857,7 +1890,9 @@ property if you override it.
 `ActionTypeMatcher`, `DevtoolsSupport`. From `@axonpack/expo-devtools/support/preview/v0`:
 `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData` and
 `DevtoolsSupport`. From `@axonpack/expo-devtools/support/redux/v5`: `ReduxSupportConfig`,
-`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`.
+`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`. From
+`@axonpack/expo-devtools/support/zustand/v5`: `ZustandSupportConfig`, `ZustandStoreOptions`,
+`ZustandStoreLike`, `ZustandChangeEntry` and `ZustandSupportData`.
 
 ---
 

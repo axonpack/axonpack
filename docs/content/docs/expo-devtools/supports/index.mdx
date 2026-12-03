@@ -17,6 +17,7 @@ Axonpack tab of [React Native DevTools](/docs/expo-devtools/react-native-devtool
 | ----------------------------------------------- | ------- | -------------------------------------------- | -------------------------------------------------------- |
 | [Preview](/docs/expo-devtools/supports/preview) | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | [`@axonpack/preview`](/docs/preview) 0.x, 0.2.0 or later |
 | [Redux](/docs/expo-devtools/supports/redux)     | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2. Loads no package             |
+| [Zustand](/docs/expo-devtools/supports/zustand) | `v5`    | `@axonpack/expo-devtools/support/zustand/v5` | Zustand stores. Loads no package                          |
 
 ## What a support provides
 
@@ -129,7 +130,7 @@ With `enabled: false` nothing is logged, and there is no tab.
 Installing a package doesn't turn its support on. Without the support in `supports`, the devtools
 never load the package: no tab, no provider, and the package works on its own as its docs describe.
 Every package a support is for is an optional peer dependency, so an app that uses no support
-installs none of them. The Redux support is the exception: it loads no package at all.
+installs none of them. The Redux and Zustand supports are the exception: they load no package at all.
 
 ## With the devtools off
 

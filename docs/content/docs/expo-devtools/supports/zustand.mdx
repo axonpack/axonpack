@@ -1,0 +1,120 @@
+---
+title: Zustand
+icon: Boxes
+description: The state of each Zustand store you show, every change to it with a diff, and setting a value from the panel.
+---
+
+The Zustand support adds a Zustand tab to the panel. For each store you show it, you see the current
+state as a tree. Under that is a list of changes: which store changed, when, and the keys that
+changed. Tap a change to see a diff against the state before it and the whole state after it.
+
+## Set it up
+
+1. Import the support and pass `configure()` in `supports`:
+
+   ```ts title="devtools.ts"
+   import type { DevtoolsConfig } from '@axonpack/expo-devtools';
+   import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
+
+   export const devtoolsConfig = {
+     supports: [ZustandSupport.configure()],
+   } satisfies DevtoolsConfig;
+   ```
+
+2. Wrap the initializer of each store you want in the tab with `withDevtools`, and give it a name:
+
+   ```ts
+   import { withDevtools } from '@axonpack/expo-devtools/support/zustand/v5';
+
+   const useCart = create(withDevtools((set) => ({ items: [] }), { name: 'cart' }));
+
+   // With a type
+   const useCart = create<Cart>()(withDevtools((set) => ({ items: [] }), { name: 'cart' }));
+
+   // A vanilla store
+   const cartStore = createStore(withDevtools((set) => ({ items: [] }), { name: 'cart' }));
+   ```
+
+`withDevtools` returns the initializer's state as it is and changes nothing about the store. It
+keeps the store under its name, and the tab starts listening once the provider has started with the
+support in `supports`. A store made before the provider starts is picked up then.
+
+## A store you can't wrap
+
+For a store a library creates, call `attachStore` with the store itself. It returns a function that
+takes the store off the tab:
+
+```ts
+import { attachStore } from '@axonpack/expo-devtools/support/zustand/v5';
+
+const detach = attachStore(settingsStore, { name: 'settings' });
+```
+
+## Names
+
+`name` is required, and it is the store's id in the tab, the command line and the `>` prompt. A
+second store with the same name replaces the first. That is what Fast Refresh needs, since it makes
+the store again each time you save its file.
+
+## Options
+
+`withDevtools` and `attachStore` take:
+
+| Option   | Type                         | Default     | What it does                                                                                              |
+| -------- | ---------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
+| `name`   | `string`                     | required    | The store's id. A later store with the same name replaces this one.                                       |
+| `redact` | `(state: unknown) => unknown` | `undefined` | Runs on every state before the tab, the command line or the prompt sees it. Return a copy with secrets changed. If it throws, that change is not recorded. |
+
+`configure()` takes:
+
+| Option              | Type      | Default | What it does                                                   |
+| ------------------- | --------- | ------- | -------------------------------------------------------------- |
+| `disabledByDefault` | `boolean` | `false` | Open the Zustand tab paused. The current state is still shown. |
+
+## No package to install
+
+This support loads no package and checks no version. A store only needs `getState`, `setState` and
+`subscribe`, and expo-devtools does not depend on zustand, so the support can't report a missing
+package or a wrong major. The entry is `v5` because that is Zustand's current major.
+
+With `enabled: false`, or without the support in `supports`, nothing subscribes to any store and
+nothing is recorded. `withDevtools` then only keeps a reference to the store.
+
+## Setting a value
+
+**Set** in the toolbar opens a sheet. Pick the store, type the key and type the value as JSON. The
+key can be nested: `count`, `user.name` or `todos[0].done`. A step that does not exist yet is
+created as an object.
+
+The tab calls the store's own `setState` with the new state, so the change shows in the list like
+any other and your components re-render. Only the objects along the key are copied. The rest of the
+state, your actions included, stays as it was.
+
+## Search, pause and clear
+
+The filter button searches the changes by store name and by the keys that changed. The record
+button pauses the list. The current state still follows every change while it is paused. Clear
+empties the list. The tab keeps the last 200 changes.
+
+## What it adds
+
+| Part                    | In the Zustand support                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| Tab                     | The Zustand tab, before Crashes                                                              |
+| `useSupport()`          | `{ stores, changes, paused }`: the store names, the last 200 changes, newest first, and whether it is paused |
+| Command line topic      | `zustand`: each change with the state paths it changed, never the whole state ([fields](/docs/expo-devtools/reference/cli#zustand)) |
+| Names in the `>` prompt | `zustand`, with `zustand.stores`, `zustand.state(name)` and `zustand.set(name, path, value)` |
+
+There is no panel in React Native DevTools yet.
+
+```sh
+devtools zustand --where 'store=cart'
+devtools get zustand zustand-12
+```
+
+## Types
+
+`ZustandSupportConfig` (what `configure()` takes), `ZustandStoreOptions` (what `withDevtools` and
+`attachStore` take), `ZustandStoreLike` (a store: `getState`, `setState` and `subscribe`),
+`ZustandChangeEntry` (one change) and `ZustandSupportData` (what `useSupport()` returns).
+`DevtoolsSupport`, the type `configure` returns, comes from `@axonpack/expo-devtools`.

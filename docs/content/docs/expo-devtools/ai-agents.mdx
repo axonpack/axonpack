@@ -7,7 +7,7 @@ description: An AI agent, or you, reads what the app recorded from a terminal, m
 An AI agent working on your app can't see the phone. The package comes with a command line tool,
 `devtools`, that reads what the devtools recorded in the running app: every request with its
 headers and bodies, the console, crashes, stored values, screens, the TanStack Query cache, Redux
-actions and performance events. The agent runs a command and gets plain text back, filtered down
+actions, Zustand changes and performance events. The agent runs a command and gets plain text back, filtered down
 to the rows it asked for. It can also [mock a response or send a request](#mocking-and-sending-requests)
 from inside the app, and [call a function](#calling-what-the-app-exposes) the app handed to the
 Console tab's `>` prompt. You can run the same commands yourself.
@@ -184,6 +184,7 @@ topic. `devtools <topic> --fields x` lists a topic's fields too, through the err
 | `query`       | A query (`id` is its hash) or a mutation (`mutation-<n>`) in the TanStack Query cache, last updated first | `id type status observers error` | `id t type key status observers variables data error`                       |
 | `navigation`  | A move the navigator made. The last 200                                                       | `id action from to`                | `id t action from to path params container noop`                                    |
 | `redux`       | From the [Redux support](/docs/expo-devtools/supports/redux): a dispatched action and what it changed. The last 200                            | `id type changed`                  | `id t type action changed changes`                                                  |
+| `zustand`     | From the [Zustand support](/docs/expo-devtools/supports/zustand): a change to a store and what it changed. The last 200                         | `id store changed`                 | `id t store changed changes`                                                        |
 | `crash`       | A captured crash                                                                              | `id kind name message`             | `id t kind name message route previous seen`                                        |
 | `cli`         | A query or action made with this tool, with the reply it got. The last 100. `ai-usage`, its old name, still works | `id command matched total ms`      | `id t command topic action matched total ms size error cut reply`                   |
 | `preview`     | From the [preview support](/docs/expo-devtools/supports/preview#from-the-command-line), only while it is in `supports`: what runs now (`id` is `now`), a dev server or a preview | `id kind title status branch active` | `id t kind title status branch active environment`                 |
@@ -196,9 +197,10 @@ topic. `devtools <topic> --fields x` lists a topic's fields too, through the err
   `# wait:` line, so keys the app wrote since show up. A list then reads the values on the page it
   returns, and a `--grep` or a filter on `value` reads every key once. Values stay read after that,
   as they do in the tab.
-- `redux` keeps the action and what it changed, never the whole state.
+- `redux` keeps the action and what it changed, never the whole state. `zustand` does the same for
+  a store's change.
 - A tab the app has no setup for (no router, no `QueryClient`, no store with
-  `devtoolsReduxEnhancer()`, no storage adapters) is an `off` topic.
+  `devtoolsReduxEnhancer()`, no Zustand store shown, no storage adapters) is an `off` topic.
 - A [support](/docs/expo-devtools/supports) adds a topic of its own, such as `preview`, and
   `devtools topics` lists it only while the support is in the devtools config's `supports`. It
   takes the same flags as the other topics. When the support's package isn't installed, the topic is
@@ -510,6 +512,7 @@ npx skills add axonpack/skills
 | Queries that failed                        | `devtools query --where status=error`                                                        |
 | How the user reached this screen           | `devtools navigation --limit 10`                                                             |
 | What changed the Redux state               | `devtools redux --where 'type~cart/'`                                                        |
+| What changed a Zustand store               | `devtools zustand --where 'store=cart'`                                                      |
 | How a screen handles a failing endpoint    | `devtools network override <exact url> --status 500 --body '{"error":"down"}'`, open the screen, read `devtools console`, then `devtools network unoverride --all` |
 | Whether an endpoint answers from the app   | `devtools network send GET <url>`, then `devtools get network <id>` for the body             |
 | To run a preview or another dev server     | `devtools preview`, then `devtools preview switch <id> --yes`. Needs the [preview support](/docs/expo-devtools/supports/preview) |

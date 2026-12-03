@@ -71,6 +71,13 @@ and `refetchQueries`, `invalidateQueries`, `resetQueries` and `removeQueries`.
 `ReduxSupportConfig` and `ReduxSupportData`. The main entry still exports the first three until the
 next major.
 
+## Zustand
+
+`ZustandSupportConfig`, `ZustandStoreOptions` (`name` and `redact`), `ZustandStoreLike` (a store:
+`getState`, `setState` and `subscribe`), `ZustandChangeEntry` (one row: `id`, `timestamp`, `store`,
+`prevState`, `state`) and `ZustandSupportData`. Exported from the
+[Zustand support](/docs/expo-devtools/supports/zustand) only.
+
 ## Crash
 
 `CrashRecord`, `CrashKind`, `CrashBreadcrumb`, `CrashBreadcrumbCategory`, `CrashDeviceInfo`,

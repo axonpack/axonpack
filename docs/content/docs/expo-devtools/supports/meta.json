@@ -3,5 +3,5 @@
   "description": "Optional integrations with other packages, each from its own entry point",
   "icon": "Plug",
   "defaultOpen": false,
-  "pages": ["index", "preview", "redux"]
+  "pages": ["index", "preview", "redux", "zustand"]
 }
