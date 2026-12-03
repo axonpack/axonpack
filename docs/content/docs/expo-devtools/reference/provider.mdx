@@ -61,6 +61,7 @@ dark and become unreadable over a dark panel.
 | `enabled`      | `boolean`                     | `true`      | Whether the devtools run at all. The only gate; see [Leaving it in production](/docs/expo-devtools/production). |
 | `defaultTheme` | `ThemeId`                     | `'light'`   | Which theme the panel opens with: a built-in or one of yours. |
 | `themes`       | `Record<string, ThemeConfig>` | `undefined` | Your own themes: a `base` to inherit and the tokens to override. |
+| `logo`         | `ImageSourcePropType`         | `undefined` | Your app's logo at the left of the panel header, anything `<Image source>` takes, such as `require('./assets/icon.png')`. Without it the header shows the axonpack logo. |
 
 With `enabled: false` the provider renders its children and the crash sheet and nothing else: no
 patches, no button, no panel. The config is read on the first render and never again, because the
