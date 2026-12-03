@@ -1,5 +1,8 @@
+import type { ReactElement } from 'react';
+
 import { REDUX_SET_TWICE } from '../../../../client/legacy-redux-config.service';
 import { resetDevtoolsStart, startDevtools } from '../../../../client/start-devtools.client';
+import { SupportPanel } from '../../../../devtools-remote-tab/components/support-panel.component';
 import { shownTabs } from '../../../../core/components/devtools-overlay/devtools-tab-bar.component';
 import { devtoolsReadyStore } from '../../../../core/stores/devtools-ready.store';
 import { supportsStore } from '../../../../core/stores/supports.store';
@@ -57,6 +60,12 @@ describe('the Redux support', () => {
     expect(reduxSupports()[0].context).toHaveProperty('redux');
     expect(reduxStore.getDenyList()).toEqual(['tick']);
     expect(reduxStore.isEnabled()).toBe(true);
+  });
+
+  it('gives React Native DevTools its panel', () => {
+    const support = configure();
+    expect(support.Panel).toBeDefined();
+    expect((SupportPanel({ support }) as ReactElement).type).toBe(support.Panel);
   });
 
   it('turns the deprecated redux key into the same support', () => {

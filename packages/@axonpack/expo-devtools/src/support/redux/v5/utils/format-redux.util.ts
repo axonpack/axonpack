@@ -1,4 +1,5 @@
-import type { ReduxAction } from '../types/redux.type';
+import { testMatch, type Matcher } from '../../../../core/utils/text-search.util';
+import type { ReduxAction, ReduxActionEntry } from '../types/redux.type';
 
 const PREVIEW_LENGTH = 120;
 
@@ -25,6 +26,14 @@ export function formatActionPreview(action: ReduxAction): string | null {
 /** What a search runs over: the type and the rest of the action. */
 export function actionSearchText(action: ReduxAction): string {
   return json(action);
+}
+
+/** The rows the search keeps, the same on the phone and in React Native DevTools. */
+export function visibleActions(
+  entries: ReduxActionEntry[],
+  matcher: Matcher | null
+): ReduxActionEntry[] {
+  return entries.filter((entry) => testMatch(actionSearchText(entry.action), matcher));
 }
 
 export function formatClockTime(timestamp: number): string {

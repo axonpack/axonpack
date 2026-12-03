@@ -15,13 +15,13 @@ import { SearchInput } from '../../../../../core/components/ui/search-input.ui';
 import { HIT_SLOP } from '../../../../../core/constants/metrics.const';
 import type { JsonValue } from '../../../../../core/utils/json-tree.util';
 import { animateNextLayout } from '../../../../../core/utils/layout-animation.util';
-import { buildMatcher, testMatch } from '../../../../../core/utils/text-search.util';
+import { buildMatcher } from '../../../../../core/utils/text-search.util';
 import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
 import { reduxViewStore, useReduxViewStore } from '../../stores/redux-view.store';
 import { reduxStore, useReduxStore } from '../../stores/redux.store';
 import type { ReduxActionEntry } from '../../types/redux.type';
 import { formatActionTypeMatcher } from '../../utils/action-type-lists.util';
-import { actionSearchText } from '../../utils/format-redux.util';
+import { visibleActions } from '../../utils/format-redux.util';
 
 function keyExtractor(entry: ReduxActionEntry): string {
   return entry.id;
@@ -44,10 +44,7 @@ export function ReduxView() {
     () => buildMatcher({ text: filters.search, ...filters.modes }),
     [filters.search, filters.modes]
   );
-  const visible = useMemo(
-    () => entries.filter((entry) => testMatch(actionSearchText(entry.action), matcher)),
-    [entries, matcher]
-  );
+  const visible = useMemo(() => visibleActions(entries, matcher), [entries, matcher]);
 
   const renderRow = useCallback(
     ({ item }: { item: ReduxActionEntry }) => (

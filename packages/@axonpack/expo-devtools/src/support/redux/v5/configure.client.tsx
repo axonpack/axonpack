@@ -1,4 +1,5 @@
 import { ReduxView } from './components/app/redux-view.component';
+import { ReduxPanel } from './components/panel/redux-panel.component';
 import { REDUX_AGENT } from './constants/redux-agent.const';
 import { reduxStore } from './stores/redux.store';
 import type { ReduxAction, ReduxSupportConfig } from './types/redux.type';
@@ -24,6 +25,7 @@ export function configure(config: ReduxSupportConfig = {}): DevtoolsSupport {
     title: 'Redux',
     icon: 'data-object',
     Tab: ReduxView,
+    Panel: ReduxPanel,
     topic: REDUX_AGENT,
     context: {
       redux: {
