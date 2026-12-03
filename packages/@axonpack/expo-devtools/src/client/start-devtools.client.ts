@@ -1,9 +1,13 @@
+import type { ImageSourcePropType } from 'react-native';
+
+import { withLegacyRedux } from './legacy-redux-config.service';
 import { installAgent } from '../agent/services/install-agent.service';
 import type { BuiltInThemeId, ThemeConfig } from '../core/constants/theme.const';
+import { appLogoStore } from '../core/stores/app-logo.store';
 import { devtoolsReadyStore } from '../core/stores/devtools-ready.store';
 import { supportsStore } from '../core/stores/supports.store';
-import type { DevtoolsSupport } from '../core/types/devtools-support.type';
 import { themeStore } from '../core/stores/theme.store';
+import type { DevtoolsSupport } from '../core/types/devtools-support.type';
 import { aiUsageStore } from '../features/ai-usage/stores/ai-usage.store';
 import { configureRepl } from '../features/console/services/evaluate-expression.service';
 import { patchConsole } from '../features/console/services/patch-console.service';
@@ -30,8 +34,8 @@ import { observeNitroFetch } from '../features/network/services/nitro-fetch.serv
 import { patchFetch } from '../features/network/services/patch-fetch.service';
 import { patchWebSocket } from '../features/network/services/patch-websocket.service';
 import { patchXHR } from '../features/network/services/patch-xhr.service';
-import { persistNetwork } from '../features/network/services/persist-network.service';
 import { persistNetworkLog } from '../features/network/services/persist-network-log.service';
+import { persistNetwork } from '../features/network/services/persist-network.service';
 import { setStreamCapture } from '../features/network/services/record-stream-events.service';
 import { configureNetworkRedaction } from '../features/network/services/redact-network.service';
 import {
@@ -52,15 +56,14 @@ import {
 } from '../features/performance/services/user-timing.service';
 import { performanceStore } from '../features/performance/stores/performance.store';
 import { queryStore, type QueryClientLike } from '../features/query/stores/query.store';
-import type { ReduxSupportConfig } from '../support/redux/v5/types/redux.type';
-import { reduxStore } from '../support/redux/v5/stores/redux.store';
-import { withLegacyRedux } from './legacy-redux-config.service';
 import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,
 } from '../features/storage/services/define-adapter.service';
 import { configureStorageRedaction } from '../features/storage/services/redact-storage.service';
 import { storageStore, type StorageEntry } from '../features/storage/stores/storage.store';
+import { reduxStore } from '../support/redux/v5/stores/redux.store';
+import type { ReduxSupportConfig } from '../support/redux/v5/types/redux.type';
 
 /**
  * The switches name the **kind of traffic**, not the mechanism that carried it. A request is a request
@@ -584,6 +587,11 @@ export type DevtoolsConfig<TThemeName extends string = never> = {
    * shows only while the devtools run. Unset by default: no extra tabs.
    */
   supports?: DevtoolsSupport[];
+  /**
+   * Your app's logo, shown at the left of the panel header. Takes what `<Image source>` takes, such
+   * as `require('./assets/icon.png')` or `{ uri }`. Defaults to the axonpack logo.
+   */
+  logo?: ImageSourcePropType;
 };
 
 let started = false;
@@ -618,6 +626,7 @@ export function startDevtools<TThemeName extends string = never>(
   const isFirstOfId = (support: DevtoolsSupport, i: number) =>
     supports.findIndex(({ id }) => id === support.id) === i;
   supportsStore.setSupports(supports.filter(isFirstOfId));
+  appLogoStore.setLogo(config?.logo ?? null);
 
   const {
     http: captureHttp = true,

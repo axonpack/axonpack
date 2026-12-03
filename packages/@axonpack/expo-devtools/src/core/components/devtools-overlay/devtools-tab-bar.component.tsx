@@ -1,15 +1,20 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { ScrollView, Text, TouchableOpacity } from 'react-native';
+import { useRef, useState } from 'react';
+import { Image, Pressable, Text, View } from 'react-native';
 
+import { ToolPickerPopup } from './tool-picker-popup.component';
 import {
   navigationStore,
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
+import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
 import { supportsStore, useSupportsStore } from '../../stores/supports.store';
 import type { DevtoolsSupport } from '../../types/devtools-support.type';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
+import type { BubbleAnchor } from '../ui/anchored-bubble.ui';
+import { AxonpackLogo } from '../ui/axonpack-logo.ui';
 import type { MaterialIconName } from '../ui/icon-button.ui';
 
 export type DevtoolsTab =
@@ -23,7 +28,7 @@ export type DevtoolsTab =
   | 'ai-usage'
   | 'debug';
 
-type TabEntry = { key: string; label: string; icon: MaterialIconName };
+export type TabEntry = { key: string; label: string; icon: MaterialIconName };
 
 const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'network', label: 'Network', icon: 'swap-vert' },
@@ -57,6 +62,10 @@ export function shownTabs(
   return tabs;
 }
 
+/**
+ * The panel header's left side: the app's logo, then the open tool as a button. The button opens a
+ * bubble with every tool in a grid.
+ */
 export function DevtoolsTabBar({
   tab,
   onChange,
@@ -74,64 +83,102 @@ export function DevtoolsTabBar({
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
   const hasQueryClient = useQueryStore(queryStore.hasClient);
   const supports = useSupportsStore(supportsStore.getSupports);
+  const logo = useAppLogoStore(appLogoStore.getLogo);
   const tabs = shownTabs({ navigation: routerKind !== null, query: hasQueryClient }, supports);
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.row}
-      contentContainerStyle={styles.rowContent}
-      keyboardShouldPersistTaps="handled">
-      {tabs.map(({ key, label, icon }) => {
-        const active = tab === key;
-        const badge = badges?.[key];
+  const current = tabs.find(({ key }) => key === tab) ?? tabs[0];
+  // Another tool has something new: a dot on the button says so while the bubble is shut.
+  const otherHasBadge = tabs.some(({ key }) => key !== current?.key && badges?.[key]);
 
-        return (
-          <TouchableOpacity
-            key={key}
-            onPress={() => onChange(key)}
-            style={[styles.tab, active && styles.tabActive]}>
-            <MaterialIcons
-              name={icon}
-              size={16}
-              color={active ? COLORS.toolbarTextActive : COLORS.toolbarText}
-            />
-            <Text style={[styles.label, active && styles.labelActive]}>{label}</Text>
-            {!active && badge ? <Text style={styles.badge}>{badge}</Text> : null}
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+  const trigger = useRef<View>(null);
+  const [anchor, setAnchor] = useState<BubbleAnchor | null>(null);
+  const open = () =>
+    trigger.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
+
+  return (
+    <View style={styles.row}>
+      {logo ? (
+        <Image source={logo} style={styles.logo} accessibilityLabel="App logo" />
+      ) : (
+        <AxonpackLogo size={24} />
+      )}
+      {current ? (
+        <Pressable
+          ref={trigger}
+          onPress={open}
+          accessibilityRole="button"
+          accessibilityLabel={`${current.label}, choose a tool`}
+          style={styles.trigger}>
+          <View style={styles.triggerTint} />
+          <MaterialIcons name={current.icon} size={16} color={COLORS.toolbarTextActive} />
+          <Text style={styles.label} numberOfLines={1}>
+            {current.label}
+          </Text>
+          {badges?.[current.key] ? <Text style={styles.badge}>{badges[current.key]}</Text> : null}
+          {otherHasBadge ? <View style={styles.dot} /> : null}
+          <MaterialIcons
+            name={anchor ? 'expand-less' : 'expand-more'}
+            size={18}
+            color={COLORS.toolbarText}
+          />
+        </Pressable>
+      ) : null}
+      <ToolPickerPopup
+        anchor={anchor}
+        tabs={tabs}
+        tab={current?.key ?? tab}
+        badges={badges}
+        onSelect={onChange}
+        onClose={() => setAnchor(null)}
+      />
+    </View>
   );
 }
 
 const useStyles = makeThemedStyles((COLORS) => ({
   row: {
     flex: 1,
-  },
-  rowContent: {
-    flexGrow: 1,
-    alignItems: 'stretch',
-  },
-  tab: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 14,
+    gap: 10,
     minHeight: TOUCH_TARGET.min,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
   },
-  tabActive: {
-    borderBottomColor: COLORS.toolbarTextActive,
+  logo: {
+    width: 24,
+    height: 24,
+    borderRadius: 5,
+  },
+  trigger: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: TOUCH_TARGET.dense,
+    paddingHorizontal: 10,
+    paddingVertical: 0,
+    borderRadius: 9,
+  },
+  // A wash of the header's own text colour, so the chip reads on any header, light or dark.
+  triggerTint: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 9,
+    backgroundColor: COLORS.toolbarText,
+    opacity: 0.14,
   },
   label: {
-    fontSize: 12,
+    flexShrink: 1,
+    fontSize: 13,
     fontWeight: '600',
-    color: COLORS.toolbarText,
-  },
-  labelActive: {
     color: COLORS.toolbarTextActive,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.error,
   },
   badge: {
     fontSize: 10,
