@@ -39,13 +39,13 @@ const upper = name.replace(/-/g, '_').toUpperCase();
 
 const files = {};
 
-files['index.ts'] = `import { configure, type ${pascal}Config } from './configure.client';
-import { useSupport, type ${pascal}SupportData } from './stores/${name}-support.store';
+files['index.ts'] = `import { configure } from './configure.client';
+import { useSupport } from './stores/${name}-support.store';
+import type { ${pascal}Config, ${pascal}SupportData } from './types/${name}-support.type';
 import type { DevtoolsSupportModule } from '../../../core/types/devtools-support.type';
 
 export { configure, useSupport };
-export type { ${pascal}Config } from './configure.client';
-export type { ${pascal}SupportData } from './stores/${name}-support.store';
+export type { ${pascal}Config, ${pascal}SupportData } from './types/${name}-support.type';
 
 /**
  * The named exports as one object, so \`import ${pascal}Support from\` and
@@ -99,13 +99,10 @@ const guard = packageName
 files['configure.client.tsx'] = `import { ${pascal}Tab } from './components/app/${name}-tab.component';
 import { ${camel}Agent } from './constants/${name}-agent.const';
 import { ${camel}SupportStore } from './stores/${name}-support.store';
+import type { ${pascal}Config } from './types/${name}-support.type';
 import type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
 
-${packageName ? `/** This entry is for ${packageName} ${major}.x. A new major gets its own entry. */\nconst SUPPORTED_MAJOR = '${major}';\n` : ''}${loader}
-/** What the app hands \`configure\`. Replace the demo field with the support's real options. */
-export type ${pascal}Config = { greeting?: string };
-
-/**
+${packageName ? `/** This entry is for ${packageName} ${major}.x. A new major gets its own entry. */\nconst SUPPORTED_MAJOR = '${major}';\n` : ''}${loader}${packageName ? '\n' : ''}/**
  * Sets ${name} up through the devtools: a ${title} tab joins the panel and a \`${name}\` topic joins
  * the \`devtools\` command line tool. Pass the result in the devtools config's \`supports\`. It never
  * throws: a support that can't run returns \`error\`, which the start logs and the tab shows.
@@ -119,15 +116,26 @@ ${guard}  ${camel}SupportStore.setState({ greeting: config.greeting ?? 'Hello fr
     // components/panel/) when it has a React Native DevTools view.
     Tab: ${pascal}Tab,
     topic: ${camel}Agent,
-    context: { ${camel}: { get greeting() { return ${camel}SupportStore.getState().greeting; } } },
+    context: {
+      ${camel}: {
+        get greeting() {
+          return ${camel}SupportStore.getState().greeting;
+        },
+      },
+    },
   };
 }
 `;
 
-files[`stores/${name}-support.store.ts`] = `import { createAxonStore } from '../../../../core/stores/axon.store';
+files[`types/${name}-support.type.ts`] = `/** What the app hands \`configure\`. Replace the demo field with the support's real options. */
+export type ${pascal}Config = { greeting?: string };
 
 /** What \`useSupport()\` returns. Replace the demo field with what the tab and the topic show. */
 export type ${pascal}SupportData = { greeting: string };
+`;
+
+files[`stores/${name}-support.store.ts`] = `import { createAxonStore } from '../../../../core/stores/axon.store';
+import type { ${pascal}SupportData } from '../types/${name}-support.type';
 
 export const ${camel}SupportStore = createAxonStore<${pascal}SupportData, object>(
   { greeting: '' },
