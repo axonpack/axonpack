@@ -17,6 +17,8 @@ The ready-made list QA uses in the app, and the hook that says what runs.
 - [x] Draws without a FlatList, for a React Native DevTools tab, and Add a host types in one too
 - [x] Shown as a Preview tab in expo-devtools, when the app passes this package's config through its
       preview support
+- [x] `usePreviewListData` and the row and host rules as functions, so another screen (expo-devtools'
+      desktop panel) shows the same rows, hints and buttons as the list
 - [x] Previews published for other builds, one card per id and build, never merged by id
 - [x] One policy for how strictly a build must match: this build only, the same or newer app version (the default), or any
 - [x] Other builds the policy runs under Other builds, older ones faded under Older builds
