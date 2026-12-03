@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Keyboard, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { BottomSheet } from '../../../../core/components/ui/bottom-sheet.ui';
-import { InsetPadding } from '../../../../core/components/ui/inset-padding.ui';
-import { TextArea } from '../../../../core/components/ui/text-area.ui';
-import { TOUCH_TARGET } from '../../../../core/constants/metrics.const';
-import { makeThemedStyles } from '../../../../core/utils/themed-styles.util';
-import { reduxStore } from '../stores/redux.store';
-import { parseTypedAction } from '../utils/format-redux.util';
+import { BottomSheet } from '../../../../../core/components/ui/bottom-sheet.ui';
+import { InsetPadding } from '../../../../../core/components/ui/inset-padding.ui';
+import { TextArea } from '../../../../../core/components/ui/text-area.ui';
+import { TOUCH_TARGET } from '../../../../../core/constants/metrics.const';
+import { makeThemedStyles } from '../../../../../core/utils/themed-styles.util';
+import { reduxStore } from '../../stores/redux.store';
+import { parseTypedAction } from '../../utils/format-redux.util';
 
 /** Dispatch an action typed as JSON. It runs through the app's own store and reducer. */
 export function DispatchSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {

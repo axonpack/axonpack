@@ -1,4 +1,4 @@
-import { ReduxView } from './tab/redux-view.component';
+import { ReduxView } from './components/app/redux-view.component';
 import { REDUX_AGENT } from './constants/redux-agent.const';
 import { reduxStore, type ReduxAction } from './stores/redux.store';
 import type { ActionTypeMatcher } from './utils/action-type-lists.util';
