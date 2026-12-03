@@ -146,12 +146,12 @@ to a preview or a server restarts the app, as it does from preview's own list.
 
 ## In React Native DevTools
 
-The Axonpack tab on your computer has a Preview panel with the same list, after Navigation. Set it
-up on [React Native DevTools](/docs/expo-devtools/react-native-devtools). Two things differ:
-
-- The panel draws every row at once and has no pull to refresh, because a FlatList there draws only
-  its first rows. The header card's Refresh asks again.
-- The panel reads the list again each time you open it.
+The Axonpack tab on your computer has a Preview panel after Navigation. Set it up on
+[React Native DevTools](/docs/expo-devtools/react-native-devtools). It shows everything the list
+shows, laid out for a computer screen: a status line for what runs now, a table of previews or of
+dev servers and their hosts, and a pane with a row's details and buttons. The
+[reference](/docs/expo-devtools/reference/devtools-tab#preview) lists each part. It needs
+`@axonpack/preview` 0.8 or later.
 
 ## From the command line
 

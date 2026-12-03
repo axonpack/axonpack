@@ -28,8 +28,8 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
 - [x] A missing package is logged with `console.error` and shown in the support's tab, with no throw
 - [x] A support's provider goes around the app with the devtools off too
 - [x] A support's tab in the panel and its panel in React Native DevTools, before Crashes
-- [x] Preview: its provider, its list as the Preview tab in the panel's theme, the same list in React
-      Native DevTools
+- [x] Preview: its provider, its list as the Preview tab in the panel's theme, and a desktop panel in
+      React Native DevTools (now and servers beside the previews, a pane with the row's buttons)
 - [x] Redux and Zustand: a desktop panel in React Native DevTools (list left, pane right) over the
       same stores as their tabs
 - [x] Every support keeps its data in an AxonStore of its own, filled inside its provider, and its
@@ -151,6 +151,11 @@ for one that waits, and reads the store through getters.
 The tab renders preview's `PreviewList`, with the theme store's palette, which preview maps itself.
 The list reads preview's own stores, the same state the support's store is filled from.
 In React Native DevTools the provider mounts again with the panel (preview then reads the list on
-open and confirms the start again, which changes nothing). A FlatList there draws its first rows and
-stops, so the panel passes `virtualized={false}`, and preview's Add a host field is uncontrolled,
-since a controlled `TextInput` throws when typed into in a tab.
+open and confirms the start again, which changes nothing). The panel there is not preview's list,
+which is built for a phone: it draws preview's `usePreviewListData` rows as a status line, two tables
+(previews, and dev servers with their hosts) and a side pane, and its buttons call the functions the
+list calls (`usePreview()`, `devPreviewServersStore`). Which buttons a row gets and how a typed host
+is checked come from preview (`previewRowMain`, `previewRowCanDelete`, `hostToAdd`), so the two can't
+drift. The list's two questions are asked in the pane, since a native alert would open on the device.
+Preview before 0.8 lacks those exports, so the panel says to update it. The `preview` topic keeps
+`previewRowActions` for its own refusals, and has no host actions.
