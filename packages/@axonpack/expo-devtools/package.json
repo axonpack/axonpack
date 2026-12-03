@@ -62,6 +62,11 @@
         "expo-source": "./src/support/redux/v5/index.ts",
         "default": "./build/support/redux/v5/index.d.ts"
       },
+    "./support/zustand/v5": {
+      "types": {
+        "expo-source": "./src/support/zustand/v5/index.ts",
+        "default": "./build/support/zustand/v5/index.d.ts"
+      },
       "expo-source": "./src/support/redux/v5/index.ts",
       "default": "./build/support/redux/v5/index.js"
     },
