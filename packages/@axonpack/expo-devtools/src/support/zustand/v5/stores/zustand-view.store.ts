@@ -1,12 +1,12 @@
 import { createAxonStore } from '../../../../core/stores/axon.store';
 import { DEFAULT_SEARCH_MODES, type SearchModes } from '../../../../core/utils/text-search.util';
 
-export type ZustandFilters = {
+type ZustandFilters = {
   search: string;
   modes: SearchModes;
 };
 
-export type ZustandViewState = {
+type ZustandViewState = {
   filters: ZustandFilters;
   filtersOpen: boolean;
   /** The two accordions. Kept here so leaving the tab keeps them as they were. */

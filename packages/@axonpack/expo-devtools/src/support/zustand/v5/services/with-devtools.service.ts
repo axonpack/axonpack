@@ -1,8 +1,5 @@
-import {
-  zustandStore,
-  type ZustandStoreLike,
-  type ZustandStoreOptions,
-} from '../stores/zustand.store';
+import { zustandStore } from '../stores/zustand.store';
+import type { ZustandStoreLike, ZustandStoreOptions } from '../types/zustand.type';
 
 /**
  * Shows a Zustand store in the Zustand tab. Wrap the store's initializer:

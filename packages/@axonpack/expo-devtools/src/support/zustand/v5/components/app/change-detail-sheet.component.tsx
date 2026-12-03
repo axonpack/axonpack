@@ -9,7 +9,7 @@ import { InsetPadding } from '../../../../../core/components/ui/inset-padding.ui
 import { MONOSPACE } from '../../../../../core/constants/typography.const';
 import type { JsonValue } from '../../../../../core/utils/json-tree.util';
 import { makeThemedStyles } from '../../../../../core/utils/themed-styles.util';
-import type { ZustandChangeEntry } from '../../stores/zustand.store';
+import type { ZustandChangeEntry } from '../../types/zustand.type';
 import { formatClockTime } from '../../utils/format-zustand.util';
 
 export function ChangeDetailSheet({

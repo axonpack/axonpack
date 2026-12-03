@@ -3,7 +3,7 @@ import {
   formatStatePath,
   type StateChange,
 } from '../../../../core/utils/diff-state.util';
-import type { ZustandChangeEntry } from '../stores/zustand.store';
+import type { ZustandChangeEntry } from '../types/zustand.type';
 
 const changes = new WeakMap<ZustandChangeEntry, StateChange[]>();
 

@@ -2,43 +2,13 @@ import { EventEmitter } from 'expo';
 
 import { createStoreHook } from '../../../../core/stores/axon.store';
 import { coalesceNotify } from '../../../../core/utils/coalesce-notify.util';
+import type {
+  ZustandChangeEntry,
+  ZustandStoreLike,
+  ZustandStoreOptions,
+  ZustandSupportData,
+} from '../types/zustand.type';
 import { setAtPath } from '../utils/set-state-path.util';
-
-/**
- * The part of a Zustand store the tab calls: the store API `withDevtools` is handed, the hook
- * `create()` returns, or a vanilla `createStore()` store. Structural, so the package needs no
- * zustand types, and Zustand 4 and 5 both fit.
- */
-export type ZustandStoreLike = {
-  getState(): unknown;
-  setState(state: unknown, replace?: boolean): void;
-  subscribe(listener: (state: unknown, prevState: unknown) => void): () => void;
-};
-
-/** What `withDevtools` and `attachStore` take. */
-export type ZustandStoreOptions = {
-  /** The store's id in the tab. A second store of the same name replaces the first. */
-  name: string;
-  /**
-   * Runs on every state before the tab, the CLI or the prompt sees it. Return a copy with the
-   * secrets changed. If it throws, the change is not recorded.
-   */
-  redact?: (state: unknown) => unknown;
-};
-
-/**
- * One row in the Zustand tab: a change to one store, newest first, the last 200. Both states are
- * after `redact`.
- */
-export type ZustandChangeEntry = {
-  id: string;
-  /** When the store changed, as `Date.now()` milliseconds. */
-  timestamp: number;
-  /** The store's `name`. */
-  store: string;
-  prevState: unknown;
-  state: unknown;
-};
 
 type Registration = {
   store: ZustandStoreLike;
@@ -181,15 +151,6 @@ export const zustandStore = {
 };
 
 export const useZustandStore = createStoreHook(zustandStore.subscribe);
-
-/** What `useSupport()` returns. */
-export type ZustandSupportData = {
-  /** The registered store names. */
-  stores: string[];
-  /** The recorded changes, newest first, the last 200. */
-  changes: ZustandChangeEntry[];
-  paused: boolean;
-};
 
 /** The hook every support entry exports under this name. It reads the store the tab and topic read. */
 export function useSupport(): ZustandSupportData {

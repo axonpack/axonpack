@@ -1,4 +1,5 @@
-import { zustandStore, type ZustandStoreLike } from '../../stores/zustand.store';
+import { zustandStore } from '../../stores/zustand.store';
+import type { ZustandStoreLike } from '../../types/zustand.type';
 import { attachStore, withDevtools } from '../with-devtools.service';
 
 type SetState<T> = (partial: Partial<T> | ((state: T) => Partial<T>), replace?: boolean) => void;

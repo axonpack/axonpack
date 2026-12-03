@@ -1,16 +1,17 @@
-import { configure, type ZustandSupportConfig } from './configure.client';
+import { configure } from './configure.client';
 import { attachStore, withDevtools } from './services/with-devtools.service';
-import { useSupport, type ZustandSupportData } from './stores/zustand.store';
+import { useSupport } from './stores/zustand.store';
+import type { ZustandSupportConfig, ZustandSupportData } from './types/zustand.type';
 import type { DevtoolsSupportModule } from '../../../core/types/devtools-support.type';
 
 export { attachStore, configure, useSupport, withDevtools };
-export type { ZustandSupportConfig } from './configure.client';
 export type {
   ZustandChangeEntry,
   ZustandStoreLike,
   ZustandStoreOptions,
+  ZustandSupportConfig,
   ZustandSupportData,
-} from './stores/zustand.store';
+} from './types/zustand.type';
 
 /**
  * The named exports as one object, so `import ZustandSupport from` and

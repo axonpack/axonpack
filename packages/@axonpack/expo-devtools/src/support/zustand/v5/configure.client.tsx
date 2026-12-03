@@ -1,19 +1,11 @@
 import { ZustandView } from './components/app/zustand-view.component';
 import { ZUSTAND_AGENT } from './constants/zustand-agent.const';
 import { zustandStore } from './stores/zustand.store';
+import type { ZustandSupportConfig } from './types/zustand.type';
 import { parseStatePath } from './utils/set-state-path.util';
 import { devtoolsReadyStore } from '../../../core/stores/devtools-ready.store';
 import { supportsStore } from '../../../core/stores/supports.store';
 import type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
-
-/** What `configure()` takes. */
-export type ZustandSupportConfig = {
-  /**
-   * Open the Zustand tab with recording paused, so no change is kept until the record button in
-   * its toolbar is pressed. Defaults to `false`. The current state is still shown while paused.
-   */
-  disabledByDefault?: boolean;
-};
 
 const ID = 'zustand';
 

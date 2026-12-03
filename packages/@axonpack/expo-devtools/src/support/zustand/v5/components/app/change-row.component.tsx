@@ -5,7 +5,7 @@ import { HighlightedText } from '../../../../../core/components/ui/highlighted-t
 import { MONOSPACE } from '../../../../../core/constants/typography.const';
 import { findMatches, type Matcher } from '../../../../../core/utils/text-search.util';
 import { makeThemedStyles } from '../../../../../core/utils/themed-styles.util';
-import type { ZustandChangeEntry } from '../../stores/zustand.store';
+import type { ZustandChangeEntry } from '../../types/zustand.type';
 import { formatChangedPaths, formatClockTime } from '../../utils/format-zustand.util';
 
 function ChangeRowComponent({

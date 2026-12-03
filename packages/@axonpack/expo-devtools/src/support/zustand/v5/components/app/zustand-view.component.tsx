@@ -16,7 +16,8 @@ import { animateNextLayout } from '../../../../../core/utils/layout-animation.ut
 import { buildMatcher, testMatch } from '../../../../../core/utils/text-search.util';
 import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
 import { useZustandViewStore, zustandViewStore } from '../../stores/zustand-view.store';
-import { useZustandStore, zustandStore, type ZustandChangeEntry } from '../../stores/zustand.store';
+import { useZustandStore, zustandStore } from '../../stores/zustand.store';
+import type { ZustandChangeEntry } from '../../types/zustand.type';
 import { formatChangedPaths } from '../../utils/format-zustand.util';
 
 function keyExtractor(entry: ZustandChangeEntry): string {
