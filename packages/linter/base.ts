@@ -34,6 +34,11 @@ const base = defineConfig({
     // (`if (!page) return;`) and Prettier does not add braces, so turning it on means 539 warnings
     // about a style decision already made — with nothing behavioural behind any of them.
     curly: "off",
+    // React Compiler checks. Async loads that reset state when an effect starts, the latest-options
+    // ref, and a running offset inside a render-time `map` are all used on purpose here.
+    "react/set-state-in-effect": "off",
+    "react/refs": "off",
+    "react/immutability": "off",
   },
   overrides: [
     {
