@@ -1,5 +1,35 @@
 # @axonpack/expo-devtools
 
+## 3.11.0
+
+### Minor Changes
+
+- c905f8f: - `devtools get <topic> <id> --pick <paths>` prints only those parts of a row, with dot and bracket paths such as `responseHeaders.content-type` or `items[0].id`. `--shape` prints each path's type and size with no values
+  - `--max-chars <n>` cuts every string at `n` characters and says how much was left. `--max-bytes <n>` stops a reply at `n` bytes and ends it with a `# truncated:` line that says how to go on
+  - `--grep <text> --context <n>` shows the field that matched and the text around the hit, not the whole row. `--exists` prints nothing and answers with exit code 0 or 1
+  - `--fields`, `--where` and `--sort` take dot paths and `row-bytes`, a row's size in bytes, on every topic. The Use with AI agents page lists the cheapest order of calls
+- 9e234b1: - The panel header no longer lists every tab in a row. It shows the open tab as a button, and tapping it opens a bubble with every tab in a grid, each with its badge. A red dot on the button means another tab has a badge
+  - `logo` in the config puts your app's logo at the left of the header. Without it the header shows the axonpack logo
+  - After you switch tools, a smaller button after the open tab shows the tab you came from. Tap it to go back. The header buttons scroll sideways when they don't fit
+- d18e857: - **Preview panel for the desktop**: the preview support's panel in React Native DevTools now looks like the other panels and shows everything preview's own list shows. A status line for what runs now, with Show details, Back to default and Refresh. A table of previews with status, download progress and the main button, other builds and incompatible downloads with Delete all, and a filter. A dev servers table with Switch, and the hosts list with Add a host and remove. A side pane holds a row's details, Delete and the list's questions, and below 560px it takes the whole panel. Needs `@axonpack/preview` 0.8 or later; with an older one the panel says to update
+- 034f5e6: - The preview support's default export is now `PreviewSupport`, and the docs use that name. The named export `PreviewV0Support` still works but is deprecated. The next major release removes it
+  - **Deprecated**: `DevtoolsSupport` from `support/preview/v0`. Import it from `@axonpack/expo-devtools` instead
+- 4bd2e4d: - **Redux is now a support**, `@axonpack/expo-devtools/support/redux/v5`. Pass `ReduxSupport.configure({ allow, deny, disabledByDefault })` in `supports` and import `devtoolsReduxEnhancer` from that entry. It adds `useSupport()`, `redux` in the `>` prompt (`state`, `actions`, `dispatch`), and a Redux panel in React Native DevTools that reads the same stores as the tab
+  - **Deprecated**: `devtoolsReduxEnhancer` from the main entry, the `redux` config key and `devtools.reduxStore`. They still work and the next major release removes them. If you set both the key and the support, the support wins and the start logs that once
+  - **Several Redux stores**: `devtoolsReduxEnhancer({ name })` keeps each store's actions and state apart. The tab and the panel get a store dropdown once there are two (the first store by default, **All stores** last with a warning since it can be slow), `redux` in the `>` prompt follows the picked store, and the `redux` topic gains a `store` column. Unnamed stores are `store`, `store 2`, and so on
+  - **Every tab refreshes at most about 3 times a second** (Redux, Zustand, Network, Console, Navigation, AI usage, Performance), so a busy app no longer re-renders them on every change. Every change is still recorded. While paused they stop refreshing
+- 2516921: - **Zustand tab**, from a new support, `@axonpack/expo-devtools/support/zustand/v5`. Pass `ZustandSupport.configure()` in `supports`. Wrap a store with `withDevtools(initializer, { name })`, or show one you can't wrap with `attachStore(store, { name })`. The tab shows each store's state and every change with a diff. You can set a value, search, pause and clear, on the device and in a Zustand panel in React Native DevTools
+  - `name` is required, and a later store with the same name replaces the earlier one. `redact` changes what the tab sees. The support adds the `zustand` topic, `zustand` in the `>` prompt (`stores`, `state`, `set`) and `useSupport()`. You install no extra package
+  - With two or more stores, a store dropdown in the tab and the panel shows one store's state and changes, the first by default. **All stores**, last and marked with a warning, shows them all at once
+
+### Patch Changes
+
+- 6db1e1b: - The Axonpack tab in React Native DevTools now shows a tab for each support's panel. Before, a support's tab was laid out but never shown, so its panel could not be opened there
+- Updated dependencies [716667a]
+- Updated dependencies [a1380a3]
+  - @axonpack/react-native-devtools-tab@0.2.2
+  - @axonpack/preview@0.8.0
+
 ## 3.10.0
 
 ### Minor Changes
