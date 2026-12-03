@@ -146,7 +146,9 @@ describe('reading part of a row', () => {
   });
 
   it('cuts strings at --max-chars with the length left', () => {
-    expect(ask({ get: 'n1', maxChars: 5, pick: 'responseBody' })).toContain('"token...[+30010 chars]"');
+    expect(ask({ get: 'n1', maxChars: 5, pick: 'responseBody' })).toContain(
+      '"token...[+30010 chars]"'
+    );
   });
 
   it('sorts by row-bytes and reads nested fields', () => {
