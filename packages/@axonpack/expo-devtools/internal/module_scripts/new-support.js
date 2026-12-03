@@ -41,7 +41,7 @@ const files = {};
 
 files['index.ts'] = `import { configure, type ${pascal}Config } from './configure.client';
 import { useSupport, type ${pascal}SupportData } from './stores/${name}-support.store';
-import type { DevtoolsSupportModule } from '../../../core/stores/supports.store';
+import type { DevtoolsSupportModule } from '../../../core/types/devtools-support.type';
 
 export { configure, useSupport };
 export type { ${pascal}Config } from './configure.client';
@@ -99,7 +99,7 @@ const guard = packageName
 files['configure.client.tsx'] = `import { ${pascal}Tab } from './components/app/${name}-tab.component';
 import { ${camel}Agent } from './constants/${name}-agent.const';
 import { ${camel}SupportStore } from './stores/${name}-support.store';
-import type { DevtoolsSupport } from '../../../core/stores/supports.store';
+import type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
 
 ${packageName ? `/** This entry is for ${packageName} ${major}.x. A new major gets its own entry. */\nconst SUPPORTED_MAJOR = '${major}';\n` : ''}${loader}
 /** What the app hands \`configure\`. Replace the demo field with the support's real options. */

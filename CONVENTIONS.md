@@ -18,6 +18,7 @@
   | `constants/`  | `*.const.ts`      | `features/network/constants/resource-type-icons.const.ts` |
   | `services/`   | `*.service.ts`    | `features/network/services/patch-fetch.service.ts`        |
   | `stores/`     | `*.store.ts`      | `features/network/stores/network-log.store.ts`            |
+  | `types/`      | `*.type.ts`       | `core/types/devtools-support.type.ts`                     |
   | `utils/`      | `*.util.ts`       | `features/network/utils/formatters.util.ts`               |
 
   **`core/` is for what more than one feature uses**, in the same layer subfolders:

@@ -3,7 +3,8 @@ import type { ReactElement, ReactNode } from 'react';
 import { resetDevtoolsStart, startDevtools, supportTwice } from '../start-devtools.client';
 import { SupportTab } from '../../core/components/devtools-overlay/support-tab.component';
 import { DevtoolsProvider } from '../../core/components/devtools-provider.component';
-import { supportsStore, type DevtoolsSupport } from '../../core/stores/supports.store';
+import { supportsStore } from '../../core/stores/supports.store';
+import type { DevtoolsSupport } from '../../core/types/devtools-support.type';
 import { SupportPanel } from '../../devtools-remote-tab/components/support-panel.component';
 import { getReplContext } from '../../features/console/services/evaluate-expression.service';
 

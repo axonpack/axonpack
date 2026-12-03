@@ -1,4 +1,4 @@
-import type { DevtoolsSupport } from '../../core/stores/supports.store';
+import type { DevtoolsSupport } from '../../core/types/devtools-support.type';
 
 /**
  * A support's panel in the Axonpack tab: why it can't run, or its own panel. A DevTools tab is a

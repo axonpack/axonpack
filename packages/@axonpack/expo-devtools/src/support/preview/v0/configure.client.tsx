@@ -8,7 +8,7 @@ import { previewAgent } from './constants/preview-agent.const';
 import { previewSupportStore } from './stores/preview-support.store';
 import type { AgentTopic } from '../../../agent/constants/agent-topics.const';
 import { runAction } from '../../../agent/utils/run-action.util';
-import type { DevtoolsSupport } from '../../../core/stores/supports.store';
+import type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
 
 /** This entry is for `@axonpack/preview` 0.x. A new major of preview gets its own entry. */
 const SUPPORTED_MAJOR = '0';

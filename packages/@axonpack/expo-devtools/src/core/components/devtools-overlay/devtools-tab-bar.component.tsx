@@ -7,7 +7,8 @@ import {
 } from '../../../features/navigation/stores/navigation.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
-import { supportsStore, useSupportsStore, type DevtoolsSupport } from '../../stores/supports.store';
+import { supportsStore, useSupportsStore } from '../../stores/supports.store';
+import type { DevtoolsSupport } from '../../types/devtools-support.type';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
 import type { MaterialIconName } from '../ui/icon-button.ui';
 

@@ -47,7 +47,7 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
 ## How it works
 
 The main package knows no support by name. `config.supports` takes entries of one small shape,
-`DevtoolsSupport` (`core/stores/supports.store.ts`): an id, a title, an icon, and optionally a
+`DevtoolsSupport` (`core/types/devtools-support.type.ts`): an id, a title, an icon, and optionally a
 `Provider` around the app, a `Tab` for the panel, a `Panel` for React Native DevTools, a `topic` for
 the command line tool, a `context` for the `>` prompt and an `error`.
 The start stores them once, before the `enabled` gate, and the provider wraps the app in each

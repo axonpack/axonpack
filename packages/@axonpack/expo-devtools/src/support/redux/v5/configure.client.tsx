@@ -2,7 +2,7 @@ import { ReduxView } from './components/app/redux-view.component';
 import { REDUX_AGENT } from './constants/redux-agent.const';
 import { reduxStore, type ReduxAction } from './stores/redux.store';
 import type { ActionTypeMatcher } from './utils/action-type-lists.util';
-import type { DevtoolsSupport } from '../../../core/stores/supports.store';
+import type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
 
 /** What `configure()` takes: which action types the Redux tab keeps, and whether it starts recording. */
 export type ReduxSupportConfig = {

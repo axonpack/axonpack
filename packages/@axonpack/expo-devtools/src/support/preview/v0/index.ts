@@ -2,12 +2,12 @@ import type { PreviewConfig } from '@axonpack/preview';
 
 import { configure } from './configure.client';
 import { useSupport, type PreviewSupportData } from './stores/preview-support.store';
-import type { DevtoolsSupportModule } from '../../../core/stores/supports.store';
+import type { DevtoolsSupportModule } from '../../../core/types/devtools-support.type';
 
 export { configure, useSupport };
 export type { PreviewSupportData };
 /** @deprecated Import `DevtoolsSupport` from `@axonpack/expo-devtools`. Removed in the next major. */
-export type { DevtoolsSupport } from '../../../core/stores/supports.store';
+export type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
 export type { DevPreviewServersOptions, PreviewConfig, PreviewS3Config } from '@axonpack/preview';
 
 /**

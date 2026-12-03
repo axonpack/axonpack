@@ -3,7 +3,8 @@ import { ZUSTAND_AGENT } from './constants/zustand-agent.const';
 import { zustandStore } from './stores/zustand.store';
 import { parseStatePath } from './utils/set-state-path.util';
 import { devtoolsReadyStore } from '../../../core/stores/devtools-ready.store';
-import { supportsStore, type DevtoolsSupport } from '../../../core/stores/supports.store';
+import { supportsStore } from '../../../core/stores/supports.store';
+import type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
 
 /** What `configure()` takes. */
 export type ZustandSupportConfig = {

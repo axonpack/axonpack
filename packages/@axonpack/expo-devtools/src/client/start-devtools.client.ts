@@ -1,7 +1,8 @@
 import { installAgent } from '../agent/services/install-agent.service';
 import type { BuiltInThemeId, ThemeConfig } from '../core/constants/theme.const';
 import { devtoolsReadyStore } from '../core/stores/devtools-ready.store';
-import { supportsStore, type DevtoolsSupport } from '../core/stores/supports.store';
+import { supportsStore } from '../core/stores/supports.store';
+import type { DevtoolsSupport } from '../core/types/devtools-support.type';
 import { themeStore } from '../core/stores/theme.store';
 import { aiUsageStore } from '../features/ai-usage/stores/ai-usage.store';
 import { configureRepl } from '../features/console/services/evaluate-expression.service';

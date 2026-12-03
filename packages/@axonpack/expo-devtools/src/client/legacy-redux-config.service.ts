@@ -1,4 +1,4 @@
-import type { DevtoolsSupport } from '../core/stores/supports.store';
+import type { DevtoolsSupport } from '../core/types/devtools-support.type';
 import type { ReduxSupportConfig } from '../support/redux/v5/configure.client';
 import { reduxStore } from '../support/redux/v5/stores/redux.store';
 

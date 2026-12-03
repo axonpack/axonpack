@@ -60,7 +60,7 @@ loads no package (its enhancer is structural), so it has no version check and no
 installed version before using it.
 
 What a support can add, all optional (the shape is `DevtoolsSupport` in
-`core/stores/supports.store.ts`):
+`core/types/devtools-support.type.ts`):
 
 | Field      | What it adds                                         |
 | ---------- | ---------------------------------------------------- |

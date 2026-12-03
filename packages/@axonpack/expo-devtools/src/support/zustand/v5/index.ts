@@ -1,7 +1,7 @@
 import { configure, type ZustandSupportConfig } from './configure.client';
 import { attachStore, withDevtools } from './services/with-devtools.service';
 import { useSupport, type ZustandSupportData } from './stores/zustand.store';
-import type { DevtoolsSupportModule } from '../../../core/stores/supports.store';
+import type { DevtoolsSupportModule } from '../../../core/types/devtools-support.type';
 
 export { attachStore, configure, useSupport, withDevtools };
 export type { ZustandSupportConfig } from './configure.client';
