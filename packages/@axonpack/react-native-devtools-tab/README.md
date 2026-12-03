@@ -36,7 +36,7 @@ describe what the tab shows and this renders it.
 bun add @axonpack/react-native-devtools-tab
 ```
 
-React 19.2 or newer is the one declared peer, and the Metro side wants Node 20 or newer. The tab
+It works on React 19.2 and 19.3, and the Metro side wants Node 20 or newer. The tab
 lives in React Native DevTools, so the app has to be one whose debugger is that rather than the old
 Chrome remote debugger.
 
