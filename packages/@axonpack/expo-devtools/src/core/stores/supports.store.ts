@@ -45,6 +45,17 @@ export type DevtoolsSupport = {
   error?: string;
 };
 
+/**
+ * What every support entry's default export has: `configure` and the `useSupport` hook. A support
+ * adds its own members next to them. Entries use `satisfies`, so the object keeps its own types.
+ */
+export type DevtoolsSupportModule<Config, Data> = {
+  configure: (config: Config) => DevtoolsSupport;
+  useSupport: () => Data;
+  /** A support's own members, such as Redux's enhancer. Without this, `satisfies` refuses them. */
+  [member: string]: unknown;
+};
+
 /** The config's `supports`, set once by the start and never changed after. */
 export const supportsStore = createAxonStore({ supports: [] as DevtoolsSupport[] }, (set, get) => ({
   setSupports: (supports: DevtoolsSupport[]) => set({ supports }),
