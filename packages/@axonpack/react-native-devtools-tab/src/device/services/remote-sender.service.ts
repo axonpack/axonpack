@@ -1,6 +1,6 @@
 /// <reference path="../react-reconciler.d.ts" />
 import type { ReactNode } from "react";
-import createReconciler from "react-reconciler";
+// Same value (32) in the 0.33 and 0.34 builds, so one import serves both.
 import { DefaultEventPriority } from "react-reconciler/constants";
 
 import {
@@ -8,6 +8,7 @@ import {
   type RemoteOp,
   type RemoteProps,
 } from "../../core/constants/remote-op.const";
+import { createReconciler } from "../utils/pick-reconciler.util";
 
 /**
  * Runs a consumer's React component in the app, and reports what it drew.

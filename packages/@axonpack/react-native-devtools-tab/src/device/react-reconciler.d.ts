@@ -29,6 +29,11 @@ declare module "react-reconciler" {
   };
 }
 
+/** The 0.34 build, installed under this name for React 19.3. Same API as 0.33 for these calls. */
+declare module "react-reconciler-19-3" {
+  export { default } from "react-reconciler";
+}
+
 declare module "react-reconciler/constants" {
   export const DefaultEventPriority: number;
 }
