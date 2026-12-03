@@ -74,7 +74,7 @@ again each time you save its file.
 
 | Option              | Type      | Default | What it does                                                   |
 | ------------------- | --------- | ------- | -------------------------------------------------------------- |
-| `disabledByDefault` | `boolean` | `false` | Open the Zustand tab paused. The tab still shows the current state. |
+| `disabledByDefault` | `boolean` | `false` | Open the Zustand tab paused. The tab stops refreshing the current state until you record again. |
 
 ## No package to install
 
@@ -125,7 +125,8 @@ panel, laid out for a wide screen: the changes on the left and the open one on t
 | Filter bar    | The search over store names and changed keys, with match case, whole word and regular expression.  |
 | The table     | Time, store and the keys each change touched, newest first.                                         |
 | Change pane   | Click a row: the changes against the state before, and the state after, with copy as JSON.          |
-| Stores pane   | Each store's state now, as a tree.                                                                  |
+| Store dropdown | With two or more stores, in the toolbar. Each store in the order they were created, the first picked by default, then **All stores** last, marked with a warning because showing every store at once is heavier and can be slow with many or large stores. A picked store shows only its own state and rows; **All stores** shows the mixed list with a Store column. |
+| Stores pane   | The picked store's state now, as a tree, or each store's with **All stores**.                                                                  |
 | Set pane      | Pick the store, type the key and the value as JSON, and press **Set**.                              |
 
 ## In the command line tool
@@ -136,6 +137,8 @@ The `zustand` topic lists changes. Filter them by store, or read one change in f
 devtools zustand --where 'store=cart'
 devtools get zustand zustand-12
 ```
+
+The tab and the panel refresh at most about 3 times a second, so a store that changes very fast does not slow them down. Every change is still recorded.
 
 ## What it does not do
 

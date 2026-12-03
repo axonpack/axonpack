@@ -338,10 +338,11 @@ There once the [Redux support](/docs/expo-devtools/supports/redux) is in `suppor
 | Part           | What it does                                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Toolbar        | Record, Clear, Filter, **Current state**, **Dispatch**, and the count of rows shown.                              |
+| Store dropdown | With two or more stores, in the toolbar. Each store in the order they were created, the first picked by default, then **All stores** last, marked with a warning because showing every store at once is heavier and can be slow with many or large stores. A picked store shows only its own state and rows; **All stores** shows the mixed list with a Store column. |
 | Filter bar     | The search over each action's JSON, with match case, whole word and regular expression, the types `allow` keeps, and the types not recorded. Click one of those to record it again. |
 | The table      | Time, type and payload of each action, newest first.                                                             |
 | Action pane    | Click a row: the action, its changes against the state before, and the state after. **Dispatch again**, **Stop recording this type** and copy as JSON. |
-| Current state  | The store's state now, as a tree.                                                                                |
+| Current state  | The picked store's state now, as a tree.                                                                                |
 | Dispatch pane  | Type an action as JSON and press **Dispatch**. A bad action shows why under the box.                             |
 
 ## Zustand
@@ -354,7 +355,8 @@ There once the [Zustand support](/docs/expo-devtools/supports/zustand) is in `su
 | Filter bar    | The search over store names and changed keys, with match case, whole word and regular expression.  |
 | The table     | Time, store and the keys each change touched, newest first.                                         |
 | Change pane   | Click a row: the changes against the state before, and the state after, with copy as JSON.          |
-| Stores pane   | Each store's state now, as a tree.                                                                  |
+| Store dropdown | With two or more stores, in the toolbar. Each store in the order they were created, the first picked by default, then **All stores** last, marked with a warning because showing every store at once is heavier and can be slow with many or large stores. A picked store shows only its own state and rows; **All stores** shows the mixed list with a Store column. |
+| Stores pane   | The picked store's state now, as a tree, or each store's with **All stores**.                                                                  |
 | Set pane      | Pick the store, type the key and the value as JSON, and press **Set**.                              |
 
 ## Crashes

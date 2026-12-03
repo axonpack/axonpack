@@ -61,7 +61,7 @@ with `enabled: false` nothing ever subscribes.
 - **Setting a value goes through the store's own `setState`, with `replace: true`.** Only the objects
   along the path are copied, so actions and every other branch keep their reference. An empty path
   is refused: it would replace the whole state, actions included.
-- **The current state is read live from each store.** It follows every change, paused or not.
+- **The current state is read live from each store.** It follows every change while recording; paused, the panels are not told, so they stop refreshing.
 - **A stream store.** Changes arrive continuously, so the store is a ring buffer of 200 with a
   batched notify, the shape of the Redux and navigation logs.
 - **The tab lives in `components/app/`**, and the panel in React Native DevTools (`components/panel/`). It is DOM, like the built-in panels, and reuses their pieces: the Network panel's classes and `JsonTree`, `SyncedInput` for fields, and `PanelSplit`, `PanelPane` and `PanelSearchField` from `devtools-remote-tab/components/`. The diff is core's React Native `StateDiff`, which the tab draws through react-native-web. The search runs through one util both surfaces call. Not walked in React Native DevTools by hand yet.
@@ -73,6 +73,10 @@ with `enabled: false` nothing ever subscribes.
 
 A scratch test against Zustand 4.5.7 passed for `create`, `createStore`, `attachStore` and setting a
 value. The types are checked against Zustand 5 only, so the docs say no more than that.
+
+- **Refresh rate.** Every change is recorded at once, but subscribers are told at most once per 300 ms, about 3 times a second (`UI_NOTIFY_INTERVAL_MS` in `core/utils/coalesce-notify.util.ts`, one timer shared by every store, so they redraw in one pass), with a trailing call so the panels end on the newest state. Paused, nothing is told. Clear, reset, pause and picking a store show at once.
+
+- **Store dropdown.** One shared component per surface (`core/components/store-select.component.tsx`, `devtools-remote-tab/components/panel-store-select.component.tsx`), shown with two or more stores. Stores in creation order, the first picked by default, **All stores** last with a warning since it is the heavy view. The pick lives in the support's store and falls back to the first store when the picked one is gone. It does not survive a reload: that would need storage.
 
 ## Won't do
 

@@ -8,7 +8,8 @@ Since the move to a support it lives in `src/support/redux/v5/`, published as
 
 - [x] A support, `support/redux/v5`: its tab, topic and `>` prompt name come through `supports`
 - [x] `useSupport()` with the actions, the state and whether it is paused
-- [x] `redux` in the `>` prompt: `state`, `actions`, `dispatch(action)`
+- [x] `redux` in the `>` prompt: `state`, `actions`, `dispatch(action)`, for the picked store
+- [x] More than one store: `devtoolsReduxEnhancer({ name })`, a store dropdown on both surfaces
 - [x] The old setup still works, deprecated until the next major: the main entry's enhancer (the
       same function) and the `redux` key, which the start turns into the support
 - [x] Works with Redux Toolkit's `configureStore` and with plain `createStore`
@@ -73,14 +74,18 @@ through its own chain.
   and skips any branch whose reference did not change, which is what immutable updates make cheap.
   It stops at 200 changes, since an action that replaces a whole slice is not readable past that.
   A row whose reducer returned the same object says "no change" without diffing at all.
-- **The current state is read live from the store.** It follows every action, paused or filtered
-  out, the way the Navigation tab's route follows every move.
+- **The current state is read live from the store.** It follows every action while recording, filtered out or not, the way the Navigation tab's route follows every move.
 - **The deny list wins over the allow list.** A type allowed by a broad pattern can still be
   dropped by name, which is the case the panel's "stop recording this type" button serves.
 - **Dispatching from the panel skips middleware placed outside the enhancer.** The enhancer only
   holds the store underneath that middleware. The reducer runs and the row is recorded, but a
   saga or a listener middleware does not see the action.
-- **One store.** A second store created with the enhancer replaces the first in the tab.
+- **Named stores.** `devtoolsReduxEnhancer({ name })` keeps each store under its name, and every
+  row carries its store. An unnamed store is `store`, then `store 2`; a name already taken replaces
+  the old store, so a store Fast Refresh makes again takes its place (an unnamed one becomes the
+  next `store N`). The picked store lives in the Redux store, not the view store, so the tab, the
+  panel and the `>` prompt follow the same one. The CLI lists every store and adds the `store`
+  column only once there are two. With one store everything looks as before.
 - **The DevTools panel** is the Redux panel in React Native DevTools (`components/panel/`). It is DOM, like the built-in panels, and reuses their pieces: the Network panel's classes and `JsonTree`, `SyncedInput` for fields, and `PanelSplit`, `PanelPane` and `PanelSearchField` from `devtools-remote-tab/components/`. The diff is core's React Native `StateDiff`, which the tab draws through react-native-web. The search runs through one util both surfaces call. Not walked in React Native DevTools by hand yet.
 - **The example app's Redux tab is a Redux Toolkit store.** It has a counter, a todo list for
   nested diffs, a thunk, a ticker that fires an action 20 times a second to deny from the panel, and
@@ -88,6 +93,10 @@ through its own chain.
   the enhancer against it.
 - **A stream store.** Actions arrive continuously, so the store is a ring buffer of 200 with a
   batched notify, the shape of the navigation and console logs.
+
+- **Refresh rate.** Every change is recorded at once, but subscribers are told at most once per 300 ms, about 3 times a second (`UI_NOTIFY_INTERVAL_MS` in `core/utils/coalesce-notify.util.ts`, one timer shared by every store, so they redraw in one pass), with a trailing call so the panels end on the newest state. Paused, nothing is told. Clear, reset, pause and picking a store show at once.
+
+- **Store dropdown.** One shared component per surface (`core/components/store-select.component.tsx`, `devtools-remote-tab/components/panel-store-select.component.tsx`), shown with two or more stores. Stores in creation order, the first picked by default, **All stores** last with a warning since it is the heavy view. The pick lives in the support's store and falls back to the first store when the picked one is gone. It does not survive a reload: that would need storage.
 
 ## Won't do
 

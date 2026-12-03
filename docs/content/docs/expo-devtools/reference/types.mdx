@@ -66,9 +66,9 @@ and `refetchQueries`, `invalidateQueries`, `resetQueries` and `removeQueries`.
 ## Redux
 
 `ReduxAction` (a plain object with a string `type`), `ReduxActionEntry` (one row: `id`, `timestamp`,
-`type`, `action`, `prevState`, `state`), `ActionTypeMatcher` (`string | RegExp`, for `allow` and
+`store`, `type`, `action`, `prevState`, `state`), `ActionTypeMatcher` (`string | RegExp`, for `allow` and
 `deny`). Exported from the [Redux support](/docs/expo-devtools/supports/redux), with
-`ReduxSupportConfig` and `ReduxSupportData`. The main entry still exports the first three until the
+`ReduxSupportConfig`, `ReduxSupportData` and `ReduxEnhancerOptions` (`{ name? }`). The main entry still exports the first three until the
 next major.
 
 ## Zustand
