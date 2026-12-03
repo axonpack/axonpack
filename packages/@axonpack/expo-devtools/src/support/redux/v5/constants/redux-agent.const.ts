@@ -1,6 +1,10 @@
 import type { AgentTopic } from '../../../../agent/constants/agent-topics.const';
 import { reduxStore, type ReduxAction } from '../stores/redux.store';
-import { diffState, formatStatePath, type StateChange } from '../utils/diff-state.util';
+import {
+  diffState,
+  formatStatePath,
+  type StateChange,
+} from '../../../../core/utils/diff-state.util';
 
 /** The diff instead of both whole states: smaller, and `--grep` then matches what changed. */
 type ReduxAgentRow = {

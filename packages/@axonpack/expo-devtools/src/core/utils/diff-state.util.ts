@@ -17,7 +17,7 @@ function isContainer(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * What an action changed, as a flat list of leaf changes. Redux state is updated immutably, so a
+ * What changed between two states, as a flat list of leaf changes. State is updated immutably, so a
  * branch whose reference did not change is skipped without being walked, which is what keeps this
  * cheap on a large state.
  */

@@ -2,8 +2,8 @@ import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 
-import { StateDiff } from './state-diff.component';
 import { JsonTree } from '../../../../../core/components/json-tree';
+import { StateDiff } from '../../../../../core/components/state-diff.component';
 import { BottomSheet } from '../../../../../core/components/ui/bottom-sheet.ui';
 import { CollapsibleSection } from '../../../../../core/components/ui/collapsible-section.ui';
 import { IconButton } from '../../../../../core/components/ui/icon-button.ui';

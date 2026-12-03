@@ -1,14 +1,9 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { MONOSPACE } from '../../../../../core/constants/typography.const';
-import { makeThemedStyles } from '../../../../../core/utils/themed-styles.util';
-import {
-  diffState,
-  formatDiffValue,
-  formatStatePath,
-  MAX_CHANGES,
-} from '../../utils/diff-state.util';
+import { MONOSPACE } from '../constants/typography.const';
+import { makeThemedStyles } from '../utils/themed-styles.util';
+import { diffState, formatDiffValue, formatStatePath, MAX_CHANGES } from '../utils/diff-state.util';
 
 export function StateDiff({ before, after }: { before: unknown; after: unknown }) {
   const styles = useStyles();
