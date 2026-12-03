@@ -18,6 +18,11 @@ export const PREVIEW_NOT_INSTALLED =
   '`npx expo install @axonpack/preview expo-file-system`, add `@axonpack/preview` to the plugins ' +
   'in app.json, and rebuild the app.';
 
+/** An older 0.x has no `usePreviewListData`, which the DevTools panel is drawn from. */
+export const PREVIEW_PANEL_NEEDS_UPDATE =
+  'The Preview panel here needs @axonpack/preview 0.8 or later. Update it, or use the Preview tab ' +
+  'in the app.';
+
 const majorOf = (version: string) => version.split('.')[0];
 
 export const previewWrongMajor = (version: string) =>
@@ -98,7 +103,12 @@ export function configure(config: PreviewConfig): DevtoolsSupport {
       </PreviewProvider>
     ),
     Tab: () => <PreviewTab List={PreviewList} />,
-    Panel: () => <PreviewPanel List={PreviewList} />,
+    Panel: () =>
+      'usePreviewListData' in loaded ? (
+        <PreviewPanel preview={loaded} />
+      ) : (
+        <p style={{ margin: 16 }}>{PREVIEW_PANEL_NEEDS_UPDATE}</p>
+      ),
     topic,
     context: { preview: previewContext(topic) },
   };

@@ -7,6 +7,7 @@ import type {
 
 import type { AgentTopic } from '../../../../agent/constants/agent-topics.const';
 import { previewSupportStore } from '../stores/preview-support.store';
+import { previewRowActions } from '../utils/preview-row-actions.util';
 
 type PreviewModule = typeof import('@axonpack/preview');
 
@@ -166,9 +167,12 @@ export function previewAgent(
           const row = list().find((each) => each.id === id && each.kind !== 'now');
           if (!row)
             throw new Error(`no dev server or preview "${id}". devtools preview lists them`);
-          if (row.active) throw new Error(`${id} runs now`);
-          if (row.kind === 'preview' && row.status === 'downloading') {
-            throw new Error(`${id} is downloading. Switch to it once its status is downloaded`);
+          if (!previewRowActions(row).switch) {
+            throw new Error(
+              row.active
+                ? `${id} runs now`
+                : `${id} is downloading. Switch to it once its status is downloaded`
+            );
           }
           needsYes('switch', 'restarts the app', options.yes);
           setTimeout(
@@ -199,15 +203,14 @@ export function previewAgent(
         args: [1, 1],
         options: ['yes'],
         run: ([id], options) => {
-          const { status } = previewRow(id);
-          if (status === 'update-available') {
+          const row = previewRow(id);
+          const { status } = row;
+          if (!previewRowActions(row).download) {
             throw new Error(
-              `${id} is on the device and has an update: devtools preview update ${id} --yes`
+              status === 'update-available'
+                ? `${id} is on the device and has an update: devtools preview update ${id} --yes`
+                : `${id} is ${status}. Only an available or paused preview downloads`
             );
-          }
-          // A paused download carries on from the files it already has, as the list's Resume does.
-          if (status !== 'available' && status !== 'paused') {
-            throw new Error(`${id} is ${status}. Only an available or paused preview downloads`);
           }
           needsYes('download', 'writes the preview to the device', options.yes);
           return {
@@ -221,8 +224,9 @@ export function previewAgent(
         args: [1, 1],
         options: ['yes'],
         run: ([id], options) => {
-          const { status, active } = previewRow(id);
-          if (status !== 'update-available')
+          const row = previewRow(id);
+          const { status, active } = row;
+          if (!previewRowActions(row).update)
             throw new Error(`${id} has no update. It is ${status}`);
           needsYes('update', 'replaces the download on the device', options.yes);
           const next = active ? '. The app runs the new copy from its next start' : '';
@@ -237,11 +241,13 @@ export function previewAgent(
         args: [1, 1],
         options: ['yes'],
         run: ([id], options) => {
-          const { status, data } = previewRow(id);
-          // A paused one has only its stopped download on the device, which Delete clears too.
-          if (!data.local && status !== 'paused') throw new Error(`${id} isn't on the device`);
-          if (status === 'downloading') {
-            throw new Error(`${id} is downloading. Delete it once the download ends`);
+          const row = previewRow(id);
+          if (!previewRowActions(row).delete) {
+            throw new Error(
+              row.data.local
+                ? `${id} is downloading. Delete it once the download ends`
+                : `${id} isn't on the device`
+            );
           }
           needsYes('delete', 'removes the download from the device', options.yes);
           // Preview goes back to the default bundle first when it deletes the chosen one.
