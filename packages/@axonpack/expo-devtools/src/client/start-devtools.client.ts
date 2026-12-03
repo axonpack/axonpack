@@ -51,8 +51,9 @@ import {
 } from '../features/performance/services/user-timing.service';
 import { performanceStore } from '../features/performance/stores/performance.store';
 import { queryStore, type QueryClientLike } from '../features/query/stores/query.store';
+import type { ReduxSupportConfig } from '../support/redux/v5/configure.client';
 import { reduxStore } from '../support/redux/v5/stores/redux.store';
-import type { ActionTypeMatcher } from '../support/redux/v5/utils/action-type-lists.util';
+import { withLegacyRedux } from './legacy-redux-config.service';
 import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,
@@ -483,34 +484,10 @@ export type DevtoolsNavigationConfig = {
 };
 
 /**
- * The Redux tab: which action types it keeps, and whether it starts recording. The tab is only there
- * once a store was created with `devtoolsReduxEnhancer()`.
+ * @deprecated Add the Redux support instead: `configure()` from
+ * `@axonpack/expo-devtools/support/redux/v5` takes the same options. Removed in the next major.
  */
-export type DevtoolsReduxConfig = {
-  /**
-   * Open the Redux tab with recording paused, so no action is kept until the record button in its
-   * toolbar is pressed. Defaults to `false`. The current state is still shown while paused.
-   */
-  disabledByDefault?: boolean;
-  /**
-   * Record only these action types. A string matches one type exactly, a RegExp is tested against
-   * it. Empty or left out, every type is recorded.
-   *
-   * ```ts
-   * allow: [/^cart\//, 'auth/signedIn']
-   * ```
-   */
-  allow?: ActionTypeMatcher[];
-  /**
-   * Never record these action types, for the action an app fires dozens of times a second. Wins
-   * over `allow`. More can be added from the panel while the app runs.
-   *
-   * ```ts
-   * deny: ['timer/tick', /^analytics\//]
-   * ```
-   */
-  deny?: ActionTypeMatcher[];
-};
+export type DevtoolsReduxConfig = ReduxSupportConfig;
 
 /** The CLI tab: whether it starts recording the queries made with `npx devtools`. */
 export type DevtoolsCliConfig = {
@@ -579,7 +556,11 @@ export type DevtoolsConfig<TThemeName extends string = never> = {
   query?: DevtoolsQueryConfig;
   /** The Navigation tab: whether it starts recording, and what it strips from a move. */
   navigation?: DevtoolsNavigationConfig;
-  /** The Redux tab: which action types it keeps, and whether it starts recording. */
+  /**
+   * @deprecated Add the Redux support to `supports` instead: `configure()` from
+   * `@axonpack/expo-devtools/support/redux/v5` takes the same options. Until the next major this key
+   * still works, by adding that support for you. A Redux support in `supports` wins over it.
+   */
   redux?: DevtoolsReduxConfig;
   /** Crash reporting: which crashes are caught, what the sheet shows, and where records go. */
   crash?: DevtoolsCrashConfig;
@@ -627,12 +608,16 @@ export function startDevtools<TThemeName extends string = never>(
   // Before the `enabled` gate: the providers go around the app with the devtools off too. An id
   // twice, such as two versions of one support, keeps the first, since two providers of one package
   // would fight over it.
-  const supports = config?.supports ?? [];
+  const enabled = config?.enabled ?? true;
+  // The deprecated `redux` key becomes the Redux support. Off, it costs nothing: the Redux support
+  // has no provider, so there is nothing it would need to wrap.
+  const { supports, error: reduxError } = enabled
+    ? withLegacyRedux(config?.supports ?? [], config?.redux)
+    : { supports: config?.supports ?? [], error: undefined };
   const isFirstOfId = (support: DevtoolsSupport, i: number) =>
     supports.findIndex(({ id }) => id === support.id) === i;
   supportsStore.setSupports(supports.filter(isFirstOfId));
 
-  const enabled = config?.enabled ?? true;
   const {
     http: captureHttp = true,
     websocket: captureSockets = true,
@@ -665,11 +650,6 @@ export function startDevtools<TThemeName extends string = never>(
   } = config?.storage ?? {};
   const { disabledByDefault: navigationStartsPaused = false, redact: redactNavigation } =
     config?.navigation ?? {};
-  const {
-    disabledByDefault: reduxStartsPaused = false,
-    allow: reduxAllow,
-    deny: reduxDeny,
-  } = config?.redux ?? {};
   const cliStartsPaused =
     config?.cli?.disabledByDefault ?? config?.aiUsage?.disabledByDefault ?? false;
   const {
@@ -832,10 +812,6 @@ export function startDevtools<TThemeName extends string = never>(
     }
   }
 
-  reduxStore.setActionLists({ allow: reduxAllow, deny: reduxDeny });
-  reduxStore.setEnabled(true);
-  if (reduxStartsPaused) reduxStore.setPaused(true);
-
   if (cliStartsPaused) aiUsageStore.setPaused(true);
   installAgent();
 
@@ -845,6 +821,7 @@ export function startDevtools<TThemeName extends string = never>(
     if (!isFirstOfId(support, i)) console.error(supportTwice(support.title));
     else if (support.error) console.error(support.error);
   });
+  if (reduxError) console.error(reduxError);
 
   // Last, so the launcher button appears only once there is a working panel behind it. Anything
   // above throwing leaves the overlay hidden, which is the honest outcome.
@@ -926,7 +903,12 @@ export const devtools = {
   storageStore,
   /** The moves the navigator made and the route on screen, for reading or clearing them from code. */
   navigationStore,
-  /** The actions the Redux store reduced, for reading or clearing them from code. */
+  /**
+   * The actions the Redux store reduced, for reading or clearing them from code.
+   *
+   * @deprecated Use `useSupport()` from `@axonpack/expo-devtools/support/redux/v5`. Removed in the
+   * next major.
+   */
   reduxStore,
   /** The crash records held in memory, for reporting or clearing them from code. */
   crashStore,

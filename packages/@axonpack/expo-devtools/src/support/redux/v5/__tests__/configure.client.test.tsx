@@ -1,3 +1,4 @@
+import { REDUX_SET_TWICE } from '../../../../client/legacy-redux-config.service';
 import { resetDevtoolsStart, startDevtools } from '../../../../client/start-devtools.client';
 import { shownTabs } from '../../../../core/components/devtools-overlay/devtools-tab-bar.component';
 import { devtoolsReadyStore } from '../../../../core/stores/devtools-ready.store';
@@ -28,15 +29,22 @@ const topics = (): string[] =>
     .topics.map((topic: { name: string }) => topic.name);
 const reduxSupports = () => supportsStore.getSupports().filter(({ id }) => id === 'redux');
 
+let error: jest.SpyInstance;
+
 beforeEach(() => {
   resetDevtoolsStart();
   supportsStore.setSupports([]);
   reduxStore.reset();
   devtoolsReadyStore.reset();
+  error = jest.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  error.mockRestore();
 });
 
 describe('the Redux support', () => {
-  it('adds no tab and no topic when it is not in supports', () => {
+  it('adds no tab and no topic when neither way is used', () => {
     startDevtools({ network: NO_NETWORK_PATCHES });
     expect(tabs()).not.toContain('redux');
     expect(topics()).not.toContain('redux');
@@ -49,5 +57,36 @@ describe('the Redux support', () => {
     expect(reduxSupports()[0].context).toHaveProperty('redux');
     expect(reduxStore.getDenyList()).toEqual(['tick']);
     expect(reduxStore.isEnabled()).toBe(true);
+  });
+
+  it('turns the deprecated redux key into the same support', () => {
+    startDevtools({ network: NO_NETWORK_PATCHES, redux: { deny: ['old'] } });
+    expect(reduxSupports()).toHaveLength(1);
+    expect(tabs()).toContain('redux');
+    expect(reduxStore.getDenyList()).toEqual(['old']);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('shows the tab for a store using the main entry enhancer with no config', () => {
+    reduxStore.attach({ getState: () => ({}), dispatch: () => undefined });
+    startDevtools({ network: NO_NETWORK_PATCHES });
+    expect(reduxSupports()).toHaveLength(1);
+  });
+
+  it('uses the support over the deprecated key, once, and says so', () => {
+    startDevtools({
+      network: NO_NETWORK_PATCHES,
+      redux: { deny: ['old'] },
+      supports: [configure({ deny: ['new'] })],
+    });
+    expect(reduxSupports()).toHaveLength(1);
+    expect(reduxStore.getDenyList()).toEqual(['new']);
+    expect(error.mock.calls.filter(([message]) => message === REDUX_SET_TWICE)).toHaveLength(1);
+  });
+
+  it('does nothing with the devtools off', () => {
+    startDevtools({ enabled: false, redux: { deny: ['old'] } });
+    expect(reduxSupports()).toEqual([]);
+    expect(reduxStore.isEnabled()).toBe(false);
   });
 });
