@@ -14,6 +14,7 @@ import { ReduxDemo } from './components/ReduxDemo';
 import { RequestsScreen } from './components/RequestsScreen';
 import { StorageDemo } from './components/StorageDemo';
 import { TabBar } from './components/TabBar';
+import { ZustandDemo } from './components/ZustandDemo';
 import { devtoolsConfig } from './devtools';
 
 const TABS = [
@@ -24,12 +25,21 @@ const TABS = [
   { key: 'query' as const, label: 'Query' },
   { key: 'navigation' as const, label: 'Navigation' },
   { key: 'redux' as const, label: 'Redux' },
+  { key: 'zustand' as const, label: 'Zustand' },
   { key: 'crash' as const, label: 'Crash' },
 ];
 
 export default function App() {
   const [tab, setTab] = useState<
-    'requests' | 'console' | 'performance' | 'storage' | 'query' | 'navigation' | 'redux' | 'crash'
+    | 'requests'
+    | 'console'
+    | 'performance'
+    | 'storage'
+    | 'query'
+    | 'navigation'
+    | 'redux'
+    | 'zustand'
+    | 'crash'
   >('requests');
 
   return (
@@ -53,6 +63,7 @@ export default function App() {
             {tab === 'query' ? <QueryDemo /> : null}
             {tab === 'navigation' ? <NavigationDemo /> : null}
             {tab === 'redux' ? <ReduxDemo /> : null}
+            {tab === 'zustand' ? <ZustandDemo /> : null}
             {tab === 'crash' ? <CrashDemo /> : null}
             <StatusBar style="auto" />
           </SafeAreaView>

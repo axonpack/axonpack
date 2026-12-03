@@ -8,6 +8,7 @@ import {
 } from '@axonpack/expo-devtools';
 import PreviewV0Support, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
+import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 import { QueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 import { createMMKV } from 'react-native-mmkv';
@@ -158,6 +159,7 @@ export const devtoolsConfig = {
     PreviewV0Support.configure(previewConfig),
     // `analytics/*` never reaches the Redux tab; the Redux demo dispatches one to show it.
     ReduxSupport.configure({ deny: [/^analytics\//] }),
+    ZustandSupport.configure(),
   ],
   // `satisfies` rather than a plain object: it is what checks `defaultTheme` against the themes
   // declared above, which is the job the old factory call used to do.
