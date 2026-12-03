@@ -73,10 +73,7 @@ export function DevtoolsTabBar({
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
   const hasQueryClient = useQueryStore(queryStore.hasClient);
   const supports = useSupportsStore(supportsStore.getSupports);
-  const tabs = shownTabs(
-    { navigation: routerKind !== null, query: hasQueryClient },
-    supports
-  );
+  const tabs = shownTabs({ navigation: routerKind !== null, query: hasQueryClient }, supports);
   return (
     <ScrollView
       horizontal
