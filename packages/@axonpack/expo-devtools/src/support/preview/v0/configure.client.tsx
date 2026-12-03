@@ -2,7 +2,8 @@ import type { PreviewConfig } from '@axonpack/preview';
 import type { ReactNode } from 'react';
 
 import { PreviewStoreFeed } from './components/preview-store-feed.component';
-import { PreviewTab } from './components/preview-tab.component';
+import { PreviewTab } from './components/app/preview-tab.component';
+import { PreviewPanel } from './components/panel/preview-panel.component';
 import { previewAgent } from './constants/preview-agent.const';
 import { previewSupportStore } from './stores/preview-support.store';
 import type { AgentTopic } from '../../../agent/constants/agent-topics.const';
@@ -97,7 +98,7 @@ export function configure(config: PreviewConfig): DevtoolsSupport {
       </PreviewProvider>
     ),
     Tab: () => <PreviewTab List={PreviewList} />,
-    Panel: () => <PreviewTab List={PreviewList} virtualized={false} />,
+    Panel: () => <PreviewPanel List={PreviewList} />,
     topic,
     context: { preview: previewContext(topic) },
   };
