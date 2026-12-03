@@ -17,6 +17,12 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
 - [x] Two supports of one id in `supports`: the first is used, the other logged
 - [x] A default import, a namespace import and named imports all work, and the package's config types
       are named exports
+- [x] Each default export (`PreviewSupport`, `ReduxSupport`, `ZustandSupport`) is checked with
+      `satisfies DevtoolsSupportModule`, so it has `configure` and `useSupport` and keeps its own extras
+- [x] Preview's old `PreviewV0Support` name and its `DevtoolsSupport` re-export stay, deprecated
+- [x] Types live in `types/` (`core/types/devtools-support.type.ts`, and each support's own
+      `types/`), never in a store or `configure` file
+- [x] `internal/module_scripts/new-support.js` scaffolds a support in this layout
 - [x] A support's package stays a separate, optional install: an app that doesn't use the support
       doesn't need it
 - [x] A missing package is logged with `console.error` and shown in the support's tab, with no throw
@@ -24,6 +30,8 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
 - [x] A support's tab in the panel and its panel in React Native DevTools, before Crashes
 - [x] Preview: its provider, its list as the Preview tab in the panel's theme, the same list in React
       Native DevTools
+- [x] Redux and Zustand: a desktop panel in React Native DevTools (list left, pane right) over the
+      same stores as their tabs
 - [x] Every support keeps its data in an AxonStore of its own, filled inside its provider, and its
       entry exports `useSupport()` over it
 - [x] A support's command line topic, listed only while it is in `supports`; an `off` topic with the

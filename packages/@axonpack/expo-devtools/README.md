@@ -61,7 +61,8 @@ export default function App() {
 `enabled` is the only gate. With it off nothing is patched, nothing is recorded and no button is
 drawn, so the mount is safe to leave in a release build.
 
-For the Network tab on your computer too, in its own tab in React Native DevTools, add one line to
+For the tabs on your computer too (the supports' Preview, Redux and Zustand included), in their own
+tab in React Native DevTools, add one line to
 `metro.config.js`:
 
 ```js
@@ -78,17 +79,31 @@ this package depends on no storage library and cannot discover one.
 Supports connect the devtools to other packages. Each has its own entry point,
 `@axonpack/expo-devtools/support/<name>/v<major>`, never the main entry. Once you pass one in
 `supports`, it adds a tab, a topic in the `devtools` command line tool, and a `useSupport()` hook
-that returns the package's state. `<major>` is the major version of the package it supports. The
-first is preview, for [`@axonpack/preview`](https://axonpack.dev/docs/preview) 0.x:
+that returns the package's state. `<major>` is the major version of the package it supports. There
+are three supports. Preview is for [`@axonpack/preview`](https://axonpack.dev/docs/preview) 0.x.
+Redux (`support/redux/v5`) and Zustand (`support/zustand/v5`) load no package, so you install
+nothing extra for them:
 
 ```tsx
 import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
+import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
+import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 
-<DevtoolsProvider config={{ enabled: __DEV__, supports: [PreviewSupport.configure(previewConfig)] }}>
+const supports = [
+  PreviewSupport.configure(previewConfig),
+  ReduxSupport.configure({ deny: ['timer/tick'] }),
+  ZustandSupport.configure(),
+];
+
+<DevtoolsProvider config={{ enabled: __DEV__, supports }}>
 ```
 
-A support whose package isn't installed, or is on another major, logs what to do and shows it in its
-tab, and never crashes the app. See [Supports](https://axonpack.dev/docs/expo-devtools/supports).
+Redux's store enhancer and Zustand's `withDevtools` come from the same entries. The main entry's
+`devtoolsReduxEnhancer` and the `redux` config key still work, but they are deprecated. Use the
+Redux support instead.
+
+If a support's package isn't installed, or is on another major, the support logs what to do and
+shows the same text in its tab. It never crashes the app. See [Supports](https://axonpack.dev/docs/expo-devtools/supports).
 
 ## For AI agents
 
@@ -123,7 +138,7 @@ Everything else is on the docs site.
 | [React Native DevTools](https://axonpack.dev/docs/expo-devtools/react-native-devtools) | The Network tab on your computer, with the sandbox and code snippets   |
 | [Leaving it in production](https://axonpack.dev/docs/expo-devtools/production)         | What `enabled: false` does, and what still runs                        |
 | [Reference](https://axonpack.dev/docs/expo-devtools/reference)                         | Every control, every config option, every exported type                |
-| [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading)                         | What moved where in 3.0, coming from 2.x                               |
+| [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading)                         | Moving to the Redux support, and what moved where in 3.0               |
 | [Changelog](https://axonpack.dev/docs/expo-devtools/changelog)                         | Every published release, also in [`CHANGELOG.md`](./CHANGELOG.md)      |
 
 The same reference ships inside this package as [`REFERENCE.md`](./REFERENCE.md), for reading offline.
@@ -133,7 +148,8 @@ The same reference ships inside this package as [`REFERENCE.md`](./REFERENCE.md)
 `example/` is a runnable Expo app with one screen per tab, each a wall of buttons that produces real
 traffic, logs, stalls and crashes to look at. It doubles as a worked configuration: a custom theme, a
 REPL context, all four storage adapters against real AsyncStorage, MMKV, SecureStore and an
-in-memory `Map`, and `@axonpack/preview` set up through its support.
+in-memory `Map`, `@axonpack/preview` set up through its support, a Redux store, and two Zustand
+stores, one wrapped in `withDevtools` and one shown with `attachStore`.
 
 ```sh
 cd example

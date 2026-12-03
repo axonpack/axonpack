@@ -23,7 +23,8 @@ it is in the main entry, the tab bar, the panel or the topic list.
 - [x] Set a top-level or nested value, typed as JSON
 - [x] Search the list by store and key, pause recording, clear it
 - [x] The `zustand` topic for the agent CLI
-- [ ] The same tab inside React Native DevTools
+- [x] The same tab inside React Native DevTools: changes with their diff, each store's state, set a
+      value, search, pause and clear, over the same stores
 
 ## How it gets the changes
 
@@ -63,10 +64,15 @@ with `enabled: false` nothing ever subscribes.
 - **The current state is read live from each store.** It follows every change, paused or not.
 - **A stream store.** Changes arrive continuously, so the store is a ring buffer of 200 with a
   batched notify, the shape of the Redux and navigation logs.
-- **The tab lives in `components/app/`**, the on-device surface. There is no `components/panel/` yet.
+- **The tab lives in `components/app/`**, and the panel in React Native DevTools (`components/panel/`). It is DOM, like the built-in panels, and reuses their pieces: the Network panel's classes and `JsonTree`, `SyncedInput` for fields, and `PanelSplit`, `PanelPane` and `PanelSearchField` from `devtools-remote-tab/components/`. The diff is core's React Native `StateDiff`, which the tab draws through react-native-web. The search runs through one util both surfaces call. Not walked in React Native DevTools by hand yet.
 - **The example app's Zustand screen has two stores**: a `create()` hook wrapped in `withDevtools`,
   with a counter and a todo list for nested diffs, and a vanilla store shown with `attachStore`.
   Installing the real zustand there is what typechecks `withDevtools` against it.
+
+## Zustand 4
+
+A scratch test against Zustand 4.5.7 passed for `create`, `createStore`, `attachStore` and setting a
+value. The types are checked against Zustand 5 only, so the docs say no more than that.
 
 ## Won't do
 

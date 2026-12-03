@@ -12,6 +12,8 @@ This file ships inside the package. The same reference, split into pages and sea
 - [Performance tab](#performance-tab)
 - [Storage tab](#storage-tab)
 - [Preview tab](#preview-tab)
+- [Redux tab](#redux-tab)
+- [Zustand tab](#zustand-tab)
 - [CLI tab](#cli-tab)
 - [React Native DevTools tab](#react-native-devtools-tab)
 - [The `devtools` command line tool](#the-devtools-command-line-tool)
@@ -556,6 +558,45 @@ and each part of the list is on preview's
 The Axonpack tab in React Native DevTools has the same list as its Preview panel, after Navigation.
 There every row is drawn at once, there is no pull to refresh, and the list is read again each time
 the panel opens.
+
+## Redux tab
+
+From the Redux support. The device tab has Record, Clear, Filter and **Dispatch** in its toolbar,
+then **Current state** as a tree and **Actions**, one row per action with its time, type and
+payload. The filter panel searches each action's JSON and lists the types `allow` keeps and the
+types not recorded, each with a chip that records it again. Tap a row for the action, its changes
+against the state before and the state after, with **Dispatch again**, **Stop recording this type**
+and copy. **Dispatch** opens a box for an action typed as JSON.
+
+The Axonpack tab in React Native DevTools has a Redux panel over the same stores. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part          | What it does                                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Toolbar       | Record, Clear, Filter, **Current state**, **Dispatch**, and the count of rows shown.                                                                                                |
+| Filter bar    | The search over each action's JSON, with match case, whole word and regular expression, the types `allow` keeps, and the types not recorded. Click one of those to record it again. |
+| The table     | Time, type and payload of each action, newest first.                                                                                                                                |
+| Action pane   | Click a row: the action, its changes against the state before, and the state after. **Dispatch again**, **Stop recording this type** and copy as JSON.                              |
+| Current state | The store's state now, as a tree.                                                                                                                                                   |
+| Dispatch pane | Type an action as JSON and press **Dispatch**. A bad action shows why under the box.                                                                                                |
+
+## Zustand tab
+
+From the Zustand support. The device tab has Record, Clear, Filter and **Set** in its toolbar, then
+**Current state** with each store as a tree and **Changes**, one row per change with its time,
+store and the keys it touched. The filter panel searches store names and keys. Tap a row for the
+changes against the state before and the state after. **Set** opens a form: the store, the key
+(`count`, `user.name`, `todos[0].done`) and the value as JSON.
+
+The Axonpack tab in React Native DevTools has a Zustand panel over the same stores. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part        | What it does                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| Toolbar     | Record, Clear, Filter, **Stores**, **Set**, and the count of rows shown.                          |
+| Filter bar  | The search over store names and changed keys, with match case, whole word and regular expression. |
+| The table   | Time, store and the keys each change touched, newest first.                                       |
+| Change pane | Click a row: the changes against the state before, and the state after, with copy as JSON.        |
+| Stores pane | Each store's state now, as a tree.                                                                |
+| Set pane    | Pick the store, type the key and the value as JSON, and press **Set**.                            |
 
 ## CLI tab
 
@@ -1519,7 +1560,7 @@ a key of `config.themes`.
 | `aiUsage.disabledByDefault`          | `boolean`                     | `false`     | Deprecated. The old name of `cli.disabledByDefault`, which wins when both are set.                                                                                                                                                                                                                             |
 | `supports`                           | `DevtoolsSupport[]`           | `undefined` | Tabs, command line topics and `>` prompt names for other packages, each from a support's `configure()`. Its provider wraps the app, with `enabled: false` too.                                                                                                                                                 |
 
-The `redux.*` options are deprecated and go in the next major. Pass them to the Redux support's
+The `redux.*` options are deprecated, and the next major release removes them. Pass them to the Redux support's
 `configure()` instead (see [Supports](#supports)). Until then the `redux` key adds that support for
 you, and so does a store using `devtoolsReduxEnhancer()` created before the provider starts. A Redux
 support in `supports` wins over the key, and the start logs once with `console.error` that the key
@@ -1544,17 +1585,17 @@ supports: [PreviewSupport.configure(previewConfig)],
 
 Every support module exports the same shape:
 
-| Export              | Kind     | What it is                                                                                   |
-| ------------------- | -------- | -------------------------------------------------------------------------------------------- |
-| `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws. |
-| `useSupport()`      | hook     | The support's data, from the store its provider fills. The same name in every support.       |
-| default export      | object   | The same functions, so a default import and a namespace import read the same.                |
-| config types        | types    | The package's config types, re-exported. Named exports only; `any` without the package.      |
-| data type           | type     | What `useSupport()` returns.                                                                 |
-| `DevtoolsSupport`   | type     | What `configure` returns. From the main entry; the Preview entry exports it too.             |
+| Export              | Kind     | What it is                                                                                                                                                                                                  |
+| ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws.                                                                                                                |
+| `useSupport()`      | hook     | The support's data, from the support's own store. The same name in every support.                                                                                                                           |
+| default export      | object   | The same functions, so a default import and a namespace import read the same. Always has `configure` and `useSupport`, type-checked against that shape: `PreviewSupport`, `ReduxSupport`, `ZustandSupport`. |
+| config types        | types    | The package's config types, re-exported. Named exports only; `any` without the package.                                                                                                                     |
+| data type           | type     | What `useSupport()` returns.                                                                                                                                                                                |
+| `DevtoolsSupport`   | type     | What `configure` returns. From the main entry; the preview entry still exports it, deprecated.                                                                                                              |
 
-Each support keeps its package's data in a store of its own, filled inside its provider from the
-package's own state. Besides its tab, its DevTools panel and `useSupport()`, it adds a topic to the
+Each support keeps its package's data in a store of its own. Preview fills it inside its provider;
+Redux and Zustand have no provider, and their store follows the store you hand them. Besides its tab, its DevTools panel and `useSupport()`, it adds a topic to the
 `devtools` command line tool, named after it and listed only while it is in `supports` (see
 [Topics from supports](#topics-from-supports)), and it may add names to the [`>` prompt](#the--prompt),
 where `console.context` wins a clash. The `devtools` tool's [`context` topic](#context) lists them
@@ -1564,7 +1605,8 @@ With the devtools on, a support whose package isn't installed, or is on another 
 reason logged with `console.error` at start and shown in bold in its tab. Nothing throws, and with
 `enabled: false` nothing is logged. With two supports of one id in `supports`, such as two versions
 of one support, the first is used and the start logs the other with `console.error`. Installed but
-not in `supports`, the package is never loaded. Each package is an optional peer dependency.
+not in `supports`, the package is never loaded. Each package is an optional peer dependency. Redux
+and Zustand load no package.
 
 | Support | Version | Entry point                                  | For                                            | Types                                                                                                         |
 | ------- | ------- | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -1574,6 +1616,8 @@ not in `supports`, the package is never loaded. Each package is an optional peer
 
 The preview support mounts preview's provider and adds the [Preview tab](#preview-tab), the
 [`preview` topic](#preview) with its [actions](#preview-actions), and `preview` in the `>` prompt.
+Its default export is `{ configure, useSupport }`, named `PreviewSupport` in the docs. The named
+export `PreviewV0Support`, its old name, is deprecated, and the next major release removes it. Use the default export.
 Its `useSupport()` returns `{ status, previews, servers }`: what `usePreviewStatus()` returns (`null`
 until preview's provider has rendered), `usePreview().items`, and the dev servers the last look
 found. In the prompt, `preview` has `status`, `previews` and `servers`, and `switch(id)`,
@@ -1716,14 +1760,14 @@ A module-level object, imported from the package root. For the things the panel 
 import { devtools } from '@axonpack/expo-devtools';
 ```
 
-| Member                                                                                                                        | What it does                                                                                                                                                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mark(name, options?)`                                                                                                        | Records a user-timing mark. `options`: `{ detail?, startTime? }`.                                                                                                                                                                                          |
-| `measure(name, startOrOptions?, endMark?)`                                                                                    | Records a measure. Second argument is a start-mark name or `{ start?, end?, duration?, detail? }`. Passing `start`, `end` **and** `duration` together throws, since they can disagree.                                                                     |
-| `clearMarks(name?)`                                                                                                           | Drops recorded marks, all of them or one name.                                                                                                                                                                                                             |
-| `clearMeasures(name?)`                                                                                                        | Drops recorded measures, all of them or one name.                                                                                                                                                                                                          |
-| `setCrashContext(context)`                                                                                                    | Keys attached to every crash record from here on. Replaces rather than merges; `null` clears.                                                                                                                                                              |
-| `networkLogStore`, `networkConditionsStore`, `consoleLogStore`, `storageStore`, `navigationStore`, `reduxStore`, `crashStore` | The underlying stores, if you want to read or drive them yourself. `navigationStore.getSnapshot()` and `reduxStore.getSnapshot()` return the last 200 moves and actions, newest first. `reduxStore` is deprecated: use the Redux support's `useSupport()`. |
+| Member                                                                                                                        | What it does                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mark(name, options?)`                                                                                                        | Records a user-timing mark. `options`: `{ detail?, startTime? }`.                                                                                                                                                                                                                                                              |
+| `measure(name, startOrOptions?, endMark?)`                                                                                    | Records a measure. Second argument is a start-mark name or `{ start?, end?, duration?, detail? }`. Passing `start`, `end` **and** `duration` together throws, since they can disagree.                                                                                                                                         |
+| `clearMarks(name?)`                                                                                                           | Drops recorded marks, all of them or one name.                                                                                                                                                                                                                                                                                 |
+| `clearMeasures(name?)`                                                                                                        | Drops recorded measures, all of them or one name.                                                                                                                                                                                                                                                                              |
+| `setCrashContext(context)`                                                                                                    | Keys attached to every crash record from here on. Replaces rather than merges; `null` clears.                                                                                                                                                                                                                                  |
+| `networkLogStore`, `networkConditionsStore`, `consoleLogStore`, `storageStore`, `navigationStore`, `reduxStore`, `crashStore` | The underlying stores, if you want to read or drive them yourself. `reduxStore` is deprecated: use the Redux support's `useSupport()`. `navigationStore.getSnapshot()` and `reduxStore.getSnapshot()` return the last 200 moves and actions, newest first. `reduxStore` is deprecated: use the Redux support's `useSupport()`. |
 
 Nothing on it does anything until a provider has started with `enabled: true`, so call sites need no
 guard of their own.
@@ -1889,7 +1933,7 @@ property if you override it.
 `NavigationContainerRefLike`, `NavigationContainerLike`, `ReduxAction`, `ReduxActionEntry`,
 `ActionTypeMatcher`, `DevtoolsSupport`. From `@axonpack/expo-devtools/support/preview/v0`:
 `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData` and
-`DevtoolsSupport`. From `@axonpack/expo-devtools/support/redux/v5`: `ReduxSupportConfig`,
+`DevtoolsSupport` (deprecated there). From `@axonpack/expo-devtools/support/redux/v5`: `ReduxSupportConfig`,
 `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`. From
 `@axonpack/expo-devtools/support/zustand/v5`: `ZustandSupportConfig`, `ZustandStoreOptions`,
 `ZustandStoreLike`, `ZustandChangeEntry` and `ZustandSupportData`.

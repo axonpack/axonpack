@@ -20,7 +20,8 @@ Since the move to a support it lives in `src/support/redux/v5/`, published as
 - [x] Stop recording a type from the panel, and take it back off the list
 - [x] Search the list, pause recording, clear it
 - [ ] Redact values from an action or the state before they are stored
-- [ ] The same tab inside React Native DevTools
+- [x] The same tab inside React Native DevTools: actions, the open action with its diff, the current
+      state, dispatch, the types not recorded, search, pause and clear, over the same stores
 - [ ] Export as JSON, copy as Markdown
 
 ## How it gets the actions
@@ -80,7 +81,7 @@ through its own chain.
   holds the store underneath that middleware. The reducer runs and the row is recorded, but a
   saga or a listener middleware does not see the action.
 - **One store.** A second store created with the enhancer replaces the first in the tab.
-- **No panel in React Native DevTools yet**, which a support could add as `Panel`.
+- **The DevTools panel** is the Redux panel in React Native DevTools (`components/panel/`). It is DOM, like the built-in panels, and reuses their pieces: the Network panel's classes and `JsonTree`, `SyncedInput` for fields, and `PanelSplit`, `PanelPane` and `PanelSearchField` from `devtools-remote-tab/components/`. The diff is core's React Native `StateDiff`, which the tab draws through react-native-web. The search runs through one util both surfaces call. Not walked in React Native DevTools by hand yet.
 - **The example app's Redux tab is a Redux Toolkit store.** It has a counter, a todo list for
   nested diffs, a thunk, a ticker that fires an action 20 times a second to deny from the panel, and
   an `analytics/*` action the config denies. Installing the real toolkit there is what typechecks
