@@ -122,7 +122,7 @@ devtools navigation --after <id from "# next:">
 ### get
 
 ```sh
-devtools get <topic> <id> [--full] [--json] [--out <file>] [app flags]
+devtools get <topic> <id> [--pick <paths>] [--shape] [--max-chars <n>] [--max-bytes <n>] [--full] [--json] [--out <file>] [app flags]
 ```
 
 Prints one row whole, as indented JSON: a request with its headers and bodies, a crash with its
@@ -131,6 +131,8 @@ with code 1 when the row is gone, since each topic keeps only its newest rows.
 
 ```sh
 devtools get network <id>
+devtools get network <id> --shape
+devtools get network <id> --pick statusCode,responseHeaders.content-type
 devtools get network <id> --out response.json
 devtools get crash <id> --full
 ```
@@ -193,7 +195,7 @@ is the only short flag.
 
 ### Query flags
 
-The same on every topic. `get` takes `--full`, `--json` and `--out`.
+The same on every topic. `get` takes `--pick`, `--shape`, `--max-chars`, `--max-bytes`, `--full`, `--json` and `--out`.
 
 | Flag                 | Value                        | Default                | What it does                                                                           | Example                          |
 | -------------------- | ---------------------------- | ---------------------- | -------------------------------------------------------------------------------------- | -------------------------------- |
@@ -211,6 +213,16 @@ The same on every topic. `get` takes `--full`, `--json` and `--out`.
 | `--full`             | none                         | off                    | Strings whole. Without it, a string over 2,048 characters is cut.                      | `--full`                         |
 | `--json`             | none                         | off                    | JSON lines, one object per row, with no `#` lines. `get` prints one line.              | `--json`                         |
 | `--out`              | file path                    | none                   | Writes the reply whole (as with `--full`) to the file, and prints one line saying so. With `get`, the file holds the JSON alone. | `--out response.json`            |
+| `--exists` | none | off | Prints nothing. Exits 0 when a row matches and 1 when none does, so a script can ask without reading. | `--where state=error --exists` |
+| `--context` | whole number from 1 | none | With `--grep`: a `match` column with the field that matched and this many characters each side of the first hit, in place of the row's columns. `--fields` adds columns beside it. | `--grep token --context 40` |
+| `--max-chars` | whole number from 1 | `2048` | Cuts every string at this many characters and ends it with `...[+<n> chars]`, the length left. Works on lists and `get`. | `--max 200` |
+| `--max-bytes` | whole number from 1 | none | Stops the reply at this many bytes, on a whole line, and ends it with a `# truncated:` line. | `--max-bytes 4000` |
+| `--pick` | comma list of paths | none | `get` only. Prints only these parts of the row, as one JSON object keyed by path. Dot and bracket paths (`responseHeaders.content-type`, `items[0].id`), or a list column's name. A wrong path answers with the paths the row has. | `--pick statusCode,responseHeaders.content-type` |
+| `--shape` | none | off | `get` only. Prints every path with its type and size and no values (`responseBody: string, 31 KB`), three levels deep, so you can choose what to `--pick`. | `--shape` |
+
+`--fields`, `--where` and `--sort` also take `row-bytes`, the row's size in bytes as JSON, on every
+topic, and dot paths into a row (`--fields id,requestHeaders.accept`). `row-bytes` is separate from a
+topic's own `size` field, which on `network` is the response body's size.
 
 ### App flags
 

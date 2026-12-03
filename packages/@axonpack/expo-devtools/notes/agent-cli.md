@@ -19,6 +19,9 @@ mocking, blocking or sending a request in it, and calling what the app exposed t
 - [x] Runs with any package manager, from one npx line
 - [x] Help for every command, topic and action (`--help` or `devtools help <command>`), with
       examples, and `devtools apps --help` explains choosing an app, a device or a Metro port
+- [x] Read part of a row to spend fewer tokens: `get --pick` and `--shape`, `--max-chars`,
+      `--grep --context`, `--exists` with its exit code, a `row-bytes` field and dot paths in `--fields`
+      and `--where`, and `--max-bytes` with a `# truncated:` line, the same on every topic
 - [ ] Walked end to end on iOS, Android and a phone on the local network
 - [x] Act on the network from the terminal: mock or block an exact URL, list and remove those
       overrides, send a request from the app, replay a logged one with edits
@@ -50,6 +53,14 @@ once. `network` and `context` have actions, and so does a support's topic, such 
 - **The app does the work.** `--since` reads the device's clock, so there is no clock skew, and
   only the matching rows and the chosen fields cross the socket. A raw dump of a tab would be
   megabytes on the JS thread for every call.
+- **Slim output lives in the shared query path.** `--pick`, `--shape`, `--max-chars`, `--context`,
+  `--exists`, `row-bytes`, dot paths and `--max-bytes` sit in `run-query.util.ts` and the small utils
+  beside it (`read-path`, `shape-value`, `text-match`, `truncate-reply`), so a topic gets them with no
+  code of its own. They read the rows the topic hands over, which are already redacted, so a picked
+  or matched value is masked like any other. `slim-output.util.test.ts` runs every flag on every
+  topic in `TOPICS` and every support topic. The whole-row size is `row-bytes`, not `size`, because
+  `network` and `storage` already have a `size` field that means something else. `--max-bytes` names `--before` on a list,
+  since that is how this CLI pages to older rows.
 - **Read from the stores, never a raw source.** The stores redact before they keep anything, so
   every redaction option holds for the tool with no code of its own. On top, the tool masks
   `authorization`, `cookie`, `set-cookie` and a page's `document.cookie` with no way to turn it off,
