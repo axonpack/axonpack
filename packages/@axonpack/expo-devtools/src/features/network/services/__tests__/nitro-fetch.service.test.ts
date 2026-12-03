@@ -56,6 +56,27 @@ describe('applyNitroEntry', () => {
     expect(startedAt).toBeLessThan(Date.now() + 60_000);
   });
 
+  // React Native's jest setup (and any runtime like it) gives `performance` an epoch `now()` and no
+  // `timeOrigin`, so the fallback origin comes out as 0 or -1 depending on whether the millisecond
+  // ticked between the two reads. -1 once turned 1,000 into 999 on CI.
+  it('ignores an origin that cannot be a real clock', () => {
+    const real = globalThis.performance;
+    let now = 5_000_000;
+    const dateNow = jest.spyOn(Date, 'now').mockImplementation(() => now++);
+    Object.defineProperty(globalThis, 'performance', {
+      configurable: true,
+      value: { now: () => Date.now() },
+    });
+    try {
+      applyNitroEntry(entry({ startTime: 1000 }));
+    } finally {
+      Object.defineProperty(globalThis, 'performance', { configurable: true, value: real });
+      dateNow.mockRestore();
+    }
+
+    expect(networkLogStore.getSnapshot()[0]?.startedAt).toBeGreaterThan(5_000_000);
+  });
+
   it('turns the library’s header pairs into headers', () => {
     applyNitroEntry(entry());
 

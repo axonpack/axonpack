@@ -1,3 +1,5 @@
+import { devtoolsReduxEnhancer as reduxSupportEnhancer } from './support/redux/v5/services/redux-enhancer.service';
+
 // Side-effect import: registers this package's tabs in React Native DevTools as early as possible.
 if (__DEV__) require('./devtools-remote-tab/services/register-tab.service');
 
@@ -22,7 +24,7 @@ export type {
   DevtoolsCliConfig,
   DevtoolsAiUsageConfig,
 } from './client/start-devtools.client';
-export type { DevtoolsSupport } from './core/stores/supports.store';
+export type { DevtoolsSupport } from './core/types/devtools-support.type';
 export type { QueryClientLike } from './features/query/stores/query.store';
 export { DevtoolsProvider } from './core/components/devtools-provider.component';
 export type { DevtoolsProviderProps } from './core/components/devtools-provider.component';
@@ -41,9 +43,13 @@ export type {
   NavigationRouterKind,
   NavigationState,
 } from './features/navigation/stores/navigation.store';
-export { devtoolsReduxEnhancer } from './features/redux/services/redux-enhancer.service';
-export type { ReduxAction, ReduxActionEntry } from './features/redux/stores/redux.store';
-export type { ActionTypeMatcher } from './features/redux/utils/action-type-lists.util';
+/**
+ * @deprecated Import `devtoolsReduxEnhancer` from `@axonpack/expo-devtools/support/redux/v5` and add
+ * that entry's support to `supports`. This is the same function, kept here until the next major.
+ */
+export const devtoolsReduxEnhancer = reduxSupportEnhancer;
+export type { ReduxAction, ReduxActionEntry } from './support/redux/v5/types/redux.type';
+export type { ActionTypeMatcher } from './support/redux/v5/utils/action-type-lists.util';
 export { CrashReportOverlay } from './features/crash/components/crash-report-overlay.component';
 export type { CrashPopupDetail } from './features/crash/services/crash-popup.service';
 export { DevtoolsErrorBoundary } from './features/crash/components/devtools-error-boundary.component';

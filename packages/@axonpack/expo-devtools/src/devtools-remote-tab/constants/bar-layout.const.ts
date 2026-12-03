@@ -1,8 +1,5 @@
 import { CHROME_ICONS } from './chrome-icons.const';
 import { MATERIAL_ICONS } from './material-icons.const';
-import { PANELS } from './panels.const';
-
-const timeline = (id: string) => `--axonpack-tab-${id}`;
 
 /**
  * Puts our panel buttons inside the bar `@axonpack/react-native-devtools-tab` draws above the tab.
@@ -156,7 +153,6 @@ export const BAR_LAYOUT_CSS = `
   display: flex;
   min-width: 0;
   font: 500 12px system-ui, sans-serif;
-  timeline-scope: ${PANELS.map((panel) => timeline(panel.id)).join(', ')};
 }
 /*
   Where fitting is worked out: the other tabs in order, then a copy of the active tab's label at the
@@ -386,6 +382,7 @@ ${Object.entries(MATERIAL_ICONS)
   - its menu entry is hidden while its copy fits, so the menu lists only what did not,
   - » and the menu follow the last tab's copy the same way, so they only show when something is missing.
   Without scroll-driven animations every tab shows, clipped, and the menu lists them all.
+  The timelines are named per panel by \`panelTimelinesCss\`, from the panels shown.
 */
 @supports (animation-timeline: view()) {
   @keyframes axonpack-show-while-whole {
@@ -444,17 +441,6 @@ ${Object.entries(MATERIAL_ICONS)
       position-try-fallbacks: flip-inline;
     }
   }
-${PANELS.map(
-  (panel) => `  .axonpack-panel-measure-tab[data-id="${panel.id}"] {
-    view-timeline: ${timeline(panel.id)} inline;
-  }
-  .axonpack-panel-tab[data-id="${panel.id}"],
-  .axonpack-panel-menu-item[data-id="${panel.id}"],
-  .axonpack-panel-more[data-last="${panel.id}"],
-  .axonpack-panel-menu[data-last="${panel.id}"] {
-    animation-timeline: ${timeline(panel.id)};
-  }`
-).join('\n')}
 }
 .axonpack-panel-body {
   grid-area: 2 / 1 / 3 / -1;

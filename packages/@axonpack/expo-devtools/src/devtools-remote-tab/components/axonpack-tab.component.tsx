@@ -6,6 +6,7 @@ import { themeStore, useThemeStore } from '../../core/stores/theme.store';
 import { BAR_LAYOUT_CSS } from '../constants/bar-layout.const';
 import { useShownPanels } from '../services/use-shown-panels.service';
 import { axonpackTabStore, useAxonpackTabStore } from '../stores/axonpack-tab.store';
+import { panelTimelinesCss } from '../utils/panel-timelines-css.util';
 import { themeCss } from '../utils/theme-css.util';
 
 /**
@@ -25,6 +26,7 @@ export function AxonpackTab() {
   return (
     <>
       <style>{BAR_LAYOUT_CSS}</style>
+      <style>{panelTimelinesCss(panels.map((panel) => panel.id))}</style>
       <style>{themeCss(palette)}</style>
       <PanelTabs panels={panels} activeId={activeId} onSelect={axonpackTabStore.select} />
       <ThemeSwitcher />

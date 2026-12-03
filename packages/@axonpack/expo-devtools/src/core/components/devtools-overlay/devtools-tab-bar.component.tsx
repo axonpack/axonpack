@@ -1,15 +1,21 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { ScrollView, Text, TouchableOpacity } from 'react-native';
+import { useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { PreviousToolChip } from './previous-tool-chip.component';
+import { ToolPickerPopup } from './tool-picker-popup.component';
 import {
   navigationStore,
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
-import { reduxStore, useReduxStore } from '../../../features/redux/stores/redux.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
-import { supportsStore, useSupportsStore, type DevtoolsSupport } from '../../stores/supports.store';
+import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
+import { supportsStore, useSupportsStore } from '../../stores/supports.store';
+import type { DevtoolsSupport } from '../../types/devtools-support.type';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
+import type { BubbleAnchor } from '../ui/anchored-bubble.ui';
+import { AxonpackLogo } from '../ui/axonpack-logo.ui';
 import type { MaterialIconName } from '../ui/icon-button.ui';
 
 export type DevtoolsTab =
@@ -19,12 +25,11 @@ export type DevtoolsTab =
   | 'storage'
   | 'query'
   | 'navigation'
-  | 'redux'
   | 'crashes'
   | 'ai-usage'
   | 'debug';
 
-type TabEntry = { key: string; label: string; icon: MaterialIconName };
+export type TabEntry = { key: string; label: string; icon: MaterialIconName };
 
 const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'network', label: 'Network', icon: 'swap-vert' },
@@ -33,7 +38,6 @@ const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'storage', label: 'Storage', icon: 'storage' },
   { key: 'query', label: 'Query', icon: 'cached' },
   { key: 'navigation', label: 'Navigation', icon: 'alt-route' },
-  { key: 'redux', label: 'Redux', icon: 'data-object' },
   { key: 'crashes', label: 'Crashes', icon: 'bug-report' },
   // The tab was called AI Usage. Its key, its panel id and its code in features/ai-usage keep that
   // name.
@@ -59,6 +63,19 @@ export function shownTabs(
   return tabs;
 }
 
+/** The tool to offer going back to: the one open before, while it is still on the list. */
+export function previousTool(
+  tabs: TabEntry[],
+  previous: string | null,
+  current: string | undefined
+): TabEntry | undefined {
+  return previous === current ? undefined : tabs.find(({ key }) => key === previous);
+}
+
+/**
+ * The panel header's left side: the app's logo, then the open tool as a button. The button opens a
+ * bubble with every tool in a grid. After the first switch, the tool open before follows it.
+ */
 export function DevtoolsTabBar({
   tab,
   onChange,
@@ -71,73 +88,121 @@ export function DevtoolsTabBar({
 }) {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  // Tabs that are not always there: an app with no router, one that handed over no TanStack
-  // Query client, or one with no store using the Redux enhancer.
+  // Tabs that are not always there: an app with no router, or one that handed over no TanStack
+  // Query client.
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
   const hasQueryClient = useQueryStore(queryStore.hasClient);
-  const reduxAttached = useReduxStore(reduxStore.isAttached);
   const supports = useSupportsStore(supportsStore.getSupports);
-  const tabs = shownTabs(
-    { navigation: routerKind !== null, query: hasQueryClient, redux: reduxAttached },
-    supports
-  );
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.row}
-      contentContainerStyle={styles.rowContent}
-      keyboardShouldPersistTaps="handled">
-      {tabs.map(({ key, label, icon }) => {
-        const active = tab === key;
-        const badge = badges?.[key];
+  const logo = useAppLogoStore(appLogoStore.getLogo);
+  const tabs = shownTabs({ navigation: routerKind !== null, query: hasQueryClient }, supports);
+  const current = tabs.find(({ key }) => key === tab) ?? tabs[0];
+  // Another tool has something new: a dot on the button says so while the bubble is shut.
+  const otherHasBadge = tabs.some(({ key }) => key !== current?.key && badges?.[key]);
 
-        return (
-          <TouchableOpacity
-            key={key}
-            onPress={() => onChange(key)}
-            style={[styles.tab, active && styles.tabActive]}>
+  const trigger = useRef<View>(null);
+  const [anchor, setAnchor] = useState<BubbleAnchor | null>(null);
+  const [previous, setPrevious] = useState<string | null>(null);
+  const back = previousTool(tabs, previous, current?.key);
+  const select = (next: string) => {
+    if (current && next !== current.key) setPrevious(current.key);
+    onChange(next);
+  };
+  const open = () =>
+    trigger.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
+
+  return (
+    <View style={styles.row}>
+      {logo ? (
+        <Image source={logo} style={styles.logo} accessibilityLabel="App logo" />
+      ) : (
+        <AxonpackLogo size={24} />
+      )}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}>
+        {current ? (
+          <Pressable
+            ref={trigger}
+            onPress={open}
+            accessibilityRole="button"
+            accessibilityLabel={`${current.label}, choose a tool`}
+            style={styles.trigger}>
+            <View style={styles.triggerTint} />
+            <MaterialIcons name={current.icon} size={16} color={COLORS.toolbarTextActive} />
+            <Text style={styles.label} numberOfLines={1}>
+              {current.label}
+            </Text>
+            {badges?.[current.key] ? <Text style={styles.badge}>{badges[current.key]}</Text> : null}
+            {otherHasBadge ? <View style={styles.dot} /> : null}
             <MaterialIcons
-              name={icon}
-              size={16}
-              color={active ? COLORS.toolbarTextActive : COLORS.toolbarText}
+              name={anchor ? 'expand-less' : 'expand-more'}
+              size={18}
+              color={COLORS.toolbarText}
             />
-            <Text style={[styles.label, active && styles.labelActive]}>{label}</Text>
-            {!active && badge ? <Text style={styles.badge}>{badge}</Text> : null}
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+          </Pressable>
+        ) : null}
+        {back ? <PreviousToolChip tool={back} onPress={() => select(back.key)} /> : null}
+      </ScrollView>
+      <ToolPickerPopup
+        anchor={anchor}
+        tabs={tabs}
+        tab={current?.key ?? tab}
+        badges={badges}
+        onSelect={select}
+        onClose={() => setAnchor(null)}
+      />
+    </View>
   );
 }
 
 const useStyles = makeThemedStyles((COLORS) => ({
   row: {
     flex: 1,
-  },
-  rowContent: {
-    flexGrow: 1,
-    alignItems: 'stretch',
-  },
-  tab: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 14,
+    gap: 10,
     minHeight: TOUCH_TARGET.min,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
   },
-  tabActive: {
-    borderBottomColor: COLORS.toolbarTextActive,
+  chips: {
+    alignItems: 'center',
+    gap: 10,
+  },
+  logo: {
+    width: 24,
+    height: 24,
+    borderRadius: 5,
+  },
+  trigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: TOUCH_TARGET.dense,
+    paddingHorizontal: 10,
+    paddingVertical: 0,
+    borderRadius: 9,
+  },
+  // A wash of the header's own text colour, so the chip reads on any header, light or dark.
+  triggerTint: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 9,
+    backgroundColor: COLORS.toolbarText,
+    opacity: 0.14,
   },
   label: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
-    color: COLORS.toolbarText,
-  },
-  labelActive: {
     color: COLORS.toolbarTextActive,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.error,
   },
   badge: {
     fontSize: 10,

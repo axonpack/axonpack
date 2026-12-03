@@ -20,7 +20,6 @@ import { NavigationView } from '../../../features/navigation/components/navigati
 import { NetworkView } from '../../../features/network/components/network-view.component';
 import { PerformanceView } from '../../../features/performance/components/performance-view.component';
 import { QueryView } from '../../../features/query/components/query-view.component';
-import { ReduxView } from '../../../features/redux/components/redux-view.component';
 import { StorageView } from '../../../features/storage/components/storage-view.component';
 import { HIT_SLOP } from '../../constants/metrics.const';
 import { devtoolsTabStore } from '../../stores/devtools-tab.store';
@@ -66,8 +65,6 @@ export function DevtoolsPanel({ onClose }: { onClose: () => void }) {
         return <QueryView />;
       case 'navigation':
         return <NavigationView />;
-      case 'redux':
-        return <ReduxView />;
       case 'crashes':
         return <CrashView />;
       case 'ai-usage':

@@ -183,6 +183,45 @@ describe('a query', () => {
     expect(stdout).toBe('# network n1\n{}\n');
   });
 
+  it('answers --exists with the exit code alone', async () => {
+    agent.run.mockReturnValue('2');
+    expect(await main(['network', '--where', 'state=error', '--exists'])).toBe(0);
+    agent.run.mockReturnValue('0');
+    expect(await main(['network', '--where', 'state=error', '--exists'])).toBe(1);
+    expect(agent.run).toHaveBeenCalledWith({
+      topic: 'network',
+      where: ['state=error'],
+      exists: true,
+    });
+    expect(stdout).toBe('');
+  });
+
+  it('passes the slim output flags through', async () => {
+    agent.run.mockReturnValue('# network n1\n{}');
+    await main([
+      'get',
+      'network',
+      'n1',
+      '--pick',
+      'a.b',
+      '--shape',
+      '--max-chars',
+      '9',
+      '--max-bytes',
+      '99',
+    ]);
+    expect(agent.run).toHaveBeenCalledWith({
+      topic: 'network',
+      get: 'n1',
+      pick: 'a.b',
+      shape: true,
+      maxChars: 9,
+      maxBytes: 99,
+    });
+    await main(['network', '--grep', 'x', '--context', '40']);
+    expect(agent.run).toHaveBeenCalledWith({ topic: 'network', grep: 'x', context: 40 });
+  });
+
   it('exits 1 on an error reply, printing it', async () => {
     agent.run.mockReturnValue('error: no network row "n9", it may have aged out of the buffer');
     expect(await main(['get', 'network', 'n9'])).toBe(1);

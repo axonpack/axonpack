@@ -1,7 +1,7 @@
 ---
 title: React Native DevTools tab
 icon: PanelTop
-description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, Preview, Crashes, CLI and Debug panels."
+description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, Preview, Redux, Zustand, Crashes, CLI and Debug panels."
 ---
 
 The tab reads the same stores as the panel on the device, so a filter, a sort, a setting or a rule
@@ -321,19 +321,43 @@ written it counts what would be new, overwritten, already the same, and skipped.
 
 ## Preview
 
-There once the [preview support](/docs/expo-devtools/supports/preview) is in `supports`. It is
-preview's own list, the same as the Preview tab on the device, in the panel's theme. When `@axonpack/preview` isn't installed, it shows that error instead.
+There once the [preview support](/docs/expo-devtools/supports/preview) is in `supports`. It shows what preview's own list shows, laid out like the other panels: a status line, a table, and a pane on the right for the row you click. Below 560px wide the pane takes the whole panel, and its close button goes back to the table. When `@axonpack/preview` isn't installed, it shows that error instead, and with a preview older than 0.8 it asks you to update it.
 
 | Part              | What it does                                                                                 |
 | ----------------- | -------------------------------------------------------------------------------------------- |
-| Header card       | What runs now. **Back to default**, Refresh, and **Show details** for the build's facts.     |
-| Dev preview servers | This app's Metro servers, in a debug build with preview's `enabled` and `devPreviewServers` on. Click a row to restart the app on it. **Hosts** and **Add a host** end the card. |
-| Published previews | Each preview for this build, with Download, Switch, Update and Delete.                      |
-| Incompatible      | Downloads made for another native build, with **Delete all**.                                |
+| Status line       | What runs now and where it comes from, with chips for its source, offline, default server, environment, branch and app version. **Show details** opens the header card's details in the pane, **Back to default** shows while something else runs, and **Refresh** asks the bucket again. |
+| Error line        | The list's error in plain words, with **Retry** where asking again can help, and **Dismiss**. |
+| Published previews | The previews for this build, then other builds under their own headers, then **Incompatible** downloads with **Delete all**. Each row has its title, id, environment, branch, status with a progress bar while it downloads or is paused, publish time, and the list's main button: **Download**, **Resume**, **Update** or **Switch**. The filter matches title, id and branch. Narrow windows drop the id, environment, branch and time columns. When nothing is listed it says why, in the list's words: previews aren't set up (add `s3Config.url`), nothing is published for this build, or the build has no compatibility key. |
+| Dev preview servers | There in a debug build with preview's `enabled` and `devPreviewServers` on. Each server with its branch, **Active**, **Offline**, **Default server** and build chips, and **Switch**. Under them the **Hosts** the look asks, with a remove button on hosts added on the device, and **Add a host**: type an address and press Enter or **Add**. A bad address says why under the field. |
+| Pane              | The row's facts and everything preview knows about it, with **Delete** and the main button. It asks before getting or running a preview made for another build (once a session), and before deleting a download that is no longer published. |
 
-Every row is drawn at once, and there is no pull to refresh: Refresh on the header card asks again.
-The panel reads the list again each time it opens. Each part is described on preview's
-[App setup](/docs/preview/app-setup#the-ready-made-list).
+## Redux
+
+There once the [Redux support](/docs/expo-devtools/supports/redux) is in `supports`. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part           | What it does                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Toolbar        | Record, Clear, Filter, **Current state**, **Dispatch**, and the count of rows shown.                              |
+| Store dropdown | With two or more stores, in the toolbar. Each store in the order they were created, the first picked by default, then **All stores** last, marked with a warning because showing every store at once is heavier and can be slow with many or large stores. A picked store shows only its own state and rows; **All stores** shows the mixed list with a Store column. |
+| Filter bar     | The search over each action's JSON, with match case, whole word and regular expression, the types `allow` keeps, and the types not recorded. Click one of those to record it again. |
+| The table      | Time, type and payload of each action, newest first.                                                             |
+| Action pane    | Click a row: the action, its changes against the state before, and the state after. **Dispatch again**, **Stop recording this type** and copy as JSON. |
+| Current state  | The picked store's state now, as a tree.                                                                                |
+| Dispatch pane  | Type an action as JSON and press **Dispatch**. A bad action shows why under the box.                             |
+
+## Zustand
+
+There once the [Zustand support](/docs/expo-devtools/supports/zustand) is in `supports`. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part          | What it does                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| Toolbar       | Record, Clear, Filter, **Stores**, **Set**, and the count of rows shown.                            |
+| Filter bar    | The search over store names and changed keys, with match case, whole word and regular expression.  |
+| The table     | Time, store and the keys each change touched, newest first.                                         |
+| Change pane   | Click a row: the changes against the state before, and the state after, with copy as JSON.          |
+| Store dropdown | With two or more stores, in the toolbar. Each store in the order they were created, the first picked by default, then **All stores** last, marked with a warning because showing every store at once is heavier and can be slow with many or large stores. A picked store shows only its own state and rows; **All stores** shows the mixed list with a Store column. |
+| Stores pane   | The picked store's state now, as a tree, or each store's with **All stores**.                                                                  |
+| Set pane      | Pick the store, type the key and the value as JSON, and press **Set**.                              |
 
 ## Crashes
 

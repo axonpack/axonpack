@@ -1,4 +1,4 @@
-import { devtoolsReduxEnhancer } from '@axonpack/expo-devtools';
+import { devtoolsReduxEnhancer } from '@axonpack/expo-devtools/support/redux/v5';
 import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { useState, useSyncExternalStore } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -63,7 +63,65 @@ export const store = configureStore({
     clock: clock.reducer,
     analytics,
   },
-  enhancers: (getDefaultEnhancers) => getDefaultEnhancers().concat(devtoolsReduxEnhancer()),
+  enhancers: (getDefaultEnhancers) =>
+    getDefaultEnhancers().concat(devtoolsReduxEnhancer({ name: 'main' })),
+});
+
+// Each store gets a name, so the Redux tab can tell them apart.
+const enhancers = (name: string) => (getDefaultEnhancers: () => any) =>
+  getDefaultEnhancers().concat(devtoolsReduxEnhancer({ name }));
+
+const cart = createSlice({
+  name: 'cart',
+  initialState: { items: [] as { sku: string; qty: number }[], coupon: null as string | null },
+  reducers: {
+    itemAdded: (state, action: PayloadAction<string>) => {
+      const item = state.items.find((i) => i.sku === action.payload);
+      if (item) item.qty += 1;
+      else state.items.push({ sku: action.payload, qty: 1 });
+    },
+    couponApplied: (state, action: PayloadAction<string>) => {
+      state.coupon = action.payload;
+    },
+    emptied: () => ({ items: [], coupon: null }),
+  },
+});
+
+const session = createSlice({
+  name: 'session',
+  initialState: { user: null as { id: number; name: string } | null, token: null as string | null },
+  reducers: {
+    signedIn: () => ({ user: { id: 7, name: 'Ada' }, token: 'abc123' }),
+    signedOut: () => ({ user: null, token: null }),
+  },
+});
+
+const settings = createSlice({
+  name: 'settings',
+  initialState: { theme: 'light', language: 'en', notifications: { push: true, email: false } },
+  reducers: {
+    themeToggled: (state) => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+    },
+    languageSet: (state, action: PayloadAction<string>) => {
+      state.language = action.payload;
+    },
+    emailToggled: (state) => {
+      state.notifications.email = !state.notifications.email;
+    },
+  },
+});
+
+// Three more stores, created the same way. The enhancer takes no name, so every store feeds the one
+// Redux tab, and the `cart/`, `session/` and `settings/` action types tell them apart.
+export const cartStore = configureStore({ reducer: cart.reducer, enhancers: enhancers('cart') });
+export const sessionStore = configureStore({
+  reducer: session.reducer,
+  enhancers: enhancers('session'),
+});
+export const settingsStore = configureStore({
+  reducer: settings.reducer,
+  enhancers: enhancers('settings'),
 });
 
 function loadTodoLater() {
@@ -78,6 +136,9 @@ let ticker: ReturnType<typeof setInterval> | null = null;
 
 export function ReduxDemo() {
   const state = useSyncExternalStore(store.subscribe, store.getState);
+  const cartState = useSyncExternalStore(cartStore.subscribe, cartStore.getState);
+  const sessionState = useSyncExternalStore(sessionStore.subscribe, sessionStore.getState);
+  const settingsState = useSyncExternalStore(settingsStore.subscribe, settingsStore.getState);
   const [ticking, setTicking] = useState(ticker !== null);
 
   function toggleTicker() {
@@ -144,6 +205,60 @@ export function ReduxDemo() {
           <ActionButton
             label="Track event"
             onPress={() => store.dispatch({ type: 'analytics/track', event: 'button' })}
+          />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionHeader}>Cart store</Text>
+        <Text style={styles.sectionNote}>{JSON.stringify(cartState)}</Text>
+        <View style={styles.grid}>
+          <ActionButton
+            label="Add shirt"
+            onPress={() => cartStore.dispatch(cart.actions.itemAdded('shirt'))}
+          />
+          <ActionButton
+            label="Add mug"
+            onPress={() => cartStore.dispatch(cart.actions.itemAdded('mug'))}
+          />
+          <ActionButton
+            label="Coupon"
+            onPress={() => cartStore.dispatch(cart.actions.couponApplied('SAVE10'))}
+          />
+          <ActionButton label="Empty" onPress={() => cartStore.dispatch(cart.actions.emptied())} />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionHeader}>Session store</Text>
+        <Text style={styles.sectionNote}>{JSON.stringify(sessionState)}</Text>
+        <View style={styles.grid}>
+          <ActionButton
+            label="Sign in"
+            onPress={() => sessionStore.dispatch(session.actions.signedIn())}
+          />
+          <ActionButton
+            label="Sign out"
+            onPress={() => sessionStore.dispatch(session.actions.signedOut())}
+          />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionHeader}>Settings store</Text>
+        <Text style={styles.sectionNote}>{JSON.stringify(settingsState)}</Text>
+        <View style={styles.grid}>
+          <ActionButton
+            label="Toggle theme"
+            onPress={() => settingsStore.dispatch(settings.actions.themeToggled())}
+          />
+          <ActionButton
+            label="Language fr"
+            onPress={() => settingsStore.dispatch(settings.actions.languageSet('fr'))}
+          />
+          <ActionButton
+            label="Toggle email"
+            onPress={() => settingsStore.dispatch(settings.actions.emailToggled())}
           />
         </View>
       </View>

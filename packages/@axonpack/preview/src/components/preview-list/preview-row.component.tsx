@@ -1,6 +1,10 @@
 import { Text, View } from "react-native";
 
 import {
+  previewRowCanDelete,
+  previewRowMain,
+} from "../../utils/preview-list/row-actions.util";
+import {
   ACTIVE_TONE,
   OTHER_BUILD_TONE,
 } from "../../constants/preview-list/chip-tones.const";
@@ -38,21 +42,13 @@ export function PreviewRow(props: {
   const args = (): [string, string?] =>
     item.otherBuild ? [item.id, item.key] : [item.id];
   const download = () => props.onDownload(...args());
-  // A build the config doesn't allow only keeps Delete.
-  const main = !item.allowed
-    ? null
-    : status === "available"
-      ? { title: labels.download, onPress: download }
-      : status === "paused"
-        ? { title: labels.resume, onPress: download }
-        : status === "update-available"
-          ? { title: labels.update, onPress: download }
-          : status === "downloading" || active
-            ? null
-            : {
-                title: labels.switchTo,
-                onPress: () => props.onSwitch(...args()),
-              };
+  const kind = previewRowMain(item);
+  const main =
+    kind === null
+      ? null
+      : kind === "switch"
+        ? { title: labels.switchTo, onPress: () => props.onSwitch(...args()) }
+        : { title: labels[kind], onPress: download };
   const build = item.otherBuild
     ? [
         `${entry.appVersion}${entry.buildNumber ? ` (${entry.buildNumber})` : ""}`,
@@ -62,9 +58,7 @@ export function PreviewRow(props: {
         .filter(Boolean)
         .join(" · ")
     : null;
-  // A paused one may have nothing downloaded, but its stopped download still takes space.
-  const canDelete =
-    (item.local !== null || status === "paused") && status !== "downloading";
+  const canDelete = previewRowCanDelete(item);
   const percent =
     item.progress === null ? null : Math.round(item.progress * 100);
 

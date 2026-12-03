@@ -46,7 +46,6 @@ it('lists one topic per feature', () => {
     'storage',
     'query',
     'navigation',
-    'redux',
     'crash',
     'cli',
   ]);

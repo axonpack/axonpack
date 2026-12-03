@@ -1,12 +1,4 @@
-import {
-  Fragment,
-  isValidElement,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, isValidElement, useEffect, useRef, useState } from "react";
 import {
   FlatList,
   RefreshControl,
@@ -18,33 +10,19 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import {
-  devPreviewServersStore,
-  useDevPreviewServersState,
-} from "../../stores/dev-preview-servers/dev-preview-servers.store";
-import { buildSlug } from "../../services/native/build-info.service";
-import { nativeModule } from "../../services/native/native.service";
-import {
-  bucketSettings,
-  currentPlatform,
-  devServersSetup,
-} from "../../utils/config/config.util";
+import { devPreviewServersStore } from "../../stores/dev-preview-servers/dev-preview-servers.store";
 import { runsFromServer, sameServer } from "../../utils/previews/running.util";
-import { describeListError } from "../../utils/preview-list/list-error.util";
 import { previewsStore } from "../../stores/previews/previews.store";
 import {
   confirmDeleteUnpublished,
   confirmOtherBuild,
 } from "../../services/preview-list/confirm.service";
-import { ConfigContext } from "../preview-provider/preview-provider.component";
 import { usePreview } from "../../services/previews/use-preview.service";
 import { usePreviewStatus } from "../../services/previews/use-preview-status.service";
 import { DEFAULT_LABELS } from "../../constants/preview-list/theme.const";
 import { resolveTheme } from "../../utils/preview-list/theme.util";
-import {
-  type ListItem,
-  buildListItems,
-} from "../../utils/preview-list/list-items.util";
+import type { ListItem } from "../../utils/preview-list/list-items.util";
+import { usePreviewListData } from "../../services/preview-list/use-preview-list-data.service";
 import { Button } from "./ui/button.ui";
 import { Card } from "./ui/card.ui";
 import { TitleSubtitle } from "./ui/title-subtitle.ui";
@@ -131,28 +109,9 @@ export function PreviewList(props: PreviewListProps) {
     ...listProps
   } = props;
   const preview = usePreview();
-  const local = useDevPreviewServersState();
-  const showLocal = __DEV__ && preview.devPreviewServers;
-  // Without the slug the plugin bakes in, other apps' servers can't be told apart, so none are listed.
-  const appSlug = buildSlug();
-  const config = useContext(ConfigContext);
-  const setup = useMemo(
-    () => devServersSetup(config?.devPreviewServers),
-    [config?.devPreviewServers],
-  );
-  // Before the watch below, whose first look asks these hosts.
-  useEffect(() => {
-    if (showLocal) devPreviewServersStore.configure(setup);
-  }, [showLocal, setup]);
-  // Look for servers only while the list is on screen.
-  useEffect(
-    () => (showLocal && appSlug ? devPreviewServersStore.watch() : undefined),
-    [showLocal, appSlug],
-  );
   const [pulling, setPulling] = useState(false);
   // What "2 minutes ago" counts from: when the list opened, then each refresh QA asks for.
   const [shownAt, setShownAt] = useState(Date.now);
-  const bucketUrl = (config && bucketSettings(config).url) ?? "";
   // What QA asked for last, so Retry asks again. The first load is a refresh.
   const lastAction = useRef<() => unknown>(preview.refresh);
   const run =
@@ -193,31 +152,12 @@ export function PreviewList(props: PreviewListProps) {
   const status = usePreviewStatus(labels);
   const now = status.running;
 
-  // What runs now when that is the default, else what native says it starts on.
-  const defaultMetro =
-    (now.kind === "default" ? now.hostPort : null) ??
-    nativeModule()?.state().defaultServer ??
-    null;
-
-  const items = useMemo(
-    () =>
-      buildListItems({
-        showDevServers: showLocal,
-        hasSlug: Boolean(appSlug),
-        servers: local.servers,
-        devServersError: local.error,
-        devServersScanning: local.scanning,
-        hosts: local.hosts,
-        allowCustomHosts: setup.allowCustomHosts,
-        configured: preview.previewsConfigured,
-        loading: preview.loading,
-        buildKey: preview.buildKey,
-        items: preview.items,
-        incompatible: preview.incompatible,
-        sections: preview.sections,
-      }),
-    [showLocal, appSlug, local, preview, setup],
-  );
+  const {
+    items,
+    failure,
+    defaultServer: defaultMetro,
+    alive,
+  } = usePreviewListData(labels);
 
   const deleteAll = (
     <Button
@@ -269,8 +209,8 @@ export function PreviewList(props: PreviewListProps) {
             // Every other row answered in the last look. Only the server the app runs from and the
             // picked one, which the app may have started without, stay listed when they don't.
             offline={
-              local.alive !== null &&
-              !local.alive.some((at) => sameServer(at, item.server.hostPort))
+              alive !== null &&
+              !alive.some((at) => sameServer(at, item.server.hostPort))
             }
             isDefault={
               defaultMetro !== null &&
@@ -381,13 +321,6 @@ export function PreviewList(props: PreviewListProps) {
     setShownAt(Date.now);
     return status.refresh();
   });
-  const failure = preview.error
-    ? describeListError(preview.error, {
-        bucketUrl,
-        platform: currentPlatform(),
-        labels,
-      })
-    : null;
   const header = (
     <View style={{ gap: 12, marginBottom: 12 }}>
       {AppHeader == null ? null : isValidElement(AppHeader) ? (

@@ -61,6 +61,7 @@ dark and become unreadable over a dark panel.
 | `enabled`      | `boolean`                     | `true`      | Whether the devtools run at all. The only gate; see [Leaving it in production](/docs/expo-devtools/production). |
 | `defaultTheme` | `ThemeId`                     | `'light'`   | Which theme the panel opens with: a built-in or one of yours. |
 | `themes`       | `Record<string, ThemeConfig>` | `undefined` | Your own themes: a `base` to inherit and the tokens to override. |
+| `logo`         | `ImageSourcePropType`         | `undefined` | Your app's logo at the left of the panel header, anything `<Image source>` takes, such as `require('./assets/icon.png')`. Without it the header shows the axonpack logo. |
 
 With `enabled: false` the provider renders its children and the crash sheet and nothing else: no
 patches, no button, no panel. The config is read on the first render and never again, because the
@@ -207,10 +208,12 @@ navigation: {
 
 See [Navigation](/docs/expo-devtools/navigation) and the [Navigation tab](/docs/expo-devtools/reference/navigation-tab).
 
-## Redux
+## Redux (deprecated)
 
-The Redux tab is there once a store was created with
-[`devtoolsReduxEnhancer()`](/docs/expo-devtools/reference/hooks#devtoolsreduxenhancer).
+Deprecated, and removed in the next major release. Use the
+[Redux support](/docs/expo-devtools/supports/redux) instead: its `configure()` takes the same
+options. Until then the `redux` key adds that support for you. A Redux support in `supports` wins
+over the key, and the start logs once with `console.error` that the key is ignored.
 
 | Option                    | Type                  | Default     | What it does                                                                                       |
 | ------------------------- | --------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
@@ -241,11 +244,11 @@ Every support module exports the same shape:
 | Export              | Kind     | What it is |
 | ------------------- | -------- | ---------- |
 | `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws |
-| `useSupport()`      | hook     | The support's data, from the store its provider fills. The same name in every support |
-| default export      | object   | The same functions, so a default import and a namespace import read alike (`X.configure`) |
+| `useSupport()`      | hook     | The support's data, from the support's own store. The same name in every support |
+| default export      | object   | The same functions, so a default import and a namespace import read alike (`X.configure`). Always has `configure` and `useSupport`, type-checked against that shape. The docs name it `PreviewSupport`, `ReduxSupport` and `ZustandSupport` |
 | config types        | types    | The package's config types, re-exported, so the setup needs no import from the package. Named exports only; `any` in an app without the package |
 | data type           | type     | What `useSupport()` returns |
-| `DevtoolsSupport`   | type     | What `configure` returns. Also exported from the main entry |
+| `DevtoolsSupport`   | type     | What `configure` returns. Import it from `@axonpack/expo-devtools`. The preview entry still exports it, deprecated |
 
 What a support adds besides its tab, its panel and `useSupport()`:
 
@@ -255,13 +258,13 @@ What a support adds besides its tab, its panel and `useSupport()`:
 | Names in the `>` prompt | Optional. Reachable next to `console.context`, which wins a clash |
 
 ```ts
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 // or
-import * as PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import * as PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 // or
 import { configure, type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
-supports: [PreviewV0Support.configure(previewConfig)],
+supports: [PreviewSupport.configure(previewConfig)],
 ```
 
 ### Preview support
@@ -277,12 +280,52 @@ It mounts preview's provider and adds the Preview tab, the `preview` topic of th
 | -------------------------- | -------- | ---------- |
 | `configure(config)`        | function | Takes a `PreviewConfig` and returns a `DevtoolsSupport` |
 | `useSupport()`             | hook     | `{ status, previews, servers }`: what `usePreviewStatus()` returns (`null` until preview's provider has rendered), `usePreview().items`, and the dev servers the last look found |
-| default export             | object   | `{ configure, useSupport }` |
+| default export             | object   | `PreviewSupport`: `{ configure, useSupport }` |
+| `PreviewV0Support`         | object   | Deprecated. The old name of the default export. Goes in the next major |
 | `PreviewConfig`            | type     | Preview's config, the object its `PreviewProvider` takes. Its fields are on [preview's Reference](/docs/preview/reference#previewconfig) |
 | `PreviewS3Config`          | type     | `PreviewConfig['s3Config']`: the bucket and how to read it |
 | `DevPreviewServersOptions` | type     | `devPreviewServers` as an object: `enabled`, `allowCustomHosts` and `hosts` |
 | `PreviewSupportData`       | type     | What `useSupport()` returns |
-| `DevtoolsSupport`          | type     | What `configure` returns |
+| `DevtoolsSupport`          | type     | Deprecated here. Import it from `@axonpack/expo-devtools` |
+
+### Zustand support
+
+`@axonpack/expo-devtools/support/zustand/v5`, for Zustand stores. It loads no package and checks no
+version, since a store only needs `getState`, `setState` and `subscribe`. It adds the Zustand tab,
+its panel in React Native DevTools, the [`zustand`](/docs/expo-devtools/reference/cli#zustand) topic and `zustand` in the `>` prompt. See
+[Zustand support](/docs/expo-devtools/supports/zustand).
+
+| Export                         | Kind     | What it is |
+| ------------------------------ | -------- | ---------- |
+| `configure(config?)`           | function | Takes a `ZustandSupportConfig` (`disabledByDefault`) and returns a `DevtoolsSupport` |
+| `withDevtools(initializer, options)` | function | Wraps a store's initializer so the store shows in the tab. Returns the initializer unchanged in type |
+| `attachStore(store, options)`  | function | Shows a store you can't wrap. Returns a function that takes it off again |
+| `useSupport()`                 | hook     | `{ stores, changes, paused }`: the store names, the last 200 changes, newest first |
+| default export                 | object   | `{ configure, useSupport, withDevtools, attachStore }` |
+| `ZustandSupportConfig`         | type     | What `configure` takes |
+| `ZustandStoreOptions`          | type     | `{ name, redact? }`, what `withDevtools` and `attachStore` take. A later store with the same `name` replaces the earlier one |
+| `ZustandStoreLike`, `ZustandChangeEntry` | types | A store, and one recorded change |
+| `ZustandSupportData`           | type     | What `useSupport()` returns |
+
+In the `>` prompt, `zustand` has `stores`, `state(name)` and `set(name, path, value)`, which returns
+an error message or `null`.
+
+### Redux support
+
+`@axonpack/expo-devtools/support/redux/v5`, for Redux 5 and Redux Toolkit 2. It loads no package and
+checks no version, since the enhancer only needs a store with `getState` and `dispatch`. It adds the
+Redux tab, its panel in React Native DevTools, the [`redux`](/docs/expo-devtools/reference/cli#redux) topic and `redux` in the `>`
+prompt. See [Redux support](/docs/expo-devtools/supports/redux).
+
+| Export                    | Kind     | What it is |
+| ------------------------- | -------- | ---------- |
+| `configure(config?)`      | function | Takes a `ReduxSupportConfig` (`disabledByDefault`, `allow`, `deny`) and returns a `DevtoolsSupport` |
+| `devtoolsReduxEnhancer()` | function | The store enhancer that feeds the tab. Goes after `applyMiddleware` |
+| `useSupport()`            | hook     | `{ actions, state, paused }`: the last 200 actions, newest first, and the store's state now |
+| default export            | object   | `{ configure, devtoolsReduxEnhancer, useSupport }` |
+| `ReduxSupportConfig`      | type     | What `configure` takes |
+| `ReduxSupportData`        | type     | What `useSupport()` returns |
+| `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` | types | An action, one recorded row, and a type matcher for `allow` and `deny` |
 
 In the `>` prompt, `preview` has `status`, `previews` and `servers`, the same as `useSupport()`, and
 `switch(id)` and `default()`, the topic's actions with no `--yes`. Each returns the line the

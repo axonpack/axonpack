@@ -4,7 +4,9 @@ Optional integrations with other packages. Each one has its own entry point,
 `@axonpack/expo-devtools/support/<name>/v<major>`, and once the app passes it in `supports` it adds a
 tab, a DevTools panel, a `devtools` command line topic, optional names in the `>` prompt, and a
 `useSupport()` hook over a store of its own. The first is preview, `support/preview/v0`, for
-`@axonpack/preview` 0.x.
+`@axonpack/preview` 0.x. The second is Redux, `support/redux/v5`, moved out of the main entry
+(see [redux.md](./redux.md)). The third is Zustand, `support/zustand/v5` (see
+[zustand.md](./zustand.md)).
 
 ## Features
 
@@ -15,13 +17,21 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
 - [x] Two supports of one id in `supports`: the first is used, the other logged
 - [x] A default import, a namespace import and named imports all work, and the package's config types
       are named exports
+- [x] Each default export (`PreviewSupport`, `ReduxSupport`, `ZustandSupport`) is checked with
+      `satisfies DevtoolsSupportModule`, so it has `configure` and `useSupport` and keeps its own extras
+- [x] Preview's old `PreviewV0Support` name and its `DevtoolsSupport` re-export stay, deprecated
+- [x] Types live in `types/` (`core/types/devtools-support.type.ts`, and each support's own
+      `types/`), never in a store or `configure` file
+- [x] `internal/module_scripts/new-support.js` scaffolds a support in this layout
 - [x] A support's package stays a separate, optional install: an app that doesn't use the support
       doesn't need it
 - [x] A missing package is logged with `console.error` and shown in the support's tab, with no throw
 - [x] A support's provider goes around the app with the devtools off too
 - [x] A support's tab in the panel and its panel in React Native DevTools, before Crashes
-- [x] Preview: its provider, its list as the Preview tab in the panel's theme, the same list in React
-      Native DevTools
+- [x] Preview: its provider, its list as the Preview tab in the panel's theme, and a desktop panel in
+      React Native DevTools (now and servers beside the previews, a pane with the row's buttons)
+- [x] Redux and Zustand: a desktop panel in React Native DevTools (list left, pane right) over the
+      same stores as their tabs
 - [x] Every support keeps its data in an AxonStore of its own, filled inside its provider, and its
       entry exports `useSupport()` over it
 - [x] A support's command line topic, listed only while it is in `supports`; an `off` topic with the
@@ -36,12 +46,16 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
       preview functions, refused where the list shows no such button, and in the prompt's `preview`
 - [x] A support's names in the `>` prompt are reachable from the command line through the `context`
       topic, with the support's id as their `source`
+- [x] Redux: the tab, the `redux` topic and `redux` in the `>` prompt as a support that loads no
+      package, with the old main-entry setup kept as a deprecated bridge
+- [x] Zustand: the tab, the `zustand` topic and `zustand` in the `>` prompt as a support that loads
+      no package
 - [ ] Preview: the config plugin added for the app
 
 ## How it works
 
 The main package knows no support by name. `config.supports` takes entries of one small shape,
-`DevtoolsSupport` (`core/stores/supports.store.ts`): an id, a title, an icon, and optionally a
+`DevtoolsSupport` (`core/types/devtools-support.type.ts`): an id, a title, an icon, and optionally a
 `Provider` around the app, a `Tab` for the panel, a `Panel` for React Native DevTools, a `topic` for
 the command line tool, a `context` for the `>` prompt and an `error`.
 The start stores them once, before the `enabled` gate, and the provider wraps the app in each
@@ -88,6 +102,23 @@ optional peers' names and the `./support/<name>/v<major>` export keys are in it 
 code is. An app that imports a support also carries the supported package's `package.json`, for its
 version.
 
+## Redux
+
+`src/support/redux/v5/`. Unlike preview it loads no package: the enhancer only needs `getState` and
+`dispatch`, so `configure()` has nothing to require, no version to check and no error to return,
+and there is no optional peer. It has no `Provider`, since the enhancer feeds its store directly, so
+its `useSupport()` reads the stream store (`createStoreHook`) rather than an AxonStore filled by a
+provider. The details, and the bridge for the deprecated setup, are in [redux.md](./redux.md).
+
+## Zustand
+
+`src/support/zustand/v5/`. Like Redux it loads no package, checks no version and has no optional
+peer, since a store only needs `getState`, `setState` and `subscribe`. It has no `Provider`. Stores
+register through `withDevtools` or `attachStore` at any time; `configure()` subscribes to the ready
+store and activates the registrations only once the start has finished with the support in
+`supports`, so nothing subscribes with the devtools off. Its `useSupport()` reads the stream store.
+The details are in [zustand.md](./zustand.md).
+
 ## Preview
 
 `src/support/preview/v0/`, for preview 0.x. Its provider goes around the app with the devtools off as well. A preview is
@@ -96,7 +127,7 @@ provider never mounts on that start. The docs tell apps to keep the devtools on 
 switches between, since otherwise there is no panel to switch back from.
 
 The store (`stores/preview-support.store.ts`) holds `status`, `previews` and `servers`.
-`components/preview-store-feed.component.tsx` sits inside preview's provider, calls
+`components/shared/preview-store-feed.component.tsx` sits inside preview's provider, calls
 `usePreviewStatus()`, `usePreview()` and `useDevPreviewServersState()`, and writes their values to
 the store after each render. So with the support configured, `usePreviewStatus()` runs on every start,
 and in a debug build from Metro with preview's `enabled` and `devPreviewServers` on it does its one
@@ -120,6 +151,11 @@ for one that waits, and reads the store through getters.
 The tab renders preview's `PreviewList`, with the theme store's palette, which preview maps itself.
 The list reads preview's own stores, the same state the support's store is filled from.
 In React Native DevTools the provider mounts again with the panel (preview then reads the list on
-open and confirms the start again, which changes nothing). A FlatList there draws its first rows and
-stops, so the panel passes `virtualized={false}`, and preview's Add a host field is uncontrolled,
-since a controlled `TextInput` throws when typed into in a tab.
+open and confirms the start again, which changes nothing). The panel there is not preview's list,
+which is built for a phone: it draws preview's `usePreviewListData` rows as a status line, two tables
+(previews, and dev servers with their hosts) and a side pane, and its buttons call the functions the
+list calls (`usePreview()`, `devPreviewServersStore`). Which buttons a row gets and how a typed host
+is checked come from preview (`previewRowMain`, `previewRowCanDelete`, `hostToAdd`), so the two can't
+drift. The list's two questions are asked in the pane, since a native alert would open on the device.
+Preview before 0.8 lacks those exports, so the panel says to update it. The `preview` topic keeps
+`previewRowActions` for its own refusals, and has no host actions.

@@ -10,7 +10,9 @@ button that opens the panel, and the palette everything is drawn in.
 - [x] Draggable floating button that opens the panel
 - [x] The button hides itself when the devtools were never started
 - [x] Tabs keep their filters and scroll position while the panel is open
-- [x] Error and unread counts on the tab bar
+- [x] A tool button in the header opens a bubble with every tab in a grid, with error and unread counts
+- [x] After a switch, a second button after the tool button goes back to the previous tab; the buttons scroll sideways, the logo stays
+- [x] Your app's logo in the header (`config.logo`), the axonpack logo by default
 - [x] Seven built-in themes, plus your own palette on top of one
 - [x] Selectable text and one-tap copy throughout
 - [ ] Remember the chosen theme between launches

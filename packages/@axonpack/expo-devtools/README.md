@@ -6,11 +6,11 @@
 
 **Browser-style devtools that live inside your React Native or Expo app.**
 
-Tap a floating button for eleven tabs on the device itself: **Network** (every request, resendable,
+Tap a floating button for twelve tabs on the device itself: **Network** (every request, resendable,
 with throttling), **Console** (every log, plus a prompt that answers), **Performance** (frame rate,
 memory, the moments the app froze), **Storage** (every key you've saved), **Query**, **Navigation**,
-**Redux**, **Preview**, **Crashes**, **CLI** and **Debug**. No desktop debugger, no cable, and nothing
-captured unless you switch it on.
+**Preview**, **Redux** and **Zustand** (all three from supports), **Crashes**, **CLI** and **Debug**. No desktop
+debugger, no cable, and nothing captured unless you switch it on.
 
 **[Documentation](https://axonpack.dev/docs/expo-devtools)** · [Quick start](https://axonpack.dev/docs/expo-devtools/quick-start) · [Reference](https://axonpack.dev/docs/expo-devtools/reference) · [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading) · [Changelog](https://axonpack.dev/docs/expo-devtools/changelog)
 
@@ -61,7 +61,8 @@ export default function App() {
 `enabled` is the only gate. With it off nothing is patched, nothing is recorded and no button is
 drawn, so the mount is safe to leave in a release build.
 
-For the Network tab on your computer too, in its own tab in React Native DevTools, add one line to
+For the tabs on your computer too (the supports' Preview, Redux and Zustand included), in their own
+tab in React Native DevTools, add one line to
 `metro.config.js`:
 
 ```js
@@ -78,17 +79,31 @@ this package depends on no storage library and cannot discover one.
 Supports connect the devtools to other packages. Each has its own entry point,
 `@axonpack/expo-devtools/support/<name>/v<major>`, never the main entry. Once you pass one in
 `supports`, it adds a tab, a topic in the `devtools` command line tool, and a `useSupport()` hook
-that returns the package's state. `<major>` is the major version of the package it supports. The
-first is preview, for [`@axonpack/preview`](https://axonpack.dev/docs/preview) 0.x:
+that returns the package's state. `<major>` is the major version of the package it supports. There
+are three supports. Preview is for [`@axonpack/preview`](https://axonpack.dev/docs/preview) 0.x.
+Redux (`support/redux/v5`) and Zustand (`support/zustand/v5`) load no package, so you install
+nothing extra for them:
 
 ```tsx
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
+import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
+import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 
-<DevtoolsProvider config={{ enabled: __DEV__, supports: [PreviewV0Support.configure(previewConfig)] }}>
+const supports = [
+  PreviewSupport.configure(previewConfig),
+  ReduxSupport.configure({ deny: ['timer/tick'] }),
+  ZustandSupport.configure(),
+];
+
+<DevtoolsProvider config={{ enabled: __DEV__, supports }}>
 ```
 
-A support whose package isn't installed, or is on another major, logs what to do and shows it in its
-tab, and never crashes the app. See [Supports](https://axonpack.dev/docs/expo-devtools/supports).
+Redux's store enhancer and Zustand's `withDevtools` come from the same entries. The main entry's
+`devtoolsReduxEnhancer` and the `redux` config key still work, but they are deprecated. Use the
+Redux support instead.
+
+If a support's package isn't installed, or is on another major, the support logs what to do and
+shows the same text in its tab. It never crashes the app. See [Supports](https://axonpack.dev/docs/expo-devtools/supports).
 
 ## For AI agents
 
@@ -105,6 +120,9 @@ npx devtools context call store.dispatch '{"type":"cart/clear"}' --yes
 
 It works with any package manager, needs Node 22 or newer and `expo start`, and keeps every redaction
 you configured, `console.redactKeys` and `console.redact` for what it reads through `context` included. The CLI tab lists each query and action, and the reply it got.
+An agent should narrow before it reads: `--count`, `--fields` and `--limit` on a list, then
+`get <id> --shape` and `--pick` for one part of a row. [Narrow before you read](https://axonpack.dev/docs/expo-devtools/ai-agents#narrow-before-you-read)
+has the order.
 [Use with AI agents](https://axonpack.dev/docs/expo-devtools/ai-agents) has every command, and a
 snippet to paste into your `AGENTS.md` or `CLAUDE.md`. The `axonpack`
 [agent skill](https://axonpack.dev/docs/agent-skills) has your agent learn the whole tool from the docs:
@@ -123,7 +141,7 @@ Everything else is on the docs site.
 | [React Native DevTools](https://axonpack.dev/docs/expo-devtools/react-native-devtools) | The Network tab on your computer, with the sandbox and code snippets   |
 | [Leaving it in production](https://axonpack.dev/docs/expo-devtools/production)         | What `enabled: false` does, and what still runs                        |
 | [Reference](https://axonpack.dev/docs/expo-devtools/reference)                         | Every control, every config option, every exported type                |
-| [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading)                         | What moved where in 3.0, coming from 2.x                               |
+| [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading)                         | Moving to the Redux support, and what moved where in 3.0               |
 | [Changelog](https://axonpack.dev/docs/expo-devtools/changelog)                         | Every published release, also in [`CHANGELOG.md`](./CHANGELOG.md)      |
 
 The same reference ships inside this package as [`REFERENCE.md`](./REFERENCE.md), for reading offline.
@@ -133,7 +151,8 @@ The same reference ships inside this package as [`REFERENCE.md`](./REFERENCE.md)
 `example/` is a runnable Expo app with one screen per tab, each a wall of buttons that produces real
 traffic, logs, stalls and crashes to look at. It doubles as a worked configuration: a custom theme, a
 REPL context, all four storage adapters against real AsyncStorage, MMKV, SecureStore and an
-in-memory `Map`, and `@axonpack/preview` set up through its support.
+in-memory `Map`, `@axonpack/preview` set up through its support, a Redux store, and two Zustand
+stores, one wrapped in `withDevtools` and one shown with `attachStore`.
 
 ```sh
 cd example

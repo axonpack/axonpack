@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 
-import type { DevtoolsSupport } from '../../stores/supports.store';
+import type { DevtoolsSupport } from '../../types/devtools-support.type';
 import { makeThemedStyles } from '../../utils/themed-styles.util';
 
 /** A support's tab in the panel: why it can't run, or its own content. */

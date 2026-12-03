@@ -270,7 +270,7 @@ describe('runQuery output', () => {
 });
 
 describe('runQuery errors', () => {
-  const FIELDS = 'Fields: id, t, method, code, ms, url, body';
+  const FIELDS = 'Fields: id, t, method, code, ms, url, body, row-bytes';
 
   it.each<[string, Partial<AgentQuery>, string]>([
     [

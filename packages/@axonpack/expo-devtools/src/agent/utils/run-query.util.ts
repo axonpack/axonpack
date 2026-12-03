@@ -1,4 +1,8 @@
+import { countBytes, listPaths, MISSING, readPath, splitPath } from './read-path.util';
 import { errorLine } from './run-action.util';
+import { shapeValue } from './shape-value.util';
+import { findFirstMatch, isRegex, textFinder, textTest } from './text-match.util';
+import { truncateReply } from './truncate-reply.util';
 import type { AgentTopic } from '../constants/agent-topics.const';
 
 /** What the CLI sends: one key per flag, already parsed. */
@@ -28,6 +32,18 @@ export type AgentQuery = {
   full?: boolean;
   /** JSON lines instead of TSV, with no `#` lines. */
   json?: boolean;
+  /** `get` only: a comma list of dot or bracket paths, printed in place of the whole row. */
+  pick?: string;
+  /** `get` only: the row's paths with their types and sizes, and no values. */
+  shape?: boolean;
+  /** Cut every string at this many characters, in place of the 2 KB default. */
+  maxChars?: number;
+  /** With `grep`: a `match` column with the hit and this many characters each side, not the row. */
+  context?: number;
+  /** Like `count`, and the CLI turns the number into its exit code and prints nothing. */
+  exists?: boolean;
+  /** Stop the reply at this many bytes, with a `# truncated:` line saying where to go on. */
+  maxBytes?: number;
 };
 
 type Getter = (row: unknown) => unknown;
@@ -35,11 +51,12 @@ type Test = (row: unknown) => boolean;
 
 const CUT_AT = 2048;
 const DEFAULT_LIMIT = 50;
+/** The row's size in bytes as JSON, a field on every topic. */
+const ROW_BYTES = 'row-bytes';
 const UNIT_MS: Record<string, number> = { ms: 1, s: 1e3, m: 60e3, h: 3600e3, d: 86400e3 };
 // Two-character ops first, so `>=` is not read as `>` with a value of `=...`.
 const WHERE_CLAUSE = /^([\w.-]+)(!=|>=|<=|!~|=|>|<|~)([\s\S]*)$/;
 const HAS_VALUE = /^([\w.-]+)\?$/;
-const REGEX = /^\/([\s\S]+)\/([a-z]*)$/;
 const TSV_ESCAPES: Record<string, string> = { '\t': '\\t', '\n': '\\n', '\r': '\\r' };
 
 /** The finished text, and for a list, count or `get` how many rows it matched of all the topic kept. */
@@ -51,7 +68,8 @@ export type AgentReply = { text: string; matched?: number; total?: number };
  */
 export function runQuery(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
   try {
-    return answer(topics, query);
+    const reply = answer(topics, query);
+    return query.maxBytes === undefined ? reply : truncateReply(reply, query, query.maxBytes);
   } catch (error) {
     return { text: errorLine(error) };
   }
@@ -81,13 +99,22 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
   const rows = topic.rows();
   const id = topic.fields.id;
   const full = query.full === true;
+  const at = full ? undefined : (query.maxChars ?? CUT_AT);
+  // Not `name in fields`, which would hand `toString` back as a getter.
+  const own = (name: string) => Object.prototype.hasOwnProperty.call(topic.fields, name);
   const field = (name: string): Getter => {
-    // Not `name in fields`, which would hand `toString` back as a getter.
-    if (!Object.prototype.hasOwnProperty.call(topic.fields, name)) {
-      const known = Object.keys(topic.fields).join(', ');
-      throw new Error(`unknown field "${name}" in ${topic.name}. Fields: ${known}`);
+    // Every topic has it, beside any `size` of its own (network's is the response's bytes).
+    if (name === ROW_BYTES) return countBytes;
+    if (own(name)) return topic.fields[name];
+    const [head, ...rest] = splitPath(name);
+    // A path starts at a field (`response.status`) or at the row itself (`request.headers.accept`).
+    if (rest.length > 0 && own(head)) return (row) => orUndefined(readPath(field(head)(row), rest));
+    const parts = [head, ...rest];
+    if (rest.length > 0 && rows.some((row) => readPath(row, [head]) !== MISSING)) {
+      return (row) => orUndefined(readPath(row, parts));
     }
-    return topic.fields[name];
+    const known = Object.keys(topic.fields).join(', ');
+    throw new Error(`unknown field "${name}" in ${topic.name}. Fields: ${known}, ${ROW_BYTES}`);
   };
   const indexOf = (rowId: string) => {
     const index = rows.findIndex((row) => id(row) === rowId);
@@ -100,7 +127,13 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
   if (query.get !== undefined) {
     const row = topic.find ? topic.find(query.get) : rows[indexOf(query.get)];
     const shown = topic.detail ? topic.detail(row, full) : row;
-    const text = printValue(shown, full, query.json);
+    const text = query.shape
+      ? shapeValue(shown)
+      : JSON.stringify(
+          query.pick === undefined ? shown : pick(shown, row, query.pick),
+          cutStrings(at),
+          query.json ? undefined : 2
+        );
     return {
       text: query.json ? text : `# ${title} ${query.get}\n${text}`,
       matched: 1,
@@ -112,17 +145,25 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
   if (!Number.isInteger(limit) || limit < 1) {
     throw new Error(`bad --limit ${limit}: use a whole number from 1`);
   }
-  const columns =
-    query.fields
-      ?.split(',')
-      .map((name) => name.trim())
-      .filter(Boolean) ?? topic.show;
-  const getters = columns.map(field);
+  const columns = query.fields
+    ?.split(',')
+    .map((name) => name.trim())
+    .filter(Boolean) ?? [...(query.context === undefined ? topic.show : ['id'])];
+  // The match stands in for the row's columns, or beside the ones `--fields` named.
+  if (query.context !== undefined) columns.push('match');
+  const getters = columns.map((name) =>
+    name === 'match' && query.context !== undefined ? () => undefined : field(name)
+  );
 
   const tests: Test[] = (query.where ?? []).map((clause) => whereTest(clause, field));
   if (query.grep) {
-    const match = textTest(query.grep);
-    tests.push((row) => someValue(row, match));
+    const find = textFinder(query.grep);
+    tests.push((row) => findFirstMatch(row, find, 0) !== undefined);
+    const context = query.context;
+    if (context !== undefined)
+      getters[getters.length - 1] = (row) => findFirstMatch(row, find, context);
+  } else if (query.context !== undefined) {
+    throw new Error('--context goes with --grep');
   }
   if (query.since) {
     const from = toTime(query.since, 'since');
@@ -140,7 +181,7 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
   for (let i = start; i < end; i++) if (tests.every((test) => test(rows[i]))) hits.push(i);
 
   const done = (text: string): AgentReply => ({ text, matched: hits.length, total: rows.length });
-  if (query.count) return done(String(hits.length));
+  if (query.count || query.exists) return done(String(hits.length));
   const summary = `# ${title} · ${hits.length} of ${rows.length} match`;
   const why = rows.length === 0 ? topic.empty?.() : undefined;
   const emptyLine = why ? [`# ${why}`] : [];
@@ -161,7 +202,7 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
       return done(
         top
           .map((group) =>
-            JSON.stringify({ [name]: group.value ?? null, count: group.count }, cutStrings(full))
+            JSON.stringify({ [name]: group.value ?? null, count: group.count }, cutStrings(at))
           )
           .join('\n')
       );
@@ -170,7 +211,7 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
       [
         `${summary} · ${groups.size} values of ${name}`,
         `${name}\tcount`,
-        ...top.map((group) => `${cell(name, group.value, full)}\t${group.count}`),
+        ...top.map((group) => `${cell(name, group.value, at)}\t${group.count}`),
         ...emptyLine,
       ].join('\n')
     );
@@ -192,7 +233,7 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
       page
         .map((i) => {
           const values = Object.fromEntries(columns.map((name, k) => [name, getters[k](rows[i])]));
-          return JSON.stringify(values, cutStrings(full));
+          return JSON.stringify(values, cutStrings(at));
         })
         .join('\n')
     );
@@ -201,7 +242,7 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
   const lines = [
     page.length < hits.length ? `${summary} · showing ${page.length}` : summary,
     columns.join('\t'),
-    ...page.map((i) => columns.map((name, k) => cell(name, getters[k](rows[i]), full)).join('\t')),
+    ...page.map((i) => columns.map((name, k) => cell(name, getters[k](rows[i]), at)).join('\t')),
     ...emptyLine,
   ];
   // A sorted page is not a run of time, so no cursor can continue it.
@@ -213,6 +254,29 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
     }
   }
   return done(lines.join('\n'));
+
+  /** The paths asked for, read from what `get` prints, or from a field when it isn't there. */
+  function pick(shown: unknown, row: unknown, paths: string): Record<string, unknown> {
+    const picked: Record<string, unknown> = {};
+    for (const path of paths
+      .split(',')
+      .map((each) => each.trim())
+      .filter(Boolean)) {
+      let value = readPath(shown, splitPath(path));
+      if (value === MISSING) {
+        try {
+          value = field(path)(row);
+          // A path into a field that isn't there, such as a key of a string body.
+          if (value === undefined && splitPath(path).length > 1) throw new Error();
+        } catch {
+          const known = listPaths(shown).slice(0, 60).join(', ');
+          throw new Error(`no path "${path}" in ${topic!.name} ${query.get}. Paths: ${known}`);
+        }
+      }
+      picked[path] = value ?? null;
+    }
+    return picked;
+  }
 
   /**
    * The newest row this reply covered, unless a row in flight sits in that stretch: then the row
@@ -268,7 +332,7 @@ function whereTest(clause: string, field: (name: string) => Getter): Test {
   }
 
   // A regex may hold a comma of its own, so only a plain value splits into an any-of list.
-  const options = REGEX.test(value) ? [value] : value.split(',');
+  const options = isRegex(value) ? [value] : value.split(',');
   const matchers = op.endsWith('~')
     ? options.map(textTest)
     : options.map((option) => {
@@ -281,30 +345,6 @@ function whereTest(clause: string, field: (name: string) => Getter): Test {
     const hit = v != null && matchers.some((match) => match(asText(v)));
     return hit !== negate;
   };
-}
-
-/** Case-insensitive contains, or a `/regex/flags`. */
-function textTest(pattern: string): (text: string) => boolean {
-  const regex = REGEX.exec(pattern);
-  if (!regex) {
-    const needle = pattern.toLowerCase();
-    return (text) => text.toLowerCase().includes(needle);
-  }
-  let compiled: RegExp;
-  try {
-    // `g` and `y` make `test` resume from where it last stopped, which would skip rows.
-    compiled = new RegExp(regex[1], regex[2].replace(/[gy]/g, ''));
-  } catch (error) {
-    throw new Error(`bad regex ${pattern}: ${(error as Error).message}`);
-  }
-  return (text) => compiled.test(text);
-}
-
-/** Values only, not keys: every row has a `status` key, so a key match would hit them all. */
-function someValue(value: unknown, match: (text: string) => boolean): boolean {
-  if (value == null) return false;
-  if (typeof value !== 'object') return match(String(value));
-  return Object.values(value).some((each) => someValue(each, match));
 }
 
 function toTime(value: string, flag: string): number {
@@ -331,27 +371,32 @@ function compare(left: unknown, right: unknown, descending: boolean): number {
   return descending ? -order : order;
 }
 
-function cell(name: string, value: unknown, full: boolean): string {
+function cell(name: string, value: unknown, at: number | undefined): string {
   if (isEmpty(value)) return '-';
   const text =
     name === 't' && typeof value === 'number' && Number.isFinite(value)
       ? new Date(value).toISOString()
       : asText(value);
-  return cut(text, full).replace(/[\t\n\r]/g, (char) => TSV_ESCAPES[char]);
+  return cut(text, at).replace(/[\t\n\r]/g, (char) => TSV_ESCAPES[char]);
 }
 
-function cut(text: string, full: boolean): string {
-  if (full || text.length <= CUT_AT) return text;
-  return `${text.slice(0, CUT_AT)}... [cut at ${CUT_AT} of ${text.length} chars, --full for all]`;
+function cut(text: string, at: number | undefined): string {
+  if (at === undefined || text.length <= at) return text;
+  if (at !== CUT_AT) return `${text.slice(0, at)}...[+${text.length - at} chars]`;
+  return `${text.slice(0, at)}... [cut at ${at} of ${text.length} chars, --full for all]`;
 }
 
 /** A value as `get` prints it: indented JSON, or one line with `json`, strings cut unless `full`. */
 export function printValue(value: unknown, full: boolean, json?: boolean): string {
-  return JSON.stringify(value, cutStrings(full), json ? undefined : 2);
+  return JSON.stringify(value, cutStrings(full ? undefined : CUT_AT), json ? undefined : 2);
 }
 
-function cutStrings(full: boolean) {
-  return (_key: string, value: unknown) => (typeof value === 'string' ? cut(value, full) : value);
+function cutStrings(at: number | undefined) {
+  return (_key: string, value: unknown) => (typeof value === 'string' ? cut(value, at) : value);
+}
+
+function orUndefined(value: unknown): unknown {
+  return value === MISSING ? undefined : value;
 }
 
 function asText(value: unknown): string {

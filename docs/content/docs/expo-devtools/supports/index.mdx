@@ -4,27 +4,30 @@ description: What a support is, how to turn one on, and what happens when its pa
 icon: House
 ---
 
-A support connects the devtools to another package. Each one has its own entry point,
-`@axonpack/expo-devtools/support/<name>/v<major>`, and nothing of it is in the main entry, so an app
-that doesn't import a support never loads its package. Turned on, a support gives the devtools the
-parts listed in [What a support provides](#what-a-support-provides): a tab in the panel and in the
-Axonpack tab of [React Native DevTools](/docs/expo-devtools/react-native-devtools), a topic in the
-`devtools` command line tool, and a hook for your own screens.
+A support connects the devtools to another package, such as a state library or a preview service.
+Use one when you want that package's data in the devtools without wiring it up yourself. Each
+support has its own entry point, `@axonpack/expo-devtools/support/<name>/v<major>`. The main entry
+has none of it, so an app that doesn't import a support never loads its package. A support gives the
+devtools the parts listed in [What a support provides](#what-a-support-provides): a tab in the panel
+and in the Axonpack tab of [React Native DevTools](/docs/expo-devtools/react-native-devtools), a
+topic in the `devtools` command line tool, and a hook for your own screens.
 
 ## Available supports
 
 | Support                                         | Version | Entry point                                  | For                                                      |
 | ----------------------------------------------- | ------- | -------------------------------------------- | -------------------------------------------------------- |
 | [Preview](/docs/expo-devtools/supports/preview) | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | [`@axonpack/preview`](/docs/preview) 0.x, 0.2.0 or later |
+| [Redux](/docs/expo-devtools/supports/redux)     | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2. Loads no package             |
+| [Zustand](/docs/expo-devtools/supports/zustand) | `v5`    | `@axonpack/expo-devtools/support/zustand/v5` | Zustand stores. Loads no package                          |
 
 ## What a support provides
 
-Every support keeps the package's data in a store of its own. Its provider fills the store from the
-package's own state, so every part below shows the same state.
+Every support keeps the package's data in a store of its own. Every part below reads that store, so
+they all show the same state.
 
 | Part                              | What it is                                                                                                                                                    | In the preview support                                   |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Store                             | The package's data, filled inside the support's provider.                                                                                                     | What runs now, the previews and the dev servers          |
+| Store                             | The package's data, kept by the support.                                                                                                                      | What runs now, the previews and the dev servers          |
 | `useSupport()`                    | A hook with this name in every support's entry point. It returns the store's data, typed for that support.                                                   | `{ status, previews, servers }`                          |
 | Command line topic                | A topic in the [`devtools` command line tool](/docs/expo-devtools/ai-agents), so an AI agent or a person can read the data and run the support's actions from a terminal. | `preview`, with the actions `switch`, `default`, `download`, `update` and `delete` |
 | Names in the `>` prompt, optional | What the Console tab's prompt can reach by name, next to your `console.context`. The command line tool's `context` topic lists them too, and `devtools context call` runs their functions. | `preview`                                                |
@@ -32,18 +35,22 @@ package's own state, so every part below shows the same state.
 | Panel                             | A panel in the Axonpack tab of React Native DevTools.                                                                                                         | The Preview panel                                        |
 | Provider, when the package has one | The package's provider around your app, so you don't mount it yourself.                                                                                     | Preview's `PreviewProvider`                              |
 
-A support's topic works like any other topic: the same query flags, `get`, and actions that need
-`--yes` before they change anything. `devtools topics` lists it only while the support is in
-`supports`, and the CLI tab logs its queries and actions like those of any other topic. The rows and
-actions of each topic are on its support's page.
+The Redux and Zustand supports have no provider. Redux's store enhancer fills its store, and
+Zustand's store follows the stores you show it. Each support's page lists what it adds.
 
-A name you put in `console.context` wins over a support's name if the two are the same.
+A support's topic works like any other topic. It takes the same query flags and `get`, and its
+actions need `--yes` before they change anything. `devtools topics` lists it only while the support
+is in `supports`, and the CLI tab logs its queries and actions like those of any other topic. Each
+support's page lists its topic's rows and actions.
 
-A support's names in the `>` prompt are reachable from a terminal as well. `devtools context` lists
-them with the support's id as their `source`, `devtools get context <name>` reads one, and
+If a name in your `console.context` matches a support's name, yours wins.
+
+You can also reach a support's names in the `>` prompt from a terminal. `devtools context` lists
+them with the support's id as their `source`. `devtools get context <name>` reads one, and
 `devtools context call <name> --yes` calls one of its functions, as in
 `devtools context call preview.switch '"pr-7"' --yes`. `console.redactKeys` and `console.redact`
-apply to them as to your own names (see [Redaction](/docs/expo-devtools/console#redaction)). See
+apply to them as they do to your own names (see
+[Redaction](/docs/expo-devtools/console#redaction)). See
 [Calling what the app exposes](/docs/expo-devtools/ai-agents#calling-what-the-app-exposes).
 
 ## Versions
@@ -57,28 +64,29 @@ Each entry is built for the latest release of that major. Keep the package on it
 and update it when you update expo-devtools. An older release of the same major may lack something
 the support uses.
 
-With the wrong one, for example `support/preview/v0` while `@axonpack/preview` 1.x is installed, the
-devtools treat it like a missing package: they log which entry to use with `console.error`, and the
-tab shows the same text. Put one version of each support in `supports`. If there are two, the first
-is used and the start logs the other with `console.error`.
+If you import the wrong one, for example `support/preview/v0` while `@axonpack/preview` 1.x is
+installed, the devtools treat it like a missing package. They log which entry to use with
+`console.error`, and the tab shows the same text. Put one version of each support in `supports`. If
+you list two, the devtools use the first and log the other with `console.error` at start.
 
 ## Turn one on
 
 1. Install the package the support is for, as its own docs say. Each support's page links them.
+   The Redux and Zustand supports need nothing beyond the library your app already uses.
 
 2. Import the support for the major you installed (see [Versions](#versions)) and pass
    `configure(config)` in `supports`. `configure` takes the package's own config:
 
    ```tsx
    import { DevtoolsProvider } from '@axonpack/expo-devtools';
-   import PreviewV0Support, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
+   import PreviewSupport, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
    const previewConfig: PreviewConfig = { enabled: true };
 
    export default function Root() {
      return (
        <DevtoolsProvider
-         config={{ enabled: __DEV__, supports: [PreviewV0Support.configure(previewConfig)] }}
+         config={{ enabled: __DEV__, supports: [PreviewSupport.configure(previewConfig)] }}
        >
          <App />
        </DevtoolsProvider>
@@ -86,8 +94,8 @@ is used and the start logs the other with `console.error`.
    }
    ```
 
-   Each entry in `supports` turns one support on. The list is read once, on the first render, like
-   the rest of the config.
+   Each entry in `supports` turns one support on. The devtools read the list once, on the first
+   render, like the rest of the config.
 
 Open the panel. Each support's tab is there, before Crashes.
 
@@ -96,42 +104,56 @@ Open the panel. Each support's tab is there, before Crashes.
 Every support can be imported three ways:
 
 ```ts
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
-import * as PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
+import * as PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 import { configure, type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 ```
 
-The default export holds the same functions as the named exports, `configure` and `useSupport`, so
-`X.configure` works with a default import and with a namespace import.
+The default export holds the same functions as the named exports, so `X.configure` works with a
+default import and with a namespace import. Every default export has at least `configure` and
+`useSupport`. The package type-checks each one against that shape. Some add their own functions:
+
+| Support | Default export   | What it holds                                            |
+| ------- | ---------------- | -------------------------------------------------------- |
+| Preview | `PreviewSupport` | `configure`, `useSupport`                                |
+| Redux   | `ReduxSupport`   | `configure`, `useSupport`, `devtoolsReduxEnhancer`       |
+| Zustand | `ZustandSupport` | `configure`, `useSupport`, `withDevtools`, `attachStore` |
+
+The docs use the names in the table, but a default import can take any name. Preview's entry still
+has a named export `PreviewV0Support`, the old name of its default export. It still works, but it is
+deprecated. Use the default export instead. The next major release removes `PreviewV0Support`.
 
 ## Types
 
-Each support re-exports its package's config types, so the setup needs no import from that package
-itself. It also exports `DevtoolsSupport`, the type `configure` returns, and the type of its
-`useSupport()` data. Types are named exports
-only, since the default export is a plain object. In an app without the package, they are `any`.
-Each support's page lists its types, and all of them are on
-[Provider and config](/docs/expo-devtools/reference/provider#supports).
+Each support re-exports its package's config types, so your setup needs no import from that package.
+It also exports the type of its `useSupport()` data. `DevtoolsSupport`, the type `configure`
+returns, comes from `@axonpack/expo-devtools`. The preview entry still exports it too. That copy is
+deprecated and the next major release removes it, so import it from the main entry. Types are named
+exports only, because the default export is a plain object. A type re-exported from a package, such
+as `PreviewConfig`, is `any` in an app without that package. Each support's page lists its types.
+[Provider and config](/docs/expo-devtools/reference/provider#supports) lists all of them.
 
 ## When the package isn't installed
 
-The support is in `supports` but its package isn't installed. The app still builds and runs, and
-nothing throws. At start the devtools log what to install with `console.error`, so it shows in the
-terminal running Metro and in LogBox, and the support's tab shows the same text in bold in place of
-its content. In the `devtools` command line tool its topic is `off`, and a query answers with the
-same text. Its `useSupport()` data stays empty. Each support's page has its exact text.
+Say the support is in `supports` but its package isn't installed. The app still builds and runs,
+and nothing throws. At start the devtools log what to install with `console.error`. The message
+shows in the terminal running Metro and in LogBox. The support's tab shows the same text in bold in
+place of its content. In the `devtools` command line tool the topic is `off`, and a query answers
+with the same text. The `useSupport()` data stays empty. Each support's page has its exact text.
 
 With `enabled: false` nothing is logged, and there is no tab.
 
 ## When it's installed but not turned on
 
 Installing a package doesn't turn its support on. Without the support in `supports`, the devtools
-never load the package: no tab, no provider, and the package works on its own as its docs describe.
-Every package a support is for is an optional peer dependency, so an app that uses no support
-installs none of them.
+never load the package. You get no tab and no provider, and the package works on its own as its docs
+describe. Every package a support is for is an optional peer dependency, so an app that uses no
+support installs none of them. The Redux and Zustand supports load no package at all.
 
 ## With the devtools off
 
-A support's provider goes around the app with `enabled: false` too, since its package may need it on
-every start. The tab, the panel, the topic and the names in the `>` prompt are there only while the
-devtools run. `useSupport()` works either way, since the provider fills the store.
+A support's provider goes around the app with `enabled: false` too, because its package may need it
+on every start. The tab, the panel, the topic and the names in the `>` prompt exist only while the
+devtools run. Preview's `useSupport()` works either way, because its provider fills the store. The
+Redux and Zustand supports record nothing with the devtools off, so their lists of actions and
+changes stay empty.

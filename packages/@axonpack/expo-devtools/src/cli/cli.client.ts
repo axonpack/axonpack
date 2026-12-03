@@ -177,6 +177,8 @@ function answer(app: App, reply: string, query?: AgentQuery, out?: string): numb
     print(reply);
     return 1;
   }
+  // A yes or no for a script: the exit code is the answer, so nothing is printed.
+  if (query?.exists) return Number(reply) > 0 ? 0 : 1;
   // The app does not know which app or device it is to Metro.
   const text = reply.replace(
     /^# (\S+) · /,

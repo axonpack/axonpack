@@ -66,8 +66,14 @@ function repo(committed: Record<string, string>) {
       "git",
       // No background maintenance: it writes .git/objects/maintenance.lock while the test copies .git.
       [
-        ...["-c", "user.name=t", "-c", "user.email=t@t"],
-        ...["-c", "maintenance.auto=false", "-c", "gc.auto=0"],
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "maintenance.auto=false",
+        "-c",
+        "gc.auto=0",
         ...args,
       ],
       { cwd: dir, stdio: "ignore" },

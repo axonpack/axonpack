@@ -45,7 +45,7 @@ export function SandboxPane({ entry }: { entry: NetworkLogEntry }) {
         sending={sending}
         onMethod={(method) => edit({ method })}
         onUrl={(url) => edit({ url })}
-        onSend={() => void send()}
+        onSend={send}
       />
       <div className="axonpack-sbx-split">
         <RequestSection draft={draft} onEdit={edit} />

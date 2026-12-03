@@ -37,6 +37,7 @@ export {
   runningKind,
   runningLabel,
   runningNow,
+  runsFromServer,
   sameServer,
 } from "./utils/previews/running.util";
 export type {
@@ -48,6 +49,15 @@ export { useRunning } from "./services/previews/use-running.service";
 export { usePreviewStatus } from "./services/previews/use-preview-status.service";
 export type { PreviewStatusInfo } from "./services/previews/use-preview-status.service";
 export { PreviewList } from "./components/preview-list/preview-list.component";
+export { usePreviewListData } from "./services/preview-list/use-preview-list-data.service";
+export type { PreviewListData } from "./services/preview-list/use-preview-list-data.service";
+export type { ListItem as PreviewListItem } from "./utils/preview-list/list-items.util";
+export { hostToAdd } from "./utils/preview-list/host-to-add.util";
+export {
+  previewRowCanDelete,
+  previewRowMain,
+} from "./utils/preview-list/row-actions.util";
+export type { PreviewRowMain } from "./utils/preview-list/row-actions.util";
 export type { PreviewListProps } from "./components/preview-list/preview-list.component";
 export type {
   PreviewListLabels,
@@ -75,3 +85,4 @@ export type {
   DevServerHost,
   HostAddress,
 } from "./utils/dev-preview-servers/hosts.util";
+export { formatHost } from "./utils/dev-preview-servers/hosts.util";

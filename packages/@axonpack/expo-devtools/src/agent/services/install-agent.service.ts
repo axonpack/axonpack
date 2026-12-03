@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
-import { supportsStore, type DevtoolsSupport } from '../../core/stores/supports.store';
+import { supportsStore } from '../../core/stores/supports.store';
+import type { DevtoolsSupport } from '../../core/types/devtools-support.type';
 import { aiUsageStore } from '../../features/ai-usage/stores/ai-usage.store';
 import { maskHeaderLine } from '../../features/network/services/redact-network.service';
 import { TOPICS, type AgentTopic } from '../constants/agent-topics.const';

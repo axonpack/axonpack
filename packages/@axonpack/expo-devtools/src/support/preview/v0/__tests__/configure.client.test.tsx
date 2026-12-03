@@ -57,7 +57,7 @@ function load(preview: 'installed' | 'missing', version = '0.2.0') {
     support: require('..') as typeof import('..'),
     ...(require('../configure.client') as typeof import('../configure.client')),
     ...(require('../stores/preview-support.store') as typeof import('../stores/preview-support.store')),
-    ...(require('../components/preview-store-feed.component') as typeof import('../components/preview-store-feed.component')),
+    ...(require('../components/shared/preview-store-feed.component') as typeof import('../components/shared/preview-store-feed.component')),
     ...(require('../../../../devtools-remote-tab/components/support-panel.component') as typeof import('../../../../devtools-remote-tab/components/support-panel.component')),
     ...(require('../../../../client/start-devtools.client') as typeof import('../../../../client/start-devtools.client')),
     ...(require('../../../../core/components/devtools-provider.component') as typeof import('../../../../core/components/devtools-provider.component')),

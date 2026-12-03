@@ -7,7 +7,7 @@ description: An AI agent, or you, reads what the app recorded from a terminal, m
 An AI agent working on your app can't see the phone. The package comes with a command line tool,
 `devtools`, that reads what the devtools recorded in the running app: every request with its
 headers and bodies, the console, crashes, stored values, screens, the TanStack Query cache, Redux
-actions and performance events. The agent runs a command and gets plain text back, filtered down
+actions, Zustand changes and performance events. The agent runs a command and gets plain text back, filtered down
 to the rows it asked for. It can also [mock a response or send a request](#mocking-and-sending-requests)
 from inside the app, and [call a function](#calling-what-the-app-exposes) the app handed to the
 Console tab's `>` prompt. You can run the same commands yourself.
@@ -23,6 +23,24 @@ fetch-1762172310455-212   POST    401   error  184  https://api.example.com/v1/s
 fetch-1762172290871-198   GET     500   error  92   https://api.example.com/v1/orders
 # next: --after fetch-1762172310455-212
 ```
+
+### Narrow before you read
+
+Every line the tool prints goes into the agent's context and is paid for again on each later turn.
+Ask for less, in this order, and stop once you have the answer:
+
+| Step | Example |
+| ---- | ------- |
+| See what holds rows | `devtools topics` |
+| Check whether anything matches | `devtools network --where state=error --count`, or `--exists` for an exit code |
+| List only the columns you need | `devtools network --where state=error --fields id,url,code --limit 5` |
+| Find text and see where it is | `devtools network --grep token --context 40` |
+| See a row's structure and sizes | `devtools get network <id> --shape` |
+| Read one part of it | `devtools get network <id> --pick statusCode,responseHeaders.content-type` |
+| Cap what comes back | `--max-chars 200` on any string, `--max-bytes 4000` on the whole reply |
+
+Ask for the field you need, never the whole row. [Spending fewer tokens](#spending-fewer-tokens) has
+more on each flag.
 
 There is nothing to set up beyond the [provider](/docs/expo-devtools/quick-start): the tool ships
 inside the package. Every query and action an agent makes, and the reply it got, is listed in the
@@ -134,6 +152,10 @@ Every topic takes the same flags:
 | `--before <id>`       | Only rows older than this one. Page with the `# more:` line.                                                                                                                                                 |
 | `--sort <field>`      | `-<field>` for descending. Without it, newest first. A sorted list has no cursors.                                                                                                                          |
 | `--fields <a,b,c>`    | The columns to print. Without it, the topic's own. A wrong name answers with the list of every field.                                                                                                        |
+| `--exists`            | Prints nothing. Exits 0 when a row matches, 1 when none does. |
+| `--context <n>`       | With `--grep`: a `match` column with the field that matched and `n` characters each side, instead of the row. |
+| `--max-chars <n>`     | Cut every string at `n` characters, marked with the length left. Works on `get` too. |
+| `--max-bytes <n>`     | Stop the reply at `n` bytes and end it with a `# truncated:` line that says how to go on. |
 | `--count`             | Only how many rows match.                                                                                                                                                                                    |
 | `--group-by <field>`  | How many rows have each value of a field, most first.                                                                                                                                                        |
 | `--full`              | Strings whole. Without it, a string over 2 KB is cut and says so.                                                                                                                                            |
@@ -169,6 +191,25 @@ Strings over 2 KB are cut unless you pass `--full`. `--out <file>` writes the ro
 file, with nothing else in it, and prints `# network <id>: wrote <n> chars to <file>`. `--json`
 prints it on one line. A row that has aged out of the buffer answers with an error.
 
+`--shape` prints the row's paths with their types and sizes and no values. `--pick <a,b>` prints only
+those paths, such as `--pick statusCode,responseHeaders.content-type`. A wrong path answers with the
+paths the row has. `--fields`, `--where` and `--sort` take dot paths and `row-bytes` (the row's size in bytes), so
+`devtools network --sort -row-bytes --fields id,url,row-bytes --limit 5` lists the biggest rows.
+
+### Spending fewer tokens
+
+Everything the tool prints goes into your context, and a 30 KB body costs about 7,500 tokens. Ask in
+this order and stop as soon as you have the answer:
+
+1. `devtools topics`: what holds rows, and how many.
+2. `devtools network --where state=error --count`: whether there is anything to look at. Use
+   `--exists` in a script, which answers with its exit code.
+3. `devtools get network <id> --shape`: what the row holds and how big each part is.
+4. `devtools get network <id> --pick statusCode,responseHeaders.content-type`: only the part you need.
+
+To find text, `--grep <text> --context 40` shows the field and the text around the match, so you
+don't fetch the row to see why it matched.
+
 ## Topics
 
 Each topic is one tab. A row is whatever that tab lists, and `id` and `t` (the time) work on every
@@ -183,7 +224,8 @@ topic. `devtools <topic> --fields x` lists a topic's fields too, through the err
 | `storage`     | A key in a registered store. `id` is `<store>/<key>`. Rows have no time, so `--since` finds none | `id type value`                 | `id t store key type size value error`                                              |
 | `query`       | A query (`id` is its hash) or a mutation (`mutation-<n>`) in the TanStack Query cache, last updated first | `id type status observers error` | `id t type key status observers variables data error`                       |
 | `navigation`  | A move the navigator made. The last 200                                                       | `id action from to`                | `id t action from to path params container noop`                                    |
-| `redux`       | A dispatched action and what it changed in the state. The last 200                            | `id type changed`                  | `id t type action changed changes`                                                  |
+| `redux`       | From the [Redux support](/docs/expo-devtools/supports/redux): a dispatched action and what it changed. The last 200                            | `id type changed`                  | `id t type action changed changes`                                                  |
+| `zustand`     | From the [Zustand support](/docs/expo-devtools/supports/zustand): a change to a store and what it changed. The last 200                         | `id store changed`                 | `id t store changed changes`                                                        |
 | `crash`       | A captured crash                                                                              | `id kind name message`             | `id t kind name message route previous seen`                                        |
 | `cli`         | A query or action made with this tool, with the reply it got. The last 100. `ai-usage`, its old name, still works | `id command matched total ms`      | `id t command topic action matched total ms size error cut reply`                   |
 | `preview`     | From the [preview support](/docs/expo-devtools/supports/preview#from-the-command-line), only while it is in `supports`: what runs now (`id` is `now`), a dev server or a preview | `id kind title status branch active` | `id t kind title status branch active environment`                 |
@@ -196,9 +238,10 @@ topic. `devtools <topic> --fields x` lists a topic's fields too, through the err
   `# wait:` line, so keys the app wrote since show up. A list then reads the values on the page it
   returns, and a `--grep` or a filter on `value` reads every key once. Values stay read after that,
   as they do in the tab.
-- `redux` keeps the action and what it changed, never the whole state.
+- `redux` keeps the action and what it changed, never the whole state. `zustand` does the same for
+  a store's change.
 - A tab the app has no setup for (no router, no `QueryClient`, no store with
-  `devtoolsReduxEnhancer()`, no storage adapters) is an `off` topic.
+  `devtoolsReduxEnhancer()`, no Zustand store shown, no storage adapters) is an `off` topic.
 - A [support](/docs/expo-devtools/supports) adds a topic of its own, such as `preview`, and
   `devtools topics` lists it only while the support is in the devtools config's `supports`. It
   takes the same flags as the other topics. When the support's package isn't installed, the topic is
@@ -475,7 +518,9 @@ This app uses @axonpack/expo-devtools. With the app open in a dev build or Expo 
 - `npx @axonpack/expo-devtools topics` lists what you can query, with row counts.
 - `npx @axonpack/expo-devtools network --where state=error --since 10m` lists failed requests.
 - `npx @axonpack/expo-devtools console --where 'level=error,warn' --limit 20` lists recent errors.
-- `npx @axonpack/expo-devtools get network <id>` shows one request whole: headers, bodies, timing.
+- `npx @axonpack/expo-devtools get network <id> --shape` shows a request's parts and their sizes, and
+  `--pick statusCode,responseHeaders.content-type` reads only those. Ask for the field you need,
+  never the whole row: use `--count`, `--fields`, `--limit` and `--grep <text> --context 40` first.
 - `npx @axonpack/expo-devtools <topic> --help` lists every flag, with examples.
 - `npx @axonpack/expo-devtools network --help` lists the actions: mock or block a URL, send or replay
   a request from the app. Anything but GET, HEAD and OPTIONS needs `--yes`.
@@ -510,6 +555,7 @@ npx skills add axonpack/skills
 | Queries that failed                        | `devtools query --where status=error`                                                        |
 | How the user reached this screen           | `devtools navigation --limit 10`                                                             |
 | What changed the Redux state               | `devtools redux --where 'type~cart/'`                                                        |
+| What changed a Zustand store               | `devtools zustand --where 'store=cart'`                                                      |
 | How a screen handles a failing endpoint    | `devtools network override <exact url> --status 500 --body '{"error":"down"}'`, open the screen, read `devtools console`, then `devtools network unoverride --all` |
 | Whether an endpoint answers from the app   | `devtools network send GET <url>`, then `devtools get network <id>` for the body             |
 | To run a preview or another dev server     | `devtools preview`, then `devtools preview switch <id> --yes`. Needs the [preview support](/docs/expo-devtools/supports/preview) |

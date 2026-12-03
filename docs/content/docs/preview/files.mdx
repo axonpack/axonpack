@@ -91,7 +91,7 @@ export const previewConfig: PreviewConfig = {
 };
 ```
 
-With expo-devtools, this is the object passed to `PreviewV0Support.configure`. See
+With expo-devtools, you pass this object to `PreviewSupport.configure`. See
 [With expo-devtools](#with-expo-devtools).
 
 ## Read the path
@@ -206,13 +206,13 @@ A preview row names its sets and their size under the preview's own size, as in
 ## With expo-devtools
 
 When the app sets preview up through
-[expo-devtools' preview support](/docs/expo-devtools/supports/preview), `files` goes in the config
-passed to `PreviewV0Support.configure`. The devtools hand that object to preview's provider as it is,
+[expo-devtools' preview support](/docs/expo-devtools/supports/preview), you put `files` in the config
+you pass to `PreviewSupport.configure`. The devtools hand that object to preview's provider as it is,
 so `default` and `onPostDownload` work as described above.
 
 ```tsx
 import { DevtoolsProvider } from '@axonpack/expo-devtools';
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 import { previewConfig } from './preview-config'; // the config above, with its files
 
 export default function Root() {
@@ -220,7 +220,7 @@ export default function Root() {
     <DevtoolsProvider
       config={{
         enabled: process.env.EXPO_PUBLIC_DEVTOOLS === 'on',
-        supports: [PreviewV0Support.configure(previewConfig)],
+        supports: [PreviewSupport.configure(previewConfig)],
       }}
     >
       <App />

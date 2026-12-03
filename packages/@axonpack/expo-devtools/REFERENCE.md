@@ -12,6 +12,8 @@ This file ships inside the package. The same reference, split into pages and sea
 - [Performance tab](#performance-tab)
 - [Storage tab](#storage-tab)
 - [Preview tab](#preview-tab)
+- [Redux tab](#redux-tab)
+- [Zustand tab](#zustand-tab)
 - [CLI tab](#cli-tab)
 - [React Native DevTools tab](#react-native-devtools-tab)
 - [The `devtools` command line tool](#the-devtools-command-line-tool)
@@ -32,12 +34,15 @@ full-screen modal; the button itself never appears inside the modal. With
 
 ### Header row
 
-| Item         | What it does                                                                                                                                                                                                                                                      |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tab bar      | **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Redux**, **Preview**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Redux and Preview show only when the app has one to show. Scrolls horizontally on a narrow screen. |
-| Error badge  | A red count on the Console tab when it isn't the active tab, showing captured `console.error`s. The Crashes tab carries the same badge for unread reports.                                                                                                        |
-| Palette (🎨) | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                              |
-| Close (✕)    | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                      |
+| Item          | What it does                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logo          | Your app's logo from `config.logo`, or the axonpack logo when it isn't set.                                                                                                                                                                                                                                                                                                                                                 |
+| Tool button   | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble.                                                                                                                                                                                                                                                                         |
+| Previous tool | After you switch tools, a plain button after the tool button shows **<** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put.                                                                                |
+| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
+| Error badge   | A red count on Console in the bubble, showing captured `console.error`s. Crashes carries the same badge for unread reports.                                                                                                                                                                                                                                                                                                 |
+| Palette (🎨)  | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                                                                                                                                                        |
+| Close (✕)     | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                                                                                                                                                                |
 
 In a debug build whose bundle came from Metro, a strip under the header says **Metro server
 detected**. Its **Open DevTools** button opens React Native DevTools on the Axonpack tab, the same
@@ -557,6 +562,45 @@ The Axonpack tab in React Native DevTools has the same list as its Preview panel
 There every row is drawn at once, there is no pull to refresh, and the list is read again each time
 the panel opens.
 
+## Redux tab
+
+From the Redux support. The device tab has Record, Clear, Filter and **Dispatch** in its toolbar,
+then **Current state** as a tree and **Actions**, one row per action with its time, type and
+payload. The filter panel searches each action's JSON and lists the types `allow` keeps and the
+types not recorded, each with a chip that records it again. Tap a row for the action, its changes
+against the state before and the state after, with **Dispatch again**, **Stop recording this type**
+and copy. **Dispatch** opens a box for an action typed as JSON.
+
+The Axonpack tab in React Native DevTools has a Redux panel over the same stores. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part          | What it does                                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Toolbar       | Record, Clear, Filter, **Current state**, **Dispatch**, and the count of rows shown.                                                                                                |
+| Filter bar    | The search over each action's JSON, with match case, whole word and regular expression, the types `allow` keeps, and the types not recorded. Click one of those to record it again. |
+| The table     | Time, type and payload of each action, newest first.                                                                                                                                |
+| Action pane   | Click a row: the action, its changes against the state before, and the state after. **Dispatch again**, **Stop recording this type** and copy as JSON.                              |
+| Current state | The store's state now, as a tree.                                                                                                                                                   |
+| Dispatch pane | Type an action as JSON and press **Dispatch**. A bad action shows why under the box.                                                                                                |
+
+## Zustand tab
+
+From the Zustand support. The device tab has Record, Clear, Filter and **Set** in its toolbar, then
+**Current state** with each store as a tree and **Changes**, one row per change with its time,
+store and the keys it touched. The filter panel searches store names and keys. Tap a row for the
+changes against the state before and the state after. **Set** opens a form: the store, the key
+(`count`, `user.name`, `todos[0].done`) and the value as JSON.
+
+The Axonpack tab in React Native DevTools has a Zustand panel over the same stores. It reads the same stores as the tab on the device. The list, the search, the filter bar and the record button are shared, so pausing on one side pauses the other too. Each side keeps its own open row and pane.
+
+| Part        | What it does                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| Toolbar     | Record, Clear, Filter, **Stores**, **Set**, and the count of rows shown.                          |
+| Filter bar  | The search over store names and changed keys, with match case, whole word and regular expression. |
+| The table   | Time, store and the keys each change touched, newest first.                                       |
+| Change pane | Click a row: the changes against the state before, and the state after, with copy as JSON.        |
+| Stores pane | Each store's state now, as a tree.                                                                |
+| Set pane    | Pick the store, type the key and the value as JSON, and press **Set**.                            |
+
 ## CLI tab
 
 Every query and [action](#actions) an AI agent, or you, made in the app with
@@ -883,24 +927,38 @@ is the only short flag.
 
 #### Query flags
 
-The same on every topic. `get` takes `--full`, `--json` and `--out`.
+To keep replies small, narrow before you read: `--count` or `--exists`, then `--where`, `--fields`
+and `--limit`, then `get <id> --shape` and `--pick`. The order is on
+[Use with AI agents](https://axonpack.dev/docs/expo-devtools/ai-agents#narrow-before-you-read).
 
-| Flag         | Value                                  | Default             | What it does                                                                                                                     | Example                             |
-| ------------ | -------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `--grep`     | text, or `/regex/flags`                | none                | Rows holding it in any value, bodies included. Text ignores case. Keys are not searched.                                         | `--grep timeout`                    |
-| `--where`    | a [clause](#where-clauses), repeatable | none                | Rows where the clause holds. Every `--where` must hold.                                                                          | `--where 'code>=400'`               |
-| `--since`    | a [time](#times)                       | none                | Rows at or after it.                                                                                                             | `--since 10m`                       |
-| `--until`    | a [time](#times)                       | none                | Rows at or before it.                                                                                                            | `--until 2026-11-03T10:00:00Z`      |
-| `--limit`    | whole number from 1                    | `50`                | Rows to print, or groups with `--group-by`.                                                                                      | `--limit 20`                        |
-| `--after`    | a row id                               | none                | Only rows newer than it, oldest first.                                                                                           | `--after fetch-1762172310455-212`   |
-| `--before`   | a row id                               | none                | Only rows older than it.                                                                                                         | `--before console-1762172290871-80` |
-| `--sort`     | field, or `-field`                     | newest first        | Sorts by that field, `-` for descending. Rows without a value go last. No cursors.                                               | `--sort -ms`                        |
-| `--fields`   | comma list of fields                   | the topic's columns | The columns to print.                                                                                                            | `--fields id,code,url`              |
-| `--count`    | none                                   | off                 | Prints only how many rows match.                                                                                                 | `--count`                           |
-| `--group-by` | field                                  | none                | Prints how many rows have each value, most first.                                                                                | `--group-by code`                   |
-| `--full`     | none                                   | off                 | Strings whole. Without it, a string over 2,048 characters is cut.                                                                | `--full`                            |
-| `--json`     | none                                   | off                 | JSON lines, one object per row, with no `#` lines. `get` prints one line.                                                        | `--json`                            |
-| `--out`      | file path                              | none                | Writes the reply whole (as with `--full`) to the file, and prints one line saying so. With `get`, the file holds the JSON alone. | `--out response.json`               |
+The same on every topic. `get` takes `--pick`, `--shape`, `--max-chars`, `--max-bytes`, `--full`, `--json` and `--out`.
+
+| Flag          | Value                                  | Default             | What it does                                                                                                                                                                                                                       | Example                                          |
+| ------------- | -------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `--grep`      | text, or `/regex/flags`                | none                | Rows holding it in any value, bodies included. Text ignores case. Keys are not searched.                                                                                                                                           | `--grep timeout`                                 |
+| `--where`     | a [clause](#where-clauses), repeatable | none                | Rows where the clause holds. Every `--where` must hold.                                                                                                                                                                            | `--where 'code>=400'`                            |
+| `--since`     | a [time](#times)                       | none                | Rows at or after it.                                                                                                                                                                                                               | `--since 10m`                                    |
+| `--until`     | a [time](#times)                       | none                | Rows at or before it.                                                                                                                                                                                                              | `--until 2026-11-03T10:00:00Z`                   |
+| `--limit`     | whole number from 1                    | `50`                | Rows to print, or groups with `--group-by`.                                                                                                                                                                                        | `--limit 20`                                     |
+| `--after`     | a row id                               | none                | Only rows newer than it, oldest first.                                                                                                                                                                                             | `--after fetch-1762172310455-212`                |
+| `--before`    | a row id                               | none                | Only rows older than it.                                                                                                                                                                                                           | `--before console-1762172290871-80`              |
+| `--sort`      | field, or `-field`                     | newest first        | Sorts by that field, `-` for descending. Rows without a value go last. No cursors.                                                                                                                                                 | `--sort -ms`                                     |
+| `--fields`    | comma list of fields                   | the topic's columns | The columns to print.                                                                                                                                                                                                              | `--fields id,code,url`                           |
+| `--count`     | none                                   | off                 | Prints only how many rows match.                                                                                                                                                                                                   | `--count`                                        |
+| `--group-by`  | field                                  | none                | Prints how many rows have each value, most first.                                                                                                                                                                                  | `--group-by code`                                |
+| `--full`      | none                                   | off                 | Strings whole. Without it, a string over 2,048 characters is cut.                                                                                                                                                                  | `--full`                                         |
+| `--json`      | none                                   | off                 | JSON lines, one object per row, with no `#` lines. `get` prints one line.                                                                                                                                                          | `--json`                                         |
+| `--out`       | file path                              | none                | Writes the reply whole (as with `--full`) to the file, and prints one line saying so. With `get`, the file holds the JSON alone.                                                                                                   | `--out response.json`                            |
+| `--exists`    | none                                   | off                 | Prints nothing. Exits 0 when a row matches and 1 when none does, so a script can ask without reading.                                                                                                                              | `--where state=error --exists`                   |
+| `--context`   | whole number from 1                    | none                | With `--grep`: a `match` column with the field that matched and this many characters each side of the first hit, in place of the row's columns. `--fields` adds columns beside it.                                                 | `--grep token --context 40`                      |
+| `--max-chars` | whole number from 1                    | `2048`              | Cuts every string at this many characters and ends it with `...[+<n> chars]`, the length left. Works on lists and `get`.                                                                                                           | `--max 200`                                      |
+| `--max-bytes` | whole number from 1                    | none                | Stops the reply at this many bytes, on a whole line, and ends it with a `# truncated:` line.                                                                                                                                       | `--max-bytes 4000`                               |
+| `--pick`      | comma list of paths                    | none                | `get` only. Prints only these parts of the row, as one JSON object keyed by path. Dot and bracket paths (`responseHeaders.content-type`, `items[0].id`), or a list column's name. A wrong path answers with the paths the row has. | `--pick statusCode,responseHeaders.content-type` |
+| `--shape`     | none                                   | off                 | `get` only. Prints every path with its type and size and no values (`responseBody: string, 31 KB`), three levels deep, so you can choose what to `--pick`.                                                                         | `--shape`                                        |
+
+`--fields`, `--where` and `--sort` also take `row-bytes`, the row's size in bytes as JSON, on every
+topic, and dot paths into a row (`--fields id,requestHeaders.accept`). `row-bytes` is separate from a
+topic's own `size` field, which on `network` is the response body's size.
 
 #### App flags
 
@@ -1091,22 +1149,6 @@ The moves the navigator made, the last 200. `off` with no Expo Router or React N
 | `container`  | The navigation container that moved  |
 | `noop`       | True when the action changed nothing |
 
-#### redux
-
-Dispatched actions, the last 200, each with what it changed. Never the whole state. `off` with no
-store using `devtoolsReduxEnhancer()`.
-
-| Field         | Value                                       |
-| ------------- | ------------------------------------------- |
-| **`id`**      | The row's id                                |
-| `t`           | When it was dispatched                      |
-| **`type`**    | The action's type                           |
-| `action`      | The whole action                            |
-| **`changed`** | The state paths it changed, comma-separated |
-| `changes`     | How many paths it changed                   |
-
-`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
-
 #### crash
 
 Captured crashes, newest first. `get` adds the stack, the breadcrumbs and the device. `off` when
@@ -1153,6 +1195,38 @@ A [support](#supports) in the devtools config's `supports` adds a topic of its o
 lists it only while the support is configured, and it takes the same flags as every other topic.
 When the support's package isn't installed, or is on another major, the topic is `off`, and its
 reason is the error the start logs.
+
+##### redux
+
+From the Redux support, listed only while it is in `supports`. Dispatched actions, the last 200,
+each with what it changed. Never the whole state. `off` until a store uses `devtoolsReduxEnhancer()`.
+
+| Field         | Value                                       |
+| ------------- | ------------------------------------------- |
+| **`id`**      | The row's id                                |
+| `t`           | When it was dispatched                      |
+| **`type`**    | The action's type                           |
+| `action`      | The whole action                            |
+| **`changed`** | The state paths it changed, comma-separated |
+| `changes`     | How many paths it changed                   |
+
+`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
+
+##### zustand
+
+From the Zustand support, listed only while it is in `supports`. Changes to the stores shown with
+`withDevtools()` or `attachStore()`, the last 200, each with what it changed. Never the whole state.
+`off` until a store is shown.
+
+| Field         | Value                                       |
+| ------------- | ------------------------------------------- |
+| **`id`**      | The row's id                                |
+| `t`           | When the store changed                      |
+| **`store`**   | The store's name                            |
+| **`changed`** | The state paths it changed, comma-separated |
+| `changes`     | How many paths it changed                   |
+
+`get` adds each change: its path, whether it was added, removed or changed, and the value before and after.
 
 ##### preview
 
@@ -1308,6 +1382,8 @@ Tab-separated, with a header row. In a cell, `-` is an empty value, a tab or lin
 | `# <topic> · <app> · <device> · <n> of <total> match`                                 | First line of a list. Ends in `· showing <n>` when `--limit` cut rows off.                                        |
 | `# <topic> · <app> · <device> · <n> of <total> match · <k> values of <field>`         | First line of `--group-by`, above `<field>` and `count` columns.                                                  |
 | `<n>`                                                                                 | The whole reply to `--count`.                                                                                     |
+| `# truncated: <n> of <total> rows, use --before <id>`                                 | Last line when `--max-bytes` cut a list. `--after` when the list reads forward, `--limit <n>` when it is sorted.  |
+| `# truncated: <n> of <total> lines, use --shape or --pick`                            | Last line when `--max-bytes` cut a `get`.                                                                         |
 | `# next: --after <id>`                                                                | Last lines of an unsorted list: the cursor for the next poll. A row still in flight holds it back.                |
 | `# more: --before <id>`                                                               | When the limit cut older rows off: the cursor for the next page.                                                  |
 | `# <topic> is off: <reason>`                                                          | The whole reply for a topic the app turned off. Exit code 0.                                                      |
@@ -1470,6 +1546,7 @@ a key of `config.themes`.
 | `enabled`                            | `boolean`                     | `true`      | Whether the devtools run at all. The only gate; see [The panel](#the-panel).                                                                                                                                                                                                                                   |
 | `defaultTheme`                       | `ThemeId`                     | `'light'`   | Which theme the panel opens with: a built-in or one of yours.                                                                                                                                                                                                                                                  |
 | `themes`                             | `Record<string, ThemeConfig>` | `undefined` | Your own themes: a `base` to inherit and the tokens to override.                                                                                                                                                                                                                                               |
+| `logo`                               | `ImageSourcePropType`         | `undefined` | Your app's logo at the left of the panel header, anything `<Image source>` takes. Without it the header shows the axonpack logo.                                                                                                                                                                               |
 | `network.http`                       | `boolean`                     | `true`      | Capture plain requests, by whatever transport they left on.                                                                                                                                                                                                                                                    |
 | `network.websocket`                  | `boolean`                     | `true`      | Capture WebSocket connections and their messages.                                                                                                                                                                                                                                                              |
 | `network.sse`                        | `boolean`                     | `true`      | Capture server-sent event streams and their events.                                                                                                                                                                                                                                                            |
@@ -1496,14 +1573,18 @@ a key of `config.themes`.
 | `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |
 | `navigation.disabledByDefault`       | `boolean`                     | `false`     | Open the Navigation tab paused. The route on screen is still shown.                                                                                                                                                                                                                                            |
 | `navigation.redact`                  | `(move) => move \| null`      | `undefined` | Runs on every move before it is stored. `null` drops the move, and so does a throw.                                                                                                                                                                                                                            |
-| `redux.disabledByDefault`            | `boolean`                     | `false`     | Open the Redux tab paused. The current state is still shown.                                                                                                                                                                                                                                                   |
-| `redux.allow`                        | `ActionTypeMatcher[]`         | `undefined` | Record only these action types: a string is exact, a `RegExp` is tested. Empty records all.                                                                                                                                                                                                                    |
-| `redux.deny`                         | `ActionTypeMatcher[]`         | `undefined` | Never record these types. Wins over `allow`; more can be added from the panel.                                                                                                                                                                                                                                 |
+| `redux.disabledByDefault`            | `boolean`                     | `false`     | Deprecated. Open the Redux tab paused. The current state is still shown.                                                                                                                                                                                                                                       |
+| `redux.allow`                        | `ActionTypeMatcher[]`         | `undefined` | Deprecated. Record only these action types: a string is exact, a `RegExp` is tested. Empty records all.                                                                                                                                                                                                        |
+| `redux.deny`                         | `ActionTypeMatcher[]`         | `undefined` | Deprecated. Never record these types. Wins over `allow`; more can be added from the panel.                                                                                                                                                                                                                     |
 | `cli.disabledByDefault`              | `boolean`                     | `false`     | Open the CLI tab paused. Agents can still query the app.                                                                                                                                                                                                                                                       |
 | `aiUsage.disabledByDefault`          | `boolean`                     | `false`     | Deprecated. The old name of `cli.disabledByDefault`, which wins when both are set.                                                                                                                                                                                                                             |
 | `supports`                           | `DevtoolsSupport[]`           | `undefined` | Tabs, command line topics and `>` prompt names for other packages, each from a support's `configure()`. Its provider wraps the app, with `enabled: false` too.                                                                                                                                                 |
 
-The Redux tab is there once a store was created with [`devtoolsReduxEnhancer()`](#devtoolsreduxenhancer).
+The `redux.*` options are deprecated, and the next major release removes them. Pass them to the Redux support's
+`configure()` instead (see [Supports](#supports)). Until then the `redux` key adds that support for
+you, and so does a store using `devtoolsReduxEnhancer()` created before the provider starts. A Redux
+support in `supports` wins over the key, and the start logs once with `console.error` that the key
+is ignored.
 
 #### Supports
 
@@ -1515,26 +1596,26 @@ entry, and the old one stays until a major release of expo-devtools removes it. 
 [Supports](https://axonpack.dev/docs/expo-devtools/supports).
 
 ```ts
-import PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
-// or: import * as PreviewV0Support from '@axonpack/expo-devtools/support/preview/v0';
+import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
+// or: import * as PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 // or: import { configure, type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 
-supports: [PreviewV0Support.configure(previewConfig)],
+supports: [PreviewSupport.configure(previewConfig)],
 ```
 
 Every support module exports the same shape:
 
-| Export              | Kind     | What it is                                                                                   |
-| ------------------- | -------- | -------------------------------------------------------------------------------------------- |
-| `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws. |
-| `useSupport()`      | hook     | The support's data, from the store its provider fills. The same name in every support.       |
-| default export      | object   | The same functions, so a default import and a namespace import read the same.                |
-| config types        | types    | The package's config types, re-exported. Named exports only; `any` without the package.      |
-| data type           | type     | What `useSupport()` returns.                                                                 |
-| `DevtoolsSupport`   | type     | What `configure` returns. Also exported from the main entry.                                 |
+| Export              | Kind     | What it is                                                                                                                                                                                                  |
+| ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws.                                                                                                                |
+| `useSupport()`      | hook     | The support's data, from the support's own store. The same name in every support.                                                                                                                           |
+| default export      | object   | The same functions, so a default import and a namespace import read the same. Always has `configure` and `useSupport`, type-checked against that shape: `PreviewSupport`, `ReduxSupport`, `ZustandSupport`. |
+| config types        | types    | The package's config types, re-exported. Named exports only; `any` without the package.                                                                                                                     |
+| data type           | type     | What `useSupport()` returns.                                                                                                                                                                                |
+| `DevtoolsSupport`   | type     | What `configure` returns. From the main entry; the preview entry still exports it, deprecated.                                                                                                              |
 
-Each support keeps its package's data in a store of its own, filled inside its provider from the
-package's own state. Besides its tab, its DevTools panel and `useSupport()`, it adds a topic to the
+Each support keeps its package's data in a store of its own. Preview fills it inside its provider;
+Redux and Zustand have no provider, and their store follows the store you hand them. Besides its tab, its DevTools panel and `useSupport()`, it adds a topic to the
 `devtools` command line tool, named after it and listed only while it is in `supports` (see
 [Topics from supports](#topics-from-supports)), and it may add names to the [`>` prompt](#the--prompt),
 where `console.context` wins a clash. The `devtools` tool's [`context` topic](#context) lists them
@@ -1544,14 +1625,19 @@ With the devtools on, a support whose package isn't installed, or is on another 
 reason logged with `console.error` at start and shown in bold in its tab. Nothing throws, and with
 `enabled: false` nothing is logged. With two supports of one id in `supports`, such as two versions
 of one support, the first is used and the start logs the other with `console.error`. Installed but
-not in `supports`, the package is never loaded. Each package is an optional peer dependency.
+not in `supports`, the package is never loaded. Each package is an optional peer dependency. Redux
+and Zustand load no package.
 
-| Support | Version | Entry point                                  | For                                     | Types                                                                                                   |
-| ------- | ------- | -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | `@axonpack/preview` 0.x, 0.2.0 or later | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport` |
+| Support | Version | Entry point                                  | For                                            | Types                                                                                                         |
+| ------- | ------- | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | `@axonpack/preview` 0.x, 0.2.0 or later        | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport`       |
+| Redux   | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2, no package loaded | `ReduxSupportConfig`, `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher`              |
+| Zustand | `v5`    | `@axonpack/expo-devtools/support/zustand/v5` | Zustand stores, no package loaded              | `ZustandSupportConfig`, `ZustandStoreOptions`, `ZustandStoreLike`, `ZustandChangeEntry`, `ZustandSupportData` |
 
 The preview support mounts preview's provider and adds the [Preview tab](#preview-tab), the
 [`preview` topic](#preview) with its [actions](#preview-actions), and `preview` in the `>` prompt.
+Its default export is `{ configure, useSupport }`, named `PreviewSupport` in the docs. The named
+export `PreviewV0Support`, its old name, is deprecated, and the next major release removes it. Use the default export.
 Its `useSupport()` returns `{ status, previews, servers }`: what `usePreviewStatus()` returns (`null`
 until preview's provider has rendered), `usePreview().items`, and the dev servers the last look
 found. In the prompt, `preview` has `status`, `previews` and `servers`, and `switch(id)`,
@@ -1564,6 +1650,33 @@ isn't installed. Install it with `npx expo install @axonpack/preview expo-file-s
 1.0.0 is installed. Import the support from `@axonpack/expo-devtools/support/preview/v1` instead, and
 update @axonpack/expo-devtools if it doesn't have that entry yet." The guide is
 [Preview](https://axonpack.dev/docs/expo-devtools/supports/preview).
+
+The Redux support, `@axonpack/expo-devtools/support/redux/v5`, is for Redux 5 and Redux Toolkit 2.
+It loads no package and checks no version, since its enhancer only needs a store with `getState`
+and `dispatch`, so it has no peer dependency and no install error. It exports `configure(config?)`
+(`disabledByDefault`, `allow`, `deny`: the options listed under the deprecated `redux` key above),
+`devtoolsReduxEnhancer()`, `useSupport()` (`{ actions, state, paused }`), the default export
+`{ configure, devtoolsReduxEnhancer, useSupport }`, and the types `ReduxSupportConfig`,
+`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`. `DevtoolsSupport`
+comes from the main entry. It adds the Redux tab, the [`redux` topic](#redux) and `redux` in the `>` prompt, with `state`,
+`actions` and `dispatch(action)`, which returns an error message or `null`. The guide is
+[Redux](https://axonpack.dev/docs/expo-devtools/supports/redux).
+
+The Zustand support, `@axonpack/expo-devtools/support/zustand/v5`, loads no package and checks no
+version, since a store only needs `getState`, `setState` and `subscribe`. It exports
+`configure(config?)` (`disabledByDefault`), `withDevtools(initializer, { name, redact? })`, which
+wraps a store's initializer and works as `create(withDevtools(...))`, inside `create<T>()(...)` and
+with `createStore`, `attachStore(store, { name, redact? })` for a store you can't wrap, which returns
+a function that takes it off again, `useSupport()` (`{ stores, changes, paused }`), the default
+export `{ configure, useSupport, withDevtools, attachStore }`, and the types `ZustandSupportConfig`,
+`ZustandStoreOptions`, `ZustandStoreLike`, `ZustandChangeEntry` and `ZustandSupportData`.
+`DevtoolsSupport` comes from the main entry. `name` is required, and a later store with the same
+name replaces the earlier one. `redact` runs on every state before the tab, the CLI or the prompt
+sees it, and a change is not recorded when it throws. Stores registered before the start are picked
+up at the start. With the devtools off, or without the support in `supports`, nothing subscribes. It
+adds the Zustand tab, the [`zustand` topic](#zustand) and `zustand` in the `>` prompt, with
+`stores`, `state(name)` and `set(name, path, value)`, which returns an error message or `null`. The
+guide is [Zustand](https://axonpack.dev/docs/expo-devtools/supports/zustand).
 
 #### `crash`
 
@@ -1667,14 +1780,14 @@ A module-level object, imported from the package root. For the things the panel 
 import { devtools } from '@axonpack/expo-devtools';
 ```
 
-| Member                                                                                                                        | What it does                                                                                                                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mark(name, options?)`                                                                                                        | Records a user-timing mark. `options`: `{ detail?, startTime? }`.                                                                                                                      |
-| `measure(name, startOrOptions?, endMark?)`                                                                                    | Records a measure. Second argument is a start-mark name or `{ start?, end?, duration?, detail? }`. Passing `start`, `end` **and** `duration` together throws, since they can disagree. |
-| `clearMarks(name?)`                                                                                                           | Drops recorded marks, all of them or one name.                                                                                                                                         |
-| `clearMeasures(name?)`                                                                                                        | Drops recorded measures, all of them or one name.                                                                                                                                      |
-| `setCrashContext(context)`                                                                                                    | Keys attached to every crash record from here on. Replaces rather than merges; `null` clears.                                                                                          |
-| `networkLogStore`, `networkConditionsStore`, `consoleLogStore`, `storageStore`, `navigationStore`, `reduxStore`, `crashStore` | The underlying stores, if you want to read or drive them yourself. `navigationStore.getSnapshot()` and `reduxStore.getSnapshot()` return the last 200 moves and actions, newest first. |
+| Member                                                                                                                        | What it does                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mark(name, options?)`                                                                                                        | Records a user-timing mark. `options`: `{ detail?, startTime? }`.                                                                                                                                                                                                                                                              |
+| `measure(name, startOrOptions?, endMark?)`                                                                                    | Records a measure. Second argument is a start-mark name or `{ start?, end?, duration?, detail? }`. Passing `start`, `end` **and** `duration` together throws, since they can disagree.                                                                                                                                         |
+| `clearMarks(name?)`                                                                                                           | Drops recorded marks, all of them or one name.                                                                                                                                                                                                                                                                                 |
+| `clearMeasures(name?)`                                                                                                        | Drops recorded measures, all of them or one name.                                                                                                                                                                                                                                                                              |
+| `setCrashContext(context)`                                                                                                    | Keys attached to every crash record from here on. Replaces rather than merges; `null` clears.                                                                                                                                                                                                                                  |
+| `networkLogStore`, `networkConditionsStore`, `consoleLogStore`, `storageStore`, `navigationStore`, `reduxStore`, `crashStore` | The underlying stores, if you want to read or drive them yourself. `reduxStore` is deprecated: use the Redux support's `useSupport()`. `navigationStore.getSnapshot()` and `reduxStore.getSnapshot()` return the last 200 moves and actions, newest first. `reduxStore` is deprecated: use the Redux support's `useSupport()`. |
 
 Nothing on it does anything until a provider has started with `enabled: true`, so call sites need no
 guard of their own.
@@ -1745,7 +1858,10 @@ useDevtoolsNavigation(navigationRef);
 `name` (default `'root'`) files this container's moves under that name, which tells two containers
 apart. It does nothing until the devtools are running, so it is safe in a release build.
 
-### `devtoolsReduxEnhancer()`
+### `devtoolsReduxEnhancer()` (deprecated)
+
+Deprecated in the main entry, which drops it in the next major. Import it from
+`@axonpack/expo-devtools/support/redux/v5`; it is the same function.
 
 A Redux store enhancer that feeds the Redux tab. The package takes no redux dependency, so you add it
 to the store you already create, after `applyMiddleware`:
@@ -1821,7 +1937,7 @@ property if you override it.
 ### Exported types
 
 `DevtoolsConfig`, `DevtoolsNetworkConfig`, `DevtoolsConsoleConfig`, `DevtoolsPerformanceConfig`,
-`DevtoolsStorageConfig`, `DevtoolsQueryConfig`, `DevtoolsNavigationConfig`, `DevtoolsReduxConfig`,
+`DevtoolsStorageConfig`, `DevtoolsQueryConfig`, `DevtoolsNavigationConfig`, `DevtoolsReduxConfig` (deprecated),
 `DevtoolsCrashConfig`, `DevtoolsCliConfig` (`DevtoolsAiUsageConfig` is its deprecated old name), `DevtoolsProviderProps`, `DevtoolsPanelControls`,
 `DevtoolsWebViewProps`, `BuiltInThemeId`, `ThemeId`, `ThemeConfig`, `Palette`,
 `NetworkEntry`, `NetworkLogEntry`, `WebSocketLogEntry`, `NetworkLogStatus`, `ResolvedNetworkConditions`, `ThrottlePresetId`,
@@ -1837,7 +1953,10 @@ property if you override it.
 `NavigationContainerRefLike`, `NavigationContainerLike`, `ReduxAction`, `ReduxActionEntry`,
 `ActionTypeMatcher`, `DevtoolsSupport`. From `@axonpack/expo-devtools/support/preview/v0`:
 `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData` and
-`DevtoolsSupport`.
+`DevtoolsSupport` (deprecated there). From `@axonpack/expo-devtools/support/redux/v5`: `ReduxSupportConfig`,
+`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`. From
+`@axonpack/expo-devtools/support/zustand/v5`: `ZustandSupportConfig`, `ZustandStoreOptions`,
+`ZustandStoreLike`, `ZustandChangeEntry` and `ZustandSupportData`.
 
 ---
 

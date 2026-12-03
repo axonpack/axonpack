@@ -57,6 +57,22 @@
       "expo-source": "./src/support/preview/v0/index.ts",
       "default": "./build/support/preview/v0/index.js"
     },
+    "./support/redux/v5": {
+      "types": {
+        "expo-source": "./src/support/redux/v5/index.ts",
+        "default": "./build/support/redux/v5/index.d.ts"
+      },
+      "expo-source": "./src/support/redux/v5/index.ts",
+      "default": "./build/support/redux/v5/index.js"
+    },
+    "./support/zustand/v5": {
+      "types": {
+        "expo-source": "./src/support/zustand/v5/index.ts",
+        "default": "./build/support/zustand/v5/index.d.ts"
+      },
+      "expo-source": "./src/support/zustand/v5/index.ts",
+      "default": "./build/support/zustand/v5/index.js"
+    },
     "./metro": {
       "types": "./metro.d.ts",
       "default": "./metro.js"
