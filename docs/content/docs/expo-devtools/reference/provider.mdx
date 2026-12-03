@@ -247,7 +247,7 @@ Every support module exports the same shape:
 | default export      | object   | The same functions, so a default import and a namespace import read alike (`X.configure`) |
 | config types        | types    | The package's config types, re-exported, so the setup needs no import from the package. Named exports only; `any` in an app without the package |
 | data type           | type     | What `useSupport()` returns |
-| `DevtoolsSupport`   | type     | What `configure` returns. Also exported from the main entry |
+| `DevtoolsSupport`   | type     | What `configure` returns. Import it from `@axonpack/expo-devtools`. The Preview entry exports it too |
 
 What a support adds besides its tab, its panel and `useSupport()`:
 
@@ -302,7 +302,6 @@ prompt. See [Redux support](/docs/expo-devtools/supports/redux).
 | `ReduxSupportConfig`      | type     | What `configure` takes |
 | `ReduxSupportData`        | type     | What `useSupport()` returns |
 | `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` | types | An action, one recorded row, and a type matcher for `allow` and `deny` |
-| `DevtoolsSupport`         | type     | What `configure` returns |
 
 In the `>` prompt, `preview` has `status`, `previews` and `servers`, the same as `useSupport()`, and
 `switch(id)` and `default()`, the topic's actions with no `--yes`. Each returns the line the

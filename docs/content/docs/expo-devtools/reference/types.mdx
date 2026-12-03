@@ -19,7 +19,8 @@ import type { DevtoolsConfig, Palette } from '@axonpack/expo-devtools';
 ## Supports
 
 Each [support](/docs/expo-devtools/supports) exports its package's config types, the type of its
-`useSupport()` data and `DevtoolsSupport` from its own entry point, not the package root:
+`useSupport()` data from its own entry point, not the package root. `DevtoolsSupport` comes from the
+package root:
 
 ```ts
 import type { PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';

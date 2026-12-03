@@ -1535,7 +1535,7 @@ Every support module exports the same shape:
 | default export      | object   | The same functions, so a default import and a namespace import read the same.                |
 | config types        | types    | The package's config types, re-exported. Named exports only; `any` without the package.      |
 | data type           | type     | What `useSupport()` returns.                                                                 |
-| `DevtoolsSupport`   | type     | What `configure` returns. Also exported from the main entry.                                 |
+| `DevtoolsSupport`   | type     | What `configure` returns. From the main entry; the Preview entry exports it too.             |
 
 Each support keeps its package's data in a store of its own, filled inside its provider from the
 package's own state. Besides its tab, its DevTools panel and `useSupport()`, it adds a topic to the
@@ -1576,8 +1576,8 @@ and `dispatch`, so it has no peer dependency and no install error. It exports `c
 (`disabledByDefault`, `allow`, `deny`: the options listed under the deprecated `redux` key above),
 `devtoolsReduxEnhancer()`, `useSupport()` (`{ actions, state, paused }`), the default export
 `{ configure, devtoolsReduxEnhancer, useSupport }`, and the types `ReduxSupportConfig`,
-`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` and `DevtoolsSupport`.
-It adds the Redux tab, the [`redux` topic](#redux) and `redux` in the `>` prompt, with `state`,
+`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`. `DevtoolsSupport`
+comes from the main entry. It adds the Redux tab, the [`redux` topic](#redux) and `redux` in the `>` prompt, with `state`,
 `actions` and `dispatch(action)`, which returns an error message or `null`. The guide is
 [Redux](https://axonpack.dev/docs/expo-devtools/supports/redux).
 
@@ -1857,7 +1857,7 @@ property if you override it.
 `ActionTypeMatcher`, `DevtoolsSupport`. From `@axonpack/expo-devtools/support/preview/v0`:
 `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData` and
 `DevtoolsSupport`. From `@axonpack/expo-devtools/support/redux/v5`: `ReduxSupportConfig`,
-`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` and `DevtoolsSupport`.
+`ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`.
 
 ---
 

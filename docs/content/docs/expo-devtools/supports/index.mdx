@@ -108,8 +108,8 @@ The default export holds the same functions as the named exports, `configure` an
 ## Types
 
 Each support re-exports its package's config types, so the setup needs no import from that package
-itself. It also exports `DevtoolsSupport`, the type `configure` returns, and the type of its
-`useSupport()` data. Types are named exports
+itself. It also exports the type of its `useSupport()` data. `DevtoolsSupport`, the type
+`configure` returns, comes from `@axonpack/expo-devtools`. The Preview support exports it too. Types are named exports
 only, since the default export is a plain object. In an app without the package, they are `any`.
 Each support's page lists its types, and all of them are on
 [Provider and config](/docs/expo-devtools/reference/provider#supports).

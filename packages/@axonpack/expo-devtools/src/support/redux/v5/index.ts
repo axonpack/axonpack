@@ -6,7 +6,6 @@ export { configure, devtoolsReduxEnhancer, useSupport };
 export type { ReduxSupportConfig } from './configure.client';
 export type { ReduxAction, ReduxActionEntry, ReduxSupportData } from './stores/redux.store';
 export type { ActionTypeMatcher } from './utils/action-type-lists.util';
-export type { DevtoolsSupport } from '../../../core/stores/supports.store';
 
 /**
  * The named exports as one object, so `import ReduxSupport from` and `import * as ReduxSupport from`

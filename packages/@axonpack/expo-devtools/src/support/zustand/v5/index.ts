@@ -10,7 +10,6 @@ export type {
   ZustandStoreOptions,
   ZustandSupportData,
 } from './stores/zustand.store';
-export type { DevtoolsSupport } from '../../../core/stores/supports.store';
 
 /**
  * The named exports as one object, so `import ZustandSupport from` and
