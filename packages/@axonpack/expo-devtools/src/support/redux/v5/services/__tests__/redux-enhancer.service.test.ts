@@ -1,5 +1,6 @@
 import { devtoolsReadyStore } from '../../../../../core/stores/devtools-ready.store';
-import { reduxStore, type ReduxAction } from '../../stores/redux.store';
+import { reduxStore } from '../../stores/redux.store';
+import type { ReduxAction } from '../../types/redux.type';
 import { devtoolsReduxEnhancer } from '../redux-enhancer.service';
 
 type State = { count: number };

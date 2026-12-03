@@ -12,7 +12,8 @@ import { HIT_SLOP } from '../../../../../core/constants/metrics.const';
 import { MONOSPACE } from '../../../../../core/constants/typography.const';
 import type { JsonValue } from '../../../../../core/utils/json-tree.util';
 import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
-import { reduxStore, type ReduxActionEntry } from '../../stores/redux.store';
+import { reduxStore } from '../../stores/redux.store';
+import type { ReduxActionEntry } from '../../types/redux.type';
 import { formatClockTime } from '../../utils/format-redux.util';
 
 export function ActionDetailSheet({

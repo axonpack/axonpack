@@ -18,7 +18,8 @@ import { animateNextLayout } from '../../../../../core/utils/layout-animation.ut
 import { buildMatcher, testMatch } from '../../../../../core/utils/text-search.util';
 import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
 import { reduxViewStore, useReduxViewStore } from '../../stores/redux-view.store';
-import { reduxStore, useReduxStore, type ReduxActionEntry } from '../../stores/redux.store';
+import { reduxStore, useReduxStore } from '../../stores/redux.store';
+import type { ReduxActionEntry } from '../../types/redux.type';
 import { formatActionTypeMatcher } from '../../utils/action-type-lists.util';
 import { actionSearchText } from '../../utils/format-redux.util';
 

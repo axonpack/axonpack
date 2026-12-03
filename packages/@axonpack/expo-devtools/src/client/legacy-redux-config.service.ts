@@ -1,5 +1,5 @@
 import type { DevtoolsSupport } from '../core/types/devtools-support.type';
-import type { ReduxSupportConfig } from '../support/redux/v5/configure.client';
+import type { ReduxSupportConfig } from '../support/redux/v5/types/redux.type';
 import { reduxStore } from '../support/redux/v5/stores/redux.store';
 
 export const REDUX_SET_TWICE =

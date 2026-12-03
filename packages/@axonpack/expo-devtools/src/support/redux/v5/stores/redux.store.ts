@@ -3,34 +3,13 @@ import { EventEmitter } from 'expo';
 import { createStoreHook } from '../../../../core/stores/axon.store';
 import { devtoolsReadyStore } from '../../../../core/stores/devtools-ready.store';
 import { coalesceNotify } from '../../../../core/utils/coalesce-notify.util';
+import type {
+  ReduxAction,
+  ReduxActionEntry,
+  ReduxStoreLike,
+  ReduxSupportData,
+} from '../types/redux.type';
 import { isActionTypeRecorded, type ActionTypeMatcher } from '../utils/action-type-lists.util';
-
-/** What a Redux action has to be for the tab to show it: a plain object with a string `type`. */
-export type ReduxAction = { type: string; [key: string]: unknown };
-
-/**
- * One row in the Redux tab: an action the store reduced. Read them with
- * `devtools.reduxStore.getSnapshot()`; the store keeps the most recent 200, newest first.
- */
-export type ReduxActionEntry = {
-  /** Unique id for this row, stable for as long as it is in the buffer. */
-  id: string;
-  /** When the reducer finished with it, as `Date.now()` milliseconds. */
-  timestamp: number;
-  type: string;
-  /** The whole action as dispatched, `type` included. */
-  action: ReduxAction;
-  /** The state before the action. Redux never mutates it, so holding the reference is enough. */
-  prevState: unknown;
-  /** The state after the action. */
-  state: unknown;
-};
-
-/** The part of a Redux store the tab calls. Structural, so the package needs no redux types. */
-export type ReduxStoreLike = {
-  getState(): unknown;
-  dispatch(action: ReduxAction): unknown;
-};
 
 type ReduxEvents = {
   change: () => void;
@@ -168,15 +147,6 @@ export const reduxStore = {
 };
 
 export const useReduxStore = createStoreHook(reduxStore.subscribe);
-
-/** What `useSupport()` returns. */
-export type ReduxSupportData = {
-  /** The recorded actions, newest first, the last 200. */
-  actions: ReduxActionEntry[];
-  /** The store's state now, read live. `undefined` until a store uses the enhancer. */
-  state: unknown;
-  paused: boolean;
-};
 
 /** The hook every support entry exports under this name. It reads the store the tab and topic read. */
 export function useSupport(): ReduxSupportData {

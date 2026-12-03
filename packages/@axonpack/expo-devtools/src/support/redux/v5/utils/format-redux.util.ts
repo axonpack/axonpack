@@ -1,4 +1,4 @@
-import type { ReduxAction } from '../stores/redux.store';
+import type { ReduxAction } from '../types/redux.type';
 
 const PREVIEW_LENGTH = 120;
 

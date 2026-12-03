@@ -52,7 +52,7 @@ import {
 } from '../features/performance/services/user-timing.service';
 import { performanceStore } from '../features/performance/stores/performance.store';
 import { queryStore, type QueryClientLike } from '../features/query/stores/query.store';
-import type { ReduxSupportConfig } from '../support/redux/v5/configure.client';
+import type { ReduxSupportConfig } from '../support/redux/v5/types/redux.type';
 import { reduxStore } from '../support/redux/v5/stores/redux.store';
 import { withLegacyRedux } from './legacy-redux-config.service';
 import {

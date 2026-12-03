@@ -48,7 +48,7 @@ export type {
  * that entry's support to `supports`. This is the same function, kept here until the next major.
  */
 export const devtoolsReduxEnhancer = reduxSupportEnhancer;
-export type { ReduxAction, ReduxActionEntry } from './support/redux/v5/stores/redux.store';
+export type { ReduxAction, ReduxActionEntry } from './support/redux/v5/types/redux.type';
 export type { ActionTypeMatcher } from './support/redux/v5/utils/action-type-lists.util';
 export { CrashReportOverlay } from './features/crash/components/crash-report-overlay.component';
 export type { CrashPopupDetail } from './features/crash/services/crash-popup.service';

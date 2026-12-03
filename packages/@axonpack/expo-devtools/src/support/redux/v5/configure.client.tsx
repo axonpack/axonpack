@@ -1,35 +1,8 @@
 import { ReduxView } from './components/app/redux-view.component';
 import { REDUX_AGENT } from './constants/redux-agent.const';
-import { reduxStore, type ReduxAction } from './stores/redux.store';
-import type { ActionTypeMatcher } from './utils/action-type-lists.util';
+import { reduxStore } from './stores/redux.store';
+import type { ReduxAction, ReduxSupportConfig } from './types/redux.type';
 import type { DevtoolsSupport } from '../../../core/types/devtools-support.type';
-
-/** What `configure()` takes: which action types the Redux tab keeps, and whether it starts recording. */
-export type ReduxSupportConfig = {
-  /**
-   * Open the Redux tab with recording paused, so no action is kept until the record button in its
-   * toolbar is pressed. Defaults to `false`. The current state is still shown while paused.
-   */
-  disabledByDefault?: boolean;
-  /**
-   * Record only these action types. A string matches one type exactly, a RegExp is tested against
-   * it. Empty or left out, every type is recorded.
-   *
-   * ```ts
-   * allow: [/^cart\//, 'auth/signedIn']
-   * ```
-   */
-  allow?: ActionTypeMatcher[];
-  /**
-   * Never record these action types, for the action an app fires dozens of times a second. Wins
-   * over `allow`. More can be added from the panel while the app runs.
-   *
-   * ```ts
-   * deny: ['timer/tick', /^analytics\//]
-   * ```
-   */
-  deny?: ActionTypeMatcher[];
-};
 
 /**
  * Sets the Redux tab up: the tab joins the panel, a `redux` topic joins the `devtools` command line

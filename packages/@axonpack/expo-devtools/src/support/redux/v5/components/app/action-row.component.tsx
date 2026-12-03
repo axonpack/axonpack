@@ -5,7 +5,7 @@ import { HighlightedText } from '../../../../../core/components/ui/highlighted-t
 import { MONOSPACE } from '../../../../../core/constants/typography.const';
 import { findMatches, type Matcher } from '../../../../../core/utils/text-search.util';
 import { makeThemedStyles } from '../../../../../core/utils/themed-styles.util';
-import type { ReduxActionEntry } from '../../stores/redux.store';
+import type { ReduxActionEntry } from '../../types/redux.type';
 import { formatActionPreview, formatClockTime } from '../../utils/format-redux.util';
 
 function ActionRowComponent({

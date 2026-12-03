@@ -1,12 +1,12 @@
 import { createAxonStore } from '../../../../core/stores/axon.store';
 import { DEFAULT_SEARCH_MODES, type SearchModes } from '../../../../core/utils/text-search.util';
 
-export type ReduxFilters = {
+type ReduxFilters = {
   search: string;
   modes: SearchModes;
 };
 
-export type ReduxViewState = {
+type ReduxViewState = {
   filters: ReduxFilters;
   filtersOpen: boolean;
   /** The two accordions. Kept here so leaving the tab keeps them as they were. */

@@ -1,4 +1,5 @@
-import { reduxStore, type ReduxAction, type ReduxStoreLike } from '../stores/redux.store';
+import { reduxStore } from '../stores/redux.store';
+import type { ReduxAction, ReduxStoreLike } from '../types/redux.type';
 
 function isRecordable(action: unknown): action is ReduxAction {
   return (
