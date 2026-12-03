@@ -14,8 +14,11 @@ beforeAll(() => {
   reduxStore.attach({ getState: () => ({}), dispatch: () => undefined });
   const empty = { todos: [] as string[] };
   const one = { todos: ['milk'] };
-  reduxStore.record({ type: 'todos/add', payload: 'milk' }, empty, one);
-  reduxStore.record({ type: 'user/login', payload: { id: 7 } }, one, { ...one, user: { id: 7 } });
+  reduxStore.record('store', { type: 'todos/add', payload: 'milk' }, empty, one);
+  reduxStore.record('store', { type: 'user/login', payload: { id: 7 } }, one, {
+    ...one,
+    user: { id: 7 },
+  });
 });
 
 describe('the redux topic', () => {
@@ -43,6 +46,16 @@ describe('the redux topic', () => {
     });
     expect(row).not.toHaveProperty('state');
     expect(row).not.toHaveProperty('prevState');
+  });
+
+  it('adds a store column once there is a second store', () => {
+    reduxStore.attach({ getState: () => ({}), dispatch: () => undefined }, 'cart');
+    reduxStore.record('cart', { type: 'cart/add' }, {}, { items: 1 });
+    expect(ask({ limit: 1 }).split('\n').slice(1, 3)).toEqual([
+      'id\tstore\ttype\tchanged',
+      'redux-3\tcart\tcart/add\titems',
+    ]);
+    expect(ask({ where: ['store=store'], count: true })).toBe('2');
   });
 
   it('says so when no store uses the enhancer', () => {

@@ -9,6 +9,7 @@ import { StatePane } from './state-pane.component';
 import { buildMatcher } from '../../../../../core/utils/text-search.util';
 import { NAVIGATION_PANEL_CSS } from '../../../../../devtools-remote-tab/components/navigation-panel/navigation-panel-css.const';
 import { PanelSplit } from '../../../../../devtools-remote-tab/components/panel-split.component';
+import { PanelStoreSelect } from '../../../../../devtools-remote-tab/components/panel-store-select.component';
 import { NETWORK_PANEL_CSS } from '../../../../../devtools-remote-tab/constants/network-panel-css.const';
 import { useReduxViewStore } from '../../stores/redux-view.store';
 import { reduxStore, useReduxStore } from '../../stores/redux.store';
@@ -22,7 +23,14 @@ type Pane = { kind: 'action'; id: string } | { kind: 'state' } | { kind: 'dispat
  * search and the record button move together on both sides. Which pane is open is this surface's own.
  */
 export function ReduxPanel() {
-  const entries = useReduxStore(reduxStore.getSnapshot);
+  const allEntries = useReduxStore(reduxStore.getSnapshot);
+  const names = useReduxStore(reduxStore.getStoreNames);
+  const picked = useReduxStore(reduxStore.getPickedStore);
+  // The picked store's actions, or every store's with "All stores".
+  const entries = useMemo(
+    () => (picked === null ? allEntries : visibleActions(allEntries, null, picked)),
+    [allEntries, picked]
+  );
   const view = useReduxViewStore();
   const { filters } = view;
   const [pane, setPane] = useState<Pane>(null);
@@ -48,6 +56,11 @@ export function ReduxPanel() {
         total={entries.length}
         onState={() => setPane({ kind: 'state' })}
         onDispatch={() => setPane({ kind: 'dispatch' })}
+        storeSelect=<PanelStoreSelect
+          names={names}
+          picked={picked}
+          onChange={reduxStore.pickStore}
+        />
       />
       {view.filtersOpen && (
         <ReduxPanelFilterBar filters={filters} invalid={matcher?.invalid ?? false} />
@@ -55,6 +68,7 @@ export function ReduxPanel() {
       <PanelSplit
         list=<ActionTable
           visible={visible}
+          showStore={picked === null && names.length > 1}
           total={entries.length}
           matcher={matcher}
           selectedId={selected ? selected.id : null}

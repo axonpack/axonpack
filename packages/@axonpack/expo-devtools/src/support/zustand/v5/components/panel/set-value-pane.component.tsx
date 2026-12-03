@@ -13,7 +13,7 @@ export function SetValuePane({ onClose }: { onClose: () => void }) {
   const [valueText, setValueText] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const store = picked ?? names[0];
+  const store = picked ?? zustandStore.getPickedStore() ?? names[0];
   const path = parseStatePath(pathText);
   const parsed = parseTypedValue(valueText);
   const ready = store !== undefined && path.length > 0 && parsed.ok;

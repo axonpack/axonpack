@@ -31,9 +31,14 @@ export function actionSearchText(action: ReduxAction): string {
 /** The rows the search keeps, the same on the phone and in React Native DevTools. */
 export function visibleActions(
   entries: ReduxActionEntry[],
-  matcher: Matcher | null
+  matcher: Matcher | null,
+  store?: string
 ): ReduxActionEntry[] {
-  return entries.filter((entry) => testMatch(actionSearchText(entry.action), matcher));
+  return entries.filter(
+    (entry) =>
+      (store === undefined || entry.store === store) &&
+      testMatch(actionSearchText(entry.action), matcher)
+  );
 }
 
 export function formatClockTime(timestamp: number): string {

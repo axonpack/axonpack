@@ -7,11 +7,13 @@ import { formatActionPreview, formatClockTime } from '../../utils/format-redux.u
 
 function ActionTableRowBase({
   entry,
+  showStore,
   matcher,
   selected,
   onSelect,
 }: {
   entry: ReduxActionEntry;
+  showStore: boolean;
   matcher: Matcher | null;
   selected: boolean;
   onSelect: (id: string) => void;
@@ -23,6 +25,11 @@ function ActionTableRowBase({
       data-selected={selected || undefined}
       onClick={() => onSelect(entry.id)}>
       <span>{formatClockTime(entry.timestamp)}</span>
+      {showStore && (
+        <span title={entry.store}>
+          <HighlightedText text={entry.store} ranges={findMatches(entry.store, matcher)} />
+        </span>
+      )}
       <span title={entry.type}>
         <HighlightedText text={entry.type} ranges={findMatches(entry.type, matcher)} />
       </span>

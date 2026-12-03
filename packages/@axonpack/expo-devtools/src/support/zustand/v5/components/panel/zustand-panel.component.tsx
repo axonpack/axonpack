@@ -9,6 +9,7 @@ import { buildMatcher } from '../../../../../core/utils/text-search.util';
 import { NAVIGATION_PANEL_CSS } from '../../../../../devtools-remote-tab/components/navigation-panel/navigation-panel-css.const';
 import { PanelSearchField } from '../../../../../devtools-remote-tab/components/panel-search-field.component';
 import { PanelSplit } from '../../../../../devtools-remote-tab/components/panel-split.component';
+import { PanelStoreSelect } from '../../../../../devtools-remote-tab/components/panel-store-select.component';
 import { NETWORK_PANEL_CSS } from '../../../../../devtools-remote-tab/constants/network-panel-css.const';
 import { useZustandViewStore, zustandViewStore } from '../../stores/zustand-view.store';
 import { useZustandStore, zustandStore } from '../../stores/zustand.store';
@@ -23,7 +24,14 @@ type Pane = { kind: 'change'; id: string } | { kind: 'stores' } | { kind: 'set' 
  * surface's own.
  */
 export function ZustandPanel() {
-  const entries = useZustandStore(zustandStore.getSnapshot);
+  const allEntries = useZustandStore(zustandStore.getSnapshot);
+  const names = useZustandStore(zustandStore.getStoreNames);
+  const picked = useZustandStore(zustandStore.getPickedStore);
+  // The picked store's changes, or every store's with "All stores".
+  const entries = useMemo(
+    () => (picked === null ? allEntries : visibleChanges(allEntries, null, picked)),
+    [allEntries, picked]
+  );
   const view = useZustandViewStore();
   const { filters } = view;
   const [pane, setPane] = useState<Pane>(null);
@@ -49,6 +57,11 @@ export function ZustandPanel() {
         total={entries.length}
         onStores={() => setPane({ kind: 'stores' })}
         onSet={() => setPane({ kind: 'set' })}
+        storeSelect=<PanelStoreSelect
+          names={names}
+          picked={picked}
+          onChange={zustandStore.pickStore}
+        />
       />
       {view.filtersOpen && (
         <div className="axonpack-net-bar axonpack-nav-filters" role="toolbar" aria-label="Filter">

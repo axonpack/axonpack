@@ -8,6 +8,7 @@ export { configure, devtoolsReduxEnhancer, useSupport };
 export type {
   ReduxAction,
   ReduxActionEntry,
+  ReduxEnhancerOptions,
   ReduxSupportConfig,
   ReduxSupportData,
 } from './types/redux.type';

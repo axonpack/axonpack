@@ -1,3 +1,4 @@
+import { UI_NOTIFY_INTERVAL_MS } from '../../../../../core/utils/coalesce-notify.util';
 import { zustandStore } from '../zustand.store';
 
 type Listener = (state: unknown, prev: unknown) => void;
@@ -23,8 +24,13 @@ function fakeStore(initial: unknown) {
   };
 }
 
+// Fake from the start: the store's notify waits on a timer, and a real one left pending by an
+// earlier test would swallow the first notify of a later one.
+jest.useFakeTimers();
+
 beforeEach(() => {
   zustandStore.reset();
+  jest.runOnlyPendingTimers();
 });
 
 describe('zustandStore', () => {
@@ -94,5 +100,32 @@ describe('zustandStore', () => {
     expect(zustandStore.getSnapshot()).toEqual([]);
     expect(zustandStore.setValue('nope', ['a'], 1)).toBe('No store is registered as "nope".');
     expect(zustandStore.setValue('todos', [], 1)).toBe('Name the key to set.');
+  });
+
+  it('tells subscribers at most once per window, with the newest state', () => {
+    const store = fakeStore({ n: 0 });
+    zustandStore.register(store, { name: 'heavy' });
+    zustandStore.activate();
+    const seen: unknown[] = [];
+    const off = zustandStore.subscribe(() => seen.push(zustandStore.getState('heavy')));
+
+    for (let n = 1; n <= 50; n++) store.setState({ n });
+    expect(seen).toEqual([]);
+    expect(zustandStore.getSnapshot()).toHaveLength(50);
+    jest.advanceTimersByTime(UI_NOTIFY_INTERVAL_MS);
+    expect(seen).toEqual([{ n: 50 }]);
+
+    store.setState({ n: 51 });
+    jest.advanceTimersByTime(UI_NOTIFY_INTERVAL_MS);
+    expect(seen).toEqual([{ n: 50 }, { n: 51 }]);
+
+    zustandStore.setPaused(true);
+    store.setState({ n: 52 });
+    jest.advanceTimersByTime(UI_NOTIFY_INTERVAL_MS);
+    expect(seen).toHaveLength(3); // the pause itself, then nothing
+
+    zustandStore.clear();
+    expect(seen).toHaveLength(4);
+    off();
   });
 });

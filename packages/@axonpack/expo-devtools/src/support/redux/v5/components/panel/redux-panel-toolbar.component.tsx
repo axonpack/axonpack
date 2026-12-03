@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { reduxViewStore } from '../../stores/redux-view.store';
 import { reduxStore, useReduxStore } from '../../stores/redux.store';
 
@@ -9,6 +11,7 @@ export function ReduxPanelToolbar({
   total,
   onState,
   onDispatch,
+  storeSelect,
 }: {
   filtersOpen: boolean;
   filtered: boolean;
@@ -16,6 +19,8 @@ export function ReduxPanelToolbar({
   total: number;
   onState: () => void;
   onDispatch: () => void;
+  /** The store dropdown, shown with two or more stores. */
+  storeSelect?: ReactNode;
 }) {
   const recording = !useReduxStore(reduxStore.isPaused);
 
@@ -44,7 +49,11 @@ export function ReduxPanelToolbar({
         onClick={() => reduxViewStore.setFiltersOpen(!filtersOpen)}
       />
       <span className="axonpack-net-divider" />
-      <button className="axonpack-nav-text-button" title="The store's state now" onClick={onState}>
+      {storeSelect}
+      <button
+        className="axonpack-nav-text-button"
+        title="The picked store's state now"
+        onClick={onState}>
         Current state
       </button>
       <button className="axonpack-nav-text-button" title="Dispatch an action" onClick={onDispatch}>

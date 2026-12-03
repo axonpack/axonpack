@@ -7,6 +7,7 @@ import { ChangeRow } from './change-row.component';
 import { SetValueSheet } from './set-value-sheet.component';
 import { StoreState } from './store-state.component';
 import { DevtoolsToolbar } from '../../../../../core/components/devtools-toolbar.component';
+import { StoreSelect } from '../../../../../core/components/store-select.component';
 import { CollapsibleSection } from '../../../../../core/components/ui/collapsible-section.ui';
 import { IconButton } from '../../../../../core/components/ui/icon-button.ui';
 import { InsetPadding } from '../../../../../core/components/ui/inset-padding.ui';
@@ -27,9 +28,16 @@ function keyExtractor(entry: ZustandChangeEntry): string {
 export function ZustandView() {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  const entries = useZustandStore(zustandStore.getSnapshot);
+  const allEntries = useZustandStore(zustandStore.getSnapshot);
+  const picked = useZustandStore(zustandStore.getPickedStore);
   const paused = useZustandStore(zustandStore.isPaused);
-  const names = useZustandStore(zustandStore.getStoreNames);
+  const allNames = useZustandStore(zustandStore.getStoreNames);
+  // The picked store's state and changes, or every store's with "All stores".
+  const names = picked === null ? allNames : [picked];
+  const entries = useMemo(
+    () => (picked === null ? allEntries : visibleChanges(allEntries, null, picked)),
+    [allEntries, picked]
+  );
   const { filters, filtersOpen, stateOpen, changesOpen } = useZustandViewStore();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -56,7 +64,8 @@ export function ZustandView() {
         paused={paused}
         onTogglePaused={() => zustandStore.setPaused(!paused)}
         onClear={zustandStore.clear}
-        clearLabel="Clear changes">
+        clearLabel="Clear changes"
+        leading=<StoreSelect names={allNames} picked={picked} onChange={zustandStore.pickStore} />>
         <IconButton
           name="filter-list"
           color={filtersOpen ? COLORS.accent : COLORS.textSecondary}

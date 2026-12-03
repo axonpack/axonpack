@@ -10,10 +10,13 @@ import { formatActionPreview, formatClockTime } from '../../utils/format-redux.u
 
 function ActionRowComponent({
   entry,
+  store,
   matcher,
   onPress,
 }: {
   entry: ReduxActionEntry;
+  /** The store's name, shown with "All stores". */
+  store?: string;
   matcher: Matcher | null;
   onPress: (entry: ReduxActionEntry) => void;
 }) {
@@ -33,6 +36,7 @@ function ActionRowComponent({
           style={styles.type}
           numberOfLines={1}
         />
+        {store !== undefined && <Text style={styles.store}>{store}</Text>}
         {unchanged && <Text style={styles.unchanged}>no change</Text>}
         <Text style={styles.time}>{formatClockTime(entry.timestamp)}</Text>
       </View>
@@ -71,6 +75,11 @@ const useStyles = makeThemedStyles((COLORS) => ({
     fontSize: 13,
     fontWeight: '600',
     color: COLORS.textPrimary,
+  },
+  store: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: COLORS.accent,
   },
   unchanged: {
     fontSize: 10,

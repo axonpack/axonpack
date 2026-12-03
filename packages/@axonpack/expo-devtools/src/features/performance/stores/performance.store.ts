@@ -1,5 +1,7 @@
 import { EventEmitter } from 'expo';
+
 import { createStoreHook } from '../../../core/stores/axon.store';
+import { coalesceNotify, emitNow } from '../../../core/utils/coalesce-notify.util';
 
 /**
  * One reading of the JS heap, taken every `performance.sampleIntervalMs`. This is the JS engine's
@@ -280,6 +282,7 @@ let paused = false;
 let enabled = false;
 
 const emitter = new EventEmitter<PerformanceEvents>();
+const notify = coalesceNotify(emitter);
 
 let snapshot: PerformanceSnapshot = {
   memory,
@@ -294,10 +297,6 @@ let snapshot: PerformanceSnapshot = {
   dropped,
 };
 let snapshotStale = false;
-
-const MIN_NOTIFY_INTERVAL_MS = 250;
-let lastNotifyAt = 0;
-let pendingNotify: ReturnType<typeof setTimeout> | undefined;
 
 function observePeak(run: PeakRun, value: number) {
   if (value <= fpsPeak) {
@@ -320,41 +319,10 @@ function observePeak(run: PeakRun, value: number) {
   }
 }
 
-function notify() {
-  lastNotifyAt = Date.now();
-  emitter.emit('change');
-}
-
-function scheduleNotify(immediate = false) {
-  if (immediate) {
-    if (pendingNotify !== undefined) {
-      clearTimeout(pendingNotify);
-      pendingNotify = undefined;
-    }
-    notify();
-    return;
-  }
-
-  const sinceLast = Date.now() - lastNotifyAt;
-  if (sinceLast >= MIN_NOTIFY_INTERVAL_MS) {
-    if (pendingNotify !== undefined) {
-      clearTimeout(pendingNotify);
-      pendingNotify = undefined;
-    }
-    notify();
-    return;
-  }
-  if (pendingNotify === undefined) {
-    pendingNotify = setTimeout(() => {
-      pendingNotify = undefined;
-      notify();
-    }, MIN_NOTIFY_INTERVAL_MS - sinceLast);
-  }
-}
-
 function publish(immediate = false) {
   snapshotStale = true;
-  scheduleNotify(immediate);
+  if (immediate) emitNow(emitter);
+  else notify();
 }
 
 let taskCounter = 0;
@@ -534,7 +502,7 @@ export const performanceStore = {
       fpsSeriesCache = bucketSeries(fpsBucketState);
       observePeak(jsPeakRun, next);
     }
-    scheduleNotify();
+    notify();
   },
   setUiFps(next: number | undefined) {
     if (!enabled || paused) return;
@@ -545,7 +513,7 @@ export const performanceStore = {
       uiFpsSeriesCache = bucketSeries(uiFpsBucketState);
       observePeak(uiPeakRun, next);
     }
-    scheduleNotify();
+    notify();
   },
   clear() {
     memory = [];

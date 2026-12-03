@@ -27,7 +27,7 @@ export function ActionPane({ entry, onClose }: { entry: ReduxActionEntry; onClos
             className="axonpack-nav-text-button"
             title="Dispatch this action again"
             onClick={() => {
-              const message = reduxStore.dispatch(entry.action);
+              const message = reduxStore.dispatch(entry.action, entry.store);
               setError(message === null ? null : { id: entry.id, message });
             }}>
             Dispatch again

@@ -47,7 +47,7 @@ export type ZustandSupportData = {
 export type ZustandSupportConfig = {
   /**
    * Open the Zustand tab with recording paused, so no change is kept until the record button in
-   * its toolbar is pressed. Defaults to `false`. The current state is still shown while paused.
+   * its toolbar is pressed. Defaults to `false`. While paused the panels stop refreshing.
    */
   disabledByDefault?: boolean;
 };

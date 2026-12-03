@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { zustandViewStore } from '../../stores/zustand-view.store';
 import { useZustandStore, zustandStore } from '../../stores/zustand.store';
 
@@ -9,6 +11,7 @@ export function ZustandPanelToolbar({
   total,
   onStores,
   onSet,
+  storeSelect,
 }: {
   filtersOpen: boolean;
   filtered: boolean;
@@ -16,6 +19,8 @@ export function ZustandPanelToolbar({
   total: number;
   onStores: () => void;
   onSet: () => void;
+  /** The store dropdown, shown with two or more stores. */
+  storeSelect?: ReactNode;
 }) {
   const recording = !useZustandStore(zustandStore.isPaused);
 
@@ -44,6 +49,7 @@ export function ZustandPanelToolbar({
         onClick={() => zustandViewStore.setFiltersOpen(!filtersOpen)}
       />
       <span className="axonpack-net-divider" />
+      {storeSelect}
       <button
         className="axonpack-nav-text-button"
         title="Each store's state now"

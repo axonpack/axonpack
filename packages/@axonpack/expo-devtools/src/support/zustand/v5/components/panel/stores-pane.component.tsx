@@ -5,10 +5,13 @@ import { useZustandStore, zustandStore } from '../../stores/zustand.store';
 
 /**
  * Every store shown with `withDevtools` or `attachStore`, each with its state now. It re-renders
- * on every change, paused or not, as the app's tab does.
+ * on every change while recording, as the app's tab does.
  */
 export function StoresPane({ onClose }: { onClose: () => void }) {
-  const names = useZustandStore(zustandStore.getStoreNames);
+  const allNames = useZustandStore(zustandStore.getStoreNames);
+  const picked = useZustandStore(zustandStore.getPickedStore);
+  // The picked store only, or every store with "All stores".
+  const names = picked === null ? allNames : [picked];
   // Subscribed for its changes: a state is read live below, and this is what re-renders on one.
   useZustandStore(zustandStore.getSnapshot);
 

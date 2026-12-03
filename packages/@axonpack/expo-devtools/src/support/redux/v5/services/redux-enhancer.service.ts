@@ -1,5 +1,5 @@
 import { reduxStore } from '../stores/redux.store';
-import type { ReduxAction, ReduxStoreLike } from '../types/redux.type';
+import type { ReduxAction, ReduxEnhancerOptions, ReduxStoreLike } from '../types/redux.type';
 
 function isRecordable(action: unknown): action is ReduxAction {
   return (
@@ -31,22 +31,26 @@ function isRecordable(action: unknown): action is ReduxAction {
  * Put it after `applyMiddleware`, as above. It then sees every plain action that reaches the
  * reducer, including the ones a thunk dispatches, and none of the functions the middleware already
  * handled. Until `<DevtoolsProvider />` has started with `enabled: true`, it only passes actions on.
+ *
+ * With more than one store, give each a `name` (`devtoolsReduxEnhancer({ name: 'cart' })`) to tell
+ * them apart in the tab. Unnamed stores are called `store`, `store 2`, and so on.
  */
-export function devtoolsReduxEnhancer() {
+export function devtoolsReduxEnhancer({ name }: ReduxEnhancerOptions = {}) {
   return function enhance<TCreateStore extends (...args: any[]) => ReduxStoreLike>(
     createStore: TCreateStore
   ): TCreateStore {
     return ((...args: Parameters<TCreateStore>) => {
       const store = createStore(...args);
+      let kept = '';
       const dispatch = (action: ReduxAction) => {
         if (!reduxStore.isEnabled() || !isRecordable(action)) return store.dispatch(action);
         const prevState = store.getState();
         const result = store.dispatch(action);
-        reduxStore.record(action, prevState, store.getState());
+        reduxStore.record(kept, action, prevState, store.getState());
         return result;
       };
       const enhanced = { ...store, dispatch };
-      reduxStore.attach(enhanced);
+      kept = reduxStore.attach(enhanced, name);
       return enhanced;
     }) as TCreateStore;
   };

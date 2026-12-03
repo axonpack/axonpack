@@ -87,4 +87,36 @@ describe('devtoolsReduxEnhancer', () => {
     expect(reduxStore.getSnapshot()).toHaveLength(1);
     expect(reduxStore.dispatch({ type: 'boom' })).toBe('reducer failed');
   });
+
+  it('keeps each store under its own name, state and actions', () => {
+    reduxStore.setEnabled(true);
+    const first = devtoolsReduxEnhancer()(createStore)(reducer);
+    const second = devtoolsReduxEnhancer()(createStore)(reducer);
+    const cart = devtoolsReduxEnhancer({ name: 'cart' })(createStore)(reducer);
+    expect(reduxStore.getStoreNames()).toEqual(['store', 'store 2', 'cart']);
+
+    cart.dispatch({ type: 'inc' });
+    cart.dispatch({ type: 'inc' });
+    first.dispatch({ type: 'inc' });
+    expect(reduxStore.getSnapshot().map((entry) => entry.store)).toEqual(['store', 'cart', 'cart']);
+    expect(reduxStore.getCurrentState()).toEqual({ count: 1 });
+
+    reduxStore.pickStore('cart');
+    expect(reduxStore.getCurrentState()).toEqual({ count: 2 });
+    expect(reduxStore.dispatch({ type: 'inc' })).toBeNull();
+    expect(cart.getState()).toEqual({ count: 3 });
+    expect(second.getState()).toEqual({ count: 0 });
+
+    // The first store by default, null for "All stores", and Clear empties only the picked store.
+    reduxStore.pickStore(null);
+    expect(reduxStore.getPickedStore()).toBeNull();
+    reduxStore.pickStore('gone');
+    expect(reduxStore.getPickedStore()).toBe('store');
+    reduxStore.pickStore('cart');
+    reduxStore.clear();
+    expect(reduxStore.getSnapshot().map((entry) => entry.store)).toEqual(['store']);
+    reduxStore.pickStore(null);
+    reduxStore.clear();
+    expect(reduxStore.getSnapshot()).toEqual([]);
+  });
 });

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'expo';
 
 import { createStoreHook } from '../../../../core/stores/axon.store';
-import { coalesceNotify } from '../../../../core/utils/coalesce-notify.util';
+import { coalesceNotify, emitNow } from '../../../../core/utils/coalesce-notify.util';
 import type {
   ZustandChangeEntry,
   ZustandStoreLike,
@@ -26,6 +26,8 @@ const DROPPED = Symbol('dropped');
 
 const registrations = new Map<string, Registration>();
 let names: string[] = [];
+/** `null` is "All stores"; `undefined` is nothing picked yet, which shows the first store. */
+let picked: string | null | undefined;
 let entries: ZustandChangeEntry[] = [];
 let active = false;
 let paused = false;
@@ -33,6 +35,8 @@ let sequence = 0;
 
 const emitter = new EventEmitter<ZustandEvents>();
 const notify = coalesceNotify(emitter);
+/** Clear and reset show at once, not at the end of the window. */
+const notifyNow = () => emitNow(emitter);
 
 function shown(reg: Registration, raw: unknown): unknown {
   if (reg.raw === raw && 'shown' in reg) return reg.shown;
@@ -56,8 +60,8 @@ function listen(name: string, reg: Registration) {
       const entry = { id: `zustand-${sequence}`, timestamp: Date.now(), store: name };
       entries = [{ ...entry, prevState: before, state: after }, ...entries].slice(0, MAX_ENTRIES);
     }
-    // Notified while paused too: the current state is a live reading, not a row.
-    notify();
+    // Paused, nothing is told: the panels show the state as it was when recording stopped.
+    if (!paused) notify();
   });
 }
 
@@ -68,6 +72,15 @@ export const zustandStore = {
   /** The registered names, in the order they were registered. */
   getStoreNames(): string[] {
     return names;
+  },
+  /** The store the tab and the panel show: the one picked, the first by default, or `null` for all. */
+  getPickedStore(): string | null {
+    if (picked === null) return null;
+    return picked !== undefined && registrations.has(picked) ? picked : (names[0] ?? null);
+  },
+  pickStore(name: string | null) {
+    picked = name;
+    notifyNow();
   },
   /** One store's state now, after `redact`. Undefined when `redact` threw. */
   getState(name: string): unknown {
@@ -89,7 +102,7 @@ export const zustandStore = {
   },
   setPaused(nextPaused: boolean) {
     paused = nextPaused;
-    notify();
+    notifyNow();
   },
   /**
    * Adds a store under its name, replacing one already there, so a store Fast Refresh made again
@@ -136,17 +149,18 @@ export const zustandStore = {
   },
   clear() {
     entries = [];
-    notify();
+    notifyNow();
   },
   /** Test-only. */
   reset() {
     registrations.forEach((reg) => reg.unsubscribe?.());
     registrations.clear();
     names = [];
+    picked = undefined;
     entries = [];
     active = false;
     paused = false;
-    notify();
+    notifyNow();
   },
 };
 

@@ -38,7 +38,7 @@ export function ActionDetailSheet({
   if (!active) return null;
 
   const dispatchAgain = () => {
-    const message = reduxStore.dispatch(active.action);
+    const message = reduxStore.dispatch(active.action, active.store);
     if (message === null) onClose();
     else Alert.alert('Could not dispatch', message);
   };

@@ -29,13 +29,25 @@ export function configure(config: ReduxSupportConfig = {}): DevtoolsSupport {
     topic: REDUX_AGENT,
     context: {
       redux: {
+        /** The attached stores' names. `actions` follow the one picked in the tab (all with "All stores"); `state` and `dispatch` use the picked store, or the first. */
+        get stores() {
+          return reduxStore.getStoreNames();
+        },
+        /** The picked store, or `null` for all of them. */
+        get store() {
+          return reduxStore.getPickedStore();
+        },
+        /** Picks the store the tab, the panel and this prompt show. */
+        pick: (name: string | null) => reduxStore.pickStore(name),
         get state() {
           return reduxStore.getCurrentState();
         },
         get actions() {
-          return reduxStore.getSnapshot();
+          const store = reduxStore.getPickedStore();
+          const all = reduxStore.getSnapshot();
+          return store === null ? all : all.filter((entry) => entry.store === store);
         },
-        /** Runs the action through the app's store. Returns an error message, or `null`. */
+        /** Runs the action through the picked store. Returns an error message, or `null`. */
         dispatch: (action: ReduxAction) => reduxStore.dispatch(action),
       },
     },

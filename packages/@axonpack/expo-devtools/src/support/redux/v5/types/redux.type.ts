@@ -12,6 +12,8 @@ export type ReduxActionEntry = {
   id: string;
   /** When the reducer finished with it, as `Date.now()` milliseconds. */
   timestamp: number;
+  /** The name of the store that reduced it. */
+  store: string;
   type: string;
   /** The whole action as dispatched, `type` included. */
   action: ReduxAction;
@@ -27,11 +29,22 @@ export type ReduxStoreLike = {
   dispatch(action: ReduxAction): unknown;
 };
 
+/** What `devtoolsReduxEnhancer()` takes. */
+export type ReduxEnhancerOptions = {
+  /**
+   * The store's name in the tab, for an app with more than one store. A second store of the same
+   * name replaces the first. Left out, the store is `store`, then `store 2`, and so on.
+   */
+  name?: string;
+};
+
 /** What `useSupport()` returns. */
 export type ReduxSupportData = {
+  /** The attached stores' names. */
+  stores: string[];
   /** The recorded actions, newest first, the last 200. */
   actions: ReduxActionEntry[];
-  /** The store's state now, read live. `undefined` until a store uses the enhancer. */
+  /** The picked store's state now, read live. `undefined` until a store uses the enhancer. */
   state: unknown;
   paused: boolean;
 };
@@ -40,7 +53,7 @@ export type ReduxSupportData = {
 export type ReduxSupportConfig = {
   /**
    * Open the Redux tab with recording paused, so no action is kept until the record button in its
-   * toolbar is pressed. Defaults to `false`. The current state is still shown while paused.
+   * toolbar is pressed. Defaults to `false`. While paused the panels stop refreshing.
    */
   disabledByDefault?: boolean;
   /**

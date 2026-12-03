@@ -7,6 +7,7 @@ import { ActionRow } from './action-row.component';
 import { DispatchSheet } from './dispatch-sheet.component';
 import { DevtoolsToolbar } from '../../../../../core/components/devtools-toolbar.component';
 import { JsonTree } from '../../../../../core/components/json-tree';
+import { StoreSelect } from '../../../../../core/components/store-select.component';
 import { Chip } from '../../../../../core/components/ui/chip.ui';
 import { CollapsibleSection } from '../../../../../core/components/ui/collapsible-section.ui';
 import { IconButton } from '../../../../../core/components/ui/icon-button.ui';
@@ -30,7 +31,14 @@ function keyExtractor(entry: ReduxActionEntry): string {
 export function ReduxView() {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  const entries = useReduxStore(reduxStore.getSnapshot);
+  const allEntries = useReduxStore(reduxStore.getSnapshot);
+  const names = useReduxStore(reduxStore.getStoreNames);
+  const picked = useReduxStore(reduxStore.getPickedStore);
+  // The picked store's actions, or every store's with "All stores".
+  const entries = useMemo(
+    () => (picked === null ? allEntries : visibleActions(allEntries, null, picked)),
+    [allEntries, picked]
+  );
   const paused = useReduxStore(reduxStore.isPaused);
   const currentState = useReduxStore(reduxStore.getCurrentState);
   const allow = useReduxStore(reduxStore.getAllowList);
@@ -61,7 +69,8 @@ export function ReduxView() {
         paused={paused}
         onTogglePaused={() => reduxStore.setPaused(!paused)}
         onClear={reduxStore.clear}
-        clearLabel="Clear actions">
+        clearLabel="Clear actions"
+        leading=<StoreSelect names={names} picked={picked} onChange={reduxStore.pickStore} />>
         <IconButton
           name="filter-list"
           color={filtersOpen ? COLORS.accent : COLORS.textSecondary}
@@ -98,7 +107,18 @@ export function ReduxView() {
               expanded={stateOpen}
               onToggle={reduxViewStore.toggleState}>
               {stateOpen ? (
-                <JsonTree value={(currentState ?? null) as JsonValue} defaultExpanded={false} />
+                picked === null && names.length > 1 ? (
+                  names.map((name) => (
+                    <JsonTree
+                      key={name}
+                      value={(reduxStore.getState(name) ?? null) as JsonValue}
+                      rootLabel={name}
+                      defaultExpanded={false}
+                    />
+                  ))
+                ) : (
+                  <JsonTree value={(currentState ?? null) as JsonValue} defaultExpanded={false} />
+                )
               ) : null}
             </CollapsibleSection>
             <CollapsibleSection

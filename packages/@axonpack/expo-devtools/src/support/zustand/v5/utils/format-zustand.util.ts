@@ -28,10 +28,13 @@ export function formatChangedPaths(entry: ZustandChangeEntry): string {
 /** The rows the search keeps, by store name and changed path, the same on both surfaces. */
 export function visibleChanges(
   entries: ZustandChangeEntry[],
-  matcher: Matcher | null
+  matcher: Matcher | null,
+  store: string | null = null
 ): ZustandChangeEntry[] {
-  return entries.filter((entry) =>
-    testMatch(`${entry.store} ${formatChangedPaths(entry)}`, matcher)
+  return entries.filter(
+    (entry) =>
+      (store === null || entry.store === store) &&
+      testMatch(`${entry.store} ${formatChangedPaths(entry)}`, matcher)
   );
 }
 
