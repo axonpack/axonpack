@@ -6,7 +6,7 @@ import {
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
-import { reduxStore, useReduxStore } from '../../../features/redux/stores/redux.store';
+import { reduxStore, useReduxStore } from '../../../support/redux/v5/stores/redux.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { supportsStore, useSupportsStore, type DevtoolsSupport } from '../../stores/supports.store';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';

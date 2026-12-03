@@ -1,7 +1,7 @@
 import { EventEmitter } from 'expo';
 
-import { createStoreHook } from '../../../core/stores/axon.store';
-import { coalesceNotify } from '../../../core/utils/coalesce-notify.util';
+import { createStoreHook } from '../../../../core/stores/axon.store';
+import { coalesceNotify } from '../../../../core/utils/coalesce-notify.util';
 import { isActionTypeRecorded, type ActionTypeMatcher } from '../utils/action-type-lists.util';
 
 /** What a Redux action has to be for the tab to show it: a plain object with a string `type`. */

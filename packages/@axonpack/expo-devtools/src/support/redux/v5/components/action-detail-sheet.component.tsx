@@ -3,15 +3,15 @@ import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 
 import { StateDiff } from './state-diff.component';
-import { JsonTree } from '../../../core/components/json-tree';
-import { BottomSheet } from '../../../core/components/ui/bottom-sheet.ui';
-import { CollapsibleSection } from '../../../core/components/ui/collapsible-section.ui';
-import { IconButton } from '../../../core/components/ui/icon-button.ui';
-import { InsetPadding } from '../../../core/components/ui/inset-padding.ui';
-import { HIT_SLOP } from '../../../core/constants/metrics.const';
-import { MONOSPACE } from '../../../core/constants/typography.const';
-import type { JsonValue } from '../../../core/utils/json-tree.util';
-import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
+import { JsonTree } from '../../../../core/components/json-tree';
+import { BottomSheet } from '../../../../core/components/ui/bottom-sheet.ui';
+import { CollapsibleSection } from '../../../../core/components/ui/collapsible-section.ui';
+import { IconButton } from '../../../../core/components/ui/icon-button.ui';
+import { InsetPadding } from '../../../../core/components/ui/inset-padding.ui';
+import { HIT_SLOP } from '../../../../core/constants/metrics.const';
+import { MONOSPACE } from '../../../../core/constants/typography.const';
+import type { JsonValue } from '../../../../core/utils/json-tree.util';
+import { makeThemedStyles, useThemeColors } from '../../../../core/utils/themed-styles.util';
 import { reduxStore, type ReduxActionEntry } from '../stores/redux.store';
 import { formatClockTime } from '../utils/format-redux.util';
 

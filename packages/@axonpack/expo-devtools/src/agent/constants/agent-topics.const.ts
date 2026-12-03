@@ -6,7 +6,7 @@ import { NAVIGATION_AGENT } from '../../features/navigation/constants/navigation
 import { NETWORK_AGENT } from '../../features/network/constants/network-agent.const';
 import { PERFORMANCE_AGENT } from '../../features/performance/constants/performance-agent.const';
 import { QUERY_AGENT } from '../../features/query/constants/query-agent.const';
-import { REDUX_AGENT } from '../../features/redux/constants/redux-agent.const';
+import { REDUX_AGENT } from '../../support/redux/v5/constants/redux-agent.const';
 import { STORAGE_AGENT } from '../../features/storage/constants/storage-agent.const';
 import type { AgentQuery } from '../utils/run-query.util';
 

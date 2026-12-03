@@ -1,5 +1,5 @@
-import { createAxonStore } from '../../../core/stores/axon.store';
-import { DEFAULT_SEARCH_MODES, type SearchModes } from '../../../core/utils/text-search.util';
+import { createAxonStore } from '../../../../core/stores/axon.store';
+import { DEFAULT_SEARCH_MODES, type SearchModes } from '../../../../core/utils/text-search.util';
 
 export type ReduxFilters = {
   search: string;

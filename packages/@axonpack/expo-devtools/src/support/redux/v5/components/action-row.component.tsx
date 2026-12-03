@@ -1,10 +1,10 @@
 import { memo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { HighlightedText } from '../../../core/components/ui/highlighted-text.ui';
-import { MONOSPACE } from '../../../core/constants/typography.const';
-import { findMatches, type Matcher } from '../../../core/utils/text-search.util';
-import { makeThemedStyles } from '../../../core/utils/themed-styles.util';
+import { HighlightedText } from '../../../../core/components/ui/highlighted-text.ui';
+import { MONOSPACE } from '../../../../core/constants/typography.const';
+import { findMatches, type Matcher } from '../../../../core/utils/text-search.util';
+import { makeThemedStyles } from '../../../../core/utils/themed-styles.util';
 import type { ReduxActionEntry } from '../stores/redux.store';
 import { formatActionPreview, formatClockTime } from '../utils/format-redux.util';
 

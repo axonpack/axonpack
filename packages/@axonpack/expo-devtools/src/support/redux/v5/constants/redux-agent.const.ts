@@ -1,4 +1,4 @@
-import type { AgentTopic } from '../../../agent/constants/agent-topics.const';
+import type { AgentTopic } from '../../../../agent/constants/agent-topics.const';
 import { reduxStore, type ReduxAction } from '../stores/redux.store';
 import { diffState, formatStatePath, type StateChange } from '../utils/diff-state.util';
 

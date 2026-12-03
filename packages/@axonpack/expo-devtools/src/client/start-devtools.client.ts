@@ -51,8 +51,8 @@ import {
 } from '../features/performance/services/user-timing.service';
 import { performanceStore } from '../features/performance/stores/performance.store';
 import { queryStore, type QueryClientLike } from '../features/query/stores/query.store';
-import { reduxStore } from '../features/redux/stores/redux.store';
-import type { ActionTypeMatcher } from '../features/redux/utils/action-type-lists.util';
+import { reduxStore } from '../support/redux/v5/stores/redux.store';
+import type { ActionTypeMatcher } from '../support/redux/v5/utils/action-type-lists.util';
 import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,

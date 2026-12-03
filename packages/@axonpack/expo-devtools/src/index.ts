@@ -41,9 +41,9 @@ export type {
   NavigationRouterKind,
   NavigationState,
 } from './features/navigation/stores/navigation.store';
-export { devtoolsReduxEnhancer } from './features/redux/services/redux-enhancer.service';
-export type { ReduxAction, ReduxActionEntry } from './features/redux/stores/redux.store';
-export type { ActionTypeMatcher } from './features/redux/utils/action-type-lists.util';
+export { devtoolsReduxEnhancer } from './support/redux/v5/services/redux-enhancer.service';
+export type { ReduxAction, ReduxActionEntry } from './support/redux/v5/stores/redux.store';
+export type { ActionTypeMatcher } from './support/redux/v5/utils/action-type-lists.util';
 export { CrashReportOverlay } from './features/crash/components/crash-report-overlay.component';
 export type { CrashPopupDetail } from './features/crash/services/crash-popup.service';
 export { DevtoolsErrorBoundary } from './features/crash/components/devtools-error-boundary.component';

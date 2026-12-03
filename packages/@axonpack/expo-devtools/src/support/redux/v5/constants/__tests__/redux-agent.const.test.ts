@@ -1,4 +1,4 @@
-import { runQuery, type AgentQuery } from '../../../../agent/utils/run-query.util';
+import { runQuery, type AgentQuery } from '../../../../../agent/utils/run-query.util';
 import { reduxStore } from '../../stores/redux.store';
 import { REDUX_AGENT } from '../redux-agent.const';
 
