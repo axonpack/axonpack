@@ -40,4 +40,20 @@ describe('buildCurlCommand', () => {
     expect(command).not.toContain('boundary');
     expect(command).not.toContain('--data-raw');
   });
+
+  it('skips a header recorded as undefined or null instead of throwing', () => {
+    const command = buildCurlCommand({
+      method: 'GET',
+      url: 'https://example.test/it',
+      requestHeaders: {
+        'content-type': undefined,
+        'x-empty': null,
+        accept: 'application/json',
+      } as unknown as Record<string, string>,
+    });
+
+    expect(command).toContain("-H 'accept: application/json'");
+    expect(command).not.toContain('content-type');
+    expect(command).not.toContain('x-empty');
+  });
 });

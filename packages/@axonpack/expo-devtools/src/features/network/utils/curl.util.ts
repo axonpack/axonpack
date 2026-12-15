@@ -1,7 +1,7 @@
 import type { RequestField } from './request-body.util';
 
-function escapeSingleQuoted(value: string): string {
-  return value.replace(/'/g, `'\\''`);
+function escapeSingleQuoted(value: unknown): string {
+  return String(value ?? '').replace(/'/g, `'\\''`);
 }
 
 type CurlSource = {
@@ -31,6 +31,9 @@ function formDataFlags(fields: RequestField[]): string[] {
 export function buildCurlCommand(entry: CurlSource): string {
   const lines = [`curl -X ${entry.method} '${escapeSingleQuoted(entry.url)}'`];
   for (const [key, value] of Object.entries(entry.requestHeaders ?? {})) {
+    // An app can hand fetch a header set to `undefined` (an HTTP client's unset default), and it
+    // gets recorded as it was, so the type above does not hold for every entry.
+    if (value == null) continue;
     lines.push(`  -H '${escapeSingleQuoted(key)}: ${escapeSingleQuoted(value)}'`);
   }
   if (entry.requestFields?.length) {
