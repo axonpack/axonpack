@@ -11,7 +11,7 @@ Use this page to look up a name. If you are new, start with [Getting started](/d
 
 | Import | What it gives |
 | --- | --- |
-| `@axonpdf/react` | Everything below. Node, the browser and React Native get different builds through the `browser` and `react-native` fields and the `exports` conditions (`react-native`, `browser`, `worker`, `default`). The React Native build renders with `@axonpdf/react-native` and never loads WebAssembly. |
+| `@axonpdf/react` | Everything below. Node, the browser and React Native get different builds through the `browser` and `react-native` fields and the `exports` conditions (`react-native`, `browser`, `worker`, `default`). The React Native build never loads WebAssembly and has no engine of its own: apps import `@axonpdf/react-native`, which re-exports it with the native engine connected. Rendering from `@axonpdf/react` alone there throws `@axonpdf/react doesn't render in React Native on its own: install @axonpdf/react-native and import from it.` |
 | `@axonpdf/react/components` | The components and the prop and style types only. Nothing in it loads the engine. |
 | `@axonpdf/react/worker` | `expose`, `renderInWorker`, `usePDFWorker` and `useWorker`, for rendering in a Web Worker. |
 
@@ -36,6 +36,7 @@ name lets a bundler drop what you don't use.
 | `profile`, `formatProfile` | yes | yes | yes |
 | `version` | yes | yes | yes |
 | `environmentError` | yes | yes | yes |
+| `setNativeBinding`, `NativeBinding` | no | no | yes |
 
 "throw" means the export exists and throws when called:
 
@@ -45,6 +46,10 @@ name lets a bundler drop what you don't use.
 
 `environmentError(name, environment, where?)` returns a function that throws that message; `where`
 replaces `on Node` or `in a browser`.
+
+`setNativeBinding(binding)` hands the React Native build its engine (`createEngine`,
+`loadPageWidth`) and file functions (`readFile`, `writeFile`, `assetUri`). `@axonpdf/react-native`
+calls it when it loads; apps don't.
 
 ## Render functions (Node)
 
