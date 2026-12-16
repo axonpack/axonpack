@@ -11,7 +11,7 @@ Use this page to look up a name. If you are new, start with [Getting started](/d
 
 | Import | What it gives |
 | --- | --- |
-| `@axonpdf/react` | Everything below. Node and the browser get different builds through the `browser` field and the `exports` conditions (`browser`, `worker`, `default`). |
+| `@axonpdf/react` | Everything below. Node, the browser and React Native get different builds through the `browser` and `react-native` fields and the `exports` conditions (`react-native`, `browser`, `worker`, `default`). The React Native build renders with `@axonpdf/react-native` and never loads WebAssembly. |
 | `@axonpdf/react/components` | The components and the prop and style types only. Nothing in it loads the engine. |
 | `@axonpdf/react/worker` | `expose`, `renderInWorker`, `usePDFWorker` and `useWorker`, for rendering in a Web Worker. |
 
@@ -21,27 +21,30 @@ name lets a bundler drop what you don't use.
 
 ## Exports
 
-| Export | Node | Browser |
-| --- | --- | --- |
-| Components (see Components) | yes | yes |
-| `Rows`, `PageNumber`, `PageCount`, `Table`, `TableHeader`, `TableRow`, `TableCell` | yes | yes |
-| `TextInstance`, `Fragment` (the node type names `"TEXT_INSTANCE"` and `"FRAGMENT"`) | yes | yes |
-| `StyleSheet` | yes | yes |
-| `Font` | yes | yes |
-| `pdf` | yes | yes |
-| `renderToFile`, `render`, `renderToStream`, `renderToBuffer`, `renderToString` | yes | throw |
-| `usePDF`, `PDFViewer`, `PDFDownloadLink`, `BlobProvider` | throw | yes |
-| `createRenderer` | yes | yes |
-| `profile`, `formatProfile` | yes | yes |
-| `version` | yes | yes |
-| `environmentError` | yes | yes |
+| Export | Node | Browser | React Native |
+| --- | --- | --- | --- |
+| Components (see Components) | yes | yes | yes |
+| `Rows`, `PageNumber`, `PageCount`, `Table`, `TableHeader`, `TableRow`, `TableCell` | yes | yes | yes |
+| `TextInstance`, `Fragment` (the node type names `"TEXT_INSTANCE"` and `"FRAGMENT"`) | yes | yes | yes |
+| `StyleSheet` | yes | yes | yes |
+| `Font` | yes | yes | yes |
+| `pdf` | yes | yes | yes |
+| `renderToFile`, `render`, `renderToBuffer` | yes | throw | yes |
+| `renderToStream`, `renderToString` | yes | throw | throw |
+| `usePDF`, `PDFViewer`, `PDFDownloadLink`, `BlobProvider` | throw | yes | throw |
+| `createRenderer` | yes | yes | yes |
+| `profile`, `formatProfile` | yes | yes | yes |
+| `version` | yes | yes | yes |
+| `environmentError` | yes | yes | yes |
 
 "throw" means the export exists and throws when called:
 
 - In Node: `<name> is a web specific API. You're either using this component on Node, or your bundler is not loading axonpdf from the appropriate web build.`
 - In a browser: `<name> is a Node specific API. You're either using this method in a browser, or your bundler is not loading axonpdf from the appropriate web build.`
+- In React Native: the same two messages with `in React Native` in place of `on Node` and `in a browser`.
 
-`environmentError(name, environment)` returns a function that throws that message.
+`environmentError(name, environment, where?)` returns a function that throws that message; `where`
+replaces `on Node` or `in a browser`.
 
 ## Render functions (Node)
 
@@ -56,6 +59,17 @@ name lets a bundler drop what you don't use.
 `element` must render to a `<Document>`, or the render throws `The root element must be a
 <Document>.`
 
+## Render functions (React Native)
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `renderToFile(element, path)` | `Promise<string>` | Writes each piece of the PDF to the file as it is made, replacing the file. `path` is a file path or a `file://` URI. Resolves with `path`. |
+| `render(element, path)` | the same | Another name for `renderToFile`. |
+| `renderToBuffer(element)` | `Promise<Uint8Array>` | The whole PDF. |
+
+The engine runs synchronously on the JS thread, as it does in Node and the browser. Bundled files
+(`require()`) are read from Metro in development and from the app in a release build.
+
 ## pdf
 
 ```ts
@@ -64,8 +78,8 @@ pdf(element?: ReactElement<DocumentProps>): PDFInstance
 
 | Member | What it does |
 | --- | --- |
-| `toBlob()` | `Promise<Blob>` of type `application/pdf`. |
-| `toBuffer()` | `Promise` of a stream of the PDF: a Node `Readable` in Node, a web `ReadableStream` in a browser. Pages flow out as they are made, except when the `Document` has `onRender`: then the bytes wait until the last page is laid out, and `onRender` is called before the promise resolves. |
+| `toBlob()` | `Promise<Blob>` of type `application/pdf`. Not in React Native, whose `Blob` can't be built from bytes. |
+| `toBuffer()` | `Promise` of a stream of the PDF: a Node `Readable` in Node, a web `ReadableStream` in a browser. In React Native, `Promise<Uint8Array>` of the whole PDF. Pages flow out as they are made, except when the `Document` has `onRender`: then the bytes wait until the last page is laid out, and `onRender` is called before the promise resolves. |
 | `toString()` | Deprecated. `Promise<string>` of the PDF, one character per byte, streams undeflated. Warns in development: `` `toString` is deprecated and will be removed in next major release``. |
 | `updateContainer(element, callback?)` | Replaces the document. Change listeners run, then `callback`. |
 | `on("change", listener)` | Calls `listener` after every `updateContainer`. |
@@ -132,8 +146,9 @@ Gives `children({ blob, url, loading, error })` the rendered file without showin
 
 ## Font
 
-The font store. An app has one, even when it bundles two copies of the package. In Node, font
-`src` paths and `file:` URLs are read from disk.
+The font store. An app has one, even when it bundles two copies of the package. In Node and React
+Native, font `src` paths and `file:` URLs are read from disk. In React Native `src` can also be a
+bundled file, `require("./font.ttf")`.
 
 | Method | What it does |
 | --- | --- |
@@ -317,7 +332,7 @@ and underlined unless styled otherwise.
 
 | Prop | Notes |
 | --- | --- |
-| `src` or `source` | a URL or file path (Node), a `Buffer`, `Uint8Array`, `ArrayBuffer` or `Blob`, `{ data, format: "png" \| "jpg" }`, `{ uri, method?, headers?, body?, credentials? }`, a function returning any of these, or a promise of one |
+| `src` or `source` | a URL or file path (Node, React Native), a bundled file `require("./logo.png")` (React Native), a `Buffer`, `Uint8Array`, `ArrayBuffer` or `Blob`, `{ data, format: "png" \| "jpg" }`, `{ uri, method?, headers?, body?, credentials? }`, a function returning any of these, or a promise of one |
 | `srcSet` | `"a.jpg 300w, b.jpg 600w"`: the narrowest candidate at least as wide as the shown width is drawn, else the widest. Only that one is loaded. |
 | `sizes` | the shown width for `srcSet`: points, a length (`px`, `pt`, `in`, `mm`, `cm`, `vw`, `%`, the last two of the page's width), or entries like `"(max-width: 400px) 200px, 50vw"`. Without it, the page's width. |
 | `cache` | `false` fetches a URL again instead of reusing it |

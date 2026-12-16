@@ -1,6 +1,6 @@
 {
   "title": "axonpdf",
-  "description": "PDF files from React components, in Node, the browser and Web Workers",
+  "description": "PDF files from React components, in Node, the browser, Web Workers and React Native",
   "root": true,
   "icon": "FileText",
   "pages": [
@@ -10,6 +10,7 @@
     "migrate-from-react-pdf",
     "---Packages---",
     "react",
+    "react-native",
     "core",
     "---Performance---",
     "benchmarks",

@@ -1,0 +1,86 @@
+---
+title: Reference
+description: Every export, native file and error in @axonpdf/react-native.
+icon: BookOpen
+---
+
+## Exports
+
+| Export | Kind |
+| --- | --- |
+| `createEngine()` | function |
+| `loadPageWidth()` | function |
+| `readFile(path)` | function |
+| `writeFile(path, bytes, append?)` | function |
+| `assetUri(asset)` | function |
+
+`@axonpdf/react` uses these under its `react-native` condition. An app calls them only to drive the
+engine itself or to read and write files without another package.
+
+The native module is a C++ TurboModule named `Axonpdf`. It is looked up on the first call, and a
+build without it throws React Native's `TurboModuleRegistry.getEnforcing(...): 'Axonpdf' could not
+be found` error. Expo Go is such a build.
+
+## createEngine
+
+```ts
+createEngine(): Promise<Engine>
+```
+
+A new engine with the methods of `@axonpdf/core`'s `Engine`: `addFont`, `addImage`, `render`,
+`begin`, `pushRows`, `hyphenateBuiltin`, `profile`, `profileReport`, `pages`, `memoryBytes` and
+`free`. Every call runs synchronously on the JS thread, and the engine calls the `render`, `paint`,
+`hyphenate` and `rows` callbacks during it. Chunks reach `onChunk` as `Uint8Array`s. A failed call
+throws an `Error` with the engine's message; an error thrown by a callback stops the render and is
+rethrown as it was. `memoryBytes()` returns 0. An engine that is never freed is freed when it is
+garbage collected.
+
+## loadPageWidth
+
+```ts
+loadPageWidth(): Promise<(props: object) => number>
+```
+
+A function that measures a page from its props (`size`, `orientation`, `dpi`): the width in points,
+or `NaN` for a size the engine rejects.
+
+## readFile
+
+```ts
+readFile(path: string): Uint8Array
+```
+
+The bytes of a file. `path` is a file path, a `file://` URI, or on Android `res:<name>`, a file
+bundled as an app resource (`assetUri` gives these). Throws `Can't read <path>: <reason>`.
+
+## writeFile
+
+```ts
+writeFile(path: string, bytes: Uint8Array, append?: boolean): void
+```
+
+Writes the bytes to a file path or `file://` URI, replacing the file, or adding to its end when
+`append` is true. Throws `Can't write <path>: <reason>`.
+
+## assetUri
+
+```ts
+assetUri(asset: number): string
+```
+
+Where a bundled file (`require("./font.ttf")`) is: Metro's `http://` URL in development, a
+`file://` URI in an iOS release build, and `res:<name>` in an Android release build, where the file
+is an app resource. `readFile` reads all three forms. Throws `No bundled asset with id <asset>`.
+
+## Native files
+
+| File | What it is |
+| --- | --- |
+| `ios/Axonpdf.xcframework` | The engine for iOS devices and simulators, static. Only the `axonpdf_*` functions are exported. |
+| `android/jniLibs/<abi>/libaxonpdf_ffi.so` | The engine for arm64-v8a, armeabi-v7a, x86 and x86_64. |
+| `cpp/AxonpdfModule.cpp` | The TurboModule, shared by both platforms. |
+| `android/src/main/java/dev/axonpack/axonpdf/` | `AxonpdfAssets` reads bundled files from app resources for `readFile`. `AxonpdfPackage` lets autolinking include the Java. |
+| `AxonpdfReactNative.podspec` | The iOS pod. `codegenConfig.ios.modulesProvider` registers the module. |
+| `react-native.config.js` | Autolinking adds `android/CMakeLists.txt` to the app and registers the module by name. |
+
+The repository builds the native files with `bun run build:native` (`scripts/build-native.sh`).
