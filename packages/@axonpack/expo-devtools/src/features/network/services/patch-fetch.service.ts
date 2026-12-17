@@ -218,11 +218,12 @@ function normalizeHeaders(headers: HeadersInit | undefined): Record<string, stri
     });
     return result;
   }
-  if (Array.isArray(headers)) {
-    for (const [key, value] of headers) result[key] = value;
-    return result;
-  }
-  return { ...(headers as Record<string, string>) };
+  const entries = Array.isArray(headers)
+    ? headers
+    : Object.entries(headers as Record<string, unknown>);
+  // A header set to `undefined` or `null` is not sent, so it is not recorded either.
+  for (const [key, value] of entries) if (value != null) result[key] = String(value);
+  return result;
 }
 
 function headersFromResponse(headers: Headers): Record<string, string> {

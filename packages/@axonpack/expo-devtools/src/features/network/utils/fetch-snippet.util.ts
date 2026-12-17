@@ -6,7 +6,7 @@ type FetchSnippetSource = {
 };
 
 function formatHeaders(headers: Record<string, string> | undefined): string {
-  const entries = Object.entries(headers ?? {});
+  const entries = Object.entries(headers ?? {}).filter(([, value]) => value != null);
   if (entries.length === 0) return '{}';
   const lines = entries.map(
     ([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`

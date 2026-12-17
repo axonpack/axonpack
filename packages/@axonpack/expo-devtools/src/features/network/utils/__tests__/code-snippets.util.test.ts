@@ -42,4 +42,17 @@ describe('code snippets', () => {
     const ids = CODE_SNIPPET_TARGETS.map((target) => target.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
+
+  it('builds every language when a header was recorded as undefined', () => {
+    const withUnset = {
+      ...source,
+      requestHeaders: { ...source.requestHeaders, Accept: undefined } as unknown as Record<
+        string,
+        string
+      >,
+    };
+    for (const target of CODE_SNIPPET_TARGETS) {
+      expect(target.build(withUnset)).not.toContain('Accept');
+    }
+  });
 });
