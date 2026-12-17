@@ -36,6 +36,10 @@ Always run `bun install` from the **repo root**, not from inside a package or ex
 workspace linking depends on the root lockfile. This also runs `prepare` (husky git hooks)
 automatically.
 
+`marketing/` is a private submodule set to `update = none`, so clones and the Cloudflare build skip
+it. With access, fetch it with
+`git -c submodule.marketing.update=checkout submodule update --init marketing`.
+
 > New scoped package? The root `workspaces` glob is non-standard: `packages/*`,
 > `packages/@axonpack/*`, and one entry per example app. A plain `packages/*` glob doesn't
 > match `packages/@axonpack/expo-devtools` (two levels deep), so scoped packages need the second entry.
