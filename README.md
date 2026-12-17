@@ -47,18 +47,24 @@ links to its own README, which has the install steps and a quick start.
 
 [axonpdf](https://github.com/axonpack/axonpdf) creates PDF files from React components. It lives in its own repository; its [documentation](https://axonpack.dev/docs/axonpdf) is on the same site.
 
-### @axonpack/expo-devtools
+## Install
 
-A floating button opens a devtools panel on the device, with tabs for Network, Console, Performance,
-Storage, Crashes, CLI and Debug, plus Query, Navigation and Redux when the app uses them. A support
-connects it to another package from its own entry point: `@axonpack/expo-devtools/support/preview/v0`
-sets up `@axonpack/preview` and adds a Preview tab. The `devtools` command line tool reads the same data
-from a terminal (see [AI coding agents](#ai-coding-agents)). With `enabled` off nothing is patched or
-recorded, so the provider can stay in a release build.
+Install each package on its own:
 
 ```sh
 npx expo install @axonpack/expo-devtools react-native-safe-area-context react-native-webview expo-clipboard
+npm install @axonpack/react-native-devtools-tab
+npm install @axonpack/react-pretty-print
+npx expo install @axonpack/in-app-updates expo-application expo-localization
+npx expo install @axonpack/preview expo-file-system
 ```
+
+Each package README has its quick start, and the [documentation](https://axonpack.dev/docs) has the
+reference for each one.
+
+## Example
+
+This wraps an Expo app in the `@axonpack/expo-devtools` provider and turns it off in production:
 
 ```tsx
 // devtools.ts
@@ -80,127 +86,6 @@ export default function App() {
   );
 }
 ```
-
-[Installation](https://axonpack.dev/docs/expo-devtools/installation) · [Quick start](https://axonpack.dev/docs/expo-devtools/quick-start) · [Supports](https://axonpack.dev/docs/expo-devtools/supports) · [Production](https://axonpack.dev/docs/expo-devtools/production) · [Changelog](https://axonpack.dev/docs/expo-devtools/changelog)
-
-### @axonpack/react-native-devtools-tab
-
-This package adds your own tab to React Native DevTools, beside Console and Sources. The tab is a
-React component that runs in the app, so it reads the app's own state, and a button in it calls the
-app's own functions. Setup is one wrapper in `metro.config.js` and a file that registers the tab in
-development.
-
-```sh
-npm install @axonpack/react-native-devtools-tab
-```
-
-```tsx
-// devtools.tsx
-import { useState } from "react";
-import { ReactNativeDevtoolsPanel } from "@axonpack/react-native-devtools-tab";
-
-function Session() {
-  const [count, setCount] = useState(0);
-
-  return (
-    <div style={{ padding: 12 }}>
-      <p>pressed {count} times</p>
-      <button onClick={() => setCount(count + 1)}>press</button>
-    </div>
-  );
-}
-
-ReactNativeDevtoolsPanel.registerTab({
-  name: "Session",
-  icon: "\u269b",
-  component: Session,
-});
-```
-
-[Installation](https://axonpack.dev/docs/react-native-devtools-tab/installation) · [Quick start](https://axonpack.dev/docs/react-native-devtools-tab/quick-start) · [Production](https://axonpack.dev/docs/react-native-devtools-tab/production) · [Reference](https://axonpack.dev/docs/react-native-devtools-tab/reference) · [Changelog](https://axonpack.dev/docs/react-native-devtools-tab/changelog)
-
-### @axonpack/react-pretty-print
-
-This package draws collapsible JSON and XML trees and highlighted code, for React and React Native
-from one implementation. You pass in the container, text and pressable components, and it owns the
-rest: expansion state, array chunking, collapsed-node previews, an XML parser, a 38-language
-tokenizer and 130 palettes. It has no dependencies and no native module, so it runs in Expo Go, and
-on the web it ships `domPrimitives` for you.
-
-```sh
-npm install @axonpack/react-pretty-print
-```
-
-```tsx
-import { Pressable, Text, View } from "react-native";
-import { JsonTree } from "@axonpack/react-pretty-print";
-
-const Example = () => (
-  <JsonTree primitives={{ View, Text, Pressable }} value={response} />
-);
-```
-
-[Installation](https://axonpack.dev/docs/react-pretty-print/installation) · [Primitives](https://axonpack.dev/docs/react-pretty-print/primitives) · [JSON tree](https://axonpack.dev/docs/react-pretty-print/json-tree) · [Reference](https://axonpack.dev/docs/react-pretty-print/reference) · [Changelog](https://axonpack.dev/docs/react-pretty-print/changelog)
-
-### @axonpack/in-app-updates
-
-This package checks the App Store or Play Store for a newer version of your app and opens a
-ready-made update prompt. It handles soft and forced updates, skipping a version, light and dark
-mode, your own modal, and faking a release in a development build. The checks are plain JavaScript
-and run in Expo Go.
-
-```sh
-npx expo install @axonpack/in-app-updates expo-application expo-localization
-```
-
-```tsx
-import { UpdatePrompt } from "@axonpack/in-app-updates";
-import { Text, View } from "react-native";
-
-export default function App() {
-  return (
-    <View style={{ flex: 1 }}>
-      <Text>My app</Text>
-      <UpdatePrompt />
-    </View>
-  );
-}
-```
-
-[Installation](https://axonpack.dev/docs/in-app-updates/installation) · [Quick start](https://axonpack.dev/docs/in-app-updates/quick-start) · [The update modal](https://axonpack.dev/docs/in-app-updates/modal) · [Reference](https://axonpack.dev/docs/in-app-updates/reference) · [Changelog](https://axonpack.dev/docs/in-app-updates/changelog)
-
-### @axonpack/preview
-
-This package lets QA try each pull request of an Expo app over the air. It publishes a JS bundle per
-branch to your own S3-compatible bucket, such as AWS S3, Cloudflare R2 or MinIO, and QA switches to
-it in the build they already have, with no native rebuild. `npx preview publish` builds and uploads
-the current branch, and each app's previews go in a folder named after its Expo slug, so several
-apps can share one bucket. With `devPreviewServers` on, a debug build also lists each Metro started
-with `npx preview start`, one per worktree, and switches between them live. It has native code and a
-config plugin, so it runs in a development or release build and doesn't run in Expo Go.
-
-```sh
-npx expo install @axonpack/preview expo-file-system
-```
-
-```tsx
-import { PreviewList, PreviewProvider } from "@axonpack/preview";
-
-export default function App() {
-  return (
-    <PreviewProvider
-      config={{
-        enabled: true,
-        s3Config: { url: process.env.EXPO_PUBLIC_PREVIEW_S3_URL as string },
-      }}
-    >
-      <PreviewList style={{ flex: 1 }} />
-    </PreviewProvider>
-  );
-}
-```
-
-[Installation](https://axonpack.dev/docs/preview/installation) · [Quick start](https://axonpack.dev/docs/preview/quick-start) · [Dev preview servers](https://axonpack.dev/docs/preview/dev-preview-servers) · [CI](https://axonpack.dev/docs/preview/ci) · [CLI](https://axonpack.dev/docs/preview/cli) · [Changelog](https://axonpack.dev/docs/preview/changelog)
 
 ## AI coding agents
 
