@@ -140,10 +140,6 @@ cd axonpack
 bun install
 ```
 
-`marketing/` is a private submodule set to `update = none`, so clones and the Cloudflare build skip
-it. With access, fetch it with
-`git -c submodule.marketing.update=checkout submodule update --init marketing`.
-
 | Command               | What it does                                             |
 | --------------------- | -------------------------------------------------------- |
 | `bun run build`       | `turbo run build` across every workspace that defines it |
