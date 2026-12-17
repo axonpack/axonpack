@@ -24,7 +24,10 @@ const swiftString = (value: string) =>
 /** One single-quoted shell word, with any single quote in it closed, escaped and reopened. */
 const shellWord = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
 
-const headersOf = (source: SnippetSource) => Object.entries(source.requestHeaders ?? {});
+const headersOf = (source: SnippetSource) =>
+  Object.entries(source.requestHeaders ?? {})
+    .filter(([, value]) => value != null)
+    .map(([key, value]) => [key, String(value)] as const);
 
 /** A body is only offered to the languages that send one for this method, as `fetch` does. */
 const bodyOf = (source: SnippetSource) =>
