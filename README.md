@@ -123,6 +123,8 @@ monorepo.
 packages/@axonpack/*   published libraries, one folder each
 packages/linter        shared oxlint base config, internal and deliberately unscoped
 docs                   the documentation site and landing page, with its own install
+notes                  what each package has built and what is open, one folder per package
+marketing              private submodule, skipped when you clone
 ```
 
 `docs` is not a workspace member, so the root `install`, `build`, `lint` and `check-types` all skip
