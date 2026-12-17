@@ -4,16 +4,14 @@
 
 # Axonpack
 
-Axonpack is a set of free, open-source libraries for React Native and Expo apps, each published on
-npm as its own `@axonpack/*` package. They cover in-app devtools that an AI agent can also read from
-a terminal, your own tabs in React Native DevTools, JSON and code viewers, store update prompts, and
-over-the-air previews of a branch or pull request inside a build you already installed.
+Axonpack is a set of free, open-source libraries for React Native and Expo apps. Each one is its own
+`@axonpack/*` package on npm, and the table below says what each does.
 
 **[Documentation](https://axonpack.dev/docs)** · [Board](https://github.com/orgs/axonpack/projects/1)
 
+[![CI](https://github.com/axonpack/axonpack/actions/workflows/ci.yml/badge.svg)](https://github.com/axonpack/axonpack/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196.svg)](https://www.conventionalcommits.org)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 
 <table>
   <tr>
@@ -25,18 +23,6 @@ over-the-air previews of a branch or pull request inside a build you already ins
     <td><code>@axonpack/expo-devtools</code>: the Network tab on the device.</td>
     <td><code>@axonpack/preview</code>: the previews published for this build.</td>
     <td><code>@axonpack/in-app-updates</code>: the default update prompt.</td>
-  </tr>
-  <tr>
-    <td colspan="3"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/react-native-devtools-tab/docs/screenshots/database-tab.png" width="780" alt="A Database tab in React Native DevTools listing three rows from the app's SQLite table, with a query box" /></td>
-  </tr>
-  <tr>
-    <td colspan="3"><code>@axonpack/react-native-devtools-tab</code>: a tab that lists the app's SQLite rows and runs your query on the device.</td>
-  </tr>
-  <tr>
-    <td colspan="3"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/react-pretty-print/docs/screenshots/code-highlight.png" width="780" alt="Rust code highlighted, with the matches for a search marked" /></td>
-  </tr>
-  <tr>
-    <td colspan="3"><code>@axonpack/react-pretty-print</code>: Rust, one of 38 languages, with the matches for a search marked.</td>
   </tr>
 </table>
 
