@@ -85,6 +85,10 @@ function runInFakePage() {
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+// A held request polls for the rules every 25 ms, so on a busy machine one settle isn't enough.
+const settleUntil = async (done: () => boolean) => {
+  for (let i = 0; i < 100 && !done(); i++) await settle();
+};
 const results = (posted: Relayed[]) =>
   posted.filter((m) => m.type === 'network' && m.payload.status !== 'pending');
 
@@ -200,7 +204,7 @@ describe('a WebView page while the saved rules load', () => {
     page.push(buildConditionsScript());
 
     await expect(fetched).rejects.toThrow('Network request failed');
-    await settle();
+    await settleUntil(() => xhr.fired.length >= 2);
     expect(xhr.fired).toEqual(['error', 'loadend']);
     expect(page.network).not.toHaveBeenCalled();
   });
