@@ -160,24 +160,12 @@ and how to run a package's example app.
 
 ## Releases
 
-Every change that should reach npm carries a changeset (`bun run changeset`). After that it is
-automatic:
-
-1. A PR merges into `main`. While changesets are pending there, two jobs run at once. One publishes
-   a canary of every package with a changeset under the `canary` dist-tag, as
-   `<next version>-canary-<commit>`. The other opens or refreshes the Version Packages PR with the
-   version bumps and the changelog.
-2. More PRs merge. Each one publishes a fresh canary and brings the Version Packages PR up to date,
-   so it always describes what is on `main`.
-3. A maintainer merges the Version Packages PR. That is the release: it leaves no changesets behind,
-   so the packages are published to `latest`, tagged, and given a GitHub Release each. Nothing else
-   publishes to `latest`.
+Every change that should reach npm carries a changeset (`bun run changeset`). Merging a PR publishes
+a canary, and merging the Version Packages PR publishes to `latest`. [PUBLISHING.md](./PUBLISHING.md)
+has the full flow, the npm setup and the fallback for publishing by hand.
 
 Try a canary with `bun add @axonpack/expo-devtools@canary`. To try a PR before it merges, add the
-`preview` label and CI posts an install link from pkg.pr.new on the PR; npm is not involved.
-
-Publishing uses npm trusted publishing, so the workflow holds no npm token, and every version it
-publishes carries a provenance attestation you can check with `npm audit signatures`.
+`preview` label and CI posts an install link from pkg.pr.new on the PR.
 
 ## Contributing
 
