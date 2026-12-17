@@ -170,6 +170,8 @@ Try a canary with `bun add @axonpack/expo-devtools@canary`. To try a PR before i
 Bug reports, docs fixes and PRs are welcome. Please read [`CONTRIBUTING.md`](./CONTRIBUTING.md) and
 our [Code of Conduct](./CODE_OF_CONDUCT.md) first.
 
+For a security problem, follow [`SECURITY.md`](./SECURITY.md) instead of opening a public issue.
+
 What is planned and what is in progress is on the
 [Axonpack board](https://github.com/orgs/axonpack/projects/1), grouped by
 [milestone](https://github.com/axonpack/axonpack/milestones). Pick anything there that is not
