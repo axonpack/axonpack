@@ -42,7 +42,10 @@ links to its own README, which has the install steps and a quick start.
 | [`@axonpack/react-pretty-print`](./packages/@axonpack/react-pretty-print)               | Collapsible JSON and XML trees and a syntax highlighter, for React and React Native from one implementation            | Expo Go and the web                         | [![npm](https://img.shields.io/npm/v/@axonpack/react-pretty-print.svg)](https://www.npmjs.com/package/@axonpack/react-pretty-print)               |
 | [`@axonpack/in-app-updates`](./packages/@axonpack/in-app-updates)                       | Store version checks, force updates and a ready-made update modal                                                      | Expo Go and development builds              | [![npm](https://img.shields.io/npm/v/@axonpack/in-app-updates.svg)](https://www.npmjs.com/package/@axonpack/in-app-updates)                       |
 | [`@axonpack/preview`](./packages/@axonpack/preview)                                     | Over-the-air PR previews: a JS bundle per branch in your own bucket, switched in the installed app                     | Development and release builds, not Expo Go | [![npm](https://img.shields.io/npm/v/@axonpack/preview.svg)](https://www.npmjs.com/package/@axonpack/preview)                                     |
-| [`@axonpdf/react`](https://github.com/axonpack/axonpdf)                                 | PDF files from React components, in Node, the browser and Web Workers                                                  | Node, browsers and Web Workers              | [![npm](https://img.shields.io/npm/v/@axonpdf/react.svg)](https://www.npmjs.com/package/@axonpdf/react)                                           |
+
+## Related
+
+[axonpdf](https://github.com/axonpack/axonpdf) creates PDF files from React components. It lives in its own repository; its [documentation](https://axonpack.dev/docs/axonpdf) is on the same site.
 
 ### @axonpack/expo-devtools
 
