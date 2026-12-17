@@ -1,5 +1,11 @@
 # @axonpack/expo-devtools
 
+## 3.11.1
+
+### Patch Changes
+
+- 3ea60da: - A request with a header set to `undefined` or `null` no longer crashes the app when the Network tab shows it. Such headers are left out of the recorded request and out of Copy as cURL, Copy as fetch and the code snippets
+
 ## 3.11.0
 
 ### Minor Changes
