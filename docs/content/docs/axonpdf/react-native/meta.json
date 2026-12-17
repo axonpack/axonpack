@@ -1,0 +1,10 @@
+{
+  "title": "@axonpdf/react-native",
+  "description": "The engine on iOS and Android, for React Native and Expo apps",
+  "icon": "Smartphone",
+  "defaultOpen": false,
+  "pages": [
+    "index",
+    "reference"
+  ]
+}

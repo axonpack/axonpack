@@ -1,0 +1,85 @@
+---
+title: Overview
+description: "@axonpdf/react-native: create PDF files with React components on iOS and Android, in React Native and Expo apps."
+icon: House
+---
+
+This package has the components and render functions of
+[`@axonpdf/react`](/docs/axonpdf/react), and renders with the engine compiled
+for the phone, on the JS thread, with no WebAssembly. A document written for Node or the browser
+renders here unchanged once its import says `@axonpdf/react-native`.
+
+It needs the New Architecture, and is tested with Expo SDK 58 and React Native 0.88. Expo Go can't
+load native code, so use a development build.
+
+## Install
+
+```sh
+npx expo install @axonpdf/react-native
+```
+
+In a bare React Native app, `npm install @axonpdf/react-native`, then `cd ios && pod install`. It
+brings `@axonpdf/react` and `@axonpdf/core` with it, so the app lists only this package.
+
+There is no config plugin. Run `npx expo prebuild` (or `npx expo run:ios` and
+`npx expo run:android`) after installing, so the native code is linked into the app.
+
+## Example
+
+```tsx
+import { Document, Font, Page, Text, renderToFile } from "@axonpdf/react-native";
+import { File, Paths } from "expo-file-system";
+
+Font.register({ family: "Lato", src: require("./assets/Lato-Regular.ttf") });
+
+const Report = () => (
+  <Document>
+    <Page size="A4" style={{ padding: 40, fontFamily: "Lato" }}>
+      <Text>Hello from the phone</Text>
+      <Text fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+    </Page>
+  </Document>
+);
+
+const path = await renderToFile(<Report />, new File(Paths.document, "report.pdf").uri);
+```
+
+## Getting the PDF
+
+| API | Gives you |
+| --- | --- |
+| `renderToFile(<Report />, path)` | Writes the PDF to a path or `file://` URI, page by page, and resolves with the path. |
+| `renderToBuffer(<Report />)` | The whole PDF as a `Uint8Array`. |
+| `pdf(<Report />).toBuffer()` | The same `Uint8Array`. |
+
+`PDFViewer`, `PDFDownloadLink`, `BlobProvider`, `usePDF`, `renderToStream` and `renderToString`
+throw in React Native. Show the file with a PDF viewer component or a share sheet instead.
+
+## Fonts and images
+
+`Font.register` and `<Image src>` take what they take elsewhere, plus `require()`d files:
+
+- `require("./font.ttf")`, a file bundled with the app
+- a file path or `file://` URI, for example from `expo-file-system`
+- an `https://` URL
+- the bytes, as a `Uint8Array`
+
+In development `require()`d files come from Metro. In a release build they come from the app: as
+files on iOS, and as app resources on Android, which a small Java class reads.
+
+## The engine and file helpers
+
+The package also exports the engine and the file functions it renders with:
+
+| Export | What it does |
+| --- | --- |
+| `createEngine()` | An engine with the same methods as `@axonpdf/core`'s. |
+| `loadPageWidth()` | A function that measures a page from its props. |
+| `readFile(path)` | A file's bytes, from a path or `file://` URI. |
+| `writeFile(path, bytes, append?)` | Writes bytes to a file, or adds them to its end. |
+| `assetUri(require("./file"))` | Where a bundled file is. |
+
+Every export, native file and error is in the [Reference](/docs/axonpdf/react-native/reference).
+
+[`packages/react-native/example`](https://github.com/axonpack/axonpdf/tree/main/packages/react-native/example)
+in the axonpdf repository is an Expo app that writes a four-page report.
