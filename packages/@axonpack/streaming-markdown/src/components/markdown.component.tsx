@@ -111,6 +111,12 @@ export interface MarkdownProps {
   onLinkPress?: (href: string) => void;
   /** Called with a link's address when it is held down, for a menu of your own. */
   onLinkLongPress?: (href: string) => void;
+  /** Whether text follows the system font size setting. Default true. */
+  allowFontScaling?: boolean;
+  /** The largest the system font size setting may scale text, such as 1.5. */
+  maxFontSizeMultiplier?: number;
+  /** Cuts each paragraph, heading and cell at this many lines, with an ellipsis. */
+  numberOfLines?: number;
 }
 
 export function Markdown({
@@ -139,6 +145,9 @@ export function Markdown({
   onFrontmatter,
   renderers,
   onLinkLongPress,
+  allowFontScaling,
+  maxFontSizeMultiplier,
+  numberOfLines,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -181,8 +190,13 @@ export function Markdown({
   const urlRules = useMemo(() => ({ baseUrl, allowUrl }), [baseUrl, allowUrl]);
   // Stable between updates, so the memoised blocks skip rendering when only the tail changed.
   const showCursor = cursor && streaming;
+  const textProps = useMemo(
+    () => ({ allowFontScaling, maxFontSizeMultiplier, numberOfLines }),
+    [allowFontScaling, maxFontSizeMultiplier, numberOfLines]
+  );
   const env = useMemo(
     () => ({
+      textProps,
       s,
       palette: colors,
       selectable,
@@ -208,6 +222,7 @@ export function Markdown({
       },
     }),
     [
+      textProps,
       s,
       colors,
       selectable,
@@ -242,7 +257,11 @@ export function Markdown({
         </Fragment>
       ))}
       {/* The caret can't sit inline after a code block. */}
-      {showCursor && pending === 'codeBlock' ? <Text style={[s.text, s.cursor]}>▋</Text> : null}
+      {showCursor && pending === 'codeBlock' ? (
+        <Text {...env.textProps} style={[s.text, s.cursor]}>
+          ▋
+        </Text>
+      ) : null}
     </View>
   );
 }

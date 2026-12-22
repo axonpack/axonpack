@@ -1,7 +1,7 @@
 # Custom rendering
 
 - [x] `renderers`: a function per node type, block and inline, with the drawn `children` and `renderDefault()`
-- [x] `onLinkLongPress`
+- [x] `onLinkLongPress`. With it set, a paragraph or heading holding a link isn't selectable (`utils/selectable.util.ts`), since on iOS a long press inside selectable text also opens the Copy bubble
 - [x] Pre-parsed blocks as input (`blocks`)
 - [x] Plugins for custom inline syntax (`plugins`, a `custom` node; the example app has mentions and hashtags). Patterns are made sticky once and cached in a WeakMap, and tried only at a word start, so plain text costs one character test per position
 - [x] Embedded components from a tag-to-component map (`components`), block-level only, attributes cleaned in `readComponentTag`, addresses through `safeUrl` with `'embed'` at draw time. `<details>` and components share `tagBody` for finding the matching closing tag. Video is a `video` entry in the same map: a player needs a native module, so the package has none

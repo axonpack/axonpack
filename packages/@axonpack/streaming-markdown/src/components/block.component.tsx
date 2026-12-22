@@ -61,6 +61,7 @@ export const Block = memo(function Block({
       case 'heading':
         return (
           <Text
+            {...env.textProps}
             selectable={selectableWith(node.children, env)}
             accessibilityRole="header"
             style={[
@@ -90,7 +91,9 @@ export const Block = memo(function Block({
             {node.items.map((item, idx) => (
               <View key={item.key} style={s.listItem}>
                 {item.checked === undefined ? (
-                  <Text style={s.listMarker}>{node.ordered ? `${node.start + idx}.` : '•'}</Text>
+                  <Text {...env.textProps} style={s.listMarker}>
+                    {node.ordered ? `${node.start + idx}.` : '•'}
+                  </Text>
                 ) : (
                   <TaskCheckbox checked={item.checked} line={Number(item.key.slice(1))} env={env} />
                 )}
@@ -112,7 +115,9 @@ export const Block = memo(function Block({
               atEnd && s.flush,
             ]}>
             {node.callout ? (
-              <Text style={[s.calloutTitle, { color: env.palette[node.callout] }]}>
+              <Text
+                {...env.textProps}
+                style={[s.calloutTitle, { color: env.palette[node.callout] }]}>
                 {CALLOUT_TITLES[node.callout]}
               </Text>
             ) : null}
@@ -151,6 +156,7 @@ export const Block = memo(function Block({
       case 'mathBlock':
         return (
           <Text
+            {...env.textProps}
             selectable={selectable}
             accessibilityLabel={node.value}
             style={[s.text, s.mathBlock, inItem && s.tight, atEnd && s.flush]}>
@@ -167,7 +173,9 @@ export const Block = memo(function Block({
       case 'footnote':
         return (
           <View style={[s.footnote, atEnd && s.flush]}>
-            <Text style={s.footnoteLabel}>{node.label}.</Text>
+            <Text {...env.textProps} style={s.footnoteLabel}>
+              {node.label}.
+            </Text>
             <View style={s.listContent}>{children(node.children, true)}</View>
           </View>
         );
@@ -177,11 +185,15 @@ export const Block = memo(function Block({
           <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
             {node.items.map((item) => (
               <View key={item.key}>
-                <Text selectable={selectable} style={[s.text, s.definitionTerm]}>
+                <Text {...env.textProps} selectable={selectable} style={[s.text, s.definitionTerm]}>
                   <Inline nodes={item.term} env={env} />
                 </Text>
                 {item.definitions.map((d, i) => (
-                  <Text key={i} selectable={selectable} style={[s.text, s.definition]}>
+                  <Text
+                    {...env.textProps}
+                    key={i}
+                    selectable={selectable}
+                    style={[s.text, s.definition]}>
                     <Inline nodes={d} env={env} />
                   </Text>
                 ))}

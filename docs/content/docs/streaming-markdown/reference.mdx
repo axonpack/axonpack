@@ -31,7 +31,10 @@ icon: BookOpen
 | `plugins` | `InlinePlugin[]` | none | Your own inline syntax, such as `@mentions`. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
 | `components` | `Record<string, ComponentType>` | none | Your own components by tag name, such as `{ Chart, video: Video }`. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
 | `renderers` | `Renderers` | none | A function per node type that draws it instead. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
-| `onLinkLongPress` | `(href: string) => void` | none | Called with a link's address when it is held down |
+| `onLinkLongPress` | `(href: string) => void` | none | Called with a link's address when it is held down. A paragraph or heading that holds a link then can't be selected |
+| `allowFontScaling` | `boolean` | `true` | Whether text follows the system font size setting |
+| `maxFontSizeMultiplier` | `number` | none | The most the system font size setting may scale text, such as `1.5` |
+| `numberOfLines` | `number` | none | Cuts each paragraph, heading, list item and table cell at this many lines, with an ellipsis |
 | `onFrontmatter` | `(yaml: string) => void` | none | With the `frontmatter` extension, called with the YAML at the top once its closing line arrives |
 
 ## Functions

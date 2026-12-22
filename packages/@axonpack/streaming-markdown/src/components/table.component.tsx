@@ -39,6 +39,7 @@ export function Table({ node, env }: { node: TableNode; env: RenderEnv }) {
                   { minWidth: widths[c] },
                 ]}>
                 <Text
+                  {...env.textProps}
                   selectable={selectable}
                   style={[
                     s.text,

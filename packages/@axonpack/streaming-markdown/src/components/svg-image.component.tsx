@@ -35,6 +35,7 @@ export function SvgImage({ source, alt, room, width, height, env }: SvgImageProp
   if (!SvgXml || xml === null) {
     return (
       <Text
+        {...env.textProps}
         style={[env.s.text, env.s.link, env.s.imageAlt]}
         accessibilityRole="link"
         onPress={() => env.openLink(source.uri)}>

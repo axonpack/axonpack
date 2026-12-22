@@ -21,7 +21,7 @@ interface ParagraphProps {
 export function Paragraph({ nodes, env, style, cursor }: ParagraphProps) {
   const { s } = env;
   const text = (run: InlineNode[], last: boolean) => (
-    <Text selectable={selectableWith(run, env)} style={style as object}>
+    <Text {...env.textProps} selectable={selectableWith(run, env)} style={style as object}>
       <Inline nodes={run} env={env} />
       {last && cursor ? <Text style={s.cursor}> ▋</Text> : null}
     </Text>

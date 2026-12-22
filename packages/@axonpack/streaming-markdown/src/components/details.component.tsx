@@ -23,7 +23,7 @@ export function Details({ summary, expanded, env, style, children }: DetailsProp
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((v) => !v)}>
-        <Text style={[s.text, s.detailsSummary]}>
+        <Text {...env.textProps} style={[s.text, s.detailsSummary]}>
           {open ? '\u25be ' : '\u25b8 '}
           {summary.length ? <Inline nodes={summary} env={env} /> : 'Details'}
         </Text>

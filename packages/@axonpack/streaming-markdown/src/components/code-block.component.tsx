@@ -25,8 +25,8 @@ const WrapText = (props: ComponentProps<typeof Text>) => (
 );
 const wrapPrimitives = { View, Text: WrapText, Pressable };
 
-const Plain = ({ value, style }: { value: string; style: unknown }) => (
-  <Text selectable style={style as object}>
+const Plain = ({ value, style, env }: { value: string; style: unknown; env: RenderEnv }) => (
+  <Text {...env.textProps} selectable style={style as object}>
     {value}
   </Text>
 );
@@ -59,7 +59,7 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
     return { ...(env.dark ? h.dark : h.light), fontFamily: fontFamily!, fontSize: fontSize! };
   }, [h, env.dark, s.codeBlockText]);
   const code = h ? (
-    <Text style={s.codeBlockText}>
+    <Text {...env.textProps} style={s.codeBlockText}>
       <h.CodeHighlight
         primitives={wrap ? wrapPrimitives : primitives}
         code={value}
@@ -69,20 +69,24 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
       />
     </Text>
   ) : (
-    <Plain value={value} style={s.codeBlockText} />
+    <Plain value={value} style={s.codeBlockText} env={env} />
   );
   return (
     <View style={style as object}>
       {lang || copy || env.allowWrap ? (
         <View style={s.codeHeader}>
-          <Text style={[s.codeBlockLang, s.codeBlockLangName]}>{lang}</Text>
+          <Text {...env.textProps} style={[s.codeBlockLang, s.codeBlockLangName]}>
+            {lang}
+          </Text>
           {svg ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={preview ? 'Show the code' : 'Show the picture'}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               onPress={() => setPreview((v) => !v)}>
-              <Text style={s.codeBlockLang}>{preview ? 'Code' : 'Preview'}</Text>
+              <Text {...env.textProps} style={s.codeBlockLang}>
+                {preview ? 'Code' : 'Preview'}
+              </Text>
             </Pressable>
           ) : null}
           {env.allowWrap && !(svg && preview) ? (
@@ -92,7 +96,9 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
               accessibilityState={{ checked: wrap }}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               onPress={() => setWrap((v) => !v)}>
-              <Text style={[s.codeBlockLang, wrap && s.codeButtonOn]}>Wrap</Text>
+              <Text {...env.textProps} style={[s.codeBlockLang, wrap && s.codeButtonOn]}>
+                Wrap
+              </Text>
             </Pressable>
           ) : null}
           {copy ? (
@@ -104,7 +110,9 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
                 copy(value);
                 setCopied(true);
               }}>
-              <Text style={s.codeBlockLang}>{copied ? 'Copied' : 'Copy'}</Text>
+              <Text {...env.textProps} style={s.codeBlockLang}>
+                {copied ? 'Copied' : 'Copy'}
+              </Text>
             </Pressable>
           ) : null}
         </View>

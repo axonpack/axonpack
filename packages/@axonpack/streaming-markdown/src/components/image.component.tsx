@@ -44,7 +44,11 @@ export function MarkdownImage({ node, env }: { node: ImageNode; env: RenderEnv }
   }, [node.src, env.resolveImage, env.urlRules, JSON.stringify(env.imageHeaders)]);
 
   if (source === null || failed) {
-    return node.alt ? <Text style={[s.text, s.imageAlt]}>{node.alt}</Text> : null;
+    return node.alt ? (
+      <Text {...env.textProps} style={[s.text, s.imageAlt]}>
+        {node.alt}
+      </Text>
+    ) : null;
   }
   // Plain numbers from the measured column: Yoga sizes `aspectRatio` from the width before
   // `maxWidth` clamps it, which left a gap under wide images.

@@ -54,6 +54,16 @@ Keys: `body`, `paragraph`, `tight`, `flush`, `text`, `strong`, `em`, `strike`, `
 `footnoteRef`, `imageBox`, `image`, `imagePlaceholder`, `imageAlt`, `callout`, `calloutTitle`,
 `rule` and `cursor`.
 
+## Text size
+
+Text follows the system font size setting. `maxFontSizeMultiplier` caps how far it grows, and
+`allowFontScaling={false}` turns the scaling off. `numberOfLines` cuts each paragraph, heading,
+list item and table cell at that many lines with an ellipsis, which suits previews in a list.
+
+```tsx
+<Markdown maxFontSizeMultiplier={1.5} numberOfLines={3}>{text}</Markdown>
+```
+
 ## Selecting text and reading it aloud
 
 Text is selectable by default. Set `selectable={false}` to turn that off. Headings have the `header`

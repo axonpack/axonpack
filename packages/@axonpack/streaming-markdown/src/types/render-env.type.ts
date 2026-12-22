@@ -59,4 +59,12 @@ export interface RenderEnv {
   onLinkLongPress?: (href: string) => void;
   plugins?: InlinePlugin[];
   components?: EmbedComponents;
+  /** Spread on every text element: font scaling and the line limit. */
+  textProps: TextLimits;
+}
+
+export interface TextLimits {
+  allowFontScaling?: boolean;
+  maxFontSizeMultiplier?: number;
+  numberOfLines?: number;
 }
