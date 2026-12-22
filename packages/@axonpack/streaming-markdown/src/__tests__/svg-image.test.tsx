@@ -22,7 +22,7 @@ const render = async (props = {}) => {
   await act(async () => {
     r = create(
       <Markdown streaming={false} {...props}>
-        {'![logo](https://x.io/logo.svg)'}
+        ![logo](https://x.io/logo.svg)
       </Markdown>
     );
   });
@@ -45,7 +45,7 @@ test('svgRatio reads the viewBox, then width and height', () => {
 });
 
 test('with react-native-svg, the file is fetched with the headers and drawn at its ratio', async () => {
-  const Fake = vi.fn(() => null);
+  const Fake = vi.fn((_props: object) => null);
   svg.SvgXml = Fake;
   const fetch = vi.fn(async () => ({ ok: true, text: async () => XML }));
   vi.stubGlobal('fetch', fetch);
