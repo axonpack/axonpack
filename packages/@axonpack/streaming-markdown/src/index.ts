@@ -14,3 +14,5 @@ export type {
   ParseOptions,
   ParseResult,
 } from './types/markdown.type';
+export type { ImageResolver, ImageSource } from './types/render-env.type';
+export type { UrlUse } from './utils/safe-url.util';

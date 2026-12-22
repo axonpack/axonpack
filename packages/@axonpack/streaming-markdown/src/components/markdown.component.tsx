@@ -15,7 +15,9 @@ import {
   type MarkdownPalette,
   type MarkdownStyles,
 } from '../constants/theme.const';
+import type { ImageResolver } from '../types/render-env.type';
 import { linkKind } from '../utils/link-kind.util';
+import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
 import { Block } from './block.component';
 
@@ -41,6 +43,20 @@ export interface MarkdownProps {
   allowCopy?: boolean;
   /** Called with a code block's text when its Copy button is pressed, instead of the clipboard. */
   onCopy?: (code: string) => void;
+  /** Relative image addresses are resolved against this. Without it they don't load. */
+  baseUrl?: string;
+  /**
+   * The last say on every URL: links, images, and addresses in HTML and embedded components. Only
+   * http and https (plus mailto and tel for links) reach it. Return false to drop one.
+   */
+  allowUrl?: (url: string, use: UrlUse) => boolean;
+  /**
+   * Called with each image's address as written, before the URL rules. Return the URL to load (or
+   * `{ uri, headers }`), or undefined to fall back to the rules. May be async.
+   */
+  resolveImage?: ImageResolver;
+  /** Sent with every image request, such as an auth header. */
+  imageHeaders?: Record<string, string>;
   /**
    * Makes task boxes (`- [ ]`) pressable. Called with the item's source line (0-based) and the
    * new state, so the app can flip `[ ]` and `[x]` in its text.
@@ -63,6 +79,10 @@ export function Markdown({
   allowCopy = false,
   onCopy,
   onTaskToggle,
+  baseUrl,
+  allowUrl,
+  resolveImage,
+  imageHeaders,
   selectable = true,
   onLinkPress,
 }: MarkdownProps) {
@@ -85,6 +105,8 @@ export function Markdown({
     [children, streaming]
   );
 
+  // Images reload when this changes, so it only changes with its two inputs.
+  const urlRules = useMemo(() => ({ baseUrl, allowUrl }), [baseUrl, allowUrl]);
   // Stable between updates, so the memoised blocks skip rendering when only the tail changed.
   const showCursor = cursor && streaming;
   const env = useMemo(
@@ -97,13 +119,30 @@ export function Markdown({
       allowCopy,
       onCopy,
       onTaskToggle,
+      urlRules,
+      resolveImage,
+      imageHeaders,
       openLink: (href: string) => {
         if (onLinkPress) onLinkPress(href);
         // Relative links are the app's own routes, so only the app's handler may act on them.
         else if (linkKind(href) === 'absolute') Linking.openURL(href.trim()).catch(() => {});
       },
     }),
-    [s, selectable, showCursor, scheme, highlight, allowCopy, onCopy, onTaskToggle, onLinkPress]
+    [
+      s,
+      selectable,
+      showCursor,
+      scheme,
+      highlight,
+      allowCopy,
+      onCopy,
+      onTaskToggle,
+      urlRules,
+      allowUrl,
+      resolveImage,
+      imageHeaders,
+      onLinkPress,
+    ]
   );
 
   return (

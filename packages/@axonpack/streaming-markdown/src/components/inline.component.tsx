@@ -2,6 +2,7 @@ import { Text } from 'react-native';
 
 import type { InlineNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
+import { safeUrl } from '../utils/safe-url.util';
 
 interface InlineProps {
   nodes: InlineNode[];
@@ -33,6 +34,9 @@ export function Inline({ nodes, env }: InlineProps) {
               </Text>
             );
           case 'link':
+            // The app's allowUrl turned this one down: keep the words, drop the link.
+            if (!safeUrl(n.href, 'link', env.urlRules))
+              return <Inline key={n.key} nodes={n.children} env={env} />;
             return (
               <Text
                 key={n.key}
@@ -44,6 +48,10 @@ export function Inline({ nodes, env }: InlineProps) {
             );
           case 'break':
             return '\n';
+          // Only an image inside a link or a styled run gets here: it can't size itself in a line
+          // of text, so its alt text stands in.
+          case 'image':
+            return n.alt;
         }
       })}
     </>

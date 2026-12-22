@@ -90,6 +90,7 @@ export default function App() {
             streaming={false}
             allowCopy
             onCopy={setCopied}
+            baseUrl="https://picsum.photos/"
             onTaskToggle={(line, checked) => setDoc((d) => flipTask(d, line, checked))}
             onLinkPress={(href) => Linking.openURL(href)}>
             {doc}

@@ -1,6 +1,6 @@
 ---
-title: Links
-description: Which links become links, and what happens when one is pressed.
+title: Links and images
+description: Which links and images are allowed, and how to load images from your own server.
 icon: ShieldAlert
 ---
 
@@ -21,3 +21,36 @@ way: it is handed the text of the link as written, including relative paths.
 ```tsx
 <Markdown onLinkPress={(href) => router.push(href)}>{text}</Markdown>
 ```
+
+## Images
+
+`![alt](https://example.com/cat.png)` shows the picture as wide as the text, never wider than the
+image itself, with its own aspect ratio. Add `=200x100` after the address (or `=200x`) to set the
+size. Screen readers read the alt text.
+
+An image loads only over `http` or `https`. A `data:` or `javascript:` address, or any other scheme,
+loads nothing and shows the alt text instead, and so does an image that fails to load.
+
+| Prop           | What it does                                                                     |
+| -------------- | -------------------------------------------------------------------------------- |
+| `baseUrl`      | Relative image addresses are resolved against it. Without it they don't load     |
+| `imageHeaders` | Sent with every image request, such as an `Authorization` header                 |
+| `resolveImage` | Gets each address as written and returns the URL to load, `{ uri, headers }`, or `undefined` to use the rules above. It may be async |
+| `allowUrl`     | Gets every URL that passed the scheme rules (links, images, and addresses in HTML and components) with what it is for, and returns `false` to drop it |
+
+```tsx
+<Markdown
+  baseUrl="https://cdn.example.com/posts/42/"
+  imageHeaders={{ Authorization: `Bearer ${token}` }}
+  allowUrl={(url) => new URL(url).host.endsWith('example.com')}
+  resolveImage={async (src) => (src.startsWith('attachment:') ? await localFile(src) : undefined)}>
+  {text}
+</Markdown>
+```
+
+`resolveImage` is the way to show a local file or a cached copy, since what it returns is trusted as
+it is. Keep `resolveImage` and `allowUrl` stable (`useCallback`), because a new function reloads the
+images. A link that `allowUrl` turns down shows its words without the link.
+
+An image inside a link, or inside bold or italic text, can't size itself in a line of text, so its
+alt text stands in for it.

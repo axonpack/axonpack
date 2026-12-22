@@ -88,6 +88,14 @@ export const RICH = `## Tables
 - [x] Tables
 - [ ] Task lists, tap a box
   - [ ] nested task
+
+## Images
+
+![A dog on a wooden floor](https://picsum.photos/id/237/600/400 "a dog")
+
+A relative address, resolved with \`baseUrl\`: ![relative](id/29/400/200)
+
+A set size: ![square](https://picsum.photos/id/10/64/64 =32x32) and a blocked \`data:\` image shows its alt text: ![blocked image](data:image/png;base64,AAAA)
 `;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.

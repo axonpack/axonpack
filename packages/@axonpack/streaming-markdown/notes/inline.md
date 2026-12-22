@@ -4,8 +4,11 @@
 - [x] Inline code, including spans that contain backticks
 - [x] Links, `<https://...>` links and bare `https://` URLs
 - [x] Backslash escapes and common HTML entities
-- [ ] Images, reference links, inline math, underline
+- [x] Images, with a size, a base URL, headers, a resolver and an allowlist
+- [ ] Reference links, inline math, underline
 
 In a finished block, or once `streaming` is `false`, an opening delimiter with no closer is plain text. In the last block while streaming it is healed: `**bo` is bold `bo`, a lone marker typed at the very end (`**bold*`) is hidden, `[label](http` and `[label` show the label and never a link, `![alt](http` shows nothing, and a URL touching the end stays text until more arrives. Our own rules, written for this package. A `*` followed by a space doesn't open emphasis (`2 * 3 * 4`), and `_` inside a word is left alone (`snake_case`).
 
 A single newline inside a paragraph is a line break. CommonMark would make it a space, but chat replies use it on purpose, so there is no option to turn it off.
+
+Every URL goes through `utils/safe-url.util.ts`: links, images, and (later) addresses in HTML tags and embedded components share it. Images and embeds need http or https, a relative one needs `baseUrl`, and `allowUrl` gets the last say. A paragraph with images is split into text runs and image blocks (`components/paragraph.component.tsx`), because an image can't take its own size inside a `Text`. The image measures its column and sets a plain width and height: Yoga sizes `aspectRatio` from the width before `maxWidth` clamps it, which left a gap under wide images on iOS. react-native-web's `onLoad` carries no size, so the size comes from `Image.getSize` there.

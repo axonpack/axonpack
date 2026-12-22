@@ -19,7 +19,17 @@ export type InlineNode =
   | { type: 'strike'; key: string; children: InlineNode[] }
   | { type: 'code'; key: string; value: string }
   | { type: 'link'; key: string; href: string; children: InlineNode[] }
-  | { type: 'break'; key: string };
+  | { type: 'break'; key: string }
+  | {
+      type: 'image';
+      key: string;
+      /** As written. The renderer checks it against the URL rules before loading it. */
+      src: string;
+      alt: string;
+      title?: string;
+      width?: number;
+      height?: number;
+    };
 
 export type BlockNode =
   | { type: 'paragraph'; key: string; children: InlineNode[] }

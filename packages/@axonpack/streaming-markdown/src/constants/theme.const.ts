@@ -160,6 +160,11 @@ export function createStyles(c: MarkdownPalette) {
     tableHeader: { fontWeight: '700' },
     flushBorder: { borderBottomWidth: 0 },
 
+    imageBox: { marginBottom: 12 },
+    image: { borderRadius: 6 },
+    imagePlaceholder: { width: '100%', aspectRatio: 16 / 9, backgroundColor: c.codeBackground },
+    imageAlt: { color: c.muted, fontStyle: 'italic', marginBottom: 12 },
+
     rule: { height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginVertical: 16 },
 
     cursor: { color: c.link },

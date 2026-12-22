@@ -120,6 +120,21 @@ function trimUrl(url: string): string {
   return out;
 }
 
+/** `<url> "title" =200x100`: the address, then an optional title and an optional size. */
+function destination(raw: string) {
+  let d = raw.trim();
+  const size = d.match(/\s+=(\d*)x(\d*)$/);
+  if (size) d = d.slice(0, size.index);
+  const title = d.match(/\s+(?:"([^"]*)"|'([^']*)')$/);
+  if (title) d = d.slice(0, title.index);
+  return {
+    href: d.replace(/^<(.*)>$/, '$1'),
+    ...(title && { title: title[1] ?? title[2] }),
+    ...(size?.[1] && { width: Number(size[1]) }),
+    ...(size?.[2] && { height: Number(size[2]) }),
+  };
+}
+
 export function parseInline(src: string, prefix: string, heal = false): InlineNode[] {
   return walk(src, { prefix, n: 0, inLink: false, heal });
 }
@@ -246,13 +261,25 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       }
     }
 
-    // A half-typed image shows nothing until its address is whole.
-    if (ch === '!' && ctx.heal && src[i + 1] === '[') {
+    // Image: ![alt](src "title" =WxH). A half-typed one shows nothing until its address is whole.
+    if (ch === '!' && src[i + 1] === '[' && !ctx.inLink) {
       const labelEnd = findClose(src, i + 2, ']');
-      if (
-        labelEnd === -1 ||
-        (src[labelEnd + 1] === '(' && findParenClose(src, labelEnd + 2) === -1)
-      ) {
+      const open = labelEnd !== -1 && src[labelEnd + 1] === '(';
+      const hrefEnd = open ? findParenClose(src, labelEnd + 2) : -1;
+      if (hrefEnd !== -1) {
+        flush();
+        const { href, ...rest } = destination(src.slice(labelEnd + 2, hrefEnd));
+        out.push({
+          type: 'image',
+          key: key(ctx, 'img'),
+          src: href,
+          alt: src.slice(i + 2, labelEnd).replace(/[*_~`]/g, ''),
+          ...rest,
+        });
+        i = hrefEnd + 1;
+        continue;
+      }
+      if (ctx.heal && (labelEnd === -1 || open)) {
         i = src.length;
         continue;
       }
@@ -264,11 +291,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       if (labelEnd !== -1 && src[labelEnd + 1] === '(') {
         const hrefEnd = findParenClose(src, labelEnd + 2);
         if (hrefEnd !== -1) {
-          const dest = src
-            .slice(labelEnd + 2, hrefEnd)
-            .trim()
-            .replace(/\s+("[^"]*"|'[^']*')$/, '');
-          pushLink(dest.replace(/^<(.*)>$/, '$1'), src.slice(i + 1, labelEnd));
+          pushLink(destination(src.slice(labelEnd + 2, hrefEnd)).href, src.slice(i + 1, labelEnd));
           i = hrefEnd + 1;
           continue;
         }

@@ -27,20 +27,23 @@ const Message = ({ text, isStreaming }: { text: string; isStreaming: boolean }) 
 
 Pass the whole text received so far on every render. In the last block, an unclosed `**`, `*`, `~~` or `` ` `` styles the text to the end of the block, and a half-typed link shows its label, so raw markers never flash. Only the last block is parsed again on each update.
 
-| Prop           | Default        | What it does                                                                 |
-| -------------- | -------------- | ---------------------------------------------------------------------------- |
-| `children`     | required       | The markdown source                                                          |
-| `highlight`    | `true`         | Colour code when `@axonpack/react-pretty-print` is installed                 |
-| `allowCopy`    | `false`        | Adds a Copy button to code blocks. Copies with `expo-clipboard` if installed |
-| `onCopy`       | none           | Called with the code instead of the clipboard                                |
-| `onTaskToggle` | none           | Makes task boxes pressable; gets the source line and new state               |
-| `streaming`    | `true`         | Treat the text as unfinished. Set `false` for a full text                    |
-| `cursor`       | `false`        | Show a caret at the end while streaming                                      |
-| `colorScheme`  | device setting | `'light'` or `'dark'`                                                        |
-| `palette`      | none           | Replaces colours of the chosen scheme                                        |
-| `styles`       | none           | Per-element style overrides, merged over the theme                           |
-| `selectable`   | `true`         | Whether text can be selected                                                 |
-| `onLinkPress`  | `Linking`      | Called with the href instead of opening it                                   |
+| Prop                           | Default        | What it does                                                                 |
+| ------------------------------ | -------------- | ---------------------------------------------------------------------------- |
+| `children`                     | required       | The markdown source                                                          |
+| `highlight`                    | `true`         | Colour code when `@axonpack/react-pretty-print` is installed                 |
+| `allowCopy`                    | `false`        | Adds a Copy button to code blocks. Copies with `expo-clipboard` if installed |
+| `onCopy`                       | none           | Called with the code instead of the clipboard                                |
+| `onTaskToggle`                 | none           | Makes task boxes pressable; gets the source line and new state               |
+| `baseUrl`                      | none           | Resolves relative image addresses                                            |
+| `resolveImage`, `imageHeaders` | none           | Load images your own way, or with headers                                    |
+| `allowUrl`                     | none           | The last say on every link and image URL                                     |
+| `streaming`                    | `true`         | Treat the text as unfinished. Set `false` for a full text                    |
+| `cursor`                       | `false`        | Show a caret at the end while streaming                                      |
+| `colorScheme`                  | device setting | `'light'` or `'dark'`                                                        |
+| `palette`                      | none           | Replaces colours of the chosen scheme                                        |
+| `styles`                       | none           | Per-element style overrides, merged over the theme                           |
+| `selectable`                   | `true`         | Whether text can be selected                                                 |
+| `onLinkPress`                  | `Linking`      | Called with the href instead of opening it                                   |
 
 Also exported: `parse`, `parseInline`, `LIGHT_PALETTE`, `DARK_PALETTE` and the node types.
 

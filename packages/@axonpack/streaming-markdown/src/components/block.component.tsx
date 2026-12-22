@@ -5,6 +5,7 @@ import type { BlockNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
 import { Inline } from './inline.component';
+import { Paragraph } from './paragraph.component';
 import { Table } from './table.component';
 import { TaskCheckbox } from './task-checkbox.component';
 
@@ -42,12 +43,12 @@ export const Block = memo(function Block({
   switch (node.type) {
     case 'paragraph':
       return (
-        <Text
-          selectable={selectable}
-          style={[s.text, s.paragraph, inItem && s.tight, atEnd && s.flush]}>
-          <Inline nodes={node.children} env={env} />
-          {isLast && env.showCursor ? <Text style={s.cursor}> ▋</Text> : null}
-        </Text>
+        <Paragraph
+          nodes={node.children}
+          env={env}
+          style={[s.text, s.paragraph, inItem && s.tight, atEnd && s.flush]}
+          cursor={isLast && env.showCursor}
+        />
       );
 
     case 'heading':
