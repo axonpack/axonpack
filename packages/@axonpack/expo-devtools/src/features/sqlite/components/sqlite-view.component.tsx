@@ -89,7 +89,9 @@ export function SQLiteView() {
   const menuItems: ContextMenuItem[] = [
     { label: 'Export as CSV', onPress: () => exportAs('csv') },
     { label: 'Export as JSON', onPress: () => exportAs('json') },
-    ...(isSQLiteClearAllowed() ? [{ label: 'Clear table', onPress: confirmClear }] : []),
+    ...(isSQLiteClearAllowed()
+      ? [{ label: 'Clear table', onPress: confirmClear, destructive: true }]
+      : []),
   ];
 
   return (
