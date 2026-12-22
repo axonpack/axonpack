@@ -43,6 +43,16 @@ test('sanitizeSvg drops script, style, foreignObject and handlers, and checks li
   expect(sanitizeSvg('<svg><script>a', {})).toBe('<svg>');
 });
 
+test('sanitizeSvg drops style attributes, animation elements, and images allowUrl refuses', () => {
+  const dirty =
+    '<svg><rect style="fill:url(https://evil.com)"/><a><set attributeName="href" to="javascript:x"/></a>' +
+    '<animate values="javascript:x"></animate><animateMotion/><animateTransform/>' +
+    '<image href="https://evil.com/t.png"/><image href="https://ok.io/a.png"/></svg>';
+  const clean = sanitizeSvg(dirty, { allowUrl: (url) => url.startsWith('https://ok.io/') });
+  expect(clean).not.toMatch(/style|evil|javascript|<set|<animate/i);
+  expect(clean).toContain('href="https://ok.io/a.png"');
+});
+
 test('a finished svg fence draws at the column width, and Code switches back', () => {
   svg.SvgXml = FakeSvg;
   const r = render(FENCE, { streaming: false });

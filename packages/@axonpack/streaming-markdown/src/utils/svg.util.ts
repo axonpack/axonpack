@@ -26,15 +26,17 @@ export function svgRatio(xml: string): number | undefined {
 
 /**
  * SVG through the same rules as the HTML subset before `SvgXml` sees it: script, style and
- * foreignObject go with their contents, event attributes go, and every `href` or `xlink:href` passes
- * `safeUrl` as an image (a `#id` inside the file is kept). One that fails is removed.
+ * foreignObject go with their contents, the animation elements go (`set` and `animate` can write a
+ * `javascript:` href), event and `style` attributes go, and every `href` or `xlink:href` passes
+ * `safeUrl` as an image, so the app's `allowUrl` decides any fetch (a `#id` inside the file is kept).
+ * One that fails is removed.
  */
 export function sanitizeSvg(xml: string, rules: UrlRules): string {
   return xml
-    .replace(/<(script|style|foreignObject)\b[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<(script|style|foreignObject)\b[^>]*\/>/gi, '')
-    .replace(/<(script|style|foreignObject)\b[\s\S]*$/i, '')
-    .replace(/\s+on[\w-]*\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/<(script|style|foreignObject|set|animate\w*)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(script|style|foreignObject|set|animate\w*)\b[^>]*\/>/gi, '')
+    .replace(/<(script|style|foreignObject|set|animate\w*)\b[\s\S]*$/i, '')
+    .replace(/\s+(?:on[\w-]*|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/(\s(?:xlink:)?href\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi, (all, attr, a, b) => {
       const url = (a ?? b).trim();
       if (url.startsWith('#')) return all;
