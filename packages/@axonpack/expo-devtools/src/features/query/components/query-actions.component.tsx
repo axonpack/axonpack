@@ -14,23 +14,23 @@ import type { QueryRow } from '../stores/query.store';
 export function QueryActions({ row }: { row: QueryRow }) {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  const { query } = row;
+  const { query, client } = row;
   return (
     <View style={styles.row}>
-      <Chip label="Refetch" icon="refresh" active={false} onPress={() => refetchQuery(query)} />
+      <Chip label="Refetch" icon="refresh" active={false} onPress={() => refetchQuery(client, query)} />
       <Chip
         label="Invalidate"
         icon="history"
         active={false}
-        onPress={() => invalidateQuery(query)}
+        onPress={() => invalidateQuery(client, query)}
       />
-      <Chip label="Reset" icon="restart-alt" active={false} onPress={() => resetQuery(query)} />
+      <Chip label="Reset" icon="restart-alt" active={false} onPress={() => resetQuery(client, query)} />
       <Chip
         label="Remove"
         icon="delete-outline"
         tint={COLORS.error}
         active={false}
-        onPress={() => removeQuery(query)}
+        onPress={() => removeQuery(client, query)}
       />
       <Chip
         label="Loading"

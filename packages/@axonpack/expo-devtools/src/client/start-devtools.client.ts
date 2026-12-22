@@ -55,7 +55,12 @@ import {
   type MeasureOptions,
 } from '../features/performance/services/user-timing.service';
 import { performanceStore } from '../features/performance/stores/performance.store';
-import { queryStore, type QueryClientLike } from '../features/query/stores/query.store';
+import {
+  DEFAULT_CLIENT_NAME,
+  queryStore,
+  type NamedQueryClient,
+  type QueryClientLike,
+} from '../features/query/stores/query.store';
 import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,
@@ -457,6 +462,17 @@ export type DevtoolsQueryConfig = {
    * Unset by default, which leaves the Query tab out of the panel.
    */
   client?: QueryClientLike;
+  /**
+   * Several clients, each under a name, for an app that keeps more than one (a feature module with
+   * its own defaults, say). The Query tab gets a picker, `devtools query` gets a `client` column,
+   * and ids become `<name>/<queryHash>`. Names must be unique. When both this and `client` are set,
+   * `clients` wins.
+   *
+   * ```ts
+   * query: { clients: [{ name: 'app', client: appClient }, { name: 'nurse', client: nurseClient }] }
+   * ```
+   */
+  clients?: NamedQueryClient[];
 };
 
 /**
@@ -797,7 +813,18 @@ export function startDevtools<TThemeName extends string = never>(
   }
   storageStore.setEnabled(true);
 
-  if (config?.query?.client) queryStore.setClient(config.query.client);
+  const queryClients = config?.query?.clients?.length
+    ? config.query.clients
+    : config?.query?.client
+      ? [{ name: DEFAULT_CLIENT_NAME, client: config.query.client }]
+      : [];
+  const uniqueClients = queryClients.filter(
+    ({ name }, i) => queryClients.findIndex((other) => other.name === name) === i
+  );
+  if (uniqueClients.length < queryClients.length) {
+    console.error('@axonpack/expo-devtools: query.clients names must be unique, repeats ignored.');
+  }
+  if (uniqueClients.length > 0) queryStore.setClients(uniqueClients);
 
   navigationStore.setRedaction(redactNavigation);
   navigationStore.setEnabled(true);

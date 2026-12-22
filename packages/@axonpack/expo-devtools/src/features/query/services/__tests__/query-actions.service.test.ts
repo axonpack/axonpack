@@ -40,7 +40,7 @@ beforeEach(async () => {
   });
   // Typed against the real client, so a change in TanStack's shape fails `check-types` here.
   const like: QueryClientLike = client;
-  queryStore.setClient(like);
+  queryStore.setClients([{ name: 'a', client: like }]);
   stopWatching = queryStore.watch();
   await seed();
 });
@@ -80,24 +80,24 @@ describe('watching the cache', () => {
 
 describe('actions', () => {
   it('refetch runs the query function again', async () => {
-    refetchQuery(query());
+    refetchQuery(client, query());
     await client.getQueryCache().find({ queryKey: KEY })?.promise;
     expect(queryFn).toHaveBeenCalledTimes(2);
   });
 
   it('invalidate marks the query stale', () => {
-    invalidateQuery(query());
+    invalidateQuery(client, query());
     expect(query().state.isInvalidated).toBe(true);
     expect(row()?.stale).toBe(true);
   });
 
   it('reset drops the data', () => {
-    resetQuery(query());
+    resetQuery(client, query());
     expect(row()).toMatchObject({ status: 'pending', data: undefined });
   });
 
   it('remove takes it out of the cache', () => {
-    removeQuery(query());
+    removeQuery(client, query());
     expect(row()).toBeUndefined();
   });
 });
@@ -133,7 +133,7 @@ describe('forced states', () => {
 
   it('lets a refetch through a forced loading state', async () => {
     toggleForcedState(query(), 'loading');
-    refetchQuery(query());
+    refetchQuery(client, query());
     await query().promise;
     expect(queryFn).toHaveBeenCalledTimes(2);
     expect(row()).toMatchObject({ status: 'success', forced: null });
