@@ -1,8 +1,9 @@
 import { memo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { BlockNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
+import { CodeBlock } from './code-block.component';
 import { Inline } from './inline.component';
 
 interface BlockProps {
@@ -64,14 +65,12 @@ export const Block = memo(function Block({
 
     case 'codeBlock':
       return (
-        <View style={[s.codeBlock, inItem && s.tight, atEnd && s.flush]}>
-          {node.lang ? <Text style={s.codeBlockLang}>{node.lang}</Text> : null}
-          <ScrollView horizontal contentContainerStyle={s.codeScroll}>
-            <Text selectable={selectable} style={s.codeBlockText}>
-              {node.value}
-            </Text>
-          </ScrollView>
-        </View>
+        <CodeBlock
+          lang={node.lang}
+          value={node.value}
+          env={env}
+          style={[s.codeBlock, inItem && s.tight, atEnd && s.flush]}
+        />
       );
 
     case 'list':

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 import { Markdown } from '../index';
@@ -89,4 +89,21 @@ test('a code block scrolls sideways and shows the scroll indicator', () => {
   expect(scroller.props.horizontal).toBe(true);
   expect(scroller.props.showsHorizontalScrollIndicator).not.toBe(false);
   expect(StyleSheet.flatten(scroller.props.contentContainerStyle).paddingBottom).toBeGreaterThan(0);
+});
+
+test('a code block is highlighted and Copy calls onCopy with the code', () => {
+  const onCopy = vi.fn();
+  const root = render('```ts\nconst x = 1;\n```', { onCopy });
+  const colours = root
+    .findAllByType(Text)
+    .map((t: any) => StyleSheet.flatten(t.props.style)?.color)
+    .filter(Boolean);
+  expect(new Set(colours).size).toBeGreaterThan(2);
+  const copy = root.findAllByType(Pressable)[0];
+  act(() => copy.props.onPress());
+  expect(onCopy).toHaveBeenCalledWith('const x = 1;');
+});
+
+test('no Copy button without onCopy', () => {
+  expect(render('```ts\nx\n```').findAllByType(Pressable)).toHaveLength(0);
 });

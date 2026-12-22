@@ -4,6 +4,11 @@
  * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
  */
 
+import {
+  DARK_THEME,
+  LIGHT_THEME,
+  type PrettyPrintTheme,
+} from '@axonpack/react-pretty-print/themes';
 import { useMemo, useRef } from 'react';
 import { Linking, Text, useColorScheme, View } from 'react-native';
 
@@ -32,6 +37,10 @@ export interface MarkdownProps {
   palette?: Partial<MarkdownPalette>;
   /** Style overrides per element, merged over the theme. */
   styles?: MarkdownStyles;
+  /** Colours for code in a fenced block. Defaults to the light or dark theme of the scheme. */
+  codeTheme?: PrettyPrintTheme;
+  /** Called with a code block's text when its Copy button is pressed. No button without it. */
+  onCopy?: (code: string) => void;
   /** Whether text can be selected. Default true. */
   selectable?: boolean;
   /** Called instead of Linking.openURL, so links can route in-app. */
@@ -45,6 +54,8 @@ export function Markdown({
   colorScheme,
   palette,
   styles: custom,
+  codeTheme,
+  onCopy,
   selectable = true,
   onLinkPress,
 }: MarkdownProps) {
@@ -74,13 +85,15 @@ export function Markdown({
       s,
       selectable,
       showCursor,
+      codeTheme: codeTheme ?? (scheme === 'dark' ? DARK_THEME : LIGHT_THEME),
+      onCopy,
       openLink: (href: string) => {
         if (onLinkPress) onLinkPress(href);
         // Relative links are the app's own routes, so only the app's handler may act on them.
         else if (linkKind(href) === 'absolute') Linking.openURL(href.trim()).catch(() => {});
       },
     }),
-    [s, selectable, showCursor, onLinkPress]
+    [s, selectable, showCursor, codeTheme, scheme, onCopy, onLinkPress]
   );
 
   return (
