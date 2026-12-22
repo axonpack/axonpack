@@ -8,8 +8,8 @@ import {
   navigationStore,
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
-import { type SQLiteState, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
+import { type SQLiteState, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
 import { supportsStore, useSupportsStore } from '../../stores/supports.store';
@@ -102,7 +102,10 @@ export function DevtoolsTabBar({
   const hasDatabases = useSQLiteStore(hasRegisteredDatabases);
   const supports = useSupportsStore(supportsStore.getSupports);
   const logo = useAppLogoStore(appLogoStore.getLogo);
-  const tabs = shownTabs({ navigation: routerKind !== null, query: hasQueryClient, sqlite: hasDatabases }, supports);
+  const tabs = shownTabs(
+    { navigation: routerKind !== null, query: hasQueryClient, sqlite: hasDatabases },
+    supports
+  );
   const current = tabs.find(({ key }) => key === tab) ?? tabs[0];
   // Another tool has something new: a dot on the button says so while the bubble is shut.
   const otherHasBadge = tabs.some(({ key }) => key !== current?.key && badges?.[key]);
