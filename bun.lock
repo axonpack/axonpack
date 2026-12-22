@@ -312,7 +312,7 @@
     },
     "packages/@axonpack/streaming-markdown": {
       "name": "@axonpack/streaming-markdown",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "devDependencies": {
         "@axonpack/react-pretty-print": "^0.1.3",
         "@types/node": "^24.0.0",

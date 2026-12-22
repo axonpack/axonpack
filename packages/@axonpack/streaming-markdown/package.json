@@ -1,6 +1,6 @@
 {
   "name": "@axonpack/streaming-markdown",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Markdown for React Native and Expo, built for text that is still streaming in",
   "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
   "keywords": [

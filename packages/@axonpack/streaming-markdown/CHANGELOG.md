@@ -1,5 +1,11 @@
 # @axonpack/streaming-markdown
 
+## 0.1.1
+
+### Patch Changes
+
+- 3a24945: - Set `repository.url` to `git+https://github.com/axonpack/axonpack.git`, so npm no longer corrects it on publish
+
 ## 0.1.0
 
 ### Minor Changes
