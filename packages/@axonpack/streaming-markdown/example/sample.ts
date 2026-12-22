@@ -188,4 +188,6 @@ export const DEMOS: Record<string, string> = {
   table: '| Name | Score |\n| :-- | --: |\n| Ada | 10 |\n| Bob | **2',
   'table-head': '| Name | Score |\n| :-',
   tasks: '- [x] done\n- [ ] tap me\n- [ ] still typ',
+  unsafe:
+    'Safe <b onclick="window.__pwned=1">bold</b><script>window.__pwned=2</script> and <a href="javascript:window.__pwned=3">a link</a> <img src="x" onerror="window.__pwned=4" alt="img"><style>*{color:red}</style> end',
 };
