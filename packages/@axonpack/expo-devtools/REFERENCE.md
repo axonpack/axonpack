@@ -568,7 +568,7 @@ const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) fro
 | Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                                                 |
 
 Each column header shows the name, the declared type and `NOT NULL`, and a key icon on the primary
-key. The columns share the panel's width and scroll sideways once they don't fit. A bad query shows
+key. Number columns are narrow and text columns wider; together they fill the panel's width and scroll sideways once they don't fit. A bad query shows
 the error SQLite gave back, in red, where the rows would be. Nothing throws, and the next query works.
 A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in italics and a BLOB
 as a badge with its size. `expo-sqlite`'s `getAllAsync` runs only the first statement of SQL that
