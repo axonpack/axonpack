@@ -204,6 +204,12 @@ export function createStyles(c: MarkdownPalette) {
     tableHeader: { fontWeight: '700' },
     flushBorder: { borderBottomWidth: 0 },
 
+    footnotesRule: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: c.border,
+      marginTop: 8,
+      marginBottom: 12,
+    },
     footnote: { flexDirection: 'row', marginBottom: 4 },
     footnoteLabel: { fontSize: 14, lineHeight: 24, color: c.muted, marginRight: 6, minWidth: 20 },
     footnoteRef: { fontSize: 12, color: c.link },

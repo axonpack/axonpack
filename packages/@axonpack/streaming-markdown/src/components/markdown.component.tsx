@@ -4,7 +4,7 @@
  * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { Linking, Text, useColorScheme, View } from 'react-native';
 
 import {
@@ -196,7 +196,13 @@ export function Markdown({
   return (
     <View style={s.body}>
       {blocks.map((b, i) => (
-        <Block key={b.key} node={b} env={env} isLast={i === blocks.length - 1} />
+        <Fragment key={b.key}>
+          {/* A line above a run of footnotes, so they don't read as one more numbered list. */}
+          {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
+            <View style={s.footnotesRule} accessible accessibilityLabel="Footnotes" />
+          ) : null}
+          <Block node={b} env={env} isLast={i === blocks.length - 1} />
+        </Fragment>
       ))}
       {/* The caret can't sit inline after a code block. */}
       {showCursor && pending === 'codeBlock' ? <Text style={[s.text, s.cursor]}>▋</Text> : null}

@@ -10,7 +10,7 @@
 - [x] Task lists, with `onTaskToggle`
 - [ ] Images
 - [ ] Code highlighting, language label and copy button
-- [x] Footnotes, shown where they are written, with indented lines continuing them
+- [x] Footnotes, shown where they are written, with indented lines continuing them. A hairline labelled "Footnotes" for screen readers sits above each run of them
 - [x] Callouts (`> [!NOTE]`, tip, important, warning, caution), coloured from the palette
 - [x] Definition lists (`definitionList` extension): a term line, then `: ` lines. A blank line ends the list, so a finished list is never changed by the one after it, which keeps the streaming parser's frozen blocks valid
 - [x] Frontmatter (`frontmatter` extension): a `frontmatter` block that renders nothing, handed to `onFrontmatter` once closed. Only the document's first line counts (`run`'s `top` flag, so a quote or footnote on line 0 can't start one). While streaming an unclosed one hides the rest, because the YAML would otherwise flash as a rule and a setext heading
