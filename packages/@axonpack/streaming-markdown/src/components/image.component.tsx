@@ -4,6 +4,8 @@ import { Image, Text, View } from 'react-native';
 import type { InlineNode } from '../types/markdown.type';
 import type { ImageSource, RenderEnv } from '../types/render-env.type';
 import { safeUrl } from '../utils/safe-url.util';
+import { isSvg } from '../utils/svg.util';
+import { SvgImage } from './svg-image.component';
 
 type ImageNode = Extract<InlineNode, { type: 'image' }>;
 
@@ -53,7 +55,16 @@ export function MarkdownImage({ node, env }: { node: ImageNode; env: RenderEnv }
   const height = node.height && !natural ? node.height : width / ratio;
   return (
     <View style={s.imageBox} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-      {source ? (
+      {source && isSvg(source.uri) ? (
+        <SvgImage
+          source={source}
+          alt={node.alt}
+          room={room}
+          width={node.width}
+          height={node.height}
+          env={env}
+        />
+      ) : source ? (
         <Image
           source={source}
           accessible

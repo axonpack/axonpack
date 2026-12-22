@@ -96,6 +96,10 @@ export const RICH = `## Tables
 A relative address, resolved with \`baseUrl\`: ![relative](id/29/400/200)
 
 A set size: ![square](https://picsum.photos/id/10/64/64 =32x32) and a blocked \`data:\` image shows its alt text: ![blocked image](data:image/png;base64,AAAA)
+
+An SVG, drawn with react-native-svg when it is installed:
+
+![React logo](https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg =120x)
 `;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.

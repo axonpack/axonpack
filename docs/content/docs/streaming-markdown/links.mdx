@@ -52,5 +52,17 @@ loads nothing and shows the alt text instead, and so does an image that fails to
 it is. Keep `resolveImage` and `allowUrl` stable (`useCallback`), because a new function reloads the
 images. A link that `allowUrl` turns down shows its words without the link.
 
+## SVG images
+
+An address ending in `.svg` is drawn with `react-native-svg` when your app has it installed:
+
+```sh
+npx expo install react-native-svg
+```
+
+The file is fetched as text, with `imageHeaders`, and drawn at its `viewBox` ratio. `react-native-svg`
+runs no scripts in it. Without the package, or if the fetch fails, the image shows as a link to the
+file.
+
 An image inside a link, or inside bold or italic text, can't size itself in a line of text, so its
 alt text stands in for it.
