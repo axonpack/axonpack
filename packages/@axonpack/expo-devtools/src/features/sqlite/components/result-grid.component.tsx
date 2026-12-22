@@ -12,10 +12,8 @@ import {
   type SQLiteResult,
   type SQLiteRow,
 } from '../services/query-sqlite.service';
+import { columnWidths } from '../utils/column-width.util';
 import { formatCell, isBlob } from '../utils/format-cell.util';
-
-/** Columns share the width while each stays at least this wide; past that the grid scrolls sideways. */
-const MIN_COLUMN_WIDTH = 120;
 
 /** A column as the header draws it. A typed query's columns have only a name. */
 export type GridColumn = Pick<SQLiteColumn, 'name'> & Partial<SQLiteColumn>;
@@ -35,7 +33,7 @@ export function ResultGrid({
 }) {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  // Every column gets the same set width, header and cells alike, so they always line up. Flex
+  // Each column gets a set width that its header and cells share, so they always line up. Flex
   // widths drifted apart once the columns no longer fit and the grid scrolled.
   const [gridWidth, setGridWidth] = useState(0);
 
@@ -48,8 +46,7 @@ export function ResultGrid({
   }
 
   const rows = result.rows.slice(0, SQLITE_MAX_RENDERED_ROWS);
-  const width = Math.max(MIN_COLUMN_WIDTH, gridWidth / Math.max(columns.length, 1));
-  const cell = [styles.cell, { width }];
+  const widths = columnWidths(columns, gridWidth);
 
   return (
     <ScrollView
@@ -58,8 +55,8 @@ export function ResultGrid({
       onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
       <View>
         <View style={[styles.row, styles.headerRow]}>
-          {columns.map((column) => (
-            <View key={column.name} style={cell}>
+          {columns.map((column, index) => (
+            <View key={column.name} style={[styles.cell, { width: widths[index] }]}>
               <View style={styles.headerName}>
                 {column.primaryKey && (
                   <MaterialIcons name="vpn-key" size={11} color={COLORS.keyAccent} />
@@ -80,10 +77,10 @@ export function ResultGrid({
           {rows.length === 0 && <Text style={styles.empty}>No rows</Text>}
           {rows.map((row, index) => (
             <TouchableOpacity key={index} style={styles.row} onPress={() => onPressRow(row)}>
-              {columns.map(({ name }) => {
+              {columns.map(({ name }, column) => {
                 const value = row[name];
                 return (
-                  <View key={name} style={cell}>
+                  <View key={name} style={[styles.cell, { width: widths[column] }]}>
                     {isBlob(value) ? (
                       <View style={styles.badge}>
                         <InfoBadge label={formatCell(value)} />
