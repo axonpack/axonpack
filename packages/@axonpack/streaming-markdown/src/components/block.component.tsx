@@ -30,7 +30,8 @@ export const Block = memo(function Block({
 }: BlockProps) {
   const { s, selectable } = env;
 
-  const children = (nodes: BlockNode[], tight: boolean) =>
+  // `last` says this run of children ends the document, so only its final block gets the cursor.
+  const children = (nodes: BlockNode[], tight: boolean, last = isLast) =>
     nodes.map((child, i) => (
       <Block
         key={child.key}
@@ -38,7 +39,7 @@ export const Block = memo(function Block({
         env={env}
         inItem={tight}
         atEnd={i === nodes.length - 1}
-        isLast={isLast && i === nodes.length - 1}
+        isLast={last && i === nodes.length - 1}
       />
     ));
 
@@ -88,7 +89,9 @@ export const Block = memo(function Block({
               ) : (
                 <TaskCheckbox checked={item.checked} line={Number(item.key.slice(1))} env={env} />
               )}
-              <View style={s.listContent}>{children(item.children, true)}</View>
+              <View style={s.listContent}>
+                {children(item.children, true, isLast && idx === node.items.length - 1)}
+              </View>
             </View>
           ))}
         </View>
