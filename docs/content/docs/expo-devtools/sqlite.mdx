@@ -1,0 +1,57 @@
+---
+title: SQLite
+icon: Table
+description: The tables of the databases you hand over, their rows, and a box to run SQL in.
+---
+
+The SQLite tab lists the tables and views of each database you registered, pages through their rows,
+and runs the SQL you type.
+
+Like Storage, it finds nothing by itself. This package depends on neither `expo-sqlite` nor
+`react-native-nitro-sqlite`, so you pass it the database your app already opened. With none
+registered the tab is not shown.
+
+## Registering a database
+
+Pass the open database under a name, in the config you give `<DevtoolsProvider>`. An `expo-sqlite`
+database and a `react-native-nitro-sqlite` connection both work as they are.
+
+```ts title="devtools.ts"
+import * as SQLite from 'expo-sqlite';
+
+const db = SQLite.openDatabaseSync('app.db');
+
+export const devtoolsConfig = {
+  sqlite: { databases: [{ name: 'app.db', db }] },
+} satisfies DevtoolsConfig;
+```
+
+```ts title="devtools.ts"
+import { open } from 'react-native-nitro-sqlite';
+
+const db = open({ name: 'app.db' });
+
+export const devtoolsConfig = {
+  sqlite: { databases: [{ name: 'app.db', db }] },
+} satisfies DevtoolsConfig;
+```
+
+Only `getAllAsync` (expo-sqlite) or `executeAsync` (nitro-sqlite) is called, and the handle is held only
+when the devtools are enabled.
+
+## What the tab gives you
+
+| Control           | What it does                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| Refresh           | Reads the table list and the page on screen again. Nothing polls.                                  |
+| Database chips    | Switch database. They appear once a second one is registered.                                      |
+| Table chips       | Every table and view, with `sqlite_` internals left out. Tap one to page through its rows.         |
+| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table. |
+| Column line       | The open table's columns with their declared type, `PK` and `NOT NULL`.                            |
+| Pager             | 50 rows a page, with the table's row count.                                                        |
+
+A bad query shows the error SQLite gave back, in red, where the rows would be. Nothing throws, and the
+next query works. A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in
+italics and a BLOB as its byte count.
+
+The tab is not in the React Native DevTools tab yet.

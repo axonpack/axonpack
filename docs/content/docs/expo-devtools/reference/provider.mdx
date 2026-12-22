@@ -169,6 +169,14 @@ storage: {
 }
 ```
 
+## SQLite
+
+| Option             | Type                                | Default | What it does                                                                                                                  |
+| ------------------ | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `sqlite.databases` | `{ name: string; db: SQLiteDatabaseLike }[]` | `[]`    | Open databases to inspect, each under a name. An `expo-sqlite` database or a `react-native-nitro-sqlite` connection. Empty leaves the SQLite tab out. |
+
+The SQL you type runs as written, writes included, on the app's own connection. See [SQLite](/docs/expo-devtools/sqlite).
+
 ## Query
 
 | Option         | Type              | Default     | What it does                                                                                                   |

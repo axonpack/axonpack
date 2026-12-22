@@ -6,9 +6,9 @@
 
 **Browser-style devtools that live inside your React Native or Expo app.**
 
-Tap a floating button for twelve tabs on the device itself: **Network** (every request, resendable,
+Tap a floating button for thirteen tabs on the device itself: **Network** (every request, resendable,
 with throttling), **Console** (every log, plus a prompt that answers), **Performance** (frame rate,
-memory, the moments the app froze), **Storage** (every key you've saved), **Query**, **Navigation**,
+memory, the moments the app froze), **Storage** (every key you've saved), **SQLite** (the tables of your databases), **Query**, **Navigation**,
 **Preview**, **Redux** and **Zustand** (all three from supports), **Crashes**, **CLI** and **Debug**. No desktop
 debugger, no cable, and nothing captured unless you switch it on.
 
@@ -74,7 +74,8 @@ module.exports = withDevtools(getDefaultConfig(__dirname));
 
 Two things need a little more than that: an in-app browser takes the `useDevtoolsWebView` hook, and
 the Storage tab shows nothing until you register your stores in `config.storage.adapters`, because
-this package depends on no storage library and cannot discover one.
+this package depends on no storage library and cannot discover one. The SQLite tab works the same
+way: hand your `expo-sqlite` or `react-native-nitro-sqlite` database to `config.sqlite.databases` and it appears.
 
 Supports connect the devtools to other packages. Each has its own entry point,
 `@axonpack/expo-devtools/support/<name>/v<major>`, never the main entry. Once you pass one in

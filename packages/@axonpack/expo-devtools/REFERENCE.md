@@ -11,6 +11,7 @@ This file ships inside the package. The same reference, split into pages and sea
 - [Console tab](#console-tab)
 - [Performance tab](#performance-tab)
 - [Storage tab](#storage-tab)
+- [SQLite tab](#sqlite-tab)
 - [Preview tab](#preview-tab)
 - [Redux tab](#redux-tab)
 - [Zustand tab](#zustand-tab)
@@ -39,7 +40,7 @@ full-screen modal; the button itself never appears inside the modal. With
 | Logo          | Your app's logo from `config.logo`, or the axonpack logo when it isn't set.                                                                                                                                                                                                                                                                                                                                                 |
 | Tool button   | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble.                                                                                                                                                                                                                                                                         |
 | Previous tool | After you switch tools, a plain button after the tool button shows **<** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put.                                                                                |
-| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
+| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **SQLite**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. SQLite, Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
 | Error badge   | A red count on Console in the bubble, showing captured `console.error`s. Crashes carries the same badge for unread reports.                                                                                                                                                                                                                                                                                                 |
 | Palette (🎨)  | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                                                                                                                                                        |
 | Close (✕)     | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                                                                                                                                                                |
@@ -541,6 +542,32 @@ anywhere in the tab, and no way to add a key that isn't already there.
   job, and squeezing `expo-sqlite` into a key-value adapter would serve neither.
 - **Binary values are shown, never edited.** There is no text form of the bytes to round-trip, so only
   their length is reported.
+
+## SQLite tab
+
+The tables in each database you registered, their rows, and a box to run SQL in. Like Storage it
+**finds nothing by itself**: databases arrive through `sqlite.databases`, each an open `expo-sqlite`
+database or `react-native-nitro-sqlite` connection under a name. With none registered the tab is not
+shown. Guide: [SQLite](https://axonpack.dev/docs/expo-devtools/sqlite).
+
+```ts
+const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) from react-native-nitro-sqlite
+
+<DevtoolsProvider config={{ sqlite: { databases: [{ name: 'app.db', db }] } }}>
+```
+
+| Control           | What it does                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| Refresh (⟳)       | Re-reads the table list and the page on screen. Nothing polls.                                               |
+| Database chips    | Which database the tab shows. Appear once a second one is registered.                                        |
+| Table chips       | Every table and view, `sqlite_` internals left out. Tap one to page through its rows.                        |
+| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen. |
+| Column line       | The open table's columns with their declared type, `PK` and `NOT NULL`.                                      |
+| Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                  |
+
+A bad query shows the error SQLite gave back, in red, where the rows would be. Nothing throws, and the
+next query works. A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in
+italics and a BLOB as its byte count. The tab is not in the React Native DevTools tab yet.
 
 ## Preview tab
 

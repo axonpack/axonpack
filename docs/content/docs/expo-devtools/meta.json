@@ -15,6 +15,7 @@
     "console",
     "performance",
     "storage",
+    "sqlite",
     "navigation",
     "crash-reporting",
     "debug",
