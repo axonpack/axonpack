@@ -92,6 +92,7 @@ export default function App() {
           <Markdown
             colorScheme={scheme}
             streaming={false}
+            allowCopy
             onCopy={setCopied}
             onLinkPress={(href) => Linking.openURL(href)}>
             {FEATURES}
@@ -126,7 +127,7 @@ export default function App() {
               {streaming ? <Button id="stream-stop" label="Stop" ui={ui} onPress={stop} /> : null}
             </View>
             <View testID="stream-output">
-              <Markdown colorScheme={scheme} streaming cursor={streaming}>
+              <Markdown colorScheme={scheme} streaming cursor={streaming} allowCopy>
                 {text}
               </Markdown>
             </View>

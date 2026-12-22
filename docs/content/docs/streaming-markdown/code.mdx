@@ -23,11 +23,25 @@ it arrived with. The light or dark theme follows `colorScheme`.
 
 ## Copy button
 
-Pass `onCopy` and each block gets a Copy button that calls it with the block's text. Without
-`onCopy` there is no button, because the clipboard is the app's to choose.
+Set `allowCopy` and each block gets a Copy button. It copies with `expo-clipboard` when your app
+has it installed:
+
+```sh
+npx expo install expo-clipboard
+```
 
 ```tsx
-import * as Clipboard from 'expo-clipboard';
-
-<Markdown onCopy={(code) => Clipboard.setStringAsync(code)}>{text}</Markdown>;
+<Markdown allowCopy>{text}</Markdown>
 ```
+
+Pass `onCopy` to handle the copy yourself. It is called with the block's text, and the clipboard is
+not touched:
+
+```tsx
+<Markdown allowCopy onCopy={(code) => share(code)}>
+  {text}
+</Markdown>
+```
+
+After a press the label reads "Copied" for a moment. Without `allowCopy` there is no button. With
+`allowCopy` but no `onCopy` and no `expo-clipboard`, there is no button either.

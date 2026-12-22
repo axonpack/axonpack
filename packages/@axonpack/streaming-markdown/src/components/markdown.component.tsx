@@ -34,7 +34,12 @@ export interface MarkdownProps {
   styles?: MarkdownStyles;
   /** Highlight fenced code when `@axonpack/react-pretty-print` is installed. Default true. */
   highlight?: boolean;
-  /** Called with a code block's text when its Copy button is pressed. No button without it. */
+  /**
+   * Show a Copy button on code blocks. It calls `onCopy`, or copies with `expo-clipboard` when that
+   * is installed. With neither, there is no button. Default false.
+   */
+  allowCopy?: boolean;
+  /** Called with a code block's text when its Copy button is pressed, instead of the clipboard. */
   onCopy?: (code: string) => void;
   /** Whether text can be selected. Default true. */
   selectable?: boolean;
@@ -50,6 +55,7 @@ export function Markdown({
   palette,
   styles: custom,
   highlight = true,
+  allowCopy = false,
   onCopy,
   selectable = true,
   onLinkPress,
@@ -82,6 +88,7 @@ export function Markdown({
       showCursor,
       dark: scheme === 'dark',
       highlight,
+      allowCopy,
       onCopy,
       openLink: (href: string) => {
         if (onLinkPress) onLinkPress(href);
@@ -89,7 +96,7 @@ export function Markdown({
         else if (linkKind(href) === 'absolute') Linking.openURL(href.trim()).catch(() => {});
       },
     }),
-    [s, selectable, showCursor, scheme, highlight, onCopy, onLinkPress]
+    [s, selectable, showCursor, scheme, highlight, allowCopy, onCopy, onLinkPress]
   );
 
   return (

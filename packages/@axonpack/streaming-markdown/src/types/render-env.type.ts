@@ -8,5 +8,6 @@ export interface RenderEnv {
   showCursor: boolean;
   dark: boolean;
   highlight: boolean;
+  allowCopy: boolean;
   onCopy?: (code: string) => void;
 }

@@ -31,7 +31,8 @@ Pass the whole text received so far on every render. In the last block, an unclo
 | ------------- | -------------- | ------------------------------------------------------------ |
 | `children`    | required       | The markdown source                                          |
 | `highlight`   | `true`         | Colour code when `@axonpack/react-pretty-print` is installed |
-| `onCopy`      | none           | Adds a Copy button to code blocks; called with the code      |
+| `allowCopy`   | `false`        | Adds a Copy button to code blocks. Copies with `expo-clipboard` if installed |
+| `onCopy`      | none           | Called with the code instead of the clipboard                |
 | `streaming`   | `true`         | Treat the text as unfinished. Set `false` for a full text    |
 | `cursor`      | `false`        | Show a caret at the end while streaming                      |
 | `colorScheme` | device setting | `'light'` or `'dark'`                                        |

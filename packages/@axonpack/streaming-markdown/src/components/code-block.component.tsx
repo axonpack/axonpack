@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { RenderEnv } from '../types/render-env.type';
+import { copyToClipboard } from '../utils/clipboard.util';
 import { fenceLanguage, highlighter } from '../utils/highlighter.util';
 
 interface CodeBlockProps {
@@ -20,7 +21,15 @@ const Plain = ({ value, style }: { value: string; style: unknown }) => (
 );
 
 export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
-  const { s, onCopy, highlight } = env;
+  const { s, highlight } = env;
+  // The app's own handler wins; without one, expo-clipboard if it is installed; otherwise no button.
+  const copy = env.allowCopy ? (env.onCopy ?? copyToClipboard) : undefined;
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(t);
+  }, [copied]);
   const h = highlight ? highlighter : undefined;
   // The highlighter's palettes say `monospace`, which iOS doesn't know, so it would fall back to the
   // proportional system font. Our code font and size go in the theme, the line height around it.
@@ -31,15 +40,18 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
   }, [h, env.dark, s.codeBlockText]);
   return (
     <View style={style as object}>
-      {lang || onCopy ? (
+      {lang || copy ? (
         <View style={s.codeHeader}>
           <Text style={s.codeBlockLang}>{lang}</Text>
-          {onCopy ? (
+          {copy ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Copy code"
-              onPress={() => onCopy(value)}>
-              <Text style={s.codeBlockLang}>Copy</Text>
+              onPress={() => {
+                copy(value);
+                setCopied(true);
+              }}>
+              <Text style={s.codeBlockLang}>{copied ? 'Copied' : 'Copy'}</Text>
             </Pressable>
           ) : null}
         </View>
