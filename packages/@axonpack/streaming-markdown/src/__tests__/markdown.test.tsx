@@ -88,4 +88,5 @@ test('a code block scrolls sideways and shows the scroll indicator', () => {
   const scroller = render('```\nx\n```').findByType(ScrollView);
   expect(scroller.props.horizontal).toBe(true);
   expect(scroller.props.showsHorizontalScrollIndicator).not.toBe(false);
+  expect(StyleSheet.flatten(scroller.props.contentContainerStyle).paddingBottom).toBeGreaterThan(0);
 });

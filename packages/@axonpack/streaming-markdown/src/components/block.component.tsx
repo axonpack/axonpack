@@ -59,7 +59,7 @@ export function Block({ node, env, isLast, inItem = false, atEnd = false }: Bloc
       return (
         <View style={[s.codeBlock, inItem && s.tight, atEnd && s.flush]}>
           {node.lang ? <Text style={s.codeBlockLang}>{node.lang}</Text> : null}
-          <ScrollView horizontal>
+          <ScrollView horizontal contentContainerStyle={s.codeScroll}>
             <Text selectable={selectable} style={s.codeBlockText}>
               {node.value}
             </Text>
