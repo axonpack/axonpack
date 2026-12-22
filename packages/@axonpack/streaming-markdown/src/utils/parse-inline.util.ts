@@ -85,7 +85,7 @@ function findEmphasisClose(src: string, from: number, delim: string): number {
       }
       const spaced = i === from || /\s/.test(src[i - 1]);
       const after = src[i + delim.length];
-      const wordBound = delim === '_' && after !== undefined && /\w/.test(after);
+      const wordBound = delim[0] === '_' && after !== undefined && /\w/.test(after);
       if (!spaced && !wordBound) return i;
     }
     i += 1;
@@ -244,6 +244,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
     const delims: [string, 'strong' | 'em' | 'strike'][] = [
       ['***', 'strong'],
       ['**', 'strong'],
+      ['__', 'strong'],
       ['~~', 'strike'],
       ['*', 'em'],
       ['_', 'em'],
@@ -254,7 +255,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       if (!src.startsWith(d, i)) continue;
 
       // snake_case stays intact.
-      if (d === '_' && i > 0 && /\w/.test(src[i - 1])) break;
+      if (d[0] === '_' && i > 0 && /\w/.test(src[i - 1])) break;
       // An opener is followed by a non-space, so `2 * 3 * 4` is not emphasis.
       const after = src[i + d.length];
       if (after === undefined || /\s/.test(after)) break;

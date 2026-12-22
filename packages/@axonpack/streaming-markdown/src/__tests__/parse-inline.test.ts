@@ -1,3 +1,4 @@
+/* oxlint-disable no-script-url */
 import { describe, expect, test } from 'vitest';
 
 import { parseInline } from '../utils/parse-inline.util';
@@ -29,6 +30,24 @@ describe('emphasis', () => {
     expect(shape('*a **b** c*')).toEqual([
       { type: 'em', children: [t('a '), { type: 'strong', children: [t('b')] }, t(' c')] },
     ]);
+  });
+});
+
+describe('underscore emphasis', () => {
+  test('__bold__ is strong, alone and next to other emphasis', () => {
+    const strong = { type: 'strong', children: [t('B')] };
+    expect(shape('__B__')).toEqual([strong]);
+    expect(shape('__B__ _I_')).toEqual([strong, t(' '), { type: 'em', children: [t('I')] }]);
+    expect(shape('**a** __b__')).toEqual([
+      { type: 'strong', children: [t('a')] },
+      t(' '),
+      { type: 'strong', children: [t('b')] },
+    ]);
+  });
+
+  test('double underscores inside a word stay text', () => {
+    expect(shape('snake__case__name')).toEqual([t('snake__case__name')]);
+    expect(shape('__init__.py')).toEqual([{ type: 'strong', children: [t('init')] }, t('.py')]);
   });
 });
 
