@@ -49,6 +49,12 @@ export type SQLiteResult = {
 
 export const SQLITE_PAGE_SIZE = 50;
 
+/**
+ * A typed query's rows are all in memory by the time they come back, but drawing them is what costs.
+ * A table is paged; this only guards a typed `SELECT *` on a big one.
+ */
+export const SQLITE_MAX_RENDERED_ROWS = 500;
+
 function messageOf(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }

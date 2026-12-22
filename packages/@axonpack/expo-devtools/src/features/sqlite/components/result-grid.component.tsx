@@ -2,17 +2,15 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 
 import { MONOSPACE } from '../../../core/constants/typography.const';
 import { makeThemedStyles } from '../../../core/utils/themed-styles.util';
-import type { SQLiteResult, SQLiteRow } from '../services/query-sqlite.service';
+import {
+  SQLITE_MAX_RENDERED_ROWS,
+  type SQLiteResult,
+  type SQLiteRow,
+} from '../services/query-sqlite.service';
 import { formatCell } from '../utils/format-cell.util';
 
 /** Columns share the width while each stays at least this wide; past that the grid scrolls sideways. */
 const MIN_COLUMN_WIDTH = 120;
-
-/**
- * A query result is already all in memory by the time it gets here, but drawing it is what costs.
- * A table is paged in the store; this only guards a typed `SELECT *` on a big one.
- */
-const MAX_RENDERED_ROWS = 500;
 
 export function ResultGrid({
   result,
@@ -33,7 +31,7 @@ export function ResultGrid({
     );
   }
 
-  const rows = result.rows.slice(0, MAX_RENDERED_ROWS);
+  const rows = result.rows.slice(0, SQLITE_MAX_RENDERED_ROWS);
 
   return (
     <ScrollView horizontal style={styles.grid} contentContainerStyle={styles.gridContent}>
