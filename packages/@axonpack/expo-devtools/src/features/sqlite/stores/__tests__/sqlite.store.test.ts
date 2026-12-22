@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
+import { configureSQLiteClear } from '../../services/clear-sqlite-table.service';
 import type { SQLiteDatabaseLike } from '../../services/query-sqlite.service';
 import { sqliteStore } from '../sqlite.store';
 
@@ -81,6 +82,22 @@ it('drops a read that finished after a newer one started', async () => {
   expect(state.total).toBe(0);
 });
 
+it('drops a read that was running when the databases were replaced', async () => {
+  const db = openTestDatabase();
+  const slow: SQLiteDatabaseLike = {
+    getAllAsync: async (source, params) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return db.getAllAsync(source, params);
+    },
+  };
+  sqliteStore.setDatabases([{ name: 'slow.db', db: slow }]);
+  const loading = sqliteStore.loadTables();
+  sqliteStore.reset();
+  await loading;
+
+  expect(sqliteStore.getState()).toEqual(sqliteStore.getInitialState());
+});
+
 it('sets the editor to the picked table and clears the error', async () => {
   await sqliteStore.loadTables();
   expect(sqliteStore.getState().query).toBe('SELECT * FROM "notes"');
@@ -89,10 +106,49 @@ it('sets the editor to the picked table and clears the error', async () => {
   await sqliteStore.runQuery();
   expect(sqliteStore.getState().result?.error).toMatch(/no such table/);
 
-  await sqliteStore.openTable('tags');
+  const opening = sqliteStore.openTable('tags');
+  expect(sqliteStore.getState().result).toBeNull();
+  await opening;
   const state = sqliteStore.getState();
   expect(state.query).toBe('SELECT * FROM "tags"');
   expect(state.result?.error).toBeUndefined();
+});
+
+it("lists SQLite's own tables only with the toggle on", async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT); INSERT INTO t DEFAULT VALUES;');
+  sqliteStore.setDatabases([
+    {
+      name: 'seq.db',
+      db: { getAllAsync: async (source, params) => db.prepare(source).all(...params) },
+    },
+  ]);
+  await sqliteStore.loadTables();
+  expect(sqliteStore.getState().tables.map((it) => it.name)).toEqual(['t']);
+
+  await sqliteStore.toggleInternal();
+  expect(sqliteStore.getState().tables.map((it) => it.name)).toEqual(['sqlite_sequence', 't']);
+  expect(sqliteStore.getState().table).toBe('t');
+});
+
+describe('clearTable', () => {
+  afterEach(() => configureSQLiteClear(false));
+
+  it('is refused without sqlite.allowClear', async () => {
+    await sqliteStore.loadTables();
+
+    expect(await sqliteStore.clearTable()).toMatch(/allowClear/);
+    expect(sqliteStore.getState().total).toBe(2);
+  });
+
+  it('empties the open table once allowed', async () => {
+    configureSQLiteClear(true);
+    await sqliteStore.loadTables();
+
+    expect(await sqliteStore.clearTable()).toBeUndefined();
+    expect(sqliteStore.getState().total).toBe(0);
+    expect(sqliteStore.getState().result?.rows).toEqual([]);
+  });
 });
 
 describe('several databases', () => {

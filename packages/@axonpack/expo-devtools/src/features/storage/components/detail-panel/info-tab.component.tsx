@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { useDetailStyles } from './shared.styles';
+import { useDetailStyles } from '../../../../core/components/detail-sheet.styles';
 import type { StorageAdapter } from '../../services/define-adapter.service';
 import { STORED_VALUE_LABELS } from '../../constants/value-type-icons.const';
 import type { StorageAdapterState, StorageEntry } from '../../stores/storage.store';

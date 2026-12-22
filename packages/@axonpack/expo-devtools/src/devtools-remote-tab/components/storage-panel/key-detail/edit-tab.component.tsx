@@ -6,7 +6,7 @@ import {
 } from '../../../../features/storage/services/define-adapter.service';
 import { setStorageValue } from '../../../../features/storage/services/write-storage.service';
 import type { StorageEntry } from '../../../../features/storage/stores/storage.store';
-import { parseStoredJson } from '../../../../features/storage/utils/classify-value.util';
+import { parseStoredJson } from '../../../../core/utils/stored-json.util';
 import { SyncedInput } from '../../network-panel/synced-input.component';
 
 export function EditTab({ entry, adapter }: { entry: StorageEntry; adapter: StorageAdapter }) {

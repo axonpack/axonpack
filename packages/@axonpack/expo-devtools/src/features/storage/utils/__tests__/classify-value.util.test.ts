@@ -1,4 +1,4 @@
-import { classifyStoredValue, isTreeValue, parseStoredJson } from '../classify-value.util';
+import { classifyStoredValue } from '../classify-value.util';
 
 describe('classifyStoredValue', () => {
   it('recognises JSON containers', () => {
@@ -25,24 +25,5 @@ describe('classifyStoredValue', () => {
   it('separates a missing key from an empty value', () => {
     expect(classifyStoredValue(null, 'string')).toBe('absent');
     expect(classifyStoredValue('', 'string')).toBe('empty');
-  });
-});
-
-describe('parseStoredJson', () => {
-  it('returns null for anything unparseable', () => {
-    expect(parseStoredJson('{oops')).toBeNull();
-  });
-
-  it('parses a container', () => {
-    expect(parseStoredJson('{"a":[1]}')).toEqual({ a: [1] });
-  });
-});
-
-describe('isTreeValue', () => {
-  it('is true only for something with children to expand', () => {
-    expect(isTreeValue({ a: 1 })).toBe(true);
-    expect(isTreeValue([1])).toBe(true);
-    expect(isTreeValue('a')).toBe(false);
-    expect(isTreeValue(null)).toBe(false);
   });
 });

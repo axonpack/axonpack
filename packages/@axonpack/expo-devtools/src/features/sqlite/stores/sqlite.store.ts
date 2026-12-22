@@ -1,4 +1,5 @@
 import { createAxonStore } from '../../../core/stores/axon.store';
+import { clearSQLiteTable } from '../services/clear-sqlite-table.service';
 import {
   listTables,
   quoteIdentifier,
@@ -13,6 +14,8 @@ export type SQLiteState = {
   /** Set once, at start, and only when the devtools are enabled. Empty hides the tab. */
   databases: SQLiteDatabaseRegistration[];
   activeIndex: number;
+  /** Whether SQLite's own `sqlite_%` tables are listed. Off by default. */
+  showInternal: boolean;
   tables: SQLiteTable[];
   /** The table being paged. `null` while the result on screen is the typed query's. */
   table: string | null;
@@ -27,6 +30,7 @@ export type SQLiteState = {
 const initial: SQLiteState = {
   databases: [],
   activeIndex: 0,
+  showInternal: false,
   tables: [],
   table: null,
   page: 0,
@@ -66,7 +70,7 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
     if (!db) return;
     const ticket = ++latestRead;
     set({ loading: true });
-    const { tables, error } = await listTables(db);
+    const { tables, error } = await listTables(db, { includeInternal: get().showInternal });
     if (ticket !== latestRead) return;
     if (error) {
       set({ tables, table: null, result: { columns: [], rows: [], error }, loading: false });
@@ -96,16 +100,26 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
         seen.set(entry.name, count);
         return count === 1 ? entry : { ...entry, name: `${entry.name} (${count})` };
       });
+      // A read still running against the old list must not land on the new one.
+      latestRead++;
       set({ ...initial, databases });
     },
     selectDatabase: (activeIndex: number) => {
       set({ activeIndex, tables: [], table: null, page: 0, total: 0, query: '', result: null });
       return loadTables();
     },
+    /** Whether the app registered any database, which is what shows the tab. */
+    hasDatabases: () => get().databases.length > 0,
     loadTables,
+    toggleInternal: () => {
+      set({ showInternal: !get().showInternal });
+      return loadTables();
+    },
     openTable: (table: string) => {
-      // The editor follows the pick, so it never says something other than the grid shows.
-      set({ table, page: 0, query: selectAll(table) });
+      // The editor follows the pick, so it never says something other than the grid shows, and the
+      // last query's error goes at once rather than when the page lands.
+      const { result } = get();
+      set({ table, page: 0, query: selectAll(table), result: result?.error ? null : result });
       return loadPage();
     },
     setPage: (page: number) => {
@@ -124,11 +138,26 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
       set({ result, loading: false });
       // The query may have created or dropped a table, and the picker should say so.
       if (!result.error) {
-        const { tables, error } = await listTables(db);
+        const { tables, error } = await listTables(db, { includeInternal: get().showInternal });
         if (!error && ticket === latestRead) set({ tables });
       }
     },
-    reset: () => set(initial, true),
+    /** Empties the open table, if `sqlite.allowClear` lets it, and returns SQLite's error if any. */
+    clearTable: async () => {
+      const db = activeDb();
+      const { table } = get();
+      if (!db || table === null) return undefined;
+      const { error } = await clearSQLiteTable(db, table);
+      if (!error) {
+        set({ page: 0 });
+        await loadPage();
+      }
+      return error;
+    },
+    reset: () => {
+      latestRead++;
+      set(initial, true);
+    },
   };
 });
 

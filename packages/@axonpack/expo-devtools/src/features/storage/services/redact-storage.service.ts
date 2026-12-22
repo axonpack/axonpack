@@ -15,6 +15,11 @@ export function configureStorageRedaction(options: {
   redactHook = options.redact;
 }
 
+/** Whether `storage.redactKeys` names this key. The SQLite tab hides values by the same list. */
+export function isRedactedStorageKey(key: string): boolean {
+  return isRedactedKey(key);
+}
+
 function withText(entry: StorageEntry, text: string | null): StorageEntry {
   return {
     ...entry,

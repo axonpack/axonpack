@@ -66,6 +66,7 @@ import {
   type StorageAdapterDefinition,
 } from '../features/storage/services/define-adapter.service';
 import type { SQLiteDatabaseRegistration } from '../features/sqlite/services/query-sqlite.service';
+import { configureSQLiteClear } from '../features/sqlite/services/clear-sqlite-table.service';
 import { sqliteStore } from '../features/sqlite/stores/sqlite.store';
 import { configureStorageRedaction } from '../features/storage/services/redact-storage.service';
 import { storageStore, type StorageEntry } from '../features/storage/stores/storage.store';
@@ -423,6 +424,9 @@ export type DevtoolsStorageConfig = {
    * A redacted value can't be edited or deleted from the tab, and an import skips it, so the
    * placeholder is never written back. Empty by default, so nothing is redacted until you list it.
    *
+   * The SQLite tab uses this list too: a column whose name matches, and the other columns of a row
+   * whose `key` column holds a matching key, show `[redacted]`.
+   *
    * ```ts
    * redactKeys: ['authToken', /^session\./]
    * ```
@@ -461,9 +465,15 @@ export type DevtoolsSQLiteConfig = {
    * ```
    *
    * The tab lists their tables and columns, pages through rows, and runs the SQL you type. That SQL
-   * runs as written, writes included, on the app's own connection. Empty by default.
+   * runs as written, writes included, on the app's own connection. Values that `storage.redactKeys`
+   * names are shown as `[redacted]`. Empty by default.
    */
   databases?: readonly SQLiteDatabaseRegistration[];
+  /**
+   * Offer "Clear table", which deletes every row of the open table after a confirm. Defaults to
+   * `false`, so the tab never deletes rows unless you turn this on.
+   */
+  allowClear?: boolean;
 };
 
 /**
@@ -851,6 +861,7 @@ export function startDevtools<TThemeName extends string = never>(
 
   // Only when enabled, so a release build never holds the handle, and the tab stays hidden there.
   if (config?.sqlite?.databases?.length) sqliteStore.setDatabases([...config.sqlite.databases]);
+  configureSQLiteClear(config?.sqlite?.allowClear === true);
 
   navigationStore.setRedaction(redactNavigation);
   navigationStore.setEnabled(true);

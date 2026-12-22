@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { useDetailStyles } from './shared.styles';
+import { useDetailStyles } from '../../../../core/components/detail-sheet.styles';
 import type { StorageEntry } from '../../stores/storage.store';
 import { formatSize } from '../../../../core/utils/format-bytes.util';
 import { findMatches, type Matcher } from '../../../../core/utils/text-search.util';
