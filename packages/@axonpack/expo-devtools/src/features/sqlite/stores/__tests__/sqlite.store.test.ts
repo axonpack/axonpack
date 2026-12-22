@@ -82,6 +82,22 @@ it('drops a read that finished after a newer one started', async () => {
   expect(state.total).toBe(0);
 });
 
+it('drops a read that was running when the databases were replaced', async () => {
+  const db = openTestDatabase();
+  const slow: SQLiteDatabaseLike = {
+    getAllAsync: async (source, params) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return db.getAllAsync(source, params);
+    },
+  };
+  sqliteStore.setDatabases([{ name: 'slow.db', db: slow }]);
+  const loading = sqliteStore.loadTables();
+  sqliteStore.reset();
+  await loading;
+
+  expect(sqliteStore.getState()).toEqual(sqliteStore.getInitialState());
+});
+
 it('sets the editor to the picked table and clears the error', async () => {
   await sqliteStore.loadTables();
   expect(sqliteStore.getState().query).toBe('SELECT * FROM "notes"');

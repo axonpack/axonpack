@@ -100,6 +100,8 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
         seen.set(entry.name, count);
         return count === 1 ? entry : { ...entry, name: `${entry.name} (${count})` };
       });
+      // A read still running against the old list must not land on the new one.
+      latestRead++;
       set({ ...initial, databases });
     },
     selectDatabase: (activeIndex: number) => {
@@ -152,7 +154,10 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
       }
       return error;
     },
-    reset: () => set(initial, true),
+    reset: () => {
+      latestRead++;
+      set(initial, true);
+    },
   };
 });
 
