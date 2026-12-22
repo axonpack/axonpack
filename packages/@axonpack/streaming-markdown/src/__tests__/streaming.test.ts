@@ -80,7 +80,7 @@ describe('createParser', () => {
     '\nSee [the docs][d] and [d], a note[^1].\n\n[d]: https://x.io "T"\n\n[^1]: The note\n  goes on.\n' +
     '\nIntro line\nTerm **one**\n: First *def*\n  more\n: Second\n\nTerm two\n: Def\n\nafter\n' +
     '\nHTML <b>bold</b> <sup>2</sup> <kbd>K</kbd><br><a href="https://x.io">a</a> <img src="https://x.io/i.png" alt="i"> <!-- c --> end\n' +
-    '\nMath $x^2$ and \\(y\\), a price $5 and $10.\n\n$$\n\\frac{a}{b}\n$$\n\n\\[ c \\]\n' +
+    '\nMath $x^2$ and \\(y\\), a price $5 and $10, $$\\frac{-b}{2a}$$ and $ b^2 - 4ac $.\n\n$$\n\\frac{a}{b}\n$$\n\n\\[ c \\]\n' +
     '\n<b onclick="x()">hi</b><script>evil()</script><style>p{}</style> after\n' +
     '\n<details open>\n<summary>Sum <i>it</i></summary>\n\n- in **side**\n</details>\n\nlast\n';
   const ALL: Extension[] = [

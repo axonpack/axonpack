@@ -20,7 +20,10 @@ export function inlineMath(src: string, i: number, heal: boolean) {
     if (src[j] === '\\') j += 1;
     else if (src.startsWith(d, j)) return closeAt(src, from, j, d);
   }
-  return heal && !/[\s\d]/.test(first) ? { value: src.slice(from), end: src.length } : undefined;
+  if (!heal || /[\s\d]/.test(first)) return undefined;
+  // Half of a closing `$$` is held back, so it never shows inside the math for one chunk.
+  const end = d === '$$' && src.endsWith('$') && !src.endsWith('\\$') ? src.length - 1 : src.length;
+  return { value: src.slice(from, end), end: src.length };
 }
 
 // Only the first `$` after the opener may close it, as in pandoc: when it can't (`$5, get $x$`),

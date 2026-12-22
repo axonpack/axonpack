@@ -54,6 +54,13 @@ test('while streaming, an open run is math to the end, but not a price', () => {
   expect(inl('I paid $5', true)).toEqual([t('I paid $5')]);
 });
 
+test('while streaming, half of a closing $$ never shows in the math', () => {
+  const src = 'So $$\\frac{-b}{2a}$$ done';
+  for (let n = 1; n <= src.length; n += 1)
+    for (const node of inl(src.slice(0, n), true))
+      if (node.type === 'math') expect(node.value).not.toMatch(/\$$/);
+});
+
 test('math blocks: $$ and \\[, one line or many, open while streaming', () => {
   const b = (src: string, o = {}) => strip(parse(src, { ...on, ...o }).blocks);
   expect(b('Text\n$$\n\\int_0^1 x\\,dx\n$$\nafter')).toEqual([
