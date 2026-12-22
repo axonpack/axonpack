@@ -44,6 +44,6 @@ export interface ParseOptions {
 
 export interface ParseResult {
   blocks: BlockNode[];
-  /** Set when the document ends inside an unfinished construct. */
-  pending?: 'codeBlock' | 'emphasis' | 'link' | 'heading' | 'listItem';
+  /** `codeBlock` while the document ends inside a code fence that is not closed yet. */
+  pending?: 'codeBlock';
 }

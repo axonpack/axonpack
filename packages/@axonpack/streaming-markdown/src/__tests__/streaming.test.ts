@@ -106,3 +106,10 @@ describe('createParser', () => {
     expect(next('Other')).toEqual(parse('Other'));
   });
 });
+
+test('pending is set only inside an unclosed fence', () => {
+  expect(parse('```ts\nx').pending).toBe('codeBlock');
+  expect(parse('> ```\nx').pending).toBe('codeBlock');
+  expect(parse('**bo').pending).toBeUndefined();
+  expect(parse('```ts\nx\n```').pending).toBeUndefined();
+});

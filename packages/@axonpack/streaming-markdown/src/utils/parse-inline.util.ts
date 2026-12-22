@@ -344,36 +344,3 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
   flush();
   return out;
 }
-
-/** Whether the text ends inside an inline construct that has not been closed. */
-export function pendingInline(src: string): 'emphasis' | 'link' | undefined {
-  let inCode = false;
-  let i = 0;
-  let openLink = false;
-
-  while (i < src.length) {
-    if (src[i] === '\\') {
-      i += 2;
-      continue;
-    }
-    if (src[i] === '`') {
-      inCode = !inCode;
-      i += 1;
-      continue;
-    }
-    if (!inCode) {
-      if (src[i] === '[') openLink = true;
-      else if (src[i] === ')') openLink = false;
-    }
-    i += 1;
-  }
-
-  if (inCode) return 'emphasis';
-  if (openLink) return 'link';
-
-  for (const d of ['**', '~~', '*', '_']) {
-    const count = src.split(d).length - 1;
-    if (count % 2 === 1) return 'emphasis';
-  }
-  return undefined;
-}

@@ -5,7 +5,7 @@
  */
 
 import type { BlockNode, ListItem, ParseOptions, ParseResult } from '../types/markdown.type';
-import { parseInline, pendingInline } from './parse-inline.util';
+import { parseInline } from './parse-inline.util';
 
 /**
  * Block parser.
@@ -101,8 +101,6 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
         level,
         children: parseInline(heading[2].replace(/\s+#+\s*$/, ''), k(i), heal(i + 1)),
       });
-      // A heading on the last line may still be growing.
-      if (streaming && i === lines.length - 1) pending = 'heading';
       i += 1;
       continue;
     }
@@ -191,9 +189,6 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
         start: isOrdered ? Number(ordered![2]) : 1,
         items,
       });
-      if (streaming && i >= lines.length && lines[lines.length - 1].trim() !== '') {
-        pending = pending ?? 'listItem';
-      }
       continue;
     }
 
@@ -240,9 +235,6 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
       key: k(start),
       children: parseInline(text, k(start), heal(i)),
     });
-    if (streaming && i >= lines.length) {
-      pending = pending ?? pendingInline(text);
-    }
   }
 
   return { blocks, pending };

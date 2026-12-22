@@ -6,24 +6,24 @@ icon: BookOpen
 
 ## `<Markdown>`
 
-| Prop          | Type                                     | Default        | What it does                                                      |
-| ------------- | ---------------------------------------- | -------------- | ----------------------------------------------------------------- |
-| `children`    | `string`                                 | required       | The markdown source                                               |
-| `streaming`   | `boolean`                                | `true`         | The text may be unfinished. Set `false` for a full text           |
-| `cursor`      | `boolean`                                | `false`        | Show a caret at the end while `streaming`                         |
-| `colorScheme` | `'light' \| 'dark'`                      | device setting | The palette to use                                                |
-| `palette`     | `Partial<MarkdownPalette>`               | none           | Replaces colours of the chosen scheme                             |
-| `styles`      | `MarkdownStyles`                         | none           | A style per element, merged over the theme                        |
-| `selectable`  | `boolean`                                | `true`         | Whether text can be selected                                      |
-| `onLinkPress` | `(href: string) => void`                 | `Linking`      | Called with the link as written                                   |
+| Prop          | Type                       | Default        | What it does                                            |
+| ------------- | -------------------------- | -------------- | ------------------------------------------------------- |
+| `children`    | `string`                   | required       | The markdown source                                     |
+| `streaming`   | `boolean`                  | `true`         | The text may be unfinished. Set `false` for a full text |
+| `cursor`      | `boolean`                  | `false`        | Show a caret at the end while `streaming`               |
+| `colorScheme` | `'light' \| 'dark'`        | device setting | The palette to use                                      |
+| `palette`     | `Partial<MarkdownPalette>` | none           | Replaces colours of the chosen scheme                   |
+| `styles`      | `MarkdownStyles`           | none           | A style per element, merged over the theme              |
+| `selectable`  | `boolean`                  | `true`         | Whether text can be selected                            |
+| `onLinkPress` | `(href: string) => void`   | `Linking`      | Called with the link as written                         |
 
 ## Functions
 
-| Function                        | Returns                                                                 |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| `parse(source, { streaming? })` | `{ blocks, pending? }`. `pending` names the unfinished construct at the end |
-| `createParser({ streaming? })`  | A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
-| `parseInline(source, prefix, heal?)` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end |
+| Function                             | Returns                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `parse(source, { streaming? })`      | `{ blocks, pending? }`. `pending` is `'codeBlock'` while the text ends inside an unclosed fence                           |
+| `createParser({ streaming? })`       | A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
+| `parseInline(source, prefix, heal?)` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end              |
 
 ## Colours
 
