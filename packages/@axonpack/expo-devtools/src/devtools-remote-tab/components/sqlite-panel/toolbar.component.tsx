@@ -104,8 +104,9 @@ export function SqliteToolbar({
               className="axonpack-sto-text-button axonpack-sqlite-export"
               data-icon="download"
               title={`Download ${openTable.name} as ${format.toUpperCase()}`}
-              href={exportFile?.name.endsWith(`.${format}`) ? exportFile.href : undefined}
-              download={exportFile?.name}
+              {...(exportFile?.name.endsWith(`.${format}`)
+                ? { href: exportFile.href, download: exportFile.name }
+                : {})}
               onMouseEnter={() => buildExport(format)}>
               {format.toUpperCase()}
             </a>
