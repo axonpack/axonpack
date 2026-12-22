@@ -300,7 +300,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       if (d[0] === '_' && i > 0 && /\w/.test(src[i - 1])) break;
       // An opener is followed by a non-space, so `2 * 3 * 4` is not emphasis.
       const after = src[i + d.length];
-      if (after === undefined && ctx.heal && i > 0 && !/\s/.test(src[i - 1])) {
+      if (after === undefined && ctx.heal && i > 0 && !/[\s*_~]/.test(src[i - 1])) {
         // A marker typed at the very end, as in `**bold*`, is the start of its closer.
         i += d.length;
         matched = true;

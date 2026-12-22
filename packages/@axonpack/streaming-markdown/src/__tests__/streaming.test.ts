@@ -23,6 +23,12 @@ describe('healing', () => {
     expect(heal('**bold*')).toEqual([{ type: 'strong', children: [t('bold')] }]);
   });
 
+  test('trailing stars after a space are shown both or neither', () => {
+    expect(heal('** not bold *')).toEqual([t('** not bold *')]);
+    expect(heal('** not bold **')).toEqual([t('** not bold **')]);
+    expect(heal('**a** ** b **')).toEqual([{ type: 'strong', children: [t('a')] }, t(' ** b **')]);
+  });
+
   test('stray stars and snake_case stay text', () => {
     expect(heal('2 * 3')).toEqual([t('2 * 3')]);
     expect(heal('snake_case')).toEqual([t('snake_case')]);
