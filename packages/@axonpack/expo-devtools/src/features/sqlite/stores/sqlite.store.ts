@@ -1,6 +1,7 @@
 import { createAxonStore } from '../../../core/stores/axon.store';
 import {
   listTables,
+  quoteIdentifier,
   readPage,
   runQuery,
   type SQLiteDatabaseRegistration,
@@ -34,6 +35,8 @@ const initial: SQLiteState = {
   result: null,
   loading: false,
 };
+
+const selectAll = (table?: string) => (table ? `SELECT * FROM ${quoteIdentifier(table)}` : '');
 
 /**
  * Bumped by every read. A read that finishes after a newer one started is dropped, or a slow
@@ -77,20 +80,32 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
       tables,
       table: stillThere || showingQuery ? table : (tables[0]?.name ?? null),
       page: stillThere ? get().page : 0,
+      query: stillThere || showingQuery ? get().query : selectAll(tables[0]?.name),
       loading: false,
     });
     await loadPage();
   }
 
   return {
-    setDatabases: (databases: SQLiteDatabaseRegistration[]) => set({ ...initial, databases }),
+    // Same name twice would be two identical dropdown rows, so a repeat gets a number, the way
+    // Storage numbers a repeated store.
+    setDatabases: (registered: SQLiteDatabaseRegistration[]) => {
+      const seen = new Map<string, number>();
+      const databases = registered.map((entry) => {
+        const count = (seen.get(entry.name) ?? 0) + 1;
+        seen.set(entry.name, count);
+        return count === 1 ? entry : { ...entry, name: `${entry.name} (${count})` };
+      });
+      set({ ...initial, databases });
+    },
     selectDatabase: (activeIndex: number) => {
-      set({ activeIndex, tables: [], table: null, page: 0, total: 0, result: null });
+      set({ activeIndex, tables: [], table: null, page: 0, total: 0, query: '', result: null });
       return loadTables();
     },
     loadTables,
     openTable: (table: string) => {
-      set({ table, page: 0 });
+      // The editor follows the pick, so it never says something other than the grid shows.
+      set({ table, page: 0, query: selectAll(table) });
       return loadPage();
     },
     setPage: (page: number) => {

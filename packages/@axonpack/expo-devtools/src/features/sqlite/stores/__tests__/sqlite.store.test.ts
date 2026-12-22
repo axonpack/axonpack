@@ -80,3 +80,72 @@ it('drops a read that finished after a newer one started', async () => {
   expect(state.table).toBe('tags');
   expect(state.total).toBe(0);
 });
+
+it('sets the editor to the picked table and clears the error', async () => {
+  await sqliteStore.loadTables();
+  expect(sqliteStore.getState().query).toBe('SELECT * FROM "notes"');
+
+  sqliteStore.setQuery('SELECT * FROM nope');
+  await sqliteStore.runQuery();
+  expect(sqliteStore.getState().result?.error).toMatch(/no such table/);
+
+  await sqliteStore.openTable('tags');
+  const state = sqliteStore.getState();
+  expect(state.query).toBe('SELECT * FROM "tags"');
+  expect(state.result?.error).toBeUndefined();
+});
+
+describe('several databases', () => {
+  const nitroShaped = (): SQLiteDatabaseLike => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('CREATE TABLE other (x); INSERT INTO other VALUES (1);');
+    return {
+      executeAsync: async (source, params = []) => ({
+        rows: { _array: db.prepare(source).all(...params) },
+      }),
+    };
+  };
+  const broken: SQLiteDatabaseLike = {
+    getAllAsync: async () => {
+      throw new Error('database is closed');
+    },
+  };
+
+  it('switches between an expo-shaped and a nitro-shaped database', async () => {
+    sqliteStore.setDatabases([
+      { name: 'a.db', db: openTestDatabase() },
+      { name: 'b.db', db: nitroShaped() },
+    ]);
+    await sqliteStore.loadTables();
+    expect(sqliteStore.getState().table).toBe('notes');
+
+    await sqliteStore.selectDatabase(1);
+    const state = sqliteStore.getState();
+    expect(state.tables.map((it) => it.name)).toEqual(['other']);
+    expect(state.table).toBe('other');
+    expect(state.query).toBe('SELECT * FROM "other"');
+    expect(state.result?.rows).toEqual([{ x: 1 }]);
+  });
+
+  it("keeps one database's failure from breaking the others", async () => {
+    sqliteStore.setDatabases([
+      { name: 'a.db', db: broken },
+      { name: 'b.db', db: nitroShaped() },
+    ]);
+    await sqliteStore.loadTables();
+    expect(sqliteStore.getState().result?.error).toBe('database is closed');
+
+    await sqliteStore.selectDatabase(1);
+    expect(sqliteStore.getState().result?.error).toBeUndefined();
+    expect(sqliteStore.getState().table).toBe('other');
+  });
+
+  it('numbers a repeated name', () => {
+    const db = openTestDatabase();
+    sqliteStore.setDatabases([
+      { name: 'app.db', db },
+      { name: 'app.db', db },
+    ]);
+    expect(sqliteStore.getState().databases.map((it) => it.name)).toEqual(['app.db', 'app.db (2)']);
+  });
+});

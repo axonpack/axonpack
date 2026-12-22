@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { ResultGrid } from './result-grid.component';
+import { RowSheet } from './row-sheet.component';
 import { DevtoolsToolbar } from '../../../core/components/devtools-toolbar.component';
 import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { TextArea } from '../../../core/components/ui/text-area.ui';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
-import { SQLITE_PAGE_SIZE } from '../services/query-sqlite.service';
+import { SQLITE_PAGE_SIZE, type SQLiteRow } from '../services/query-sqlite.service';
 import { sqliteStore, useSQLiteStore } from '../stores/sqlite.store';
 
 export function SQLiteView() {
@@ -21,6 +22,8 @@ export function SQLiteView() {
     sqliteStore.loadTables();
   }, []);
 
+  const [openRow, setOpenRow] = useState<SQLiteRow | null>(null);
+
   const openTable = tables.find((it) => it.name === table);
   // A table's columns come from its schema, so an empty table still shows its header.
   const columns = openTable ? openTable.columns.map((it) => it.name) : (result?.columns ?? []);
@@ -30,40 +33,48 @@ export function SQLiteView() {
   return (
     <View style={styles.container}>
       <DevtoolsToolbar
-        leading=<IconButton
-          name="refresh"
-          color={COLORS.textSecondary}
-          onPress={() => sqliteStore.loadTables()}
-          label="Refresh"
-        />
-        trailing={loading ? <ActivityIndicator size="small" color={COLORS.accent} /> : null}>
-        {databases.length > 1 ? (
-          <DropdownSelect
-            icon="storage"
-            accessibilityLabel="Choose a database"
-            options={databases.map(({ name }, index) => ({ id: String(index), label: name }))}
-            activeId={String(activeIndex)}
-            onChange={(id) => sqliteStore.selectDatabase(Number(id))}
-          />
-        ) : (
-          <Text style={styles.title} numberOfLines={1}>
-            {databases[activeIndex]?.name}
-          </Text>
-        )}
-        {tables.length > 1 ? (
-          <DropdownSelect
-            icon="table-chart"
-            accessibilityLabel="Choose a table"
-            options={tables.map(({ name }) => ({ id: name, label: name }))}
-            activeId={table}
-            onChange={sqliteStore.openTable}
-          />
-        ) : (
-          <Text style={styles.title} numberOfLines={1}>
-            {tables[0]?.name}
-          </Text>
-        )}
-      </DevtoolsToolbar>
+        leading={
+          <>
+            {databases.length > 1 ? (
+              <DropdownSelect
+                icon="storage"
+                accessibilityLabel="Choose a database"
+                options={databases.map(({ name }, index) => ({ id: String(index), label: name }))}
+                activeId={String(activeIndex)}
+                onChange={(id) => sqliteStore.selectDatabase(Number(id))}
+              />
+            ) : (
+              <Text style={styles.title} numberOfLines={1}>
+                {databases[activeIndex]?.name}
+              </Text>
+            )}
+            {tables.length > 1 ? (
+              <DropdownSelect
+                icon="table-chart"
+                accessibilityLabel="Choose a table"
+                options={tables.map(({ name }) => ({ id: name, label: name }))}
+                activeId={table}
+                onChange={sqliteStore.openTable}
+              />
+            ) : (
+              <Text style={styles.title} numberOfLines={1}>
+                {tables[0]?.name}
+              </Text>
+            )}
+          </>
+        }
+        trailing={
+          <View style={styles.trailing}>
+            {loading && <ActivityIndicator size="small" color={COLORS.accent} />}
+            <IconButton
+              name="refresh"
+              color={COLORS.textSecondary}
+              onPress={() => sqliteStore.loadTables()}
+              label="Refresh"
+            />
+          </View>
+        }
+      />
 
       <View style={styles.queryRow}>
         <View style={styles.queryInput}>
@@ -84,8 +95,8 @@ export function SQLiteView() {
       </View>
 
       {openTable ? (
-        <View style={styles.metaRow}>
-          <Text style={[styles.meta, styles.schema]} numberOfLines={2} selectable>
+        <>
+          <Text style={[styles.meta, styles.schema]} numberOfLines={1}>
             {openTable.columns
               .map(
                 (it) =>
@@ -93,26 +104,29 @@ export function SQLiteView() {
               )
               .join(' · ')}
           </Text>
-          <IconButton
-            name="chevron-left"
-            color={COLORS.textSecondary}
-            onPress={() => page > 0 && sqliteStore.setPage(page - 1)}
-            label="Previous page"
-            dense
-          />
-          <Text style={styles.meta}>
-            {total === 0
-              ? '0 rows'
-              : `${firstRow + 1} to ${Math.min(firstRow + SQLITE_PAGE_SIZE, total)} of ${total}`}
-          </Text>
-          <IconButton
-            name="chevron-right"
-            color={COLORS.textSecondary}
-            onPress={() => page < lastPage && sqliteStore.setPage(page + 1)}
-            label="Next page"
-            dense
-          />
-        </View>
+          <View style={styles.metaRow}>
+            <View style={styles.spacer} />
+            <IconButton
+              name="chevron-left"
+              color={COLORS.textSecondary}
+              onPress={() => page > 0 && sqliteStore.setPage(page - 1)}
+              label="Previous page"
+              dense
+            />
+            <Text style={styles.meta}>
+              {total === 0
+                ? '0 rows'
+                : `${firstRow + 1} to ${Math.min(firstRow + SQLITE_PAGE_SIZE, total)} of ${total}`}
+            </Text>
+            <IconButton
+              name="chevron-right"
+              color={COLORS.textSecondary}
+              onPress={() => page < lastPage && sqliteStore.setPage(page + 1)}
+              label="Next page"
+              dense
+            />
+          </View>
+        </>
       ) : (
         result &&
         !result.error && (
@@ -124,7 +138,8 @@ export function SQLiteView() {
         )
       )}
 
-      {result && <ResultGrid result={result} columns={columns} />}
+      {result && <ResultGrid result={result} columns={columns} onPressRow={setOpenRow} />}
+      <RowSheet row={openRow} columns={columns} onClose={() => setOpenRow(null)} />
     </View>
   );
 }
@@ -159,6 +174,16 @@ const useStyles = makeThemedStyles((COLORS) => ({
     borderBottomColor: COLORS.border,
   },
   schema: {
+    paddingHorizontal: 8,
+    paddingBottom: 4,
+  },
+  trailing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingRight: 8,
+  },
+  spacer: {
     flex: 1,
   },
   meta: {
