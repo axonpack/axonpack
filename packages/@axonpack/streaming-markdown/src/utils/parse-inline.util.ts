@@ -59,7 +59,7 @@ const DELIMS: [string, Span, Extension?][] = [
 const key = (ctx: Ctx, kind: string) => `${ctx.prefix}:${kind}${ctx.n++}`;
 
 const ESCAPABLE = /[!-/:-@[-`{-~]/;
-const BARE_URL = /https?:\/\/[^\s<]+/y;
+const BARE_URL = /https?:\/\/[^\s<>"']+/y;
 const ANGLE_URL = /<([a-z][a-z0-9+.-]{1,31}:[^\s<>]*)>/iy;
 const SHORTCODE = /:([a-z0-9_+-]+):/y;
 const ENTITY = /&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/iy;

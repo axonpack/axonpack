@@ -91,6 +91,15 @@ describe('links', () => {
     ]);
   });
 
+  test('a bare URL stops at quotes and angle brackets', () => {
+    expect(shape('<iframe src="https://evil"></iframe>ok')).toEqual([
+      t('<iframe src="'),
+      { type: 'link', href: 'https://evil', children: [t('https://evil')] },
+      t('"></iframe>ok'),
+    ]);
+    expect(JSON.stringify(shape("'https://a.b'"))).toContain('"href":"https://a.b"');
+  });
+
   test('an unfinished link stays text', () => {
     expect(shape('[x](http')).toEqual([t('[x](http')]);
   });
