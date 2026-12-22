@@ -19,7 +19,7 @@ Please read our [Code of Conduct](./CODE_OF_CONDUCT.md) before participating.
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) 1.3.14 (pinned via `devEngines.packageManager` in the root `package.json`)
+- [Bun](https://bun.sh) 1.4.2 (pinned via `devEngines.packageManager` in the root `package.json`)
 - Node.js >= 24
 - Xcode / Android Studio only if you need to run the example app's native builds
   (`expo run:ios` / `expo run:android`)

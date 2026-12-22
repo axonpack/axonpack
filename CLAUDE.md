@@ -28,7 +28,7 @@ Turborepo + bun workspaces monorepo intended to hold `@axonpack/*`, the free OSS
 
 ## Package manager & workspaces
 
-- **bun only**, pinned via `devEngines.packageManager` in the root `package.json` (bun 1.3.14, Node >=24).
+- **bun only**, pinned via `devEngines.packageManager` in the root `package.json` (bun 1.4.2, Node >=24).
 - Root `workspaces` glob is non-standard because of the `@axonpack` npm scope directory and a nested example app:
   `packages/*`, `packages/@axonpack/*`, `packages/@axonpack/react-native-devtools-tab/example`, `packages/@axonpack/expo-devtools/example`, `packages/@axonpack/in-app-updates/example`, `packages/@axonpack/preview/example`, `packages/@axonpack/react-pretty-print/example-web`, `packages/@axonpack/react-pretty-print/example-native`. There is deliberately **no `apps/*`** and no `docs` entry, because `docs/` has its own install, and listing it would make bun hoist its dependencies to this root, which breaks its Turbopack root and stops it building on its own.
   A plain `packages/*` glob does **not** match `packages/@axonpack/expo-devtools` (two levels deep), so new scoped packages are covered by the `packages/@axonpack/*` entry, but each package's own `example/` app needs its own explicit workspace entry to get linked via bun (otherwise its `@axonpack/expo-devtools` dependency won't resolve to the local package).
