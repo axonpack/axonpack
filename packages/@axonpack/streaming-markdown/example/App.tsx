@@ -18,6 +18,8 @@ export default function App() {
   const [text, setText] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [copied, setCopied] = useState('');
+  const [doc, setDoc] = useState(`${FEATURES}\n\n${RICH}`);
+
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const dark = scheme === 'dark';
 
@@ -88,8 +90,9 @@ export default function App() {
             streaming={false}
             allowCopy
             onCopy={setCopied}
+            onTaskToggle={(line, checked) => setDoc((d) => flipTask(d, line, checked))}
             onLinkPress={(href) => Linking.openURL(href)}>
-            {`${FEATURES}\n\n${RICH}`}
+            {doc}
           </Markdown>
         ) : null}
         {tab === 'features' && copied ? (
@@ -122,7 +125,12 @@ export default function App() {
               {streaming ? <Button id="stream-stop" label="Stop" ui={ui} onPress={stop} /> : null}
             </View>
             <View testID="stream-output">
-              <Markdown colorScheme={scheme} streaming cursor={streaming} allowCopy>
+              <Markdown
+                colorScheme={scheme}
+                streaming
+                cursor={streaming}
+                allowCopy
+                onTaskToggle={(line, checked) => setText((t) => flipTask(t, line, checked))}>
                 {text}
               </Markdown>
             </View>
@@ -135,6 +143,13 @@ export default function App() {
       </ScrollView>
     </View>
   );
+}
+
+// Flips `[ ]` and `[x]` on the line the box came from.
+function flipTask(text: string, line: number, checked: boolean) {
+  const lines = text.split('\n');
+  lines[line] = lines[line].replace(/\[[ xX]\]/, checked ? '[x]' : '[ ]');
+  return lines.join('\n');
 }
 
 interface Ui {

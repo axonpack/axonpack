@@ -10,4 +10,5 @@ export interface RenderEnv {
   highlight: boolean;
   allowCopy: boolean;
   onCopy?: (code: string) => void;
+  onTaskToggle?: (line: number, checked: boolean) => void;
 }

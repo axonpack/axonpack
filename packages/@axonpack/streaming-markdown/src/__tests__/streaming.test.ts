@@ -73,7 +73,8 @@ describe('healing', () => {
 describe('createParser', () => {
   const doc =
     '# Title\n\nFirst **para**.\n\n- a\n- b *two*\n\n> quote [l](http://x.io)\n\n```ts\nconst x = 1;\n```\n\nlast `code` here with ~~strike~~\n' +
-    '\n| a | b |\n|:-|-:|\n| 1 | **2** |\n| 3 | 4 |\n\nafter the table\n';
+    '\n| a | b |\n|:-|-:|\n| 1 | **2** |\n| 3 | 4 |\n\nafter the table\n' +
+    '\n- [ ] todo\n- [x] done\n  - [ ] nested\n\n> - [x] quoted\n';
 
   test('every prefix matches a full parse', () => {
     const next = createParser();

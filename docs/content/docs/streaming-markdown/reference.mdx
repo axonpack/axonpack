@@ -18,6 +18,7 @@ icon: BookOpen
 | `highlight`   | `boolean`                  | `true`         | Colour fenced code when `@axonpack/react-pretty-print` is installed. Plain code without it |
 | `allowCopy`   | `boolean`                  | `false`        | Show a Copy button on code blocks. It calls `onCopy`, or copies with `expo-clipboard` when that is installed. No button with neither |
 | `onCopy`      | `(code: string) => void`   | none           | Called with a code block's text by its Copy button, instead of the clipboard |
+| `onTaskToggle` | `(line: number, checked: boolean) => void` | none | Makes task boxes pressable. Gets the item's source line (from 0) and the new state |
 | `onLinkPress` | `(href: string) => void`   | `Linking`      | Called with the link as written                         |
 
 ## Functions
@@ -41,7 +42,9 @@ icon: BookOpen
 
 `InlineNode`: `text`, `strong`, `em`, `strike`, `code`, `link` (with `href`) and `break`.
 
-Every node has a `key` taken from where it starts in the source, so a node keeps its key as text
+A `ListItem` has `key`, `children` and, on a task item, `checked`.
+
+Every node has a `key` taken from where it starts in the source (`b<line>` for blocks, nested ones too), so a node keeps its key as text
 arrives after it.
 
 Also exported: `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,

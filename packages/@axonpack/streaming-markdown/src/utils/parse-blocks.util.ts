@@ -23,6 +23,7 @@ const BULLET = /^(\s*)([-*+])\s+(.*)$/;
 const ORDERED = /^(\s*)(\d{1,9})[.)]\s+(.*)$/;
 const QUOTE = /^ {0,3}>\s?(.*)$/;
 const INDENTED = /^(?: {4}|\t)/;
+const TASK = /^\[([ xX])\](?:\s+|$)/;
 
 const startsBlock = (line: string) =>
   HEADING.test(line) || FENCE.test(line) || RULE.test(line) || QUOTE.test(line);
@@ -33,8 +34,8 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
 
 /**
  * `tail` says this text ends where the whole document ends. Only then can its last run still be
- * growing, so only then is an unclosed inline marker healed. `offset` shifts the block keys when
- * parsing starts partway down the document.
+ * growing, so only then is an unclosed inline marker healed. `offset` is the source line this text
+ * starts on, so every key, nested ones too, names its own line in the whole document.
  */
 function run(source: string, streaming: boolean, tail: boolean, offset: number): ParseResult {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -113,7 +114,7 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
         inner.push(lines[i].match(QUOTE)![1]);
         i += 1;
       }
-      const sub = run(inner.join('\n'), streaming, tail && atEnd(i), 0);
+      const sub = run(inner.join('\n'), streaming, tail && atEnd(i), offset + start);
       if (sub.pending) pending = sub.pending;
       blocks.push({ type: 'blockquote', key: k(start), children: sub.blocks });
       continue;
@@ -178,9 +179,15 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
           i += 1;
         }
 
-        const sub = run(content.join('\n'), streaming, tail && atEnd(i), 0);
+        const task = content[0].match(TASK);
+        if (task) content[0] = content[0].slice(task[0].length);
+        const sub = run(content.join('\n'), streaming, tail && atEnd(i), offset + itemStart);
         if (sub.pending) pending = sub.pending;
-        items.push({ key: k(itemStart), children: sub.blocks });
+        items.push({
+          key: k(itemStart),
+          children: sub.blocks,
+          ...(task && { checked: task[1] !== ' ' }),
+        });
       }
 
       blocks.push({

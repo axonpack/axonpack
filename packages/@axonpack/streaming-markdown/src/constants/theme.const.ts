@@ -119,6 +119,18 @@ export function createStyles(c: MarkdownPalette) {
     listItem: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 },
     listMarker: { fontSize: 16, lineHeight: 24, color: c.muted, marginRight: 8, minWidth: 20 },
     listContent: { flex: 1 },
+    checkbox: {
+      width: 16,
+      height: 16,
+      marginTop: 4,
+      borderRadius: 4,
+      borderWidth: 1.5,
+      borderColor: c.muted,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checkboxChecked: { backgroundColor: c.link, borderColor: c.link },
+    checkboxMark: { color: '#FFFFFF', fontSize: 11, lineHeight: 14, fontWeight: '700' },
 
     blockquote: {
       borderLeftWidth: 3,

@@ -13,6 +13,7 @@ icon: BookOpen
 | `> text`                                       | A quote. Quotes nest                                        |
 | `- item`, `* item`, `+ item`                   | A bullet list                                               |
 | `1. item`                                      | A numbered list. `3.` starts the list at 3                  |
+| `- [ ] task`, `- [x] done`                     | A task with a check box. See `onTaskToggle`                 |
 | ` ```ts ` fence, or four spaces                | A code block that scrolls sideways, with the language above it. See [Code](/docs/streaming-markdown/code) |
 | `**bold**`, `__bold__`                         | Bold                                                        |
 | `*italic*`, `_italic_`                         | Italic                                                      |
@@ -35,6 +36,25 @@ Lists nest by indent. Two or three spaces both work, because model output is rar
 
 A step can hold a code block, even with blank lines in it, as long as it is indented under the step.
 
+## Task lists
+
+A list item that starts with `[ ]` or `[x]` gets a check box. The box is read-only unless you pass
+`onTaskToggle`, which gets the item's source line (counted from 0) and the new state. Flip the marker
+on that line and pass the new text back:
+
+```tsx
+<Markdown
+  onTaskToggle={(line, checked) =>
+    setText((t) => {
+      const lines = t.split('\n');
+      lines[line] = lines[line].replace(/\[[ xX]\]/, checked ? '[x]' : '[ ]');
+      return lines.join('\n');
+    })
+  }>
+  {text}
+</Markdown>
+```
+
 ## Tables
 
 ```md
@@ -56,5 +76,5 @@ table at once, before its delimiter row arrives, so it doesn't flash as a line o
 
 ## Not built yet
 
-Images, task lists, footnotes, math and raw HTML. They show as plain text
+Images, footnotes, math and raw HTML. They show as plain text
 for now.

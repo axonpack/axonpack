@@ -41,6 +41,11 @@ export interface MarkdownProps {
   allowCopy?: boolean;
   /** Called with a code block's text when its Copy button is pressed, instead of the clipboard. */
   onCopy?: (code: string) => void;
+  /**
+   * Makes task boxes (`- [ ]`) pressable. Called with the item's source line (0-based) and the
+   * new state, so the app can flip `[ ]` and `[x]` in its text.
+   */
+  onTaskToggle?: (line: number, checked: boolean) => void;
   /** Whether text can be selected. Default true. */
   selectable?: boolean;
   /** Called instead of Linking.openURL, so links can route in-app. */
@@ -57,6 +62,7 @@ export function Markdown({
   highlight = true,
   allowCopy = false,
   onCopy,
+  onTaskToggle,
   selectable = true,
   onLinkPress,
 }: MarkdownProps) {
@@ -90,13 +96,14 @@ export function Markdown({
       highlight,
       allowCopy,
       onCopy,
+      onTaskToggle,
       openLink: (href: string) => {
         if (onLinkPress) onLinkPress(href);
         // Relative links are the app's own routes, so only the app's handler may act on them.
         else if (linkKind(href) === 'absolute') Linking.openURL(href.trim()).catch(() => {});
       },
     }),
-    [s, selectable, showCursor, scheme, highlight, allowCopy, onCopy, onLinkPress]
+    [s, selectable, showCursor, scheme, highlight, allowCopy, onCopy, onTaskToggle, onLinkPress]
   );
 
   return (

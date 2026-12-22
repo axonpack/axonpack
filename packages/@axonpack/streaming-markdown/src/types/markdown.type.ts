@@ -42,6 +42,8 @@ export type BlockNode =
 export interface ListItem {
   key: string;
   children: BlockNode[];
+  /** Set on a task item (`- [ ]` or `- [x]`). */
+  checked?: boolean;
 }
 
 export interface ParseOptions {

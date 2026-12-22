@@ -82,6 +82,12 @@ export const RICH = `## Tables
 | :--- | :----: | ----: |
 | **bold** | \`code\` | 1.50 |
 | a much longer cell that scrolls | x | 200 |
+
+## Task list
+
+- [x] Tables
+- [ ] Task lists, tap a box
+  - [ ] nested task
 `;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.
@@ -93,4 +99,5 @@ export const DEMOS: Record<string, string> = {
   fence: 'Run:\n\n\`\`\`ts\nconst x = 1;',
   table: '| Name | Score |\n| :-- | --: |\n| Ada | 10 |\n| Bob | **2',
   'table-head': '| Name | Score |\n| :-',
+  tasks: '- [x] done\n- [ ] tap me\n- [ ] still typ',
 };

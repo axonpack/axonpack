@@ -6,6 +6,7 @@ import type { RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
 import { Inline } from './inline.component';
 import { Table } from './table.component';
+import { TaskCheckbox } from './task-checkbox.component';
 
 interface BlockProps {
   node: BlockNode;
@@ -79,7 +80,11 @@ export const Block = memo(function Block({
         <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
           {node.items.map((item, idx) => (
             <View key={item.key} style={s.listItem}>
-              <Text style={s.listMarker}>{node.ordered ? `${node.start + idx}.` : '•'}</Text>
+              {item.checked === undefined ? (
+                <Text style={s.listMarker}>{node.ordered ? `${node.start + idx}.` : '•'}</Text>
+              ) : (
+                <TaskCheckbox checked={item.checked} line={Number(item.key.slice(1))} env={env} />
+              )}
               <View style={s.listContent}>{children(item.children, true)}</View>
             </View>
           ))}
