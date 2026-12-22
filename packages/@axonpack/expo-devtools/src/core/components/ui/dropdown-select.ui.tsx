@@ -6,7 +6,7 @@ import { HIT_SLOP, TOUCH_TARGET } from '../../constants/metrics.const';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
 import { ContextMenu, type ContextMenuItem } from './context-menu.ui';
 
-export type DropdownOption = { id: string; label: string; count: number };
+export type DropdownOption = { id: string; label: string; count?: number };
 
 /** Breathing room between the button and the menu it drops. */
 const DROPDOWN_GAP = 4;
@@ -42,7 +42,7 @@ export function DropdownSelect({
   if (options.length < 2 || active === undefined) return null;
 
   const items: ContextMenuItem[] = options.map((option) => {
-    const label = `${option.label} (${option.count})`;
+    const label = option.count === undefined ? option.label : `${option.label} (${option.count})`;
     return {
       label: option.id === active.id ? `✓ ${label}` : label,
       onPress: () => onChange(option.id),
@@ -72,7 +72,7 @@ export function DropdownSelect({
         <Text style={styles.label} numberOfLines={1}>
           {active.label}
         </Text>
-        <Text style={styles.count}>{active.count}</Text>
+        {active.count !== undefined && <Text style={styles.count}>{active.count}</Text>}
         <MaterialIcons name="arrow-drop-down" size={18} color={COLORS.textSecondary} />
       </TouchableOpacity>
       <ContextMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />

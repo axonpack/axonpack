@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { ResultGrid } from './result-grid.component';
 import { DevtoolsToolbar } from '../../../core/components/devtools-toolbar.component';
-import { Chip } from '../../../core/components/ui/chip.ui';
+import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { TextArea } from '../../../core/components/ui/text-area.ui';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
@@ -37,36 +37,33 @@ export function SQLiteView() {
           label="Refresh"
         />
         trailing={loading ? <ActivityIndicator size="small" color={COLORS.accent} /> : null}>
-        <Text style={styles.title} numberOfLines={1}>
-          {databases[activeIndex]?.name}
-        </Text>
-      </DevtoolsToolbar>
-
-      {databases.length > 1 && (
-        <ScrollView horizontal style={styles.chipStrip} contentContainerStyle={styles.chips}>
-          {databases.map((database, index) => (
-            <Chip
-              key={index}
-              label={database.name}
-              icon="storage"
-              active={index === activeIndex}
-              onPress={() => sqliteStore.selectDatabase(index)}
-            />
-          ))}
-        </ScrollView>
-      )}
-
-      <ScrollView horizontal style={styles.chipStrip} contentContainerStyle={styles.chips}>
-        {tables.map((it) => (
-          <Chip
-            key={it.name}
-            label={it.name}
-            icon={it.type === 'view' ? 'visibility' : 'table-chart'}
-            active={it.name === table}
-            onPress={() => sqliteStore.openTable(it.name)}
+        {databases.length > 1 ? (
+          <DropdownSelect
+            icon="storage"
+            accessibilityLabel="Choose a database"
+            options={databases.map(({ name }, index) => ({ id: String(index), label: name }))}
+            activeId={String(activeIndex)}
+            onChange={(id) => sqliteStore.selectDatabase(Number(id))}
           />
-        ))}
-      </ScrollView>
+        ) : (
+          <Text style={styles.title} numberOfLines={1}>
+            {databases[activeIndex]?.name}
+          </Text>
+        )}
+        {tables.length > 1 ? (
+          <DropdownSelect
+            icon="table-chart"
+            accessibilityLabel="Choose a table"
+            options={tables.map(({ name }) => ({ id: name, label: name }))}
+            activeId={table}
+            onChange={sqliteStore.openTable}
+          />
+        ) : (
+          <Text style={styles.title} numberOfLines={1}>
+            {tables[0]?.name}
+          </Text>
+        )}
+      </DevtoolsToolbar>
 
       <View style={styles.queryRow}>
         <View style={styles.queryInput}>
@@ -142,14 +139,6 @@ const useStyles = makeThemedStyles((COLORS) => ({
     fontSize: 12,
     fontWeight: '600',
     color: COLORS.textPrimary,
-  },
-  chipStrip: {
-    flexGrow: 0,
-  },
-  chips: {
-    gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
   },
   queryRow: {
     flexDirection: 'row',
