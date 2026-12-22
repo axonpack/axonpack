@@ -12,6 +12,8 @@
  * instead of remounting it.
  */
 
+import type { ReactNode } from 'react';
+
 /** A GitHub alert: `> [!NOTE]` and the other four. */
 export type Callout = 'note' | 'tip' | 'important' | 'warning' | 'caution';
 
@@ -31,8 +33,32 @@ export type Extension =
   | 'frontmatter'
   | 'html';
 
+/** Text matched by an `InlinePlugin`. */
+export interface CustomNode {
+  type: 'custom';
+  key: string;
+  /** The plugin's name. */
+  name: string;
+  /** The whole match, such as `@ada`. */
+  value: string;
+  /** The pattern's capture groups, such as `['ada']`. */
+  groups: string[];
+}
+
+/**
+ * Your own inline syntax, such as `@mentions` or `#tags`. `pattern` is tried where a word starts
+ * (at the start of the text or after a character that isn't a letter, digit or `_`), never inside
+ * code or a link. Without `render` the match shows as plain text.
+ */
+export interface InlinePlugin {
+  name: string;
+  pattern: RegExp;
+  render?: (node: CustomNode) => ReactNode;
+}
+
 export type InlineNode =
   | { type: 'text'; key: string; value: string }
+  | CustomNode
   | { type: Span; key: string; children: InlineNode[] }
   | { type: 'code'; key: string; value: string }
   | { type: 'link'; key: string; href: string; children: InlineNode[] }
@@ -102,11 +128,14 @@ export type LinkRefs = Record<string, { href: string; title?: string }>;
 export interface InlineOptions {
   refs?: LinkRefs;
   extensions?: Extension[];
+  plugins?: InlinePlugin[];
 }
 
 export interface ParseOptions {
   /** Syntax to turn on beyond CommonMark and GitHub's additions. */
   extensions?: Extension[];
+  /** Your own inline syntax. See `InlinePlugin`. */
+  plugins?: InlinePlugin[];
   /**
    * The input may still be arriving. An unclosed inline delimiter stays literal text, and an
    * unclosed code fence becomes a code block. Default true.

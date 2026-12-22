@@ -34,6 +34,10 @@ function draw(n: InlineNode, env: RenderEnv) {
   switch (n.type) {
     case 'text':
       return n.value;
+    case 'custom': {
+      const out = env.plugins?.find((p) => p.name === n.name)?.render?.(n);
+      return out === undefined ? n.value : <Fragment key={n.key}>{out}</Fragment>;
+    }
     case 'spoiler':
       return (
         <Spoiler key={n.key} env={env}>

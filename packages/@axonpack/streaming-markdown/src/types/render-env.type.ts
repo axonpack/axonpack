@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { MarkdownPalette, MarkdownStyleSheet } from '../constants/theme.const';
-import type { BlockNode, InlineNode } from './markdown.type';
+import type { BlockNode, InlineNode, InlinePlugin } from './markdown.type';
 import type { UrlRules } from '../utils/safe-url.util';
 
 export interface ImageSource {
@@ -49,4 +49,5 @@ export interface RenderEnv {
   onTaskToggle?: (line: number, checked: boolean) => void;
   renderers?: Renderers;
   onLinkLongPress?: (href: string) => void;
+  plugins?: InlinePlugin[];
 }

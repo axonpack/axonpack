@@ -137,6 +137,10 @@ Emoji shortcodes: :rocket: :tada: :+1: :white_check_mark:
 
 "Smart quotes" -- it's done... --- (c) 2026 (tm)
 
+## Mentions and tags
+
+Thanks @ada for the review. Tracked in #release and #docs.
+
 ## Definition list
 
 Latency

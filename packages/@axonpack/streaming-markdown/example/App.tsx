@@ -1,4 +1,4 @@
-import { Markdown } from '@axonpack/streaming-markdown';
+import { Markdown, type InlinePlugin } from '@axonpack/streaming-markdown';
 import * as ExpoLinking from 'expo-linking';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,6 +9,26 @@ import { DEMOS, EXTENSIONS, FEATURES, REPLY, RICH } from './sample';
 import { SHOTS } from './shots';
 
 type Tab = 'features' | 'stream';
+
+// Mentions and hashtags, as an example of your own inline syntax.
+const PLUGINS: InlinePlugin[] = [
+  {
+    name: 'mention',
+    pattern: /@(\w+)/,
+    render: (n) => (
+      <Text
+        style={{ color: '#1F6FEB', fontWeight: '600' }}
+        onPress={() => alert(`@${n.groups[0]}`)}>
+        {n.value}
+      </Text>
+    ),
+  },
+  {
+    name: 'tag',
+    pattern: /#(\w+)/,
+    render: (n) => <Text style={{ color: '#8250DF' }}>{n.value}</Text>,
+  },
+];
 type Scheme = 'light' | 'dark';
 
 const CHUNK = 4;
@@ -103,6 +123,7 @@ export default function App() {
             colorScheme={scheme}
             streaming={false}
             extensions={[...EXTENSIONS]}
+            plugins={PLUGINS}
             allowCopy
             allowWrap
             onCopy={setCopied}
@@ -146,6 +167,7 @@ export default function App() {
                 colorScheme={scheme}
                 streaming
                 extensions={[...EXTENSIONS]}
+                plugins={PLUGINS}
                 cursor={streaming}
                 allowCopy
                 allowWrap

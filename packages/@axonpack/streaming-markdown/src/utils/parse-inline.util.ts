@@ -5,7 +5,14 @@
  */
 
 import { EMOJI } from '../constants/emoji.const';
-import type { Extension, InlineNode, InlineOptions, LinkRefs, Span } from '../types/markdown.type';
+import type {
+  Extension,
+  InlineNode,
+  InlineOptions,
+  InlinePlugin,
+  LinkRefs,
+  Span,
+} from '../types/markdown.type';
 import { decodeEntity } from './decode-entities.util';
 import { linkKind } from './link-kind.util';
 import {
@@ -238,6 +245,22 @@ function html(
     out.push({ type: HTML_SPANS[name], key: k, children });
   }
   return end;
+}
+
+const sticky = new WeakMap<RegExp, RegExp>();
+/** The plugin whose pattern matches at `i`, and its match. */
+function plugin(src: string, i: number, plugins: InlinePlugin[]) {
+  for (const p of plugins) {
+    let re = sticky.get(p.pattern);
+    if (!re) {
+      re = new RegExp(p.pattern.source, p.pattern.flags.replace(/[gy]/g, '') + 'y');
+      sticky.set(p.pattern, re);
+    }
+    re.lastIndex = i;
+    const m = re.exec(src);
+    if (m?.[0]) return { p, m };
+  }
+  return undefined;
 }
 
 function walk(src: string, ctx: Ctx): InlineNode[] {
@@ -489,6 +512,24 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       text += ch;
       i += 1;
       continue;
+    }
+
+    const plugins = ctx.opts.plugins;
+    if (plugins?.length && !ctx.inLink && (i === 0 || !/\w/.test(src[i - 1]))) {
+      const hit = plugin(src, i, plugins);
+      if (hit) {
+        flush();
+        const [value, ...groups] = hit.m;
+        out.push({
+          type: 'custom',
+          key: key(ctx, 'p'),
+          name: hit.p.name,
+          value,
+          groups: groups.map((g) => g ?? ''),
+        });
+        i += value.length;
+        continue;
+      }
     }
 
     // Longest delimiter first so `**` wins over `*`.

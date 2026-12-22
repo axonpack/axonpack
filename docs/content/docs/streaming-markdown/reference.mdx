@@ -27,6 +27,7 @@ icon: BookOpen
 | `resolveImage` | `(src) => string \| { uri, headers } \| undefined \| Promise<...>` | none | Picks what an image loads. `undefined` falls back to the URL rules |
 | `allowUrl` | `(url, use: 'link' \| 'image' \| 'embed') => boolean` | none | The last say on every URL. `false` drops it |
 | `onLinkPress` | `(href: string) => void`   | `Linking`      | Called with the link as written                         |
+| `plugins` | `InlinePlugin[]` | none | Your own inline syntax, such as `@mentions`. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
 | `renderers` | `Renderers` | none | A function per node type that draws it instead. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
 | `onLinkLongPress` | `(href: string) => void` | none | Called with a link's address when it is held down |
 | `onFrontmatter` | `(yaml: string) => void` | none | With the `frontmatter` extension, called with the YAML at the top once its closing line arrives |
@@ -35,8 +36,8 @@ icon: BookOpen
 
 | Function                             | Returns                                                                                                                   |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `parse(source, { streaming?, extensions? })`| `{ blocks, pending? }`. `pending` is `'codeBlock'` while the text ends inside an unclosed fence                           |
-| `createParser({ streaming?, extensions? })`| A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
+| `parse(source, { streaming?, extensions?, plugins? })`| `{ blocks, pending? }`. `pending` is `'codeBlock'` while the text ends inside an unclosed fence                           |
+| `createParser({ streaming?, extensions?, plugins? })`| A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
 | `parseInline(source, prefix, heal?, { refs? })` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end. `refs` holds link definitions by lower-cased label |
 
 ## Colours
@@ -51,7 +52,7 @@ icon: BookOpen
 `list` (with `ordered`, `start`, `items`), `blockquote` (with `callout` on a `> [!NOTE]` quote), `rule`, `footnote` (with `label` and `children`), `frontmatter` (with `value` and `open`, never drawn), `details` (with `summary`, `expanded` and `children`), `definitionList` (with `items`, each a `DefinitionItem` with `term` and `definitions`) and `table` (with `align`, `head`,
 `rows` and `open`, where each cell is a list of inline nodes).
 
-`InlineNode`: `text`, the styled runs (`Span`: `strong`, `em`, `strike`, `underline`, `mark`, `spoiler`,
+`InlineNode`: `text`, `custom` (a plugin match, with `name`, `value` and `groups`), the styled runs (`Span`: `strong`, `em`, `strike`, `underline`, `mark`, `spoiler`,
 `sup`, `sub`), `code`, `link` (with `href`), `break`, `footnoteRef` (with `label`) and `image`
 (with `src`, `alt`, and optional `title`, `width` and `height`).
 
@@ -60,5 +61,5 @@ A `ListItem` has `key`, `children` and, on a task item, `checked`.
 Every node has a `key` taken from where it starts in the source (`b<line>` for blocks, nested ones too), so a node keeps its key as text
 arrives after it.
 
-Also exported: `Callout`, `DefinitionItem`, `Extension`, `Span`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `NodeRenderer`, `Renderers`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
+Also exported: `Callout`, `CustomNode`, `InlinePlugin`, `DefinitionItem`, `Extension`, `Span`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `NodeRenderer`, `Renderers`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
 `MarkdownStyles`.

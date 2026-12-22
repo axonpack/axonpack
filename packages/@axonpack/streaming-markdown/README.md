@@ -61,6 +61,7 @@ Pass the whole text received so far on every render. In the last block, an unclo
 | `selectable`                   | `true`         | Whether text can be selected                                                                                                                                 |
 | `onLinkPress`                  | `Linking`      | Called with the href instead of opening it                                                                                                                   |
 | `onLinkLongPress`              | none           | Called when a link is held down                                                                                                                              |
+| `plugins`                      | none           | Your own inline syntax, such as `@mentions`                                                                                                                  |
 | `renderers`                    | none           | Draw any node type yourself                                                                                                                                  |
 | `onFrontmatter`                | none           | Gets the YAML at the top of the text (`frontmatter` extension); it is never drawn                                                                            |
 

@@ -18,6 +18,38 @@ const blocks = parse(text, { streaming: false }).blocks;
 `children` is ignored when `blocks` is set. While streaming, keep finished blocks as the same
 objects from one update to the next, which `createParser` does, so they are not drawn again.
 
+## Add your own syntax
+
+`plugins` adds inline syntax of your own, such as `@mentions` and `#tags`. Each plugin has a `name`,
+a `pattern`, and an optional `render`:
+
+```tsx
+const plugins: InlinePlugin[] = [
+  {
+    name: 'mention',
+    pattern: /@(\w+)/,
+    render: (node) => (
+      <Text style={{ color: '#1F6FEB' }} onPress={() => openProfile(node.groups[0])}>
+        {node.value}
+      </Text>
+    ),
+  },
+  { name: 'tag', pattern: /#(\w+)/ },
+];
+
+<Markdown plugins={plugins}>{text}</Markdown>
+```
+
+A match becomes a `custom` node with the plugin's `name`, the matched text as `value`, and the
+capture groups as `groups`. Without `render` it shows as plain text.
+
+- A pattern is tried only where a word starts: at the start of a line, or after a character that is
+  not a letter, digit or `_`. So `me@ada.io` is not a mention.
+- It is never tried inside code or a link, and it can sit inside bold or italic.
+- Plugins are tried in order, and the first match wins. Built-in syntax that starts at the same place,
+  such as a link or a code span, wins over a plugin.
+- Define the array outside your component. A new array draws every block again.
+
 ## Replace an element
 
 `renderers` takes a function per node type. It gets the node and its content already drawn, and
