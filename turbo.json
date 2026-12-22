@@ -109,6 +109,16 @@
         "build/**"
       ]
     },
+    "@axonpack/streaming-markdown#build": {
+      "outputs": [
+        "build/**"
+      ]
+    },
+    "@axonpack/streaming-markdown#prepare": {
+      "outputs": [
+        "build/**"
+      ]
+    },
     "@axonpack/preview#build": {
       "outputs": [
         "build/**"

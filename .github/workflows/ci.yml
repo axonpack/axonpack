@@ -84,4 +84,5 @@ jobs:
             ./packages/@axonpack/react-native-devtools-tab \
             ./packages/@axonpack/react-pretty-print \
             ./packages/@axonpack/in-app-updates \
-            ./packages/@axonpack/preview
+            ./packages/@axonpack/preview \
+            ./packages/@axonpack/streaming-markdown
