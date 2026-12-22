@@ -15,6 +15,7 @@ import {
   type MarkdownPalette,
   type MarkdownStyles,
 } from '../constants/theme.const';
+import { linkKind } from '../utils/link-kind.util';
 import { parse } from '../utils/parse-blocks.util';
 import { Block } from './block.component';
 
@@ -68,7 +69,8 @@ export function Markdown({
     showCursor: cursor && streaming,
     openLink: (href: string) => {
       if (onLinkPress) onLinkPress(href);
-      else Linking.openURL(href).catch(() => {});
+      // Relative links are the app's own routes, so only the app's handler may act on them.
+      else if (linkKind(href) === 'absolute') Linking.openURL(href.trim()).catch(() => {});
     },
   };
 

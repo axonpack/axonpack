@@ -6,6 +6,7 @@
 
 import type { InlineNode } from '../types/markdown.type';
 import { decodeEntity } from './decode-entities.util';
+import { linkKind } from './link-kind.util';
 
 /**
  * Inline parser: emphasis, code spans, links, autolinks, strikethrough, escapes and entities.
@@ -119,6 +120,12 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
     }
   };
   const pushLink = (href: string, label: string) => {
+    // A blocked scheme keeps its label as plain text, so the reader still sees what was written.
+    if (linkKind(href) === 'blocked') {
+      flush();
+      out.push(...walk(label, { ...ctx, prefix: `${ctx.prefix}:x${ctx.n++}`, n: 0 }));
+      return;
+    }
     flush();
     const k = key(ctx, 'a');
     out.push({

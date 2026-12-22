@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 import { Markdown } from '../index';
@@ -57,4 +57,13 @@ test('dark scheme changes the text colour', () => {
   const colour = (scheme: string) =>
     JSON.stringify(render('a', { colorScheme: scheme }).findAllByType(Text)[0].props.style);
   expect(colour('dark')).not.toEqual(colour('light'));
+});
+
+test('relative links go to onLinkPress only, never to Linking', () => {
+  const open = vi.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  render('[a](/docs/x) [b](https://x.y)')
+    .findAllByProps({ accessibilityRole: 'link' })
+    .forEach((l) => l.props.onPress());
+  expect(open.mock.calls).toEqual([['https://x.y']]);
+  open.mockRestore();
 });

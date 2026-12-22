@@ -76,3 +76,30 @@ describe('links', () => {
     expect(shape('[x](http')).toEqual([t('[x](http')]);
   });
 });
+
+describe('link schemes', () => {
+  test.each([
+    'javascript:alert(1)',
+    'JavaScript:alert(1)',
+    ' javascript:alert(1)',
+    'java\tscript:x',
+    'data:text/html,hi',
+    'vbscript:x',
+  ])('a blocked scheme (%s) renders as plain text', (href) => {
+    expect(shape(`a [x](${href}) b`)).toEqual([t('a '), t('x'), t(' b')]);
+  });
+
+  test('http, https, mailto, tel and relative links stay links', () => {
+    for (const href of [
+      'http://a.b',
+      'HTTPS://a.b',
+      'mailto:a@b.c',
+      'tel:123',
+      '/docs/x',
+      '#top',
+      '//a.b',
+    ]) {
+      expect(shape(`[x](${href})`)).toEqual([{ type: 'link', href, children: [t('x')] }]);
+    }
+  });
+});
