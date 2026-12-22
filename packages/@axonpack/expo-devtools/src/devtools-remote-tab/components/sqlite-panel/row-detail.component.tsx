@@ -1,8 +1,9 @@
 import { COPY_ATTRIBUTE } from '@axonpack/react-native-devtools-tab';
 
+import { isTreeValue, parseStoredJson } from '../../../core/utils/stored-json.util';
 import type { SQLiteRow } from '../../../features/sqlite/services/query-sqlite.service';
 import { formatCell } from '../../../features/sqlite/utils/format-cell.util';
-import { isTreeValue, parseStoredJson } from '../../../features/storage/utils/classify-value.util';
+import { sqliteRowJson } from '../../../features/sqlite/utils/sqlite-json.util';
 import { JsonTree } from '../network-panel/request-detail/json-tree.component';
 
 /**
@@ -31,6 +32,14 @@ export function RowDetail({
           onClick={onClose}
         />
         <span className="axonpack-net-detail-title">{title}</span>
+        <span className="axonpack-net-spacer" />
+        <button
+          className="axonpack-net-button"
+          data-icon="copy"
+          title="Copy the row as JSON"
+          aria-label="Copy the row as JSON"
+          {...{ [COPY_ATTRIBUTE]: sqliteRowJson(row) }}
+        />
       </div>
       <div className="axonpack-net-detail-body">
         {columns.map((column) => {
