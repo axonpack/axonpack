@@ -1,0 +1,132 @@
+/**
+ * The least of an open database the tab needs, so this package depends on neither driver. Either an
+ * `expo-sqlite` `SQLiteDatabase` (`getAllAsync`) or a `react-native-nitro-sqlite` connection
+ * (`executeAsync`, rows in `rows._array`).
+ */
+export type SQLiteDatabaseLike =
+  | { getAllAsync(source: string, params: (string | number)[]): Promise<unknown[]> }
+  | {
+      executeAsync(
+        source: string,
+        params?: (string | number)[]
+      ): Promise<{ rows?: { _array: unknown[] } }>;
+    };
+
+/** One database the SQLite tab can see, as registered in `config.sqlite.databases`. */
+export type SQLiteDatabaseRegistration = {
+  /** The label in the tab. Usually the file name. */
+  name: string;
+  /** The open database, as `openDatabaseAsync` / `openDatabaseSync` returned it. */
+  db: SQLiteDatabaseLike;
+};
+
+export type SQLiteColumn = {
+  name: string;
+  /** The declared type, as written in the schema. `''` when none was declared. */
+  type: string;
+  notNull: boolean;
+  primaryKey: boolean;
+};
+
+export type SQLiteTable = {
+  name: string;
+  type: 'table' | 'view';
+  columns: SQLiteColumn[];
+};
+
+export type SQLiteRow = Record<string, unknown>;
+
+/** What a read or a query came back with. `error` is SQLite's own message; nothing here throws. */
+export type SQLiteResult = {
+  columns: string[];
+  rows: SQLiteRow[];
+  error?: string;
+};
+
+export const SQLITE_PAGE_SIZE = 50;
+
+function messageOf(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export function quoteIdentifier(name: string) {
+  return `"${name.replace(/"/g, '""')}"`;
+}
+
+export async function runQuery(
+  db: SQLiteDatabaseLike,
+  sql: string,
+  params: (string | number)[] = []
+): Promise<SQLiteResult> {
+  try {
+    const rows = (
+      'getAllAsync' in db
+        ? await db.getAllAsync(sql, params)
+        : ((await db.executeAsync(sql, params)).rows?._array ?? [])
+    ) as SQLiteRow[];
+    // Every row of one result has the same keys, so the first one names the columns. A query that
+    // returns nothing has no columns to name, which is also what SQLite would say.
+    return { columns: rows[0] ? Object.keys(rows[0]) : [], rows };
+  } catch (error) {
+    return { columns: [], rows: [], error: messageOf(error) };
+  }
+}
+
+type ColumnInfoRow = {
+  tableName: string;
+  tableType: 'table' | 'view';
+  name: string;
+  type: string;
+  required: number;
+  pk: number;
+};
+
+/** Every table and view the app made, with its columns, in one query rather than one per table. */
+export async function listTables(
+  db: SQLiteDatabaseLike
+): Promise<{ tables: SQLiteTable[]; error?: string }> {
+  const { rows, error } = await runQuery(
+    db,
+    `SELECT m.name AS tableName, m.type AS tableType, p.name AS name, p.type AS type,
+            p."notnull" AS required, p.pk AS pk
+       FROM sqlite_master AS m
+       JOIN pragma_table_info(m.name) AS p
+      WHERE m.type IN ('table', 'view') AND m.name NOT LIKE 'sqlite_%'
+      ORDER BY m.name, p.cid`
+  );
+  if (error) return { tables: [], error };
+
+  const tables: SQLiteTable[] = [];
+  for (const row of rows as ColumnInfoRow[]) {
+    let table = tables.at(-1);
+    if (table?.name !== row.tableName) {
+      table = { name: row.tableName, type: row.tableType, columns: [] };
+      tables.push(table);
+    }
+    table.columns.push({
+      name: row.name,
+      type: row.type,
+      notNull: row.required === 1,
+      primaryKey: row.pk > 0,
+    });
+  }
+  return { tables };
+}
+
+// TODO(sqlite): LIMIT/OFFSET walks every skipped row, so a deep page of a huge table is slow. Keyset
+// paging on rowid would fix that, but views and WITHOUT ROWID tables have no rowid to page on.
+export async function readPage(
+  db: SQLiteDatabaseLike,
+  table: string,
+  page: number
+): Promise<SQLiteResult & { total: number }> {
+  const quoted = quoteIdentifier(table);
+  const count = await runQuery(db, `SELECT COUNT(*) AS count FROM ${quoted}`);
+  if (count.error) return { ...count, total: 0 };
+
+  const result = await runQuery(db, `SELECT * FROM ${quoted} LIMIT ? OFFSET ?`, [
+    SQLITE_PAGE_SIZE,
+    page * SQLITE_PAGE_SIZE,
+  ]);
+  return { ...result, total: Number(count.rows[0]?.count ?? 0) };
+}

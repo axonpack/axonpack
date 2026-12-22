@@ -8,6 +8,7 @@ import {
   navigationStore,
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
+import { type SQLiteState, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
@@ -24,6 +25,7 @@ export type DevtoolsTab =
   | 'performance'
   | 'storage'
   | 'query'
+  | 'sqlite'
   | 'navigation'
   | 'crashes'
   | 'ai-usage'
@@ -37,6 +39,7 @@ const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'performance', label: 'Performance', icon: 'speed' },
   { key: 'storage', label: 'Storage', icon: 'storage' },
   { key: 'query', label: 'Query', icon: 'cached' },
+  { key: 'sqlite', label: 'SQLite', icon: 'table-chart' },
   { key: 'navigation', label: 'Navigation', icon: 'alt-route' },
   { key: 'crashes', label: 'Crashes', icon: 'bug-report' },
   // The tab was called AI Usage. Its key, its panel id and its code in features/ai-usage keep that
@@ -44,6 +47,10 @@ const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'ai-usage', label: 'CLI', icon: 'smart-toy' },
   { key: 'debug', label: 'Debug', icon: 'construction' },
 ];
+
+function hasRegisteredDatabases(state: SQLiteState) {
+  return state.databases.length > 0;
+}
 
 /**
  * The tabs to offer. One given `false` is left out: the app has nothing it could ever show there.
@@ -92,9 +99,10 @@ export function DevtoolsTabBar({
   // Query client.
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
   const hasQueryClient = useQueryStore(queryStore.hasClient);
+  const hasDatabases = useSQLiteStore(hasRegisteredDatabases);
   const supports = useSupportsStore(supportsStore.getSupports);
   const logo = useAppLogoStore(appLogoStore.getLogo);
-  const tabs = shownTabs({ navigation: routerKind !== null, query: hasQueryClient }, supports);
+  const tabs = shownTabs({ navigation: routerKind !== null, query: hasQueryClient, sqlite: hasDatabases }, supports);
   const current = tabs.find(({ key }) => key === tab) ?? tabs[0];
   // Another tool has something new: a dot on the button says so while the bubble is shut.
   const otherHasBadge = tabs.some(({ key }) => key !== current?.key && badges?.[key]);

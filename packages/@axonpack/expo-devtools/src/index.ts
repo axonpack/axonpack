@@ -17,6 +17,7 @@ export type {
   DevtoolsNetworkConfig,
   DevtoolsPerformanceConfig,
   DevtoolsStorageConfig,
+  DevtoolsSQLiteConfig,
   DevtoolsCrashConfig,
   DevtoolsNavigationConfig,
   DevtoolsQueryConfig,
@@ -109,3 +110,7 @@ export type {
 } from './features/storage/services/define-adapter.service';
 export type { StorageEntry, StorageAdapterState } from './features/storage/stores/storage.store';
 export type { StoredValueKind } from './features/storage/utils/classify-value.util';
+export type {
+  SQLiteDatabaseLike,
+  SQLiteDatabaseRegistration,
+} from './features/sqlite/services/query-sqlite.service';

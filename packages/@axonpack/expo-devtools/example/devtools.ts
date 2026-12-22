@@ -11,6 +11,7 @@ import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
 import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 import { QueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
+import * as SQLite from 'expo-sqlite';
 import { createMMKV } from 'react-native-mmkv';
 
 /**
@@ -26,6 +27,37 @@ function openMmkv() {
 }
 
 export const mmkv = openMmkv();
+
+/**
+ * Enough of a schema to look at in the SQLite tab: a table with more rows than one page, a NULL, a
+ * BLOB and a view. Seeded once, so the rows the tab's own queries write stay put across reloads.
+ * Wrapped like MMKV above: on web expo-sqlite needs extra Metro setup this example doesn't have.
+ */
+function openDatabase() {
+  try {
+    const db = SQLite.openDatabaseSync('devtools-example.db');
+    db.execSync(`
+      CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, avatar BLOB);
+      CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), body TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+      CREATE VIEW IF NOT EXISTS note_counts AS
+        SELECT users.name, COUNT(notes.id) AS notes FROM users LEFT JOIN notes ON notes.user_id = users.id GROUP BY users.id;
+    `);
+    if (db.getFirstSync<{ count: number }>('SELECT COUNT(*) AS count FROM users')?.count === 0) {
+      db.runSync(
+        "INSERT INTO users (name, email, avatar) VALUES ('Ada', 'ada@example.com', x'89504e47')"
+      );
+      db.runSync("INSERT INTO users (name, email) VALUES ('Linus', NULL)");
+      for (let i = 1; i <= 120; i++) {
+        db.runSync('INSERT INTO notes (user_id, body) VALUES (?, ?)', (i % 2) + 1, `Note ${i}`);
+      }
+    }
+    return db;
+  } catch {
+    return null;
+  }
+}
+
+export const database = openDatabase();
 
 /** Proves the escape hatch: a store of our own, no native dependency involved. */
 export const memoryStore = new Map<string, string>();
@@ -151,6 +183,10 @@ export const devtoolsConfig = {
         ? { ...entry, text: entry.text.replace(/"name":"[^"]*"/, '"name":"[redacted]"') }
         : entry;
     },
+  },
+  // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing.
+  sqlite: {
+    databases: database ? [{ name: 'devtools-example.db', db: database }] : [],
   },
   query: {
     clients: [

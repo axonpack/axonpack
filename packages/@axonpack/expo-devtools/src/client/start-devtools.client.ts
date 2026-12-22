@@ -65,6 +65,8 @@ import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,
 } from '../features/storage/services/define-adapter.service';
+import type { SQLiteDatabaseRegistration } from '../features/sqlite/services/query-sqlite.service';
+import { sqliteStore } from '../features/sqlite/stores/sqlite.store';
 import { configureStorageRedaction } from '../features/storage/services/redact-storage.service';
 import { storageStore, type StorageEntry } from '../features/storage/stores/storage.store';
 import { reduxStore } from '../support/redux/v5/stores/redux.store';
@@ -446,6 +448,25 @@ export type DevtoolsStorageConfig = {
 };
 
 /**
+ * The SQLite tab. This package does not depend on `expo-sqlite`, so it sees only the databases you
+ * hand it here, and the tab is hidden until there is at least one.
+ */
+export type DevtoolsSQLiteConfig = {
+  /**
+   * The open databases to inspect, each under a name of your choosing:
+   *
+   * ```ts
+   * const db = await SQLite.openDatabaseAsync('app.db');
+   * sqlite: { databases: [{ name: 'app.db', db }] }
+   * ```
+   *
+   * The tab lists their tables and columns, pages through rows, and runs the SQL you type. That SQL
+   * runs as written, writes included, on the app's own connection. Empty by default.
+   */
+  databases?: readonly SQLiteDatabaseRegistration[];
+};
+
+/**
  * The Query tab. TanStack Query is not a dependency of this package, so the tab sees only the
  * client handed to it here, the same way the Storage tab sees only the stores it was given.
  */
@@ -574,6 +595,8 @@ export type DevtoolsConfig<TThemeName extends string = never> = {
   storage?: DevtoolsStorageConfig;
   /** The Query tab: the TanStack Query client it reads. Nothing is shown until you pass one. */
   query?: DevtoolsQueryConfig;
+  /** The SQLite tab: which databases it can see. Hidden until you register one here. */
+  sqlite?: DevtoolsSQLiteConfig;
   /** The Navigation tab: whether it starts recording, and what it strips from a move. */
   navigation?: DevtoolsNavigationConfig;
   /**
@@ -825,6 +848,9 @@ export function startDevtools<TThemeName extends string = never>(
     console.error('@axonpack/expo-devtools: query.clients names must be unique, repeats ignored.');
   }
   if (uniqueClients.length > 0) queryStore.setClients(uniqueClients);
+
+  // Only when enabled, so a release build never holds the handle, and the tab stays hidden there.
+  if (config?.sqlite?.databases?.length) sqliteStore.setDatabases([...config.sqlite.databases]);
 
   navigationStore.setRedaction(redactNavigation);
   navigationStore.setEnabled(true);
