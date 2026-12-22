@@ -75,7 +75,8 @@ describe('createParser', () => {
     '# Title\n\nFirst **para**.\n\n- a\n- b *two*\n\n> quote [l](http://x.io)\n\n```ts\nconst x = 1;\n```\n\nlast `code` here with ~~strike~~\n' +
     '\n| a | b |\n|:-|-:|\n| 1 | **2** |\n| 3 | 4 |\n\nafter the table\n' +
     '\n- [ ] todo\n- [x] done\n  - [ ] nested\n\n> - [x] quoted\n' +
-    '\nAn image ![alt *x*](https://x.io/a.png "t" =10x20) here\n';
+    '\nAn image ![alt *x*](https://x.io/a.png "t" =10x20) here\n' +
+    '\nSee [the docs][d] and [d], a note[^1].\n\n[d]: https://x.io "T"\n\n[^1]: The note\n  goes on.\n';
 
   test('every prefix matches a full parse', () => {
     const next = createParser();

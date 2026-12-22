@@ -160,6 +160,10 @@ export function createStyles(c: MarkdownPalette) {
     tableHeader: { fontWeight: '700' },
     flushBorder: { borderBottomWidth: 0 },
 
+    footnote: { flexDirection: 'row', marginBottom: 4 },
+    footnoteLabel: { fontSize: 14, lineHeight: 24, color: c.muted, marginRight: 6, minWidth: 20 },
+    footnoteRef: { fontSize: 12, color: c.link },
+
     imageBox: { marginBottom: 12 },
     image: { borderRadius: 6 },
     imagePlaceholder: { width: '100%', aspectRatio: 16 / 9, backgroundColor: c.codeBackground },

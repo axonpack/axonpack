@@ -4,7 +4,14 @@
  * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
  */
 
-import type { BlockNode, ListItem, ParseOptions, ParseResult } from '../types/markdown.type';
+import type {
+  BlockNode,
+  InlineOptions,
+  ListItem,
+  ParseOptions,
+  ParseResult,
+} from '../types/markdown.type';
+import { collectRefs, REF_DEF } from './parse-refs.util';
 import { parseInline } from './parse-inline.util';
 import { matchTable } from './parse-table.util';
 
@@ -23,13 +30,24 @@ const BULLET = /^(\s*)([-*+])\s+(.*)$/;
 const ORDERED = /^(\s*)(\d{1,9})[.)]\s+(.*)$/;
 const QUOTE = /^ {0,3}>\s?(.*)$/;
 const INDENTED = /^(?: {4}|\t)/;
+const FOOTNOTE = /^ {0,3}\[\^([^\]\s]+)\]:\s?(.*)$/;
 const TASK = /^\[([ xX])\](?:\s+|$)/;
 
 const startsBlock = (line: string) =>
-  HEADING.test(line) || FENCE.test(line) || RULE.test(line) || QUOTE.test(line);
+  HEADING.test(line) ||
+  FENCE.test(line) ||
+  RULE.test(line) ||
+  QUOTE.test(line) ||
+  FOOTNOTE.test(line);
 
 export function parse(source: string, options: ParseOptions = {}): ParseResult {
-  return run(source, options.streaming ?? true, true, 0);
+  const text = source.replace(/\r\n?/g, '\n');
+  return run(
+    text,
+    { streaming: options.streaming ?? true, inline: { refs: collectRefs(text) } },
+    true,
+    0
+  );
 }
 
 /**
@@ -37,7 +55,15 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
  * growing, so only then is an unclosed inline marker healed. `offset` is the source line this text
  * starts on, so every key, nested ones too, names its own line in the whole document.
  */
-function run(source: string, streaming: boolean, tail: boolean, offset: number): ParseResult {
+interface RunOptions {
+  streaming: boolean;
+  inline: InlineOptions;
+}
+
+function run(source: string, o: RunOptions, tail: boolean, offset: number): ParseResult {
+  const { streaming } = o;
+  const inline = (text: string, key: string, heal = false) =>
+    parseInline(text, key, heal, o.inline);
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const atEnd = (from: number) => {
     for (let j = from; j < lines.length; j += 1) if (lines[j].trim() !== '') return false;
@@ -87,6 +113,30 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
       continue;
     }
 
+    // A footnote: its first line, then lines indented under it (blank lines between them too).
+    const note = line.match(FOOTNOTE);
+    if (note) {
+      const start = i;
+      const content = [note[2]];
+      i += 1;
+      while (i < lines.length) {
+        let next = i;
+        while (next < lines.length && lines[next].trim() === '') next += 1;
+        if (next >= lines.length || !/^\s{2,}\S/.test(lines[next])) break;
+        while (i <= next) content.push(lines[i++].replace(/^\s{1,4}/, ''));
+      }
+      const sub = run(content.join('\n'), o, tail && atEnd(i), offset + start);
+      if (sub.pending) pending = sub.pending;
+      blocks.push({ type: 'footnote', key: k(start), label: note[1], children: sub.blocks });
+      continue;
+    }
+
+    // A link definition renders nothing; collectRefs has already read it.
+    if (REF_DEF.test(line)) {
+      i += 1;
+      continue;
+    }
+
     // Before lists, so `---` is not a bullet.
     if (RULE.test(line)) {
       blocks.push({ type: 'rule', key: k(i) });
@@ -101,7 +151,7 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
         type: 'heading',
         key: k(i),
         level,
-        children: parseInline(heading[2].replace(/\s+#+\s*$/, ''), k(i), heal(i + 1)),
+        children: inline(heading[2].replace(/\s+#+\s*$/, ''), k(i), heal(i + 1)),
       });
       i += 1;
       continue;
@@ -114,7 +164,7 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
         inner.push(lines[i].match(QUOTE)![1]);
         i += 1;
       }
-      const sub = run(inner.join('\n'), streaming, tail && atEnd(i), offset + start);
+      const sub = run(inner.join('\n'), o, tail && atEnd(i), offset + start);
       if (sub.pending) pending = sub.pending;
       blocks.push({ type: 'blockquote', key: k(start), children: sub.blocks });
       continue;
@@ -181,7 +231,7 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
 
         const task = content[0].match(TASK);
         if (task) content[0] = content[0].slice(task[0].length);
-        const sub = run(content.join('\n'), streaming, tail && atEnd(i), offset + itemStart);
+        const sub = run(content.join('\n'), o, tail && atEnd(i), offset + itemStart);
         if (sub.pending) pending = sub.pending;
         items.push({
           key: k(itemStart),
@@ -206,7 +256,7 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
       const last = table.rows.length;
       const cells = (row: string[], r: number) =>
         row.map((cell, c) =>
-          parseInline(cell, `${key}:${r}.${c}`, table.open && r === last && c === row.length - 1)
+          inline(cell, `${key}:${r}.${c}`, table.open && r === last && c === row.length - 1)
         );
       blocks.push({
         type: 'table',
@@ -254,14 +304,14 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
         type: 'heading',
         key: k(start),
         level: setext,
-        children: parseInline(text, k(start)),
+        children: inline(text, k(start)),
       });
       continue;
     }
     blocks.push({
       type: 'paragraph',
       key: k(start),
-      children: parseInline(text, k(start), heal(i)),
+      children: inline(text, k(start), heal(i)),
     });
   }
 
@@ -276,13 +326,19 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
 export function createParser(options: ParseOptions = {}): (source: string) => ParseResult {
   const streaming = options.streaming ?? true;
   let prev = '';
+  let prevRefs = '';
   let prevBlocks: BlockNode[] = [];
 
   return (raw) => {
     const source = raw.replace(/\r\n?/g, '\n');
+    const refs = collectRefs(source);
+    const o = { streaming, inline: { refs } };
+    // A new or changed link definition can turn text anywhere above it into a link.
+    const sameRefs = JSON.stringify(refs) === prevRefs;
+    prevRefs = JSON.stringify(refs);
     const last = prevBlocks[prevBlocks.length - 1];
-    if (!last || !source.startsWith(prev)) {
-      const result = run(source, streaming, true, 0);
+    if (!last || !sameRefs || !source.startsWith(prev)) {
+      const result = run(source, o, true, 0);
       prev = source;
       prevBlocks = result.blocks;
       return result;
@@ -290,7 +346,7 @@ export function createParser(options: ParseOptions = {}): (source: string) => Pa
     const line = Number(last.key.slice(1));
     let from = 0;
     for (let n = 0; n < line; n += 1) from = source.indexOf('\n', from) + 1;
-    const result = run(source.slice(from), streaming, true, line);
+    const result = run(source.slice(from), o, true, line);
     const blocks = [...prevBlocks.slice(0, -1), ...result.blocks];
     prev = source;
     prevBlocks = blocks;

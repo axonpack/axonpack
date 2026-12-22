@@ -31,7 +31,7 @@ icon: BookOpen
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `parse(source, { streaming? })`      | `{ blocks, pending? }`. `pending` is `'codeBlock'` while the text ends inside an unclosed fence                           |
 | `createParser({ streaming? })`       | A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
-| `parseInline(source, prefix, heal?)` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end              |
+| `parseInline(source, prefix, heal?, { refs? })` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end. `refs` holds link definitions by lower-cased label |
 
 ## Colours
 
@@ -41,10 +41,10 @@ icon: BookOpen
 ## Types
 
 `BlockNode`: `paragraph`, `heading` (with `level`), `codeBlock` (with `lang`, `value`, `open`),
-`list` (with `ordered`, `start`, `items`), `blockquote`, `rule` and `table` (with `align`, `head`,
+`list` (with `ordered`, `start`, `items`), `blockquote`, `rule`, `footnote` (with `label` and `children`) and `table` (with `align`, `head`,
 `rows` and `open`, where each cell is a list of inline nodes).
 
-`InlineNode`: `text`, `strong`, `em`, `strike`, `code`, `link` (with `href`), `break` and `image`
+`InlineNode`: `text`, `strong`, `em`, `strike`, `code`, `link` (with `href`), `break`, `footnoteRef` (with `label`) and `image`
 (with `src`, `alt`, and optional `title`, `width` and `height`).
 
 A `ListItem` has `key`, `children` and, on a task item, `checked`.
@@ -52,5 +52,5 @@ A `ListItem` has `key`, `children` and, on a task item, `checked`.
 Every node has a `key` taken from where it starts in the source (`b<line>` for blocks, nested ones too), so a node keeps its key as text
 arrives after it.
 
-Also exported: `ImageResolver`, `ImageSource`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
+Also exported: `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
 `MarkdownStyles`.

@@ -4,9 +4,10 @@
  * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
  */
 
-import type { InlineNode } from '../types/markdown.type';
+import type { InlineNode, InlineOptions, LinkRefs } from '../types/markdown.type';
 import { decodeEntity } from './decode-entities.util';
 import { linkKind } from './link-kind.util';
+import { refLabel } from './parse-refs.util';
 
 /**
  * Inline parser: emphasis, code spans, links, autolinks, strikethrough, escapes and entities.
@@ -27,6 +28,7 @@ interface Ctx {
   inLink: boolean;
   /** Unclosed markers style the rest of the text. Off inside a span that did close. */
   heal: boolean;
+  opts: InlineOptions;
 }
 
 /** Longest first so `**` wins over `*`. */
@@ -135,8 +137,29 @@ function destination(raw: string) {
   };
 }
 
-export function parseInline(src: string, prefix: string, heal = false): InlineNode[] {
-  return walk(src, { prefix, n: 0, inLink: false, heal });
+export function parseInline(
+  src: string,
+  prefix: string,
+  heal = false,
+  opts: InlineOptions = {}
+): InlineNode[] {
+  return walk(src, { prefix, n: 0, inLink: false, heal, opts });
+}
+
+/**
+ * The definition a `[label]`, `[label][]` or `[label][id]` points at, and where the reference ends.
+ * `labelEnd` is the index of the label's `]`.
+ */
+function reference(src: string, from: number, labelEnd: number, refs: LinkRefs = {}) {
+  const label = src.slice(from, labelEnd);
+  if (src[labelEnd + 1] === '[') {
+    const idEnd = findClose(src, labelEnd + 2, ']');
+    if (idEnd === -1) return undefined;
+    const ref = refs[refLabel(src.slice(labelEnd + 2, idEnd) || label)];
+    return ref && { ref, end: idEnd + 1 };
+  }
+  const ref = refs[refLabel(label)];
+  return ref && { ref, end: labelEnd + 1 };
 }
 
 function walk(src: string, ctx: Ctx): InlineNode[] {
@@ -162,7 +185,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       type: 'link',
       key: k,
       href,
-      children: walk(label, { prefix: k, n: 0, inLink: true, heal: false }),
+      children: walk(label, { ...ctx, prefix: k, n: 0, inLink: true, heal: false }),
     });
   };
 
@@ -279,13 +302,38 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
         i = hrefEnd + 1;
         continue;
       }
+      const ref = labelEnd !== -1 && !open && reference(src, i + 2, labelEnd, ctx.opts.refs);
+      if (ref) {
+        flush();
+        out.push({
+          type: 'image',
+          key: key(ctx, 'img'),
+          src: ref.ref.href,
+          alt: src.slice(i + 2, labelEnd).replace(/[*_~`]/g, ''),
+          ...(ref.ref.title && { title: ref.ref.title }),
+        });
+        i = ref.end;
+        continue;
+      }
       if (ctx.heal && (labelEnd === -1 || open)) {
         i = src.length;
         continue;
       }
     }
 
-    // Link: [label](href "title")
+    // Footnote reference: [^1]
+    if (ch === '[' && src[i + 1] === '^') {
+      const end = src.indexOf(']', i);
+      const label = end === -1 ? '' : src.slice(i + 2, end);
+      if (/^[^\s\]]+$/.test(label)) {
+        flush();
+        out.push({ type: 'footnoteRef', key: key(ctx, 'fn'), label });
+        i = end + 1;
+        continue;
+      }
+    }
+
+    // Link: [label](href "title"), or a reference: [label][id], [label][], [label]
     if (ch === '[') {
       const labelEnd = ctx.inLink ? -1 : findClose(src, i + 1, ']');
       if (labelEnd !== -1 && src[labelEnd + 1] === '(') {
@@ -296,9 +344,22 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
           continue;
         }
       }
+      const ref =
+        labelEnd !== -1 &&
+        src[labelEnd + 1] !== '(' &&
+        reference(src, i + 1, labelEnd, ctx.opts.refs);
+      if (ref) {
+        pushLink(ref.ref.href, src.slice(i + 1, labelEnd));
+        i = ref.end;
+        continue;
+      }
       if (ctx.heal && !ctx.inLink && !/\s/.test(src[i + 1] ?? ' ')) {
-        // `[label](http` or `[label` still typing: show the label, never a link to a part address.
-        const half = labelEnd === -1 || src[labelEnd + 1] === '(';
+        // `[label](http`, `[label][id` or `[label` still typing: show the label, never a link to a
+        // part address.
+        const half =
+          labelEnd === -1 ||
+          src[labelEnd + 1] === '(' ||
+          (src[labelEnd + 1] === '[' && findClose(src, labelEnd + 2, ']') === -1);
         if (half) {
           const end = labelEnd === -1 ? src.length : labelEnd;
           flush();
@@ -342,9 +403,9 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       flush();
       const k = key(ctx, type[0]);
       const children = walk(src.slice(i + d.length, close), {
+        ...ctx,
         prefix: k,
         n: 0,
-        inLink: ctx.inLink,
         heal: open,
       });
 

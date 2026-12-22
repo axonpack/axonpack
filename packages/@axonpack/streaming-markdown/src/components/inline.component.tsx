@@ -52,6 +52,12 @@ export function Inline({ nodes, env }: InlineProps) {
           // of text, so its alt text stands in.
           case 'image':
             return n.alt;
+          case 'footnoteRef':
+            return (
+              <Text key={n.key} style={s.footnoteRef} accessibilityLabel={`Footnote ${n.label}`}>
+                {`[${n.label}]`}
+              </Text>
+            );
         }
       })}
     </>

@@ -100,6 +100,17 @@ A set size: ![square](https://picsum.photos/id/10/64/64 =32x32) and a blocked \`
 An SVG, drawn with react-native-svg when it is installed:
 
 ![React logo](https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg =120x)
+
+## References and footnotes
+
+Read [the docs][docs], or just [docs]. Markdown came from John Gruber[^1], and footnotes from
+Markdown Extra[^extra].
+
+[docs]: https://axonpack.dev/docs/streaming-markdown/ "The docs"
+
+[^1]: In 2004.
+[^extra]: A footnote can run on
+  over more than one line.
 `;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.

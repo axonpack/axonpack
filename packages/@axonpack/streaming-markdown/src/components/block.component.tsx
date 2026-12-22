@@ -102,6 +102,14 @@ export const Block = memo(function Block({
     case 'rule':
       return <View style={s.rule} />;
 
+    case 'footnote':
+      return (
+        <View style={[s.footnote, atEnd && s.flush]}>
+          <Text style={s.footnoteLabel}>{node.label}.</Text>
+          <View style={s.listContent}>{children(node.children, true)}</View>
+        </View>
+      );
+
     case 'table':
       return <Table node={node} env={env} />;
   }

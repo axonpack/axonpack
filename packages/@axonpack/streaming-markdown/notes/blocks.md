@@ -10,7 +10,8 @@
 - [x] Task lists, with `onTaskToggle`
 - [ ] Images
 - [ ] Code highlighting, language label and copy button
-- [ ] Math, HTML blocks, footnotes, callouts
+- [x] Footnotes, shown where they are written, with indented lines continuing them
+- [ ] Math, HTML blocks, callouts
 
 A block's key comes from the line it starts on (nested blocks too, so a task item's key is its source line for `onTaskToggle`), so it keeps its identity as text arrives below it. A nested list works with two or three spaces of indent, because model output is rarely exact about it. An unclosed code fence renders as code at once, since holding it back would restyle the whole snippet when the closing fence lands.
 

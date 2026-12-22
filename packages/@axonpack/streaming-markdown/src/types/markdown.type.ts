@@ -20,6 +20,7 @@ export type InlineNode =
   | { type: 'code'; key: string; value: string }
   | { type: 'link'; key: string; href: string; children: InlineNode[] }
   | { type: 'break'; key: string }
+  | { type: 'footnoteRef'; key: string; label: string }
   | {
       type: 'image';
       key: string;
@@ -38,6 +39,8 @@ export type BlockNode =
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
   | { type: 'blockquote'; key: string; children: BlockNode[] }
   | { type: 'rule'; key: string }
+  /** `[^label]: text`, rendered where it is written. */
+  | { type: 'footnote'; key: string; label: string; children: BlockNode[] }
   | {
       type: 'table';
       key: string;
@@ -54,6 +57,14 @@ export interface ListItem {
   children: BlockNode[];
   /** Set on a task item (`- [ ]` or `- [x]`). */
   checked?: boolean;
+}
+
+/** Link definitions (`[id]: url "title"`) by lower-cased label. */
+export type LinkRefs = Record<string, { href: string; title?: string }>;
+
+/** What the inline parser needs from the rest of the document. */
+export interface InlineOptions {
+  refs?: LinkRefs;
 }
 
 export interface ParseOptions {
