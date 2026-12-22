@@ -70,6 +70,8 @@ export type AgentActionOptions = {
   body?: string;
   contentType?: string;
   header?: string[];
+  /** `--where` clauses, the query flag, for an action that acts on every matching row. */
+  where?: string[];
   yes?: boolean;
   all?: boolean;
 };

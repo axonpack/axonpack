@@ -76,7 +76,7 @@ function start(topics: readonly AgentTopic[], call: AgentActionCall) {
     }
     // The relay passes on any JSON, so the shapes the CLI sends are checked here.
     const shaped =
-      key === 'header'
+      key === 'header' || key === 'where'
         ? Array.isArray(value) && value.every((line) => typeof line === 'string')
         : key === 'yes' || key === 'all'
           ? value === true

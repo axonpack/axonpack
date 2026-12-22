@@ -16,6 +16,7 @@ each state a screen has to handle.
 - [ ] Search and filter the list
 - [ ] Edit a query's data in place
 - [ ] The same tab in React Native DevTools
+- [x] `devtools query refetch|invalidate|reset|remove <id>` or `--where <clause>` from the CLI, through the tab's own action functions
 - [x] More than one client: `query.clients` takes named clients, the tab shows a client dropdown (the Storage tab's `DropdownSelect`), and the CLI adds a `client` field and `<client>/<hash>` ids
 
 ## How it works
@@ -40,5 +41,9 @@ With several clients the store holds one list of rows, each tagged with its clie
 filters by the chosen one. Each row keeps its own client, so Refetch, Invalidate, Reset and Remove
 reach the cache the query lives in. A single `client` is named `default`, and ids stay plain hashes
 while there is only one client, so nothing an existing app prints changes.
+
+The CLI actions (`refetch`, `invalidate`, `reset`, `remove`) call the same functions as the buttons,
+on the row's own client. `--where` finds its queries by running the topic's list query for their ids
+with `type=query` added, so a clause means what it does in a list and a mutation is never touched.
 
 There is no clear button. In every other tab it drops a log, and here it would empty the app's cache.

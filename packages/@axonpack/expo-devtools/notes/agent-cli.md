@@ -123,6 +123,9 @@ once. `network` and `context` have actions, and so does a support's topic, such 
   DevTools. `send` and `replay` go through the Sandbox's own send function and its own way of
   turning a logged row into a request, so there is one fetch path and the request is a row in the
   log like any other.
+- **Query actions take `--where` through the action's options.** `--where` is a query flag, but an
+  action may read it too: the CLI hands it over as `options.where`, and the `query` actions find
+  their rows by running the topic's own list query, so there is one set of clause rules.
 - **Actions are one more method on the same global.** `act` sits beside `run`, and the relay in
   `@axonpack/react-native-devtools-tab` already calls any own method by name, so actions work
   through an open DevTools window with no change to it.
