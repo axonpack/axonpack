@@ -8,7 +8,8 @@ icon: BookOpen
 
 | Prop          | Type                       | Default        | What it does                                            |
 | ------------- | -------------------------- | -------------- | ------------------------------------------------------- |
-| `children`    | `string`                   | required       | The markdown source                                     |
+| `children`    | `string`                   | none           | The markdown source                                     |
+| `blocks`      | `BlockNode[]`              | none           | Blocks parsed already. Drawn instead of `children`      |
 | `extensions`  | `Extension[]` | none | Turns on `underline`, `highlight`, `spoiler`, `superscript`, `subscript`, `emoji`, `typographer`, `definitionList`, `frontmatter` and `html`. See [Syntax](/docs/streaming-markdown/syntax) |
 | `streaming`   | `boolean`                  | `true`         | The text may be unfinished. Set `false` for a full text |
 | `cursor`      | `boolean`                  | `false`        | Show a caret at the end while `streaming`               |

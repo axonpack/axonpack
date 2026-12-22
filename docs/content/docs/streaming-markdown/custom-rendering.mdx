@@ -4,6 +4,20 @@ description: Draw any element yourself, add your own syntax, and embed your own 
 icon: Puzzle
 ---
 
+## Parse it yourself
+
+Pass `blocks` instead of the text to draw a document parsed somewhere else, such as on your server,
+in a worker or from a cache. `parse` and `createParser` make them:
+
+```tsx
+const blocks = parse(text, { streaming: false }).blocks;
+
+<Markdown blocks={blocks} />
+```
+
+`children` is ignored when `blocks` is set. While streaming, keep finished blocks as the same
+objects from one update to the next, which `createParser` does, so they are not drawn again.
+
 ## Replace an element
 
 `renderers` takes a function per node type. It gets the node and its content already drawn, and

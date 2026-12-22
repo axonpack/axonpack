@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 import { Markdown } from '../index';
+import { parse } from '../utils/parse-blocks.util';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -48,4 +49,12 @@ test('onLinkLongPress gets the address', () => {
   );
   act(() => r.root.findAll((n) => n.props.accessibilityRole === 'link')[0].props.onLongPress());
   expect(held).toEqual(['https://x.io']);
+});
+
+test('pre-parsed blocks are drawn as given, and children is ignored', () => {
+  const { blocks } = parse('# From the server', { streaming: false });
+  const r = render(<Markdown blocks={blocks}>{'ignored'}</Markdown>);
+  const json = JSON.stringify(r.toJSON());
+  expect(json).toContain('From the server');
+  expect(json).not.toContain('ignored');
 });

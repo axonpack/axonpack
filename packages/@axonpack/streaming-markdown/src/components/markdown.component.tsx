@@ -15,7 +15,7 @@ import {
   type MarkdownPalette,
   type MarkdownStyles,
 } from '../constants/theme.const';
-import type { Extension } from '../types/markdown.type';
+import type { BlockNode, Extension } from '../types/markdown.type';
 import type { ImageResolver, Renderers } from '../types/render-env.type';
 import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
@@ -24,7 +24,13 @@ import { Block } from './block.component';
 
 export interface MarkdownProps {
   /** The markdown source. Pass the partial string as it streams in. */
-  children: string;
+  children?: string;
+  /**
+   * Blocks parsed already, with `parse` or `createParser` (on a server, in a worker, or cached).
+   * Drawn as given, and `children` is ignored. Keep finished blocks as the same objects between
+   * updates, as `createParser` does, so they are not drawn again.
+   */
+  blocks?: BlockNode[];
   /** False once the full document has arrived. Default true. */
   streaming?: boolean;
   /**
@@ -90,6 +96,7 @@ export interface MarkdownProps {
 
 export function Markdown({
   children,
+  blocks: parsed,
   streaming = true,
   extensions,
   cursor = false,
@@ -124,11 +131,13 @@ export function Markdown({
   const parser = useRef<{ config: string; next: ReturnType<typeof createParser> }>(null);
   if (parser.current?.config !== config)
     parser.current = { config, next: createParser({ streaming, extensions }) };
-  const { blocks, pending } = useMemo(
-    () => parser.current!.next(children ?? ''),
+  const result = useMemo(
+    () => (parsed ? { blocks: parsed } : parser.current!.next(children ?? '')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [children, config]
+    [parsed, children, config]
   );
+  const { blocks } = result;
+  const pending = 'pending' in result ? result.pending : undefined;
 
   const head = blocks[0]?.type === 'frontmatter' && !blocks[0].open ? blocks[0].value : undefined;
   useEffect(() => {
