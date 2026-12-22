@@ -59,9 +59,10 @@ Keys: `body`, `paragraph`, `tight`, `flush`, `text`, `strong`, `em`, `strike`, `
 Text follows the system font size setting. `maxFontSizeMultiplier` caps how far it grows, and
 `allowFontScaling={false}` turns the scaling off. `numberOfLines` cuts each paragraph, heading,
 list item and table cell at that many lines with an ellipsis, which suits previews in a list.
+`maxBlocks` draws only the first few blocks of the text.
 
 ```tsx
-<Markdown maxFontSizeMultiplier={1.5} numberOfLines={3}>{text}</Markdown>
+<Markdown maxFontSizeMultiplier={1.5} numberOfLines={3} maxBlocks={2}>{text}</Markdown>
 ```
 
 ## Selecting text and reading it aloud

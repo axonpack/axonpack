@@ -115,6 +115,8 @@ export interface MarkdownProps {
   allowFontScaling?: boolean;
   /** The largest the system font size setting may scale text, such as 1.5. */
   maxFontSizeMultiplier?: number;
+  /** Draws only the first this many blocks, for a preview. The parse still covers the whole text. */
+  maxBlocks?: number;
   /** Cuts each paragraph, heading and cell at this many lines, with an ellipsis. */
   numberOfLines?: number;
 }
@@ -148,6 +150,7 @@ export function Markdown({
   allowFontScaling,
   maxFontSizeMultiplier,
   numberOfLines,
+  maxBlocks,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -245,9 +248,10 @@ export function Markdown({
     ]
   );
 
+  const shown = maxBlocks === undefined ? blocks : blocks.slice(0, maxBlocks);
   return (
     <View style={s.body}>
-      {blocks.map((b, i) => (
+      {shown.map((b, i) => (
         <Fragment key={b.key}>
           {/* A line above a run of footnotes, so they don't read as one more numbered list. */}
           {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
@@ -257,7 +261,7 @@ export function Markdown({
         </Fragment>
       ))}
       {/* The caret can't sit inline after a code block. */}
-      {showCursor && pending === 'codeBlock' ? (
+      {showCursor && pending === 'codeBlock' && shown.length === blocks.length ? (
         <Text {...env.textProps} style={[s.text, s.cursor]}>
           ▋
         </Text>
