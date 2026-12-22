@@ -42,6 +42,21 @@ describe('listTables', () => {
   });
 });
 
+describe('listTables with includeInternal', () => {
+  it("lists SQLite's own tables only when asked", async () => {
+    const node = new DatabaseSync(':memory:');
+    node.exec('CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT); CREATE TABLE sqliteish (a);');
+    const db: SQLiteDatabaseLike = {
+      getAllAsync: async (source, params) => node.prepare(source).all(...params),
+    };
+
+    const names = async (includeInternal: boolean) =>
+      (await listTables(db, { includeInternal })).tables.map((it) => it.name);
+    expect(await names(false)).toEqual(['sqliteish', 't']);
+    expect(await names(true)).toEqual(['sqlite_sequence', 'sqliteish', 't']);
+  });
+});
+
 describe('readPage', () => {
   it('reads one page and counts the whole table', async () => {
     const db = openTestDatabase();
@@ -108,5 +123,17 @@ describe('a nitro-sqlite connection', () => {
     expect((await runQuery({ executeAsync: async () => ({}) }, 'CREATE TABLE x (a)')).rows).toEqual(
       []
     );
+  });
+
+  it('reads rows through item(i) when there is no _array', async () => {
+    const node = new DatabaseSync(':memory:');
+    node.exec('CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1), (2);');
+    const db: SQLiteDatabaseLike = {
+      executeAsync: async (sql, params = []) => {
+        const rows = node.prepare(sql).all(...params);
+        return { rows: { length: rows.length, item: (index: number) => rows[index] } };
+      },
+    };
+    expect((await runQuery(db, 'SELECT a FROM t')).rows).toEqual([{ a: 1 }, { a: 2 }]);
   });
 });

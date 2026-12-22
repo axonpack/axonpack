@@ -1,7 +1,9 @@
+import { redactSQLiteResult } from './redact-sqlite.service';
+
 /**
  * The least of an open database the tab needs, so this package depends on neither driver. Either an
  * `expo-sqlite` `SQLiteDatabase` (`getAllAsync`) or a `react-native-nitro-sqlite` connection
- * (`executeAsync`, rows in `rows._array`).
+ * (`executeAsync`, rows in `rows._array`, or through `rows.item(i)` where there is no `_array`).
  */
 export type SQLiteDatabaseLike =
   | { getAllAsync(source: string, params: (string | number)[]): Promise<unknown[]> }
@@ -9,7 +11,9 @@ export type SQLiteDatabaseLike =
       executeAsync(
         source: string,
         params?: (string | number)[]
-      ): Promise<{ rows?: { _array: unknown[] } }>;
+      ): Promise<{
+        rows?: { _array?: unknown[]; length?: number; item?(index: number): unknown };
+      }>;
     };
 
 /** One database the SQLite tab can see, as registered in `config.sqlite.databases`. */
@@ -53,23 +57,37 @@ export function quoteIdentifier(name: string) {
   return `"${name.replace(/"/g, '""')}"`;
 }
 
-export async function runQuery(
+async function readRows(db: SQLiteDatabaseLike, sql: string, params: (string | number)[]) {
+  if ('getAllAsync' in db) return db.getAllAsync(sql, params);
+  const { rows } = await db.executeAsync(sql, params);
+  if (!rows) return [];
+  if (rows._array) return rows._array;
+  return Array.from({ length: rows.length ?? 0 }, (_, index) => rows.item?.(index));
+}
+
+/** Rows as SQLite returned them, before redaction. Only for reading the schema. */
+async function execute(
   db: SQLiteDatabaseLike,
   sql: string,
   params: (string | number)[] = []
 ): Promise<SQLiteResult> {
   try {
-    const rows = (
-      'getAllAsync' in db
-        ? await db.getAllAsync(sql, params)
-        : ((await db.executeAsync(sql, params)).rows?._array ?? [])
-    ) as SQLiteRow[];
+    const rows = (await readRows(db, sql, params)) as SQLiteRow[];
     // Every row of one result has the same keys, so the first one names the columns. A query that
     // returns nothing has no columns to name, which is also what SQLite would say.
     return { columns: rows[0] ? Object.keys(rows[0]) : [], rows };
   } catch (error) {
     return { columns: [], rows: [], error: messageOf(error) };
   }
+}
+
+/** Runs any SQL, writes included. Values `storage.redactKeys` names come back redacted. */
+export async function runQuery(
+  db: SQLiteDatabaseLike,
+  sql: string,
+  params: (string | number)[] = []
+): Promise<SQLiteResult> {
+  return redactSQLiteResult(await execute(db, sql, params));
 }
 
 type ColumnInfoRow = {
@@ -81,17 +99,23 @@ type ColumnInfoRow = {
   pk: number;
 };
 
-/** Every table and view the app made, with its columns, in one query rather than one per table. */
+/**
+ * Every table and view, with its columns, in one query rather than one per table. SQLite's own
+ * `sqlite_%` tables (`sqlite_sequence`, `sqlite_stat1`) are left out unless `includeInternal` is set.
+ */
 export async function listTables(
-  db: SQLiteDatabaseLike
+  db: SQLiteDatabaseLike,
+  { includeInternal = false }: { includeInternal?: boolean } = {}
 ): Promise<{ tables: SQLiteTable[]; error?: string }> {
-  const { rows, error } = await runQuery(
+  // `_` is a LIKE wildcard, so it is escaped to match only the real prefix.
+  const internal = includeInternal ? '' : ` AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\'`;
+  const { rows, error } = await execute(
     db,
     `SELECT m.name AS tableName, m.type AS tableType, p.name AS name, p.type AS type,
             p."notnull" AS required, p.pk AS pk
        FROM sqlite_master AS m
        JOIN pragma_table_info(m.name) AS p
-      WHERE m.type IN ('table', 'view') AND m.name NOT LIKE 'sqlite_%'
+      WHERE m.type IN ('table', 'view')${internal}
       ORDER BY m.name, p.cid`
   );
   if (error) return { tables: [], error };
@@ -121,7 +145,7 @@ export async function readPage(
   page: number
 ): Promise<SQLiteResult & { total: number }> {
   const quoted = quoteIdentifier(table);
-  const count = await runQuery(db, `SELECT COUNT(*) AS count FROM ${quoted}`);
+  const count = await execute(db, `SELECT COUNT(*) AS count FROM ${quoted}`);
   if (count.error) return { ...count, total: 0 };
 
   const result = await runQuery(db, `SELECT * FROM ${quoted} LIMIT ? OFFSET ?`, [
