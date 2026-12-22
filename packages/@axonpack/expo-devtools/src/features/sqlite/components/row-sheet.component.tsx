@@ -44,7 +44,7 @@ export function RowSheet({
           />
         </View>
       }>
-      <ScrollView>
+      <ScrollView contentContainerStyle={ownStyles.content}>
         {row &&
           columns.map((column) => {
             const text = formatCell(row[column]);
@@ -71,6 +71,12 @@ export function RowSheet({
 }
 
 const useStyles = makeThemedStyles(() => ({
+  // The padding of Storage's detail sheet, with room between one value and the next column.
+  content: {
+    padding: 12,
+    paddingBottom: 24,
+    gap: 16,
+  },
   // Takes the row's slack so the copy button stays on the right.
   columnName: {
     flex: 1,
