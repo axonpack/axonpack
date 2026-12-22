@@ -25,7 +25,7 @@ const Message = ({ text, isStreaming }: { text: string; isStreaming: boolean }) 
 );
 ```
 
-Pass the whole text received so far on every render. An opening `**` or `[` with no closer yet shows as plain text until the closer arrives, so a line never flashes bold and back.
+Pass the whole text received so far on every render. In the last block, an unclosed `**`, `*`, `~~` or `` ` `` styles the text to the end of the block, and a half-typed link shows its label, so raw markers never flash. Only the last block is parsed again on each update.
 
 | Prop          | Default        | What it does                                              |
 | ------------- | -------------- | --------------------------------------------------------- |

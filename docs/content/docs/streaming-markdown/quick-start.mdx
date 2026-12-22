@@ -29,8 +29,9 @@ useEffect(() => {
 <Markdown streaming cursor>{text}</Markdown>
 ```
 
-`cursor` shows a caret at the end while text is still coming. An opening `**` or `[` with no
-closer yet stays plain text until the closer arrives.
+`cursor` shows a caret at the end while text is still coming. An unclosed `**` or `` ` `` in
+the last block styles the text to the end, and a half-typed link shows its label. See
+[Streaming](/docs/streaming-markdown/streaming).
 
 ## Open a link in your app
 

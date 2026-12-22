@@ -22,7 +22,8 @@ icon: BookOpen
 | Function                        | Returns                                                                 |
 | ------------------------------- | ----------------------------------------------------------------------- |
 | `parse(source, { streaming? })` | `{ blocks, pending? }`. `pending` names the unfinished construct at the end |
-| `parseInline(source, prefix)`   | The inline nodes of one string. `prefix` starts each node's `key`       |
+| `createParser({ streaming? })`  | A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
+| `parseInline(source, prefix, heal?)` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end |
 
 ## Colours
 
