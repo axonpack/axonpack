@@ -1,7 +1,7 @@
 # Contributing to Axonpack
 
 Thanks for taking the time to contribute! This repo hosts `@axonpack/*` — free, open-source
-foundation libraries for React Native / Expo apps. Five are published:
+foundation libraries for React Native / Expo apps. Six are published:
 [`@axonpack/expo-devtools`](./packages/@axonpack/expo-devtools) and
 [`@axonpack/react-pretty-print`](./packages/@axonpack/react-pretty-print). A third,
 [`@axonpack/react-native-devtools-tab`](./packages/@axonpack/react-native-devtools-tab), puts your
