@@ -17,6 +17,7 @@ icon: BookOpen
 | `styles`      | `MarkdownStyles`           | none           | A style per element, merged over the theme              |
 | `selectable`  | `boolean`                  | `true`         | Whether text can be selected                            |
 | `highlight`   | `boolean`                  | `true`         | Colour fenced code when `@axonpack/react-pretty-print` is installed. Plain code without it |
+| `allowWrap`   | `boolean`                  | `false`        | Show a Wrap button on code blocks that wraps long lines instead of scrolling |
 | `allowCopy`   | `boolean`                  | `false`        | Show a Copy button on code blocks. It calls `onCopy`, or copies with `expo-clipboard` when that is installed. No button with neither |
 | `onCopy`      | `(code: string) => void`   | none           | Called with a code block's text by its Copy button, instead of the clipboard |
 | `onTaskToggle` | `(line: number, checked: boolean) => void` | none | Makes task boxes pressable. Gets the item's source line (from 0) and the new state |

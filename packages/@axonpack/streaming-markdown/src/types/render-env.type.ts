@@ -21,6 +21,7 @@ export interface RenderEnv {
   dark: boolean;
   highlight: boolean;
   allowCopy: boolean;
+  allowWrap: boolean;
   onCopy?: (code: string) => void;
   urlRules: UrlRules;
   resolveImage?: ImageResolver;

@@ -47,6 +47,8 @@ export interface MarkdownProps {
    * is installed. With neither, there is no button. Default false.
    */
   allowCopy?: boolean;
+  /** Show a Wrap button on code blocks that wraps long lines instead of scrolling. Default false. */
+  allowWrap?: boolean;
   /** Called with a code block's text when its Copy button is pressed, instead of the clipboard. */
   onCopy?: (code: string) => void;
   /** Relative image addresses are resolved against this. Without it they don't load. */
@@ -89,6 +91,7 @@ export function Markdown({
   styles: custom,
   highlight = true,
   allowCopy = false,
+  allowWrap = false,
   onCopy,
   onTaskToggle,
   baseUrl,
@@ -138,6 +141,7 @@ export function Markdown({
       dark: scheme === 'dark',
       highlight,
       allowCopy,
+      allowWrap,
       onCopy,
       onTaskToggle,
       urlRules,
@@ -157,6 +161,7 @@ export function Markdown({
       scheme,
       highlight,
       allowCopy,
+      allowWrap,
       onCopy,
       onTaskToggle,
       urlRules,

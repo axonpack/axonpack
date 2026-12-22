@@ -25,6 +25,7 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
   // The app's own handler wins; without one, expo-clipboard if it is installed; otherwise no button.
   const copy = env.allowCopy ? (env.onCopy ?? copyToClipboard) : undefined;
   const [copied, setCopied] = useState(false);
+  const [wrap, setWrap] = useState(false);
   useEffect(() => {
     if (!copied) return;
     const t = setTimeout(() => setCopied(false), 1500);
@@ -38,11 +39,34 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
     const { fontFamily, fontSize } = StyleSheet.flatten(s.codeBlockText);
     return { ...(env.dark ? h.dark : h.light), fontFamily: fontFamily!, fontSize: fontSize! };
   }, [h, env.dark, s.codeBlockText]);
+  const code = h ? (
+    <Text style={s.codeBlockText}>
+      <h.CodeHighlight
+        primitives={primitives}
+        code={value}
+        language={fenceLanguage(h.languages, lang)}
+        theme={theme}
+        format={false}
+      />
+    </Text>
+  ) : (
+    <Plain value={value} style={s.codeBlockText} />
+  );
   return (
     <View style={style as object}>
-      {lang || copy ? (
+      {lang || copy || env.allowWrap ? (
         <View style={s.codeHeader}>
-          <Text style={s.codeBlockLang}>{lang}</Text>
+          <Text style={[s.codeBlockLang, s.codeBlockLangName]}>{lang}</Text>
+          {env.allowWrap ? (
+            <Pressable
+              accessibilityRole="switch"
+              accessibilityLabel="Wrap lines"
+              accessibilityState={{ checked: wrap }}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              onPress={() => setWrap((v) => !v)}>
+              <Text style={[s.codeBlockLang, wrap && s.codeButtonOn]}>Wrap</Text>
+            </Pressable>
+          ) : null}
           {copy ? (
             <Pressable
               accessibilityRole="button"
@@ -57,21 +81,13 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
           ) : null}
         </View>
       ) : null}
-      <ScrollView horizontal contentContainerStyle={s.codeScroll}>
-        {h ? (
-          <Text style={s.codeBlockText}>
-            <h.CodeHighlight
-              primitives={primitives}
-              code={value}
-              language={fenceLanguage(h.languages, lang)}
-              theme={theme}
-              format={false}
-            />
-          </Text>
-        ) : (
-          <Plain value={value} style={s.codeBlockText} />
-        )}
-      </ScrollView>
+      {wrap ? (
+        code
+      ) : (
+        <ScrollView horizontal contentContainerStyle={s.codeScroll}>
+          {code}
+        </ScrollView>
+      )}
     </View>
   );
 }

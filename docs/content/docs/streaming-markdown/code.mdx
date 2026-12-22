@@ -45,3 +45,13 @@ not touched:
 
 After a press the label reads "Copied" for a moment. Without `allowCopy` there is no button. With
 `allowCopy` but no `onCopy` and no `expo-clipboard`, there is no button either.
+
+## Wrap button
+
+Long lines scroll sideways by default. Set `allowWrap` and each block gets a Wrap button next to
+Copy. Pressing it wraps the lines to the width of the block, and pressing it again goes back to the
+scroll. Each block keeps its own setting.
+
+```tsx
+<Markdown allowCopy allowWrap>{text}</Markdown>
+```

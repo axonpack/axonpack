@@ -31,6 +31,7 @@ Pass the whole text received so far on every render. In the last block, an unclo
 | ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `children`                     | required       | The markdown source                                                                                                                                          |
 | `highlight`                    | `true`         | Colour code when `@axonpack/react-pretty-print` is installed                                                                                                 |
+| `allowWrap`                    | `false`        | Adds a Wrap button to code blocks, for long lines                                                                                                            |
 | `allowCopy`                    | `false`        | Adds a Copy button to code blocks. Copies with `expo-clipboard` if installed                                                                                 |
 | `onCopy`                       | none           | Called with the code instead of the clipboard                                                                                                                |
 | `onTaskToggle`                 | none           | Makes task boxes pressable; gets the source line and new state                                                                                               |

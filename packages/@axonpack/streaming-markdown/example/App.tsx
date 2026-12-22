@@ -90,6 +90,7 @@ export default function App() {
             streaming={false}
             extensions={[...EXTENSIONS]}
             allowCopy
+            allowWrap
             onCopy={setCopied}
             baseUrl="https://picsum.photos/"
             onTaskToggle={(line, checked) => setDoc((d) => flipTask(d, line, checked))}
@@ -133,6 +134,7 @@ export default function App() {
                 extensions={[...EXTENSIONS]}
                 cursor={streaming}
                 allowCopy
+                allowWrap
                 onTaskToggle={(line, checked) => setText((t) => flipTask(t, line, checked))}>
                 {text}
               </Markdown>
