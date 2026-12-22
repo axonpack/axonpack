@@ -29,7 +29,8 @@ menu opens. A release build, or a bundle built into the app, has no strip.
 The tab you last had open is remembered for the life of the app process, so reopening the panel returns
 you to it. Only the active tab is mounted, so switching tabs and back resets that tab's open detail
 sheet and its scroll position. Captured data and filters are untouched: they live in stores, not in the
-views, and the filters are shared with the Axonpack tab in React Native DevTools.
+views, and the filters, like the SQLite tab's open table and query, are shared with the Axonpack tab
+in React Native DevTools.
 
 A detail sheet slides up from the bottom and closes with its ✕, a tap outside it, or a drag of its
 handle or header down. With the keyboard up the sheet grows to make room, up to just short of the top

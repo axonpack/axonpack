@@ -9,7 +9,7 @@ in. This note also says why it is not part of the Storage tab.
 - [x] Lists every table and view with its columns
 - [x] Pages through a table's rows
 - [x] Runs a typed query and shows its rows, or the error SQLite gave back
-- [ ] The same tab in React Native DevTools
+- [x] The same tab in React Native DevTools
 - [ ] Edit a row in place
 - [ ] Export a result
 

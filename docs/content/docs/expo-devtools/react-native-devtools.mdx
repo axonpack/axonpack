@@ -5,7 +5,7 @@ description: The panel on your computer, in its own Axonpack tab beside Console 
 ---
 
 The package puts an **Axonpack** tab in React Native DevTools, the debugger that opens when you press
-`j` in Metro. It holds the device's Network, Console, Performance, Storage, Preview, Redux, Zustand, Crashes, CLI and Debug tabs,
+`j` in Metro. It holds the device's Network, Console, Performance, Storage, SQLite, Preview, Redux, Zustand, Crashes, CLI and Debug tabs,
 laid out like Chrome's own panels, and it reads the app's own stores: a request made on the phone is a
 row on the desktop the moment it starts, and a filter set on one side is set on the other.
 
@@ -104,6 +104,19 @@ Copy and Save in the other panels.
   what it would create and overwrite, and writes only when you press **Write**, which carries the count too.
 
 Editing, adding, deleting and importing are there only for a store registered with a way to write.
+
+## SQLite
+
+There when the app registers a database in `sqlite.databases`. It is the device's
+[SQLite tab](/docs/expo-devtools/sqlite): the open database, table, page and typed query are shared,
+so a table picked on one side is open on the other.
+
+- The database and table pickers come first in the toolbar. **Refresh**, the **CSV** and **JSON**
+  downloads and **Clear table** (only with `sqlite.allowClear`, and it asks first) sit at the right end.
+- **Internal tables** lists SQLite's own `sqlite_` tables too.
+- The header gives each column's declared type and marks the primary key. The pager pages 50 rows at a time.
+- Click a row to see every column in full beside the grid, and copy the row as JSON from there.
+- **Run** runs the SQL box. There is no Cmd+Enter, since a key press reaches the app without its modifiers.
 
 ## Preview
 

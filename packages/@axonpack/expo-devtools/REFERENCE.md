@@ -567,7 +567,15 @@ const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) fro
 
 A bad query shows the error SQLite gave back, in red, where the rows would be. Nothing throws, and the
 next query works. A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in
-italics and a BLOB as its byte count. The tab is not in the React Native DevTools tab yet.
+italics and a BLOB as its byte count.
+
+The Axonpack tab in React Native DevTools has a SQLite panel over the same databases. The database,
+the table, the page and the typed query are shared with the device; each side keeps its own open row.
+Its toolbar has the pickers first, **Internal tables**, then **Refresh**, **CSV** and **JSON**
+downloads of the open table, and **Clear table** when `sqlite.allowClear` is on, which asks first.
+The header names each column's declared type and marks the primary key. Click a row to open every
+column in full beside the grid, with a copy-as-JSON button. **Run** is a button only: a key press
+reaches the app without Cmd or Ctrl.
 
 ## Preview tab
 
