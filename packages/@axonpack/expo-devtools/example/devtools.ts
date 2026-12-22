@@ -65,7 +65,7 @@ function openSettingsDatabase() {
     const db = SQLite.openDatabaseSync('devtools-settings.db');
     db.execSync(`
       CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
-      INSERT OR IGNORE INTO settings (key, value) VALUES ('theme', '{"mode":"dark","accent":"#a78bfa"}'), ('locale', 'en');
+      INSERT OR IGNORE INTO settings (key, value) VALUES ('theme', '{"mode":"dark","accent":"#a78bfa"}'), ('locale', 'en'), ('session', 'eyJ1c2VyIjoiYWRhIn0.c2lnbmVk');
     `);
     return db;
   } catch {
@@ -200,8 +200,10 @@ export const devtoolsConfig = {
         : entry;
     },
   },
-  // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing.
+  // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing. The
+  // `session` row in settings shows redacted, since `storage.redactKeys` lists it.
   sqlite: {
+    allowClear: true,
     databases: [
       ...(database ? [{ name: 'devtools-example.db', db: database }] : []),
       ...(settingsDatabase ? [{ name: 'devtools-settings.db', db: settingsDatabase }] : []),
