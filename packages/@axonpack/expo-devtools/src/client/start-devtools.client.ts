@@ -464,7 +464,7 @@ export type DevtoolsQueryConfig = {
   client?: QueryClientLike;
   /**
    * Several clients, each under a name, for an app that keeps more than one (a feature module with
-   * its own defaults, say). The Query tab gets a picker, `devtools query` gets a `client` column,
+   * its own defaults, say). The Query tab gets a client dropdown, `devtools query` gets a `client` column,
    * and ids become `<name>/<queryHash>`. Names must be unique. When both this and `client` are set,
    * `clients` wins.
    *

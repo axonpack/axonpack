@@ -5,6 +5,7 @@ import { CacheDetailSheet, type CacheDetail } from './cache-detail-sheet.compone
 import { CacheRow } from './cache-row.component';
 import { QueryActions } from './query-actions.component';
 import { DevtoolsToolbar } from '../../../core/components/devtools-toolbar.component';
+import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { Chip } from '../../../core/components/ui/chip.ui';
 import { InsetPadding } from '../../../core/components/ui/inset-padding.ui';
 import type { Palette } from '../../../core/constants/theme.const';
@@ -119,7 +120,18 @@ export function QueryView() {
   return (
     <View style={styles.container}>
       {/* No clear button: in every other tab it drops a log, and here it would wipe the app's cache. */}
-      <DevtoolsToolbar>
+      <DevtoolsToolbar
+        leading=<DropdownSelect
+          icon="sync-alt"
+          accessibilityLabel="Choose a client"
+          options={clients.map(({ name }) => ({
+            id: name,
+            label: name,
+            count: allQueries.filter((row) => row.clientName === name).length,
+          }))}
+          activeId={clientName ?? null}
+          onChange={pickClient}
+        />>
         <View style={styles.sections}>
           <Chip
             label={`Queries ${queries.length}`}
@@ -133,19 +145,6 @@ export function QueryView() {
           />
         </View>
       </DevtoolsToolbar>
-
-      {clients.length > 1 ? (
-        <View style={styles.clients}>
-          {clients.map(({ name }) => (
-            <Chip
-              key={name}
-              label={name}
-              active={name === clientName}
-              onPress={() => pickClient(name)}
-            />
-          ))}
-        </View>
-      ) : null}
 
       {section === 'queries' ? (
         <FlatList
@@ -189,13 +188,6 @@ const useStyles = makeThemedStyles((COLORS) => ({
   sections: {
     flexDirection: 'row',
     gap: 6,
-    paddingVertical: 6,
-  },
-  clients: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    paddingHorizontal: 12,
     paddingVertical: 6,
   },
   list: {
