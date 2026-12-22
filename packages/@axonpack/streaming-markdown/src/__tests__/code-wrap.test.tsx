@@ -27,4 +27,6 @@ test('Wrap shows only with allowWrap, and swaps the sideways scroll for wrapped 
   act(() => wrap.props.onPress());
   expect(r.root.findAllByType(ScrollView)).toHaveLength(0);
   expect(JSON.stringify(r.toJSON())).toContain('const');
+  // On the web the highlighter's `white-space: pre` is undone, or the lines would still not wrap.
+  expect(JSON.stringify(r.toJSON())).toContain('pre-wrap');
 });

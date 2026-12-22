@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { RenderEnv } from '../types/render-env.type';
@@ -13,6 +13,13 @@ interface CodeBlockProps {
 }
 
 const primitives = { View, Text, Pressable };
+// The highlighter sets `white-space: pre` on the web so long lines scroll. Wrapping needs it undone
+// on its own Text; native has no such style and ignores the key.
+const unwrap = { whiteSpace: 'pre-wrap' } as object;
+const WrapText = (props: ComponentProps<typeof Text>) => (
+  <Text {...props} style={[props.style, unwrap]} />
+);
+const wrapPrimitives = { View, Text: WrapText, Pressable };
 
 const Plain = ({ value, style }: { value: string; style: unknown }) => (
   <Text selectable style={style as object}>
@@ -42,7 +49,7 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
   const code = h ? (
     <Text style={s.codeBlockText}>
       <h.CodeHighlight
-        primitives={primitives}
+        primitives={wrap ? wrapPrimitives : primitives}
         code={value}
         language={fenceLanguage(h.languages, lang)}
         theme={theme}
