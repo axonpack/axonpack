@@ -121,8 +121,8 @@ open row.
 | **CSV**, **JSON**        | Download every row of the open table as a file.                                                 |
 | **Clear table**          | Deletes every row of the open table after you confirm. Shown only when `sqlite.allowClear` is on. |
 | SQL box, ✕ and **Run**   | The typed query, a button to empty it, and Run. Picking a table puts its `SELECT` in the box.   |
-| Header                   | Each column's name, its declared type under it, and a key on the primary key.                   |
-| Pager                    | 50 rows a page, under the column line.                                                          |
+| Header                   | Each column's name, its declared type and `NOT NULL` under it, and a key on the primary key.    |
+| Pager                    | 50 rows a page, at the right end above the grid.                                                |
 | A row                    | Click it to open every column in full in a pane beside the grid. The pane copies the row as JSON. |
 
 Run is a button only. A key press reaches the app without Cmd or Ctrl, so there is no Cmd+Enter.

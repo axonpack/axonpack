@@ -7,7 +7,7 @@ import { RowDetail } from './row-detail.component';
 import { SQLITE_PANEL_CSS } from './sqlite-panel-css.const';
 import { SqliteToolbar } from './toolbar.component';
 import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
-import { describeColumns, rowCountLabel } from '../../../features/sqlite/utils/table-summary.util';
+import { rowCountLabel } from '../../../features/sqlite/utils/table-summary.util';
 import { NETWORK_PANEL_CSS } from '../../constants/network-panel-css.const';
 import { SplitResizer } from '../network-panel/split-resizer.component';
 import { STORAGE_PANEL_CSS } from '../storage-panel/storage-panel-css.const';
@@ -104,14 +104,7 @@ export function SqlitePanel() {
       )}
       <QueryBox query={query} />
       {openTable ? (
-        <>
-          <div className="axonpack-net-bar axonpack-sqlite-meta">
-            <span className="axonpack-sqlite-schema" title={describeColumns(openTable)}>
-              {describeColumns(openTable)}
-            </span>
-          </div>
-          <Pager page={page} total={total} />
-        </>
+        <Pager page={page} total={total} />
       ) : (
         result &&
         !result.error && (

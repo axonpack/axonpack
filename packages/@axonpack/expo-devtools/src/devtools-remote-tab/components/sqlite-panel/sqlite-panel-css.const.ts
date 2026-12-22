@@ -8,7 +8,7 @@ export const SQLITE_PANEL_CSS = `
 .axonpack-sqlite-grid > .axonpack-net-head { height: auto; }
 .axonpack-sqlite-grid > .axonpack-net-head > span { flex-wrap: wrap; padding-top: 2px; padding-bottom: 2px; }
 .axonpack-sqlite-grid .axonpack-net-sub { flex-basis: 100%; font-size: 10px; font-weight: 400; }
-.axonpack-sqlite-pk { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; color: #e5a50a; }
+.axonpack-sqlite-pk { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; }
 .axonpack-sqlite-query {
   flex: none;
   display: flex;
@@ -33,13 +33,6 @@ export const SQLITE_PANEL_CSS = `
 }
 .axonpack-sqlite-query textarea:focus { border-color: var(--link); }
 .axonpack-sqlite-meta { padding: 0 8px; gap: 4px; color: var(--muted); white-space: nowrap; }
-.axonpack-sqlite-schema {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .axonpack-sqlite-error {
   margin: 8px;
   padding: 8px 10px;

@@ -3,7 +3,9 @@ import {
   type SQLiteColumn,
   type SQLiteResult,
 } from '../../../features/sqlite/services/query-sqlite.service';
+import { themeStore, useThemeStore } from '../../../core/stores/theme.store';
 import { formatCell, isBlob } from '../../../features/sqlite/utils/format-cell.util';
+import { columnTypeLabel } from '../../../features/sqlite/utils/table-summary.util';
 
 /**
  * The rows full width, one equal column each. A click on a row opens it whole. An open table's
@@ -24,6 +26,7 @@ export function ResultGrid({
   selected: number | null;
   onSelect: (row: number) => void;
 }) {
+  const palette = useThemeStore(themeStore.getPalette);
   if (result.error) return <p className="axonpack-sqlite-error">{result.error}</p>;
 
   const rows = result.rows.slice(0, SQLITE_MAX_RENDERED_ROWS);
@@ -41,10 +44,11 @@ export function ResultGrid({
                   className="axonpack-material axonpack-sqlite-pk"
                   data-material="vpn-key"
                   title="Primary key"
+                  style={{ color: palette.keyAccent }}
                 />
               )}
               {column}
-              {info && <span className="axonpack-net-sub">{info.type || 'any'}</span>}
+              {info?.type && <span className="axonpack-net-sub">{columnTypeLabel(info)}</span>}
             </span>
           );
         })}
