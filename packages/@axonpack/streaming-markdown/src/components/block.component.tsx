@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { CALLOUT_TITLES } from '../constants/theme.const';
 import type { BlockNode } from '../types/markdown.type';
-import type { RenderEnv } from '../types/render-env.type';
+import type { NodeRenderer, RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
 import { Details } from './details.component';
 import { Inline } from './inline.component';
@@ -43,122 +43,137 @@ export const Block = memo(function Block({
       />
     ));
 
-  switch (node.type) {
-    case 'paragraph':
-      return (
-        <Paragraph
-          nodes={node.children}
-          env={env}
-          style={[s.text, s.paragraph, inItem && s.tight, atEnd && s.flush]}
-          cursor={isLast && env.showCursor}
-        />
-      );
+  const draw = () => {
+    switch (node.type) {
+      case 'paragraph':
+        return (
+          <Paragraph
+            nodes={node.children}
+            env={env}
+            style={[s.text, s.paragraph, inItem && s.tight, atEnd && s.flush]}
+            cursor={isLast && env.showCursor}
+          />
+        );
 
-    case 'heading':
-      return (
-        <Text
-          selectable={selectable}
-          accessibilityRole="header"
-          style={[
-            s.text,
-            [s.heading1, s.heading2, s.heading3, s.heading4, s.heading5, s.heading6][
-              node.level - 1
-            ],
-          ]}>
-          <Inline nodes={node.children} env={env} />
-        </Text>
-      );
+      case 'heading':
+        return (
+          <Text
+            selectable={selectable}
+            accessibilityRole="header"
+            style={[
+              s.text,
+              [s.heading1, s.heading2, s.heading3, s.heading4, s.heading5, s.heading6][
+                node.level - 1
+              ],
+            ]}>
+            <Inline nodes={node.children} env={env} />
+          </Text>
+        );
 
-    case 'codeBlock':
-      return (
-        <CodeBlock
-          lang={node.lang}
-          value={node.value}
-          env={env}
-          style={[s.codeBlock, inItem && s.tight, atEnd && s.flush]}
-        />
-      );
+      case 'codeBlock':
+        return (
+          <CodeBlock
+            lang={node.lang}
+            value={node.value}
+            env={env}
+            style={[s.codeBlock, inItem && s.tight, atEnd && s.flush]}
+          />
+        );
 
-    case 'list':
-      return (
-        <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
-          {node.items.map((item, idx) => (
-            <View key={item.key} style={s.listItem}>
-              {item.checked === undefined ? (
-                <Text style={s.listMarker}>{node.ordered ? `${node.start + idx}.` : '•'}</Text>
-              ) : (
-                <TaskCheckbox checked={item.checked} line={Number(item.key.slice(1))} env={env} />
-              )}
-              <View style={s.listContent}>
-                {children(item.children, true, isLast && idx === node.items.length - 1)}
+      case 'list':
+        return (
+          <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
+            {node.items.map((item, idx) => (
+              <View key={item.key} style={s.listItem}>
+                {item.checked === undefined ? (
+                  <Text style={s.listMarker}>{node.ordered ? `${node.start + idx}.` : '•'}</Text>
+                ) : (
+                  <TaskCheckbox checked={item.checked} line={Number(item.key.slice(1))} env={env} />
+                )}
+                <View style={s.listContent}>
+                  {children(item.children, true, isLast && idx === node.items.length - 1)}
+                </View>
               </View>
-            </View>
-          ))}
-        </View>
-      );
+            ))}
+          </View>
+        );
 
-    case 'blockquote':
-      return (
-        <View
-          style={[
-            s.blockquote,
-            node.callout && [s.callout, { borderLeftColor: env.palette[node.callout] }],
-            inItem && s.tight,
-            atEnd && s.flush,
-          ]}>
-          {node.callout ? (
-            <Text style={[s.calloutTitle, { color: env.palette[node.callout] }]}>
-              {CALLOUT_TITLES[node.callout]}
-            </Text>
-          ) : null}
-          {children(node.children, inItem)}
-        </View>
-      );
-
-    case 'details':
-      return (
-        <Details
-          summary={node.summary}
-          expanded={node.expanded}
-          env={env}
-          style={[s.details, inItem && s.tight, atEnd && s.flush]}>
-          {children(node.children, true)}
-        </Details>
-      );
-
-    case 'frontmatter':
-      return null;
-
-    case 'rule':
-      return <View style={s.rule} />;
-
-    case 'footnote':
-      return (
-        <View style={[s.footnote, atEnd && s.flush]}>
-          <Text style={s.footnoteLabel}>{node.label}.</Text>
-          <View style={s.listContent}>{children(node.children, true)}</View>
-        </View>
-      );
-
-    case 'definitionList':
-      return (
-        <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
-          {node.items.map((item) => (
-            <View key={item.key}>
-              <Text selectable={selectable} style={[s.text, s.definitionTerm]}>
-                <Inline nodes={item.term} env={env} />
+      case 'blockquote':
+        return (
+          <View
+            style={[
+              s.blockquote,
+              node.callout && [s.callout, { borderLeftColor: env.palette[node.callout] }],
+              inItem && s.tight,
+              atEnd && s.flush,
+            ]}>
+            {node.callout ? (
+              <Text style={[s.calloutTitle, { color: env.palette[node.callout] }]}>
+                {CALLOUT_TITLES[node.callout]}
               </Text>
-              {item.definitions.map((d, i) => (
-                <Text key={i} selectable={selectable} style={[s.text, s.definition]}>
-                  <Inline nodes={d} env={env} />
-                </Text>
-              ))}
-            </View>
-          ))}
-        </View>
-      );
+            ) : null}
+            {children(node.children, inItem)}
+          </View>
+        );
 
-    case 'table':
-      return <Table node={node} env={env} />;
+      case 'details':
+        return (
+          <Details
+            summary={node.summary}
+            expanded={node.expanded}
+            env={env}
+            style={[s.details, inItem && s.tight, atEnd && s.flush]}>
+            {children(node.children, true)}
+          </Details>
+        );
+
+      case 'frontmatter':
+        return null;
+
+      case 'rule':
+        return <View style={s.rule} />;
+
+      case 'footnote':
+        return (
+          <View style={[s.footnote, atEnd && s.flush]}>
+            <Text style={s.footnoteLabel}>{node.label}.</Text>
+            <View style={s.listContent}>{children(node.children, true)}</View>
+          </View>
+        );
+
+      case 'definitionList':
+        return (
+          <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
+            {node.items.map((item) => (
+              <View key={item.key}>
+                <Text selectable={selectable} style={[s.text, s.definitionTerm]}>
+                  <Inline nodes={item.term} env={env} />
+                </Text>
+                {item.definitions.map((d, i) => (
+                  <Text key={i} selectable={selectable} style={[s.text, s.definition]}>
+                    <Inline nodes={d} env={env} />
+                  </Text>
+                ))}
+              </View>
+            ))}
+          </View>
+        );
+
+      case 'table':
+        return <Table node={node} env={env} />;
+    }
+  };
+
+  const custom = env.renderers?.[node.type] as NodeRenderer<BlockNode> | undefined;
+  if (custom) {
+    const kids =
+      node.type === 'paragraph' || node.type === 'heading' ? (
+        <Inline nodes={node.children} env={env} />
+      ) : 'children' in node ? (
+        children(node.children, inItem)
+      ) : undefined;
+    const out = custom(node, { children: kids, renderDefault: draw });
+    if (out !== undefined) return <>{out}</>;
   }
+  return draw();
 });

@@ -16,7 +16,7 @@ import {
   type MarkdownStyles,
 } from '../constants/theme.const';
 import type { Extension } from '../types/markdown.type';
-import type { ImageResolver } from '../types/render-env.type';
+import type { ImageResolver, Renderers } from '../types/render-env.type';
 import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
@@ -75,6 +75,11 @@ export interface MarkdownProps {
    * its closing line has arrived. The text is passed as written; parse it with any YAML library.
    */
   onFrontmatter?: (yaml: string) => void;
+  /**
+   * Draw any node yourself, by node type: `{ link: (node, { children }) => ... }`. Return undefined
+   * to keep the built-in element, or call `renderDefault()` to wrap it.
+   */
+  renderers?: Renderers;
   /** Whether text can be selected. Default true. */
   selectable?: boolean;
   /** Called instead of Linking.openURL, so links can route in-app. */
@@ -101,6 +106,7 @@ export function Markdown({
   selectable = true,
   onLinkPress,
   onFrontmatter,
+  renderers,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -147,6 +153,7 @@ export function Markdown({
       urlRules,
       resolveImage,
       imageHeaders,
+      renderers,
       openLink: (href: string) => {
         if (onLinkPress) onLinkPress(href);
         // Relative links are the app's own routes, so only the app's handler may act on them.
@@ -167,6 +174,7 @@ export function Markdown({
       urlRules,
       resolveImage,
       imageHeaders,
+      renderers,
       onLinkPress,
     ]
   );

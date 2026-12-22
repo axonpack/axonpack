@@ -1,0 +1,40 @@
+import { expect, test } from 'vitest';
+import { Text } from 'react-native';
+import { act, create } from 'react-test-renderer';
+
+import { Markdown } from '../index';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const render = (el: React.ReactElement) => {
+  let r!: ReturnType<typeof create>;
+  act(() => {
+    r = create(el);
+  });
+  return r;
+};
+
+test('a renderer replaces a node, gets its drawn children, and can keep the default', () => {
+  const r = render(
+    <Markdown
+      streaming={false}
+      renderers={{
+        heading: (node, { children }) => <Text testID={`h${node.level}`}>{children}</Text>,
+        // Per-URL styling: internal links in green, the rest as built in.
+        link: (node, { children }) =>
+          node.href.startsWith('/') ? (
+            <Text testID="internal" style={{ color: 'green' }}>
+              {children}
+            </Text>
+          ) : undefined,
+        rule: (_, { renderDefault }) => <Text testID="wrapped">{renderDefault()}</Text>,
+      }}>
+      {'## Title **bold**\n\n[home](/home) and [site](https://x.io)\n\n---'}
+    </Markdown>
+  );
+  expect(r.root.findByProps({ testID: 'h2' }).findAllByType(Text).length).toBeGreaterThan(1);
+  expect(r.root.findByProps({ testID: 'internal' }).props.style).toEqual({ color: 'green' });
+  expect(r.root.findAll((n) => n.props.accessibilityRole === 'link').length).toBeGreaterThan(0);
+  expect(r.root.findAllByProps({ testID: 'wrapped' }).length).toBeGreaterThan(0);
+  expect(JSON.stringify(r.toJSON())).toContain('home');
+});

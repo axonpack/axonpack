@@ -1,4 +1,7 @@
+import type { ReactNode } from 'react';
+
 import type { MarkdownPalette, MarkdownStyleSheet } from '../constants/theme.const';
+import type { BlockNode, InlineNode } from './markdown.type';
 import type { UrlRules } from '../utils/safe-url.util';
 
 export interface ImageSource {
@@ -10,6 +13,23 @@ export interface ImageSource {
 export type ImageResolver = (
   src: string
 ) => string | ImageSource | undefined | Promise<string | ImageSource | undefined>;
+
+/**
+ * Draws one node in place of the built-in element. `children` is the node's content already drawn
+ * (for nodes that have children), and `renderDefault` draws the built-in element, so a renderer can
+ * wrap it. Return undefined to keep the built-in one.
+ */
+export type NodeRenderer<N> = (
+  node: N,
+  parts: { children?: ReactNode; renderDefault: () => ReactNode }
+) => ReactNode | undefined;
+
+/** A renderer per node type, block and inline. */
+export type Renderers = {
+  [T in BlockNode['type']]?: NodeRenderer<Extract<BlockNode, { type: T }>>;
+} & {
+  [T in InlineNode['type']]?: NodeRenderer<Extract<InlineNode, { type: T }>>;
+};
 
 /** What every rendering component needs, passed down as one prop. */
 export interface RenderEnv {
@@ -27,4 +47,5 @@ export interface RenderEnv {
   resolveImage?: ImageResolver;
   imageHeaders?: Record<string, string>;
   onTaskToggle?: (line: number, checked: boolean) => void;
+  renderers?: Renderers;
 }

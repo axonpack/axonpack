@@ -26,6 +26,7 @@ icon: BookOpen
 | `resolveImage` | `(src) => string \| { uri, headers } \| undefined \| Promise<...>` | none | Picks what an image loads. `undefined` falls back to the URL rules |
 | `allowUrl` | `(url, use: 'link' \| 'image' \| 'embed') => boolean` | none | The last say on every URL. `false` drops it |
 | `onLinkPress` | `(href: string) => void`   | `Linking`      | Called with the link as written                         |
+| `renderers` | `Renderers` | none | A function per node type that draws it instead. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
 | `onFrontmatter` | `(yaml: string) => void` | none | With the `frontmatter` extension, called with the YAML at the top once its closing line arrives |
 
 ## Functions
@@ -57,5 +58,5 @@ A `ListItem` has `key`, `children` and, on a task item, `checked`.
 Every node has a `key` taken from where it starts in the source (`b<line>` for blocks, nested ones too), so a node keeps its key as text
 arrives after it.
 
-Also exported: `Callout`, `DefinitionItem`, `Extension`, `Span`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
+Also exported: `Callout`, `DefinitionItem`, `Extension`, `Span`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `NodeRenderer`, `Renderers`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
 `MarkdownStyles`.

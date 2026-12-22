@@ -1,0 +1,47 @@
+---
+title: Custom rendering
+description: Draw any element yourself, add your own syntax, and embed your own components.
+icon: Puzzle
+---
+
+## Replace an element
+
+`renderers` takes a function per node type. It gets the node and its content already drawn, and
+returns what to show in its place:
+
+```tsx
+<Markdown
+  renderers={{
+    heading: (node, { children }) => <MyHeading level={node.level}>{children}</MyHeading>,
+    rule: () => <Divider />,
+  }}>
+  {text}
+</Markdown>
+```
+
+Return `undefined` to keep the built-in element for that node. Call `renderDefault()` to draw the
+built-in element inside your own, for example to wrap every code block in a card:
+
+```tsx
+renderers={{ codeBlock: (_, { renderDefault }) => <Card>{renderDefault()}</Card> }}
+```
+
+The keys are the node types in the [Reference](/docs/streaming-markdown/reference#types): block types
+such as `paragraph`, `heading`, `codeBlock`, `list`, `table` and `blockquote`, and inline types such
+as `text`, `strong`, `code`, `link` and `image`. `children` is set for nodes that hold other nodes.
+
+### Style links by address
+
+A `link` renderer sees the address, so links can look different by where they go:
+
+```tsx
+renderers={{
+  link: (node, { children }) =>
+    node.href.startsWith('/')
+      ? <Text style={{ color: 'green' }} onPress={() => router.push(node.href)}>{children}</Text>
+      : undefined,
+}}
+```
+
+A custom renderer takes over the whole element, so it also takes over the press and the URL check.
+Return `undefined` for links you don't handle and they keep both.

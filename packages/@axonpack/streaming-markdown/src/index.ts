@@ -20,5 +20,5 @@ export type {
   ParseResult,
   Span,
 } from './types/markdown.type';
-export type { ImageResolver, ImageSource } from './types/render-env.type';
+export type { ImageResolver, ImageSource, NodeRenderer, Renderers } from './types/render-env.type';
 export type { UrlUse } from './utils/safe-url.util';
