@@ -135,9 +135,15 @@ export function SqlitePanel() {
             <ResultGrid
               result={result}
               columns={columns}
+              schema={openTable?.columns}
               selected={row ? openRow : null}
               onSelect={setOpenRow}
             />
+          )}
+          {!result && (loading || tables.length === 0) && (
+            <p className="axonpack-net-empty">
+              {loading ? 'Reading…' : 'This database has no tables'}
+            </p>
           )}
         </div>
         {row && (

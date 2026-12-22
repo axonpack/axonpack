@@ -15,6 +15,15 @@ export function QueryBox({ query }: { query: string }) {
         label="SQL"
         multiline
       />
+      {query.length > 0 && (
+        <button
+          className="axonpack-net-button"
+          data-icon="cross"
+          title="Clear"
+          aria-label="Clear"
+          onClick={() => sqliteStore.setQuery('')}
+        />
+      )}
       <button
         className="axonpack-net-action"
         data-tone="accent"
