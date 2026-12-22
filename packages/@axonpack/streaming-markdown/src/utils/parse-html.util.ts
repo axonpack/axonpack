@@ -63,11 +63,14 @@ export function droppedEnd(src: string, i: number): number | undefined {
   return DROPPED.exec(src) ? DROPPED.lastIndex : undefined;
 }
 
-/** At the end of a growing block, `<su` or `<img src="ht` may still become an allowed tag. */
+/**
+ * At the end of a growing block, `<su` or `<img src="ht` may still become an allowed tag, and `<scr`
+ * a script that is dropped. Either way it shows nothing yet.
+ */
 export function partialTag(rest: string): boolean {
   if (/^<!-{0,2}$/.test(rest)) return true;
   const m = rest.match(/^<\/?([a-z]+)(?:\s[^>]*)?$/i);
-  return Boolean(m && NAMES.some((n) => n.startsWith(m[1].toLowerCase())));
+  return Boolean(m && [...NAMES, 'script', 'style'].some((n) => n.startsWith(m[1].toLowerCase())));
 }
 
 export const size = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : undefined);

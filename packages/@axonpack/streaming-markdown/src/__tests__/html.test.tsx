@@ -63,6 +63,19 @@ test('while streaming, a half-typed tag shows nothing and an open one styles to 
   expect(inl('a < b', true)).toEqual([t('a < b')]);
 });
 
+test('while streaming, a script, style or comment never shows, not even half typed', () => {
+  for (const doc of [
+    '<b onclick="x()">hi</b><script>evil()</script>',
+    'a<STYLE>p{}</STYLE>',
+    'a<!-- c -->',
+  ]) {
+    for (let n = 1; n <= doc.length; n += 1) {
+      const text = JSON.stringify(inl(doc.slice(0, n), true));
+      expect(text).not.toMatch(/<\/?(s|st|sc|!)|evil|p\{|onclick/i);
+    }
+  }
+});
+
 test('details: the summary, the open attribute and markdown inside', () => {
   const { blocks } = parse(
     'Before\n<details open>\n<summary>More **info**</summary>\n\n- one\n</details>\nAfter',
