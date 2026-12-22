@@ -46,6 +46,7 @@ icon: BookOpen
 | `parse(source, { streaming?, extensions?, plugins?, components? })`| `{ blocks, pending? }`. `pending` is `'codeBlock'` while the text ends inside an unclosed fence                           |
 | `createParser({ streaming?, extensions?, plugins?, components? })`| A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
 | `parseInline(source, prefix, heal?, { refs? })` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end. `refs` holds link definitions by lower-cased label |
+| `blockSource(source, block, options?)` | The markdown `block` was parsed from, trimmed. A block inside a list or quote gets the text up to the next top-level block. Parses `source` again, so call it from a handler |
 
 ## Colours
 

@@ -2,6 +2,7 @@ export { Markdown } from './components/markdown.component';
 export type { MarkdownProps } from './components/markdown.component';
 
 export { createParser, parse } from './utils/parse-blocks.util';
+export { blockSource } from './utils/block-source.util';
 export { parseInline } from './utils/parse-inline.util';
 
 export { DARK_PALETTE, LIGHT_PALETTE } from './constants/theme.const';

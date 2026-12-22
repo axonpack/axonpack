@@ -72,7 +72,7 @@ Pass the whole text received so far on every render. In the last block, an unclo
 | `renderers`                    | none           | Draw any node type yourself                                                                                                                                        |
 | `onFrontmatter`                | none           | Gets the YAML at the top of the text (`frontmatter` extension); it is never drawn                                                                                  |
 
-Also exported: `parse`, `parseInline`, `LIGHT_PALETTE`, `DARK_PALETTE` and the node types.
+Also exported: `parse`, `createParser`, `parseInline`, `blockSource` (a block's markdown, for copy as markdown), `LIGHT_PALETTE`, `DARK_PALETTE` and the node types.
 
 ## Notes
 

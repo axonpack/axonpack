@@ -162,3 +162,30 @@ renderers={{
 
 A custom renderer takes over the whole element, so it also takes over the press and the URL check.
 Return `undefined` for links you don't handle and they keep both.
+
+### Copy a block as markdown
+
+`blockSource(text, node)` gives back the markdown a block was parsed from. With a renderer that
+wraps the block, a long press can copy it:
+
+```tsx
+import * as Clipboard from 'expo-clipboard';
+import { blockSource, Markdown } from '@axonpack/streaming-markdown';
+
+<Markdown
+  selectable={false}
+  renderers={{
+    paragraph: (node, { renderDefault }) => (
+      <Pressable onLongPress={() => Clipboard.setStringAsync(blockSource(text, node))}>
+        {renderDefault()}
+      </Pressable>
+    ),
+  }}>
+  {text}
+</Markdown>
+```
+
+Pass `blockSource` the same `extensions` as the `Markdown` as its third argument. It parses the
+text again, so call it in a handler, not while drawing. Set `selectable={false}` on iOS, or a long
+press opens the system's Copy bubble as well. The system's own selection menu can't get a "Copy as
+markdown" item: changing that menu takes native code.
