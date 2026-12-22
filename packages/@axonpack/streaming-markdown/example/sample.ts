@@ -128,7 +128,20 @@ Markdown Extra[^extra].
 
 > [!CAUTION]
 > Could go wrong.
+
+## Extensions
+
+++Underlined++, ==highlighted==, a spoiler: ||tap to read||, x^2^, H~2~O and e^iπ^.
 `;
+
+// Every extension, so the example shows all of them.
+export const EXTENSIONS = [
+  'underline',
+  'highlight',
+  'spoiler',
+  'superscript',
+  'subscript',
+] as const;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.
 export const DEMOS: Record<string, string> = {

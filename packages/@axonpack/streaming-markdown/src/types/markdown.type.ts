@@ -15,11 +15,15 @@
 /** A GitHub alert: `> [!NOTE]` and the other four. */
 export type Callout = 'note' | 'tip' | 'important' | 'warning' | 'caution';
 
+/** Styled runs: `**`, `*`, `~~`, and with their extension `++`, `==`, `||`, `^` and `~`. */
+export type Span = 'strong' | 'em' | 'strike' | 'underline' | 'mark' | 'spoiler' | 'sup' | 'sub';
+
+/** Syntax that is off unless asked for, because it reads differently in plain text. */
+export type Extension = 'underline' | 'highlight' | 'spoiler' | 'superscript' | 'subscript';
+
 export type InlineNode =
   | { type: 'text'; key: string; value: string }
-  | { type: 'strong'; key: string; children: InlineNode[] }
-  | { type: 'em'; key: string; children: InlineNode[] }
-  | { type: 'strike'; key: string; children: InlineNode[] }
+  | { type: Span; key: string; children: InlineNode[] }
   | { type: 'code'; key: string; value: string }
   | { type: 'link'; key: string; href: string; children: InlineNode[] }
   | { type: 'break'; key: string }
@@ -68,9 +72,12 @@ export type LinkRefs = Record<string, { href: string; title?: string }>;
 /** What the inline parser needs from the rest of the document. */
 export interface InlineOptions {
   refs?: LinkRefs;
+  extensions?: Extension[];
 }
 
 export interface ParseOptions {
+  /** Syntax to turn on beyond CommonMark and GitHub's additions. */
+  extensions?: Extension[];
   /**
    * The input may still be arriving. An unclosed inline delimiter stays literal text, and an
    * unclosed code fence becomes a code block. Default true.

@@ -15,6 +15,8 @@ export interface MarkdownPalette {
   codeBackground: string;
   codeText: string;
   codeInlineText: string;
+  /** Behind `==highlighted==` text. */
+  mark: string;
   /** Callout colours, one per kind of `> [!NOTE]`. */
   note: string;
   tip: string;
@@ -40,6 +42,7 @@ export const LIGHT_PALETTE: MarkdownPalette = {
   codeBackground: '#F6F7F9',
   codeText: '#24292F',
   codeInlineText: '#B02A5B',
+  mark: '#FFF3A3',
   note: '#0969DA',
   tip: '#1A7F37',
   important: '#8250DF',
@@ -56,6 +59,7 @@ export const DARK_PALETTE: MarkdownPalette = {
   codeBackground: '#161B22',
   codeText: '#E6EDF3',
   codeInlineText: '#FF7B9C',
+  mark: '#6B5A00',
   note: '#4493F8',
   tip: '#3FB950',
   important: '#AB7DF8',
@@ -83,6 +87,12 @@ export function createStyles(c: MarkdownPalette) {
     strong: { fontWeight: '700' },
     em: { fontStyle: 'italic' },
     strike: { textDecorationLine: 'line-through' },
+    underline: { textDecorationLine: 'underline' },
+    mark: { backgroundColor: c.mark },
+    sup: { fontSize: 11 },
+    sub: { fontSize: 11 },
+    spoiler: { backgroundColor: c.muted, color: c.muted },
+    spoilerShown: { backgroundColor: c.codeBackground },
     link: { color: c.link, textDecorationLine: 'underline' },
 
     heading1: { ...heading, fontSize: 28, lineHeight: 36, marginBottom: 10 },

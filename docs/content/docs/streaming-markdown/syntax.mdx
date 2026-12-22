@@ -71,6 +71,27 @@ A table needs its delimiter row, with as many cells as the header. Cells hold in
 `\|` puts a pipe in a cell. While a reply streams, a header line that starts with `|` shows as a
 table at once, before its delimiter row arrives, so it doesn't flash as a line of pipes.
 
+## Extensions
+
+Some syntax is off unless you turn it on, because the same characters show up in plain text:
+
+```tsx
+<Markdown extensions={['underline', 'highlight', 'spoiler', 'superscript', 'subscript']}>
+  {text}
+</Markdown>
+```
+
+| Extension     | Syntax          | Renders as                                                       |
+| ------------- | --------------- | ---------------------------------------------------------------- |
+| `underline`   | `++text++`      | Underlined text                                                  |
+| `highlight`   | `==text==`      | Text on the `mark` colour                                        |
+| `spoiler`     | `\|\|text\|\|`  | Hidden under a bar until it is tapped                            |
+| `superscript` | `x^2^`          | `x²`. Characters with no raised form are drawn smaller instead   |
+| `subscript`   | `H~2~O`         | `H₂O`, the same way. `~~text~~` is still strikethrough           |
+
+While streaming, an open `++`, `==` or `||` styles the rest of the block like `**` does. A lone `^`
+or `~` waits for its closer, so `2^n` and `~5 min` don't flash.
+
 ## Where the rules are plain
 
 - A single newline is a line break. CommonMark would make it a space, but chat replies use it on

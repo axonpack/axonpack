@@ -46,7 +46,10 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
   const text = source.replace(/\r\n?/g, '\n');
   return run(
     text,
-    { streaming: options.streaming ?? true, inline: { refs: collectRefs(text) } },
+    {
+      streaming: options.streaming ?? true,
+      inline: { refs: collectRefs(text), extensions: options.extensions },
+    },
     true,
     0
   );
@@ -343,7 +346,7 @@ export function createParser(options: ParseOptions = {}): (source: string) => Pa
   return (raw) => {
     const source = raw.replace(/\r\n?/g, '\n');
     const refs = collectRefs(source);
-    const o = { streaming, inline: { refs } };
+    const o = { streaming, inline: { refs, extensions: options.extensions } };
     // A new or changed link definition can turn text anywhere above it into a link.
     const sameRefs = JSON.stringify(refs) === prevRefs;
     prevRefs = JSON.stringify(refs);

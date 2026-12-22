@@ -4,7 +4,7 @@
  * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
  */
 
-import type { InlineNode, InlineOptions, LinkRefs } from '../types/markdown.type';
+import type { Extension, InlineNode, InlineOptions, LinkRefs, Span } from '../types/markdown.type';
 import { decodeEntity } from './decode-entities.util';
 import { linkKind } from './link-kind.util';
 import { refLabel } from './parse-refs.util';
@@ -31,14 +31,19 @@ interface Ctx {
   opts: InlineOptions;
 }
 
-/** Longest first so `**` wins over `*`. */
-const DELIMS: [string, 'strong' | 'em' | 'strike'][] = [
+/** Longest first so `**` wins over `*`. The third entry is the extension that turns it on. */
+const DELIMS: [string, Span, Extension?][] = [
   ['***', 'strong'],
   ['**', 'strong'],
   ['__', 'strong'],
   ['~~', 'strike'],
+  ['++', 'underline', 'underline'],
+  ['==', 'mark', 'highlight'],
+  ['||', 'spoiler', 'spoiler'],
   ['*', 'em'],
   ['_', 'em'],
+  ['^', 'sup', 'superscript'],
+  ['~', 'sub', 'subscript'],
 ];
 
 const key = (ctx: Ctx, kind: string) => `${ctx.prefix}:${kind}${ctx.n++}`;
@@ -377,8 +382,9 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
 
     // Longest delimiter first so `**` wins over `*`.
     let matched = false;
-    for (const [d, type] of DELIMS) {
+    for (const [d, type, ext] of DELIMS) {
       if (!src.startsWith(d, i)) continue;
+      if (ext && !ctx.opts.extensions?.includes(ext)) continue;
 
       // snake_case stays intact.
       if (d[0] === '_' && i > 0 && /\w/.test(src[i - 1])) break;
@@ -393,8 +399,9 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       if (after === undefined || /\s/.test(after)) break;
 
       let close = findEmphasisClose(src, i + d.length, d);
-      // Healing: the run is open, so it styles everything up to the end of the block.
-      const open = close === -1 && ctx.heal;
+      // Healing: the run is open, so it styles everything up to the end of the block. Not for a
+      // lone `^` or `~`, which are too common in plain text (`2^n`, `~5 min`) to style on a guess.
+      const open = close === -1 && ctx.heal && !(ext && d.length === 1);
       if (close === -1) {
         if (!open) break;
         close = src.length;

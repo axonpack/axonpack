@@ -3,6 +3,8 @@ import { Text } from 'react-native';
 import type { InlineNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
 import { safeUrl } from '../utils/safe-url.util';
+import { scriptText } from '../utils/script-text.util';
+import { Spoiler } from './spoiler.component';
 
 interface InlineProps {
   nodes: InlineNode[];
@@ -19,9 +21,24 @@ export function Inline({ nodes, env }: InlineProps) {
         switch (n.type) {
           case 'text':
             return n.value;
+          case 'spoiler':
+            return <Spoiler key={n.key} nodes={n.children} env={env} />;
           case 'strong':
           case 'em':
           case 'strike':
+          case 'underline':
+          case 'mark':
+          case 'sup':
+          case 'sub':
+            // `x^2^` swaps to Unicode `x²` when it can; otherwise the run is drawn smaller.
+            if (
+              (n.type === 'sup' || n.type === 'sub') &&
+              n.children.length === 1 &&
+              n.children[0].type === 'text'
+            ) {
+              const swapped = scriptText(n.children[0].value, n.type);
+              if (swapped) return swapped;
+            }
             return (
               <Text key={n.key} style={s[n.type]}>
                 <Inline nodes={n.children} env={env} />

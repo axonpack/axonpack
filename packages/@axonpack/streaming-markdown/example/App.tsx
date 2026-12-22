@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { DEMOS, FEATURES, REPLY, RICH } from './sample';
+import { DEMOS, EXTENSIONS, FEATURES, REPLY, RICH } from './sample';
 
 type Tab = 'features' | 'stream';
 type Scheme = 'light' | 'dark';
@@ -88,6 +88,7 @@ export default function App() {
           <Markdown
             colorScheme={scheme}
             streaming={false}
+            extensions={[...EXTENSIONS]}
             allowCopy
             onCopy={setCopied}
             baseUrl="https://picsum.photos/"
@@ -129,6 +130,7 @@ export default function App() {
               <Markdown
                 colorScheme={scheme}
                 streaming
+                extensions={[...EXTENSIONS]}
                 cursor={streaming}
                 allowCopy
                 onTaskToggle={(line, checked) => setText((t) => flipTask(t, line, checked))}>

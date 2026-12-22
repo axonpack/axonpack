@@ -10,12 +10,14 @@ export type { MarkdownPalette, MarkdownStyles } from './constants/theme.const';
 export type {
   BlockNode,
   Callout,
+  Extension,
   InlineNode,
   InlineOptions,
   LinkRefs,
   ListItem,
   ParseOptions,
   ParseResult,
+  Span,
 } from './types/markdown.type';
 export type { ImageResolver, ImageSource } from './types/render-env.type';
 export type { UrlUse } from './utils/safe-url.util';
