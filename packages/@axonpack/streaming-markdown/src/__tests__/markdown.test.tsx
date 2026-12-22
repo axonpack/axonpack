@@ -117,3 +117,14 @@ test('highlight={false} renders code plain even with the highlighter installed',
   expect(new Set(colours).size).toBeLessThanOrEqual(2);
   expect(flat(root.findAllByType(ScrollView)[0])).toBe('const x = 1;');
 });
+
+test('highlighted code uses the code font, size and line height', () => {
+  const root = render('```ts\nconst x = 1;\n```');
+  const styles = root.findAllByType(Text).map((t: any) => StyleSheet.flatten(t.props.style) ?? {});
+  const mono = styles.find((st) => st.lineHeight === 20)!;
+  expect(mono.fontFamily).toBe('monospace');
+  // The highlighter's own block text: same family and size as the plain code path.
+  const block = styles.find((st) => st.whiteSpace === 'pre')!;
+  expect(block.fontFamily).toBe(mono.fontFamily);
+  expect(block.fontSize).toBe(13.5);
+});
