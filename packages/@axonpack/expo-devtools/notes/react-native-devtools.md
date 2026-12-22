@@ -31,6 +31,9 @@ that runs in the app.
       records, and still works with the dev server gone.
 - [x] An app that does not opt in sees no tab and no change at all.
 - [x] Dragging a range across the overview strip, from strips the page draws, with no measurement.
+- [x] The SQLite panel, over the same `sqliteStore` as the device: database and table pickers, the
+      SQL box, the column line, 50-row pages, inline errors, a row pane with copy as JSON, internal
+      tables, CSV and JSON downloads, and Clear table when the app allows it.
 - [ ] The rest of the panel: console, storage, performance and crashes.
 - [ ] The Navigation panel, feature for feature with the on-device tab.
 - [ ] A prompt box in the tab answers questions about the project on the developer's machine.

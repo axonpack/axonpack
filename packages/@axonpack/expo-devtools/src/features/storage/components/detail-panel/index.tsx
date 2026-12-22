@@ -4,7 +4,7 @@ import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { EditTab } from './edit-tab.component';
 import { InfoTab } from './info-tab.component';
 import { RawTab } from './raw-tab.component';
-import { useDetailStyles } from './shared.styles';
+import { useDetailStyles } from '../../../../core/components/detail-sheet.styles';
 import { ValueTab } from './value-tab.component';
 import { BottomSheet } from '../../../../core/components/ui/bottom-sheet.ui';
 import { ContextMenu, type ContextMenuItem } from '../../../../core/components/ui/context-menu.ui';
@@ -93,7 +93,7 @@ export function DetailPanel({
   const menuItems: ContextMenuItem[] = [
     ...buildStorageCopyMenuItems(active),
     ...(adapter.canDelete && !active.redacted
-      ? [{ label: 'Delete key', onPress: confirmDelete }]
+      ? [{ label: 'Delete key', onPress: confirmDelete, destructive: true }]
       : []),
   ];
 

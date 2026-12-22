@@ -53,6 +53,12 @@ Preview's: `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions` (re-ex
 `StorageKeyBlacklist`, `StorageAdapterState`, `StorageEntry`, `StorageReadResult`, `StorageValueType`,
 `StoredValueKind`, `AsyncStorageLikeDriver`, `MmkvLikeDriver`, `SecureStoreLikeDriver`.
 
+## SQLite
+
+`SQLiteDatabaseLike`: an `expo-sqlite` database (`getAllAsync`) or a `react-native-nitro-sqlite`
+connection (`executeAsync`). `SQLiteDatabaseRegistration` is `{ name: string; db: SQLiteDatabaseLike }`,
+one entry of `sqlite.databases`. `DevtoolsSQLiteConfig` is the `sqlite` option: `databases` and `allowClear`.
+
 ## Query
 
 `QueryClientLike`: the part of a TanStack Query v5 `QueryClient` the Query tab calls, its two caches

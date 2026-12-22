@@ -1,0 +1,9 @@
+{
+  "printWidth": 80,
+  "ignorePatterns": [
+    "marketing",
+    "docs",
+    "packages/@axonpack/*/example*/ios",
+    "packages/@axonpack/*/example*/android"
+  ]
+}

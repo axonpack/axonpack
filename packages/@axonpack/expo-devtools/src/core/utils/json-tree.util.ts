@@ -1,7 +1,12 @@
 import { testMatch, type Matcher } from './text-search.util';
 
 export type JsonValue =
-  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
 
 export const ARRAY_CHUNK_SIZE = 10;
 

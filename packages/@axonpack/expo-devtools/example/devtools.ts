@@ -11,6 +11,7 @@ import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
 import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 import { QueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
+import * as SQLite from 'expo-sqlite';
 import { createMMKV } from 'react-native-mmkv';
 
 /**
@@ -26,6 +27,53 @@ function openMmkv() {
 }
 
 export const mmkv = openMmkv();
+
+/**
+ * Enough of a schema to look at in the SQLite tab: a table with more rows than one page, a NULL, a
+ * BLOB and a view. Seeded once, so the rows the tab's own queries write stay put across reloads.
+ * Wrapped like MMKV above: on web expo-sqlite needs extra Metro setup this example doesn't have.
+ */
+function openDatabase() {
+  try {
+    const db = SQLite.openDatabaseSync('devtools-example.db');
+    db.execSync(`
+      CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, avatar BLOB);
+      CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), body TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+      CREATE VIEW IF NOT EXISTS note_counts AS
+        SELECT users.name, COUNT(notes.id) AS notes FROM users LEFT JOIN notes ON notes.user_id = users.id GROUP BY users.id;
+    `);
+    if (db.getFirstSync<{ count: number }>('SELECT COUNT(*) AS count FROM users')?.count === 0) {
+      db.runSync(
+        "INSERT INTO users (name, email, avatar) VALUES ('Ada', 'ada@example.com', x'89504e47')"
+      );
+      db.runSync("INSERT INTO users (name, email) VALUES ('Linus', NULL)");
+      for (let i = 1; i <= 120; i++) {
+        db.runSync('INSERT INTO notes (user_id, body) VALUES (?, ?)', (i % 2) + 1, `Note ${i}`);
+      }
+    }
+    return db;
+  } catch {
+    return null;
+  }
+}
+
+export const database = openDatabase();
+
+/** A second, tiny database so the SQLite tab's database dropdown has something to switch between. */
+function openSettingsDatabase() {
+  try {
+    const db = SQLite.openDatabaseSync('devtools-settings.db');
+    db.execSync(`
+      CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+      INSERT OR IGNORE INTO settings (key, value) VALUES ('theme', '{"mode":"dark","accent":"#a78bfa"}'), ('locale', 'en'), ('session', 'eyJ1c2VyIjoiYWRhIn0.c2lnbmVk');
+    `);
+    return db;
+  } catch {
+    return null;
+  }
+}
+
+export const settingsDatabase = openSettingsDatabase();
 
 /** Proves the escape hatch: a store of our own, no native dependency involved. */
 export const memoryStore = new Map<string, string>();
@@ -47,32 +95,32 @@ const previewConfig: PreviewConfig = {
 };
 
 export const devtoolsConfig = {
-  defaultTheme: 'empathika',
+  defaultTheme: 'forest',
   themes: {
     midnight: { base: 'dark', colors: { accent: '#a78bfa' } },
 
-    empathika: {
+    forest: {
       base: 'light',
       // The header is white, so the clock and icons over it have to be dark. The app's own light
       // status bar is restored when the panel closes.
       statusBarStyle: 'light',
       colors: {
-        background: '#F1F1F1', // background
-        toolbarBackground: '#2D5433', // tabBar — the header, and the fill behind every chip
-        toolbarOverlay: '#ECF1ED', // green50 — the active-tab pill in WmsTabBar
-        border: '#D7DBE6', // border
-        sectionTint: '#ECF1ED', // green50
-        textPrimary: '#4E4E4E', // text
-        textSecondary: '#6E6E6E', // tabBarInactive — inactive tab labels, and all muted text
-        accent: '#407648', // tabBarActive / primary — active tab, launcher, links, focus
-        keyAccent: '#2D5433', // green700
-        pending: '#DC8118', // orange500
-        success: '#5AAE4A', // success
-        error: '#EC0041', // error
-        warning: '#E9A95B', // warning
-        errorSurface: '#FDEAEC', // red50
-        warningSurface: '#E9A95B1F', // warningBg — warning at 12%
-        matchHighlight: '#EAB92559', // yellow500 at 35%
+        background: '#F1F1F1',
+        toolbarBackground: '#2D5433', // the header, and the fill behind every chip
+        toolbarOverlay: '#ECF1ED',
+        border: '#D7DBE6',
+        sectionTint: '#ECF1ED',
+        textPrimary: '#4E4E4E',
+        textSecondary: '#6E6E6E', // inactive tab labels, and all muted text
+        accent: '#407648', // active tab, launcher, links, focus
+        keyAccent: '#2D5433',
+        pending: '#DC8118',
+        success: '#5AAE4A',
+        error: '#EC0041',
+        warning: '#E9A95B',
+        errorSurface: '#FDEAEC',
+        warningSurface: '#E9A95B1F', // warning at 12%
+        matchHighlight: '#EAB92559', // yellow at 35%
       },
     },
   },
@@ -152,6 +200,15 @@ export const devtoolsConfig = {
         : entry;
     },
   },
+  // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing. The
+  // `session` row in settings shows redacted, since `storage.redactKeys` lists it.
+  sqlite: {
+    allowClear: true,
+    databases: [
+      ...(database ? [{ name: 'devtools-example.db', db: database }] : []),
+      ...(settingsDatabase ? [{ name: 'devtools-settings.db', db: settingsDatabase }] : []),
+    ],
+  },
   query: {
     clients: [
       { name: 'app', client: queryClient },
@@ -169,4 +226,4 @@ export const devtoolsConfig = {
   ],
   // `satisfies` rather than a plain object: it is what checks `defaultTheme` against the themes
   // declared above, which is the job the old factory call used to do.
-} satisfies DevtoolsConfig<'midnight' | 'empathika'>;
+} satisfies DevtoolsConfig<'midnight' | 'forest'>;

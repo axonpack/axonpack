@@ -18,9 +18,15 @@ describe('shownPanels', () => {
       'console',
       'performance',
       'storage',
+      'sqlite',
       'crashes',
       'ai-usage',
       'debug',
     ]);
+  });
+
+  it('leaves out SQLite until a database is registered', () => {
+    expect(ids({ sqlite: false })).not.toContain('sqlite');
+    expect(ids({ sqlite: true })).toContain('sqlite');
   });
 });

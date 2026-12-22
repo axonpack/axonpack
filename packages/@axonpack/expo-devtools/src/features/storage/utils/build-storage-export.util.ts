@@ -73,7 +73,8 @@ export function storageExportFileName(adapterName: string): string {
 }
 
 export type StorageExportParse =
-  { ok: true; file: StorageExport } | { ok: false; path: string; message: string };
+  | { ok: true; file: StorageExport }
+  | { ok: false; path: string; message: string };
 
 function describe(value: unknown): string {
   if (value === null) return 'null';

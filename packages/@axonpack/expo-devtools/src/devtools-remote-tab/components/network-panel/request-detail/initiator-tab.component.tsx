@@ -9,7 +9,9 @@ import { formatFrameLocation } from '../../../../core/utils/frame-location.util'
 import type { StackFrame } from '../../../../core/utils/parse-stack.util';
 
 type State =
-  { phase: 'loading' } | { phase: 'raw' } | { phase: 'symbolicated'; result: SymbolicatedStack };
+  | { phase: 'loading' }
+  | { phase: 'raw' }
+  | { phase: 'symbolicated'; result: SymbolicatedStack };
 
 // One empty list for every row with no stack, so the effect below does not see a new one each render.
 const NO_FRAMES: StackFrame[] = [];

@@ -29,7 +29,14 @@ import { classifyPreview } from '../../utils/preview-kind.util';
 import { SandboxSheet } from '../sandbox';
 
 type Tab =
-  'headers' | 'payload' | 'preview' | 'response' | 'events' | 'timing' | 'cookies' | 'initiator';
+  | 'headers'
+  | 'payload'
+  | 'preview'
+  | 'response'
+  | 'events'
+  | 'timing'
+  | 'cookies'
+  | 'initiator';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'headers', label: 'Headers' },

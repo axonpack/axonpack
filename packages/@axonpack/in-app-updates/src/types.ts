@@ -60,7 +60,10 @@ export type ProviderFunction = (
 ) => string | ProviderResult | Promise<string | ProviderResult>;
 
 export type ProviderOption =
-  "appStore" | "playStore" | Provider | ProviderFunction;
+  | "appStore"
+  | "playStore"
+  | Provider
+  | ProviderFunction;
 
 export type GetLatestVersionOption = RequestOptions & {
   provider?: ProviderOption;

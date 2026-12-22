@@ -17,6 +17,8 @@ export type ContextMenuItem = {
   onPress: () => void;
 
   icon?: ReactNode;
+  /** Deletes something, so the label takes the theme's error colour. */
+  destructive?: boolean;
 };
 
 const MENU_WIDTH = 230;
@@ -105,7 +107,9 @@ export function ContextMenu({
               }}>
               <View style={styles.itemRow}>
                 {item.icon}
-                <Text style={styles.itemText}>{item.label}</Text>
+                <Text style={[styles.itemText, item.destructive && styles.destructiveText]}>
+                  {item.label}
+                </Text>
               </View>
             </Pressable>
           ))}
@@ -143,5 +147,8 @@ const useStyles = makeThemedStyles((COLORS) => ({
   itemText: {
     fontSize: 13,
     color: COLORS.textPrimary,
+  },
+  destructiveText: {
+    color: COLORS.error,
   },
 }));

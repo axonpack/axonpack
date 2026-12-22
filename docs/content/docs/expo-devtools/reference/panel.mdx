@@ -16,7 +16,7 @@ hides the button and leaves the panel working: open it from your own UI with
 | Logo | Your app's logo from [`config.logo`](/docs/expo-devtools/reference/provider), or the axonpack logo when it isn't set. |
 | Tool button | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble. |
 | Previous tool | After you switch tools, a plain button after the tool button shows **&lt;** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put. |
-| Tool bubble | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **Query**, **[Navigation](/docs/expo-devtools/reference/navigation-tab)**, **[Preview](/docs/expo-devtools/supports/preview)**, **[Redux](/docs/expo-devtools/supports/redux)**, **[Zustand](/docs/expo-devtools/supports/zustand)**, **Crashes**, **[CLI](/docs/expo-devtools/reference/cli-tab)**, **Debug**. Navigation shows only when a router is found or handed over, Query when a `QueryClient` is passed, and one tab per [support](/docs/expo-devtools/supports) in `supports`, such as Preview, Redux and Zustand, before Crashes. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
+| Tool bubble | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **[SQLite](/docs/expo-devtools/sqlite)**, **Query**, **[Navigation](/docs/expo-devtools/reference/navigation-tab)**, **[Preview](/docs/expo-devtools/supports/preview)**, **[Redux](/docs/expo-devtools/supports/redux)**, **[Zustand](/docs/expo-devtools/supports/zustand)**, **Crashes**, **[CLI](/docs/expo-devtools/reference/cli-tab)**, **Debug**. Navigation shows only when a router is found or handed over, Query when a `QueryClient` is passed, SQLite when a database is registered, and one tab per [support](/docs/expo-devtools/supports) in `supports`, such as Preview, Redux and Zustand, before Crashes. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
 | Error badge  | A red count on Console in the bubble, showing captured errors and crashes. Crashes carries the same badge for unread reports. |
 | Palette (🎨) | Opens the theme list; the active one is ticked. Applies immediately.                                                                                      |
 | Close (✕)    | Dismisses the panel. Recording carries on while it is closed.                                                                                             |
@@ -29,7 +29,8 @@ menu opens. A release build, or a bundle built into the app, has no strip.
 The tab you last had open is remembered for the life of the app process, so reopening the panel returns
 you to it. Only the active tab is mounted, so switching tabs and back resets that tab's open detail
 sheet and its scroll position. Captured data and filters are untouched: they live in stores, not in the
-views, and the filters are shared with the Axonpack tab in React Native DevTools.
+views, and the filters, like the SQLite tab's open table and query, are shared with the Axonpack tab
+in React Native DevTools.
 
 A detail sheet slides up from the bottom and closes with its ✕, a tap outside it, or a drag of its
 handle or header down. With the keyboard up the sheet grows to make room, up to just short of the top

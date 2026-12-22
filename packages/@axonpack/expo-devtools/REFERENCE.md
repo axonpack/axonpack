@@ -11,6 +11,7 @@ This file ships inside the package. The same reference, split into pages and sea
 - [Console tab](#console-tab)
 - [Performance tab](#performance-tab)
 - [Storage tab](#storage-tab)
+- [SQLite tab](#sqlite-tab)
 - [Preview tab](#preview-tab)
 - [Redux tab](#redux-tab)
 - [Zustand tab](#zustand-tab)
@@ -34,15 +35,15 @@ full-screen modal; the button itself never appears inside the modal. With
 
 ### Header row
 
-| Item          | What it does                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Logo          | Your app's logo from `config.logo`, or the axonpack logo when it isn't set.                                                                                                                                                                                                                                                                                                                                                 |
-| Tool button   | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble.                                                                                                                                                                                                                                                                         |
-| Previous tool | After you switch tools, a plain button after the tool button shows **<** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put.                                                                                |
-| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
-| Error badge   | A red count on Console in the bubble, showing captured `console.error`s. Crashes carries the same badge for unread reports.                                                                                                                                                                                                                                                                                                 |
-| Palette (🎨)  | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                                                                                                                                                        |
-| Close (✕)     | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                                                                                                                                                                |
+| Item          | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logo          | Your app's logo from `config.logo`, or the axonpack logo when it isn't set.                                                                                                                                                                                                                                                                                                                                                                     |
+| Tool button   | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble.                                                                                                                                                                                                                                                                                             |
+| Previous tool | After you switch tools, a plain button after the tool button shows **<** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put.                                                                                                    |
+| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **SQLite**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. SQLite, Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
+| Error badge   | A red count on Console in the bubble, showing captured `console.error`s. Crashes carries the same badge for unread reports.                                                                                                                                                                                                                                                                                                                     |
+| Palette (🎨)  | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                                                                                                                                                                            |
+| Close (✕)     | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                                                                                                                                                                                    |
 
 In a debug build whose bundle came from Metro, a strip under the header says **Metro server
 detected**. Its **Open DevTools** button opens React Native DevTools on the Axonpack tab, the same
@@ -541,6 +542,55 @@ anywhere in the tab, and no way to add a key that isn't already there.
   job, and squeezing `expo-sqlite` into a key-value adapter would serve neither.
 - **Binary values are shown, never edited.** There is no text form of the bytes to round-trip, so only
   their length is reported.
+
+## SQLite tab
+
+The tables in each database you registered, their rows, and a box to run SQL in. Like Storage it
+**finds nothing by itself**: databases arrive through `sqlite.databases`, each an open `expo-sqlite`
+database or `react-native-nitro-sqlite` connection under a name. With none registered the tab is not
+shown. Guide: [SQLite](https://axonpack.dev/docs/expo-devtools/sqlite).
+
+```ts
+const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) from react-native-nitro-sqlite
+
+<DevtoolsProvider config={{ sqlite: { databases: [{ name: 'app.db', db }] } }}>
+```
+
+| Control           | What it does                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database dropdown | Which database the tab shows. Appears once a second one is registered. Switching starts from the first table.                               |
+| Table dropdown    | Every table and view. Pick one to page through its rows; its `SELECT` goes in the query box. After a typed query it reads **Query result**. |
+| Refresh (⟳)       | At the right end. Re-reads the table list and the page on screen. Nothing polls.                                                            |
+| Eye button        | Shows SQLite's own `sqlite_` tables, such as `sqlite_sequence`. Hidden until you turn it on.                                                |
+| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when `sqlite.allowClear` is set. Shown while a table is open.                    |
+| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen.                                |
+| Clear query (✕)   | Empties the query box.                                                                                                                      |
+| Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                                                 |
+
+Each column header shows the name, the declared type and `NOT NULL`, and a key icon on the primary
+key. Number columns are narrow and text columns wider; together they fill the panel's width and scroll sideways once they don't fit. A bad query shows
+the error SQLite gave back, in red, where the rows would be. Nothing throws, and the next query works.
+A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in italics and a BLOB
+as a badge with its size. `expo-sqlite`'s `getAllAsync` runs only the first statement of SQL that
+holds several.
+
+- **Tap a row** to see every column in full, JSON as a tree (also JSON saved as a JSON string). The
+  header copies the row as JSON or shares it.
+- **Redaction** uses `storage.redactKeys`: a column whose name matches, and the other columns of a row
+  whose `key` column holds a matching key, show `[redacted]` in the grid, the row sheet, copy, share
+  and export.
+- **Export** reads every row of the open table, 500 at a time, and shares it as CSV or JSON. A BLOB is
+  written as its size and NULL as an empty CSV field.
+- **Clear table** runs `DELETE FROM` on the open table after a confirm. It is refused unless the app
+  sets `sqlite.allowClear: true`.
+
+The Axonpack tab in React Native DevTools has a SQLite panel over the same databases. The database,
+the table, the page and the typed query are shared with the device; each side keeps its own open row.
+Its toolbar has the pickers first, **Internal tables**, then **Refresh**, **CSV** and **JSON**
+downloads of the open table, and **Clear table** when `sqlite.allowClear` is on, which asks first.
+The header names each column's declared type and `NOT NULL` and marks the primary key. Click a row to open every
+column in full beside the grid, with a copy-as-JSON button. **Run** is a button only: a key press
+reaches the app without Cmd or Ctrl.
 
 ## Preview tab
 
@@ -1599,8 +1649,10 @@ a key of `config.themes`.
 | `storage.adapters`                   | `StorageAdapterDefinition[]`  | `undefined` | The stores the Storage tab can see. Nothing is discovered automatically.                                                                                                                                                                                                                                       |
 | `storage.maxKeys`                    | `number`                      | `undefined` | Deprecated and ignored: every key is listed, and values are read as rows are shown.                                                                                                                                                                                                                            |
 | `storage.readOnly`                   | `boolean`                     | `false`     | Blanket read-only default; an individual adapter can still set its own.                                                                                                                                                                                                                                        |
-| `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case.                                                                                                                                                                                                                           |
+| `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case. The SQLite tab uses the same list for column names and the `key` column.                                                                                                                                                  |
 | `storage.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactKeys` on each value read. Change `text`, or return `null` to hide.                                                                                                                                                                                                                           |
+| `sqlite.databases`                   | `{ name, db }[]`              | `undefined` | The open `expo-sqlite` databases or `react-native-nitro-sqlite` connections the SQLite tab can see, each under a name. Unset leaves the tab out.                                                                                                                                                               |
+| `sqlite.allowClear`                  | `boolean`                     | `false`     | Offer **Clear table**, which deletes every row of the open table after a confirm.                                                                                                                                                                                                                              |
 | `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Several clients as `{ name, client }`, with unique names. Adds a client dropdown to the Query tab. Wins over `query.client`.                                                                                                                                                                                   |
 | `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |
 | `navigation.disabledByDefault`       | `boolean`                     | `false`     | Open the Navigation tab paused. The route on screen is still shown.                                                                                                                                                                                                                                            |

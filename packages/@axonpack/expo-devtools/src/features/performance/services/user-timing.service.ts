@@ -68,7 +68,8 @@ export function recordMark(name: string, options?: MarkOptions) {
   ]);
 
   const host = globalThis.performance as unknown as
-    { mark?: (name: string, options?: MarkOptions) => void } | undefined;
+    | { mark?: (name: string, options?: MarkOptions) => void }
+    | undefined;
   forward(() => host?.mark?.(name, options));
 }
 
@@ -137,7 +138,8 @@ export function clearRecordedMarks(name?: string) {
   );
 
   const host = globalThis.performance as unknown as
-    { clearMarks?: (name?: string) => void } | undefined;
+    | { clearMarks?: (name?: string) => void }
+    | undefined;
   forward(() => host?.clearMarks?.(name));
 }
 
@@ -147,6 +149,7 @@ export function clearRecordedMeasures(name?: string) {
   );
 
   const host = globalThis.performance as unknown as
-    { clearMeasures?: (name?: string) => void } | undefined;
+    | { clearMeasures?: (name?: string) => void }
+    | undefined;
   forward(() => host?.clearMeasures?.(name));
 }

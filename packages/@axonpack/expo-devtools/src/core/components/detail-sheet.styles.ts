@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
-import { MONOSPACE } from '../../../../core/constants/typography.const';
-import { makeThemedStyles } from '../../../../core/utils/themed-styles.util';
+import { MONOSPACE } from '../constants/typography.const';
+import { makeThemedStyles } from '../utils/themed-styles.util';
 
 export const useDetailStyles = makeThemedStyles((COLORS) => ({
   section: {

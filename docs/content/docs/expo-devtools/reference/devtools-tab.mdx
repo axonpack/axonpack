@@ -1,7 +1,7 @@
 ---
 title: React Native DevTools tab
 icon: PanelTop
-description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, Preview, Redux, Zustand, Crashes, CLI and Debug panels."
+description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, SQLite, Preview, Redux, Zustand, Crashes, CLI and Debug panels."
 ---
 
 The tab reads the same stores as the panel on the device, so a filter, a sort, a setting or a rule
@@ -318,6 +318,31 @@ key**.
 
 **Import** takes a snapshot pasted into its field, the same file Export writes. Before anything is
 written it counts what would be new, overwritten, already the same, and skipped. **Write** applies it, and carries the count of keys it will write.
+
+## SQLite
+
+There once a database is registered in `sqlite.databases`. It reads the same `sqliteStore` as the
+[SQLite tab](/docs/expo-devtools/sqlite) on the device. The database, the table, the page and the
+typed query are shared; each side keeps its own open row.
+
+| Control             | What it does                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| Database            | The database on screen. A picker once a second one is registered.                                  |
+| Table               | Every table and view. Shows **Query result** while a typed query's rows are on screen.             |
+| **Internal tables** | Lists SQLite's own `sqlite_` tables too. Off by default.                                           |
+| Loading…            | Shown while a read is running.                                                                     |
+| **Refresh**         | Reads the table list and the page on screen again.                                                 |
+| **CSV**, **JSON**   | Download every row of the open table. The file is read when you point at the button.               |
+| **Clear table**     | Deletes every row of the open table. Asks first, in the panel. Shown only with `sqlite.allowClear`. |
+| SQL box             | The query. Picking a table puts its `SELECT` here. ✕ empties it, **Run** runs it.                  |
+| Pager               | 50 rows a page, with the table's row count. For a typed query, the row count instead.              |
+
+The grid fills the width, one column each, with the declared type and `NOT NULL` under each name
+and a key on the primary key. `NULL` is in grey italics and a BLOB is a badge with its byte count. A bad query shows
+SQLite's error in red where the rows would be. A typed query draws its first 500 rows.
+
+Click a row to open it beside the grid: every column with its whole value, JSON as a tree, a copy
+button per value, and one that copies the whole row as JSON. Drag the line between them to resize.
 
 ## Preview
 
