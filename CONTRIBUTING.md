@@ -69,7 +69,7 @@ bun run build         # turbo run build
 bun run lint          # turbo run lint
 bun run check-types   # turbo run check-types
 CI=1 bun run test     # turbo run test; CI=1 keeps expo-devtools' jest out of watch mode
-bun run format        # prettier --write "**/*.{ts,tsx,md}" across the whole repo
+bun run format        # oxfmt "**/*.{ts,tsx,md}" across the whole repo
 ```
 
 Working on a specific package (e.g. `@axonpack/expo-devtools`), run its scripts directly from that
