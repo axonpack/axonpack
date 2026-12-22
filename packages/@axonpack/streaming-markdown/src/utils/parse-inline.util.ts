@@ -8,6 +8,15 @@ import { EMOJI } from '../constants/emoji.const';
 import type { Extension, InlineNode, InlineOptions, LinkRefs, Span } from '../types/markdown.type';
 import { decodeEntity } from './decode-entities.util';
 import { linkKind } from './link-kind.util';
+import {
+  droppedEnd,
+  findCloseTag,
+  HTML_SPANS,
+  partialTag,
+  readTag,
+  size,
+  type Tag,
+} from './parse-html.util';
 import { refLabel } from './parse-refs.util';
 
 /**
@@ -180,6 +189,57 @@ function reference(src: string, from: number, labelEnd: number, refs: LinkRefs =
   return ref && { ref, end: labelEnd + 1 };
 }
 
+/**
+ * One allowed HTML tag, from the `html` extension. Returns where parsing goes on. A tag that is
+ * never closed runs to the end of the text, the way a browser treats it, so a block looks the same
+ * while it streams and after.
+ */
+function html(
+  tag: Tag,
+  src: string,
+  ctx: Ctx,
+  out: InlineNode[],
+  flush: () => void,
+  pushLink: (href: string, label: string) => void
+): number {
+  const { name, attrs } = tag;
+  // A stray closing tag, or a block tag inside a paragraph, is dropped.
+  if (tag.close || name === 'details' || name === 'summary') return tag.end;
+  flush();
+  if (name === 'br') {
+    out.push({ type: 'break', key: key(ctx, 'br') });
+    return tag.end;
+  }
+  if (name === 'img') {
+    if (attrs.src)
+      out.push({
+        type: 'image',
+        key: key(ctx, 'img'),
+        src: attrs.src,
+        alt: attrs.alt ?? '',
+        ...(attrs.title && { title: attrs.title }),
+        ...(size(attrs.width) && { width: size(attrs.width) }),
+        ...(size(attrs.height) && { height: size(attrs.height) }),
+      });
+    return tag.end;
+  }
+  const close = findCloseTag(src, tag.end, name);
+  const inner = src.slice(tag.end, close?.start ?? src.length);
+  const end = close?.end ?? src.length;
+  if (name === 'code' || name === 'kbd') {
+    const value = inner.replace(/<[^>]*>/g, '');
+    if (value) out.push({ type: 'code', key: key(ctx, 'c'), value });
+  } else if (name === 'a') {
+    if (attrs.href && !ctx.inLink) pushLink(attrs.href, inner);
+    else out.push(...walk(inner, { ...ctx, prefix: `${ctx.prefix}:x${ctx.n++}`, n: 0 }));
+  } else {
+    const k = key(ctx, 'h');
+    const children = walk(inner, { ...ctx, prefix: k, n: 0, heal: ctx.heal && !close });
+    out.push({ type: HTML_SPANS[name], key: k, children });
+  }
+  return end;
+}
+
 function walk(src: string, ctx: Ctx): InlineNode[] {
   const out: InlineNode[] = [];
   let text = '';
@@ -305,6 +365,24 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       if (m) {
         pushLink(m[1], m[1]);
         i += m[0].length;
+        continue;
+      }
+    }
+
+    if (ch === '<' && ctx.opts.extensions?.includes('html')) {
+      const dropped = droppedEnd(src, i);
+      if (dropped !== undefined) {
+        i = dropped;
+        continue;
+      }
+      const tag = readTag(src, i);
+      if (tag) {
+        i = html(tag, src, ctx, out, flush, pushLink);
+        continue;
+      }
+      // `<su` at the end of a growing block may become `<sup>`: show nothing until it does.
+      if (ctx.heal && partialTag(src.slice(i))) {
+        i = src.length;
         continue;
       }
     }

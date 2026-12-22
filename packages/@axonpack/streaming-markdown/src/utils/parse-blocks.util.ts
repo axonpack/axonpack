@@ -39,6 +39,8 @@ const TASK = /^\[([ xX])\](?:\s+|$)/;
 /** `: definition`. A lone `:` counts, so the list shows as soon as the colon arrives. */
 const DEFINITION = /^ {0,3}:(?:\s+(.*))?$/;
 
+const DETAILS = /^ {0,3}<details(\s[^>]*)?>/i;
+
 const startsBlock = (line: string) =>
   HEADING.test(line) ||
   FENCE.test(line) ||
@@ -145,6 +147,41 @@ function run(
         open: !closed,
       });
       if (!closed && streaming) pending = 'codeBlock';
+      continue;
+    }
+
+    // `<details>` up to its matching `</details>` (or the end), with the summary pulled out and
+    // the rest parsed as markdown.
+    const details = o.inline.extensions?.includes('html') && line.match(DETAILS);
+    if (details) {
+      const start = i;
+      let depth = 0;
+      for (; i < lines.length; i += 1) {
+        depth += (lines[i].match(/<details\b/gi) ?? []).length;
+        depth -= (lines[i].match(/<\/details\s*>/gi) ?? []).length;
+        if (depth <= 0) break;
+      }
+      const body = lines
+        .slice(start, i + 1)
+        .join('\n')
+        .slice(details[0].length)
+        .replace(/<\/details\s*>[^\n]*$/i, '');
+      i += 1;
+      const summary = body.match(/<summary[^>]*>([^\n]*?)(?:<\/summary\s*>|$)/im);
+      const sub = run(
+        summary ? body.replace(summary[0], '') : body,
+        o,
+        tail && atEnd(i),
+        offset + start
+      );
+      if (sub.pending) pending = sub.pending;
+      blocks.push({
+        type: 'details',
+        key: k(start),
+        summary: summary ? inline(summary[1], `${k(start)}:s`) : [],
+        expanded: /\bopen\b/i.test(details[1] ?? ''),
+        children: sub.blocks,
+      });
       continue;
     }
 
@@ -365,6 +402,7 @@ function run(
       if (startsBlock(raw) || BULLET.test(raw) || ORDERED.test(raw)) break;
       // The line before a `: ` line is a term, not part of this paragraph.
       if (para.length && defs && DEFINITION.test(lines[i + 1] ?? '')) break;
+      if (para.length && o.inline.extensions?.includes('html') && DETAILS.test(raw)) break;
       para.push(raw);
       i += 1;
     }

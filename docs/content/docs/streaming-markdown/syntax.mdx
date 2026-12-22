@@ -76,7 +76,7 @@ table at once, before its delimiter row arrives, so it doesn't flash as a line o
 Some syntax is off unless you turn it on, because the same characters show up in plain text:
 
 ```tsx
-<Markdown extensions={['underline', 'highlight', 'spoiler', 'superscript', 'subscript', 'emoji', 'typographer', 'definitionList', 'frontmatter']}>
+<Markdown extensions={['underline', 'highlight', 'spoiler', 'superscript', 'subscript', 'emoji', 'typographer', 'definitionList', 'frontmatter', 'html']}>
   {text}
 </Markdown>
 ```
@@ -92,9 +92,29 @@ Some syntax is off unless you turn it on, because the same characters show up in
 | `emoji`       | `:rocket:`      | 🚀. About 200 common GitHub and Slack names. An unknown name stays as typed |
 | `definitionList` | `Term` then `: Definition` on the next line | The term in bold, each definition indented below it. Lines indented under a definition continue it, and a blank line ends the list |
 | `frontmatter` | `---` on the first line, YAML, then `---` or `...` | Nothing. `onFrontmatter` gets the YAML text once the closing line arrives. While streaming, an unclosed block hides what follows; in a finished text it is a rule |
+| `html`        | `<b>`, `<kbd>`, `<details>` | A small set of HTML tags. See [HTML](#html) |
 
 While streaming, an open `++`, `==` or `||` styles the rest of the block like `**` does. A lone `^`
 or `~` waits for its closer, so `2^n` and `~5 min` don't flash.
+
+## HTML
+
+With the `html` extension, these tags work. Any other tag shows as the text it was written as.
+
+| Tags | Renders as |
+| --- | --- |
+| `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<del>`, `<strike>`, `<u>`, `<ins>`, `<mark>`, `<sup>`, `<sub>` | The same runs as their markdown forms |
+| `<code>`, `<kbd>` | Inline code |
+| `<br>` | A line break |
+| `<a href>` | A link, under the same rules as a markdown link |
+| `<img src alt width height>` | An image, under the same rules as a markdown image |
+| `<details>` with `<summary>` | A summary you tap to show or hide what is inside. `<details open>` starts open. The inside is markdown |
+
+Comments, `<script>` and `<style>` are dropped with everything inside them. Only `href`, `src`,
+`alt`, `title`, `width`, `height` and `open` are read, so `onclick`, `style` and every other attribute
+are ignored, and every address goes through the URL rules in
+[Links and images](/docs/streaming-markdown/links). While streaming, a half-typed tag such as `<su`
+shows nothing, and a tag that isn't closed yet styles the rest of the block.
 
 ## Where the rules are plain
 

@@ -6,6 +6,7 @@
 - [x] Backslash escapes and common HTML entities
 - [x] Images, with a size, a base URL, headers, a resolver and an allowlist
 - [x] Reference links and images (`[text][id]`, `[text][]`, `[id]`), footnote marks
+- [x] Safe HTML subset (`html` extension, `utils/parse-html.util.ts`): an allowlist of tags mapped to the nodes markdown already makes, so no new renderer exists for HTML. Only seven attributes are read, script, style and comments are dropped whole, and links and images still go through `safeUrl` when drawn. A tag that is never closed runs to the end of the block, as in a browser, so a block looks the same while it streams and after
 - [x] Opt-in extensions: underline, highlight, spoiler, superscript, subscript, emoji shortcodes, typographer
 - [ ] Inline math
 

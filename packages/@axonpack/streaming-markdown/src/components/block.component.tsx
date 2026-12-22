@@ -5,6 +5,7 @@ import { CALLOUT_TITLES } from '../constants/theme.const';
 import type { BlockNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
+import { Details } from './details.component';
 import { Inline } from './inline.component';
 import { Paragraph } from './paragraph.component';
 import { Table } from './table.component';
@@ -109,6 +110,17 @@ export const Block = memo(function Block({
           ) : null}
           {children(node.children, inItem)}
         </View>
+      );
+
+    case 'details':
+      return (
+        <Details
+          summary={node.summary}
+          expanded={node.expanded}
+          env={env}
+          style={[s.details, inItem && s.tight, atEnd && s.flush]}>
+          {children(node.children, true)}
+        </Details>
       );
 
     case 'frontmatter':

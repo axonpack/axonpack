@@ -28,7 +28,8 @@ export type Extension =
   | 'emoji'
   | 'typographer'
   | 'definitionList'
-  | 'frontmatter';
+  | 'frontmatter'
+  | 'html';
 
 export type InlineNode =
   | { type: 'text'; key: string; value: string }
@@ -55,6 +56,14 @@ export type BlockNode =
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
   | { type: 'blockquote'; key: string; children: BlockNode[]; callout?: Callout }
   | { type: 'rule'; key: string }
+  /** `<details>` with its `<summary>`, with the `html` extension. `expanded` is the `open` attribute. */
+  | {
+      type: 'details';
+      key: string;
+      summary: InlineNode[];
+      expanded: boolean;
+      children: BlockNode[];
+    }
   /** The YAML between `---` lines at the top, with the `frontmatter` extension. Never drawn. */
   | { type: 'frontmatter'; key: string; value: string; open: boolean }
   /** A term line followed by `: definition` lines, with the `definitionList` extension. */

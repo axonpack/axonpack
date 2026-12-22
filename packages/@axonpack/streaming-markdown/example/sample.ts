@@ -144,6 +144,16 @@ Latency
 
 Throughput
 : Tokens per second once the reply is flowing.
+
+## HTML
+
+Press <kbd>Cmd</kbd> + <kbd>K</kbd>, then H<sub>2</sub>O and E = mc<sup>2</sup>.<br>A <mark>marked</mark> word and <u>underlined</u> one.
+
+<details>
+<summary>Why is the sky blue?</summary>
+
+Shorter wavelengths **scatter** more in the air.
+</details>
 `;
 
 // Every extension, so the example shows all of them.
@@ -156,6 +166,8 @@ export const EXTENSIONS = [
   'emoji',
   'typographer',
   'definitionList',
+  'frontmatter',
+  'html',
 ] as const;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.
