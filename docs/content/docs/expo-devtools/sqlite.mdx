@@ -41,18 +41,70 @@ when the devtools are enabled.
 
 ## What the tab gives you
 
-| Control           | What it does                                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| Refresh           | Reads the table list and the page on screen again. Nothing polls.                                  |
-| Database dropdown | Switch database. It appears once a second one is registered.                                       |
-| Table dropdown    | Every table and view, with `sqlite_` internals left out. Pick one to page through its rows.        |
-| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table. |
-| Column line       | The open table's columns with their declared type, `PK` and `NOT NULL`.                            |
-| Pager             | 50 rows a page, with the table's row count.                                                        |
+| Control           | What it does                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| Database dropdown | Switch database. It appears once a second one is registered. Switching starts again from the first table.      |
+| Table dropdown    | Every table and view. Pick one to page through its rows; its `SELECT` goes in the query box. After a typed query it reads **Query result**. |
+| Refresh           | Reads the table list and the page on screen again. Nothing polls.                                              |
+| Eye button        | Shows SQLite's own `sqlite_` tables, such as `sqlite_sequence`. They are hidden until you turn it on.          |
+| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when the app allows it. Shown while a table is open. |
+| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table.             |
+| Clear query (✕)   | Empties the query box.                                                                                         |
+| Pager             | 50 rows a page, with the table's row count.                                                                    |
+
+Each column header shows the column's name, its declared type and `NOT NULL`, and a key icon on the
+primary key. The columns share the panel's width and scroll sideways once they don't fit.
 
 A bad query shows the error SQLite gave back, in red, where the rows would be. Nothing throws, and the
 next query works. A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in
-italics and a BLOB as its byte count.
+italics and a BLOB as a badge with its size, such as `<blob 16 bytes>`.
+
+`expo-sqlite`'s `getAllAsync` runs only the first statement of SQL that holds several, so type one
+statement at a time.
+
+## A row in full
+
+Tap a row to see every column with its whole value. A value that holds JSON is drawn as a tree, the
+same one Storage uses, including JSON that was saved as a JSON string. The sheet's header copies the
+row as JSON or hands it to the share sheet. BLOBs appear as their size, and redacted values stay
+redacted.
+
+## Redacted values
+
+The tab hides values by the same list as Storage, [`storage.redactKeys`](/docs/expo-devtools/reference/provider#storage).
+Two things are redacted, and both show `[redacted]`:
+
+- a column whose name matches, such as `password` with `redactKeys: ['password']`
+- the other columns of a row whose `key` column holds a matching key, which is how a key-value table
+  stores a token
+
+```ts title="devtools.ts"
+export const devtoolsConfig = {
+  storage: { redactKeys: ['authToken', /^password$/i] },
+  sqlite: { databases: [{ name: 'app.db', db }] },
+} satisfies DevtoolsConfig;
+```
+
+The grid, the row sheet, copy, share and export all get the redacted value. NULL stays NULL. A query
+that selects neither the matching column nor the `key` column can't be told apart from any other, so
+its rows come back as they are.
+
+## Exporting a table
+
+**Export as CSV** and **Export as JSON** read every row of the open table, 500 at a time, and hand the
+file to the share sheet. Redaction applies, a BLOB is written as its size, and NULL is an empty CSV
+field. An empty table still exports its header row.
+
+## Clearing a table
+
+**Clear table** deletes every row of the open table, after a confirm. It is off unless the app turns it
+on:
+
+```ts title="devtools.ts"
+sqlite: { databases: [{ name: 'app.db', db }], allowClear: true },
+```
+
+Without `allowClear` the menu leaves it out, and the call is refused even if something asks for it.
 
 ## In React Native DevTools
 
