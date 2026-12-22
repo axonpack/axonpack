@@ -8,6 +8,11 @@ A fenced block shows its language above the code and scrolls sideways when a lin
 
 ## Syntax colours
 
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/code.png" alt="A TypeScript hook with syntax colours, a TSX label and Wrap and Copy buttons" width={300} />
+  <img src="/streaming-markdown/screenshots/code-dark.png" alt="The same code in the dark palette" width={300} />
+</div>
+
 Colours turn on when your app installs `@axonpack/react-pretty-print`:
 
 ```sh
@@ -51,6 +56,10 @@ After a press the label reads "Copied" for a moment. Without `allowCopy` there i
 Long lines scroll sideways by default. Set `allowWrap` and each block gets a Wrap button next to
 Copy. Pressing it wraps the lines to the width of the block, and pressing it again goes back to the
 scroll. Each block keeps its own setting.
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/code-wrap.png" alt="The same hook with Wrap on: long lines wrap inside the block" width={300} />
+</div>
 
 ```tsx
 <Markdown allowCopy allowWrap>{text}</Markdown>

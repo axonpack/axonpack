@@ -18,6 +18,10 @@ finished. This page says how the package treats an unfinished piece.
 | `see https://exa`         | The text. It becomes a link once more text shows it is whole     |
 | A half-typed heading      | The heading so far                                               |
 
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/healing.png" alt="A reply cut off inside a bold run: the half-typed words already show in bold, with no stars" width={300} />
+</div>
+
 Healing applies to the last block only, and only while `streaming` is `true`. An open `**`, `*`,
 `***`, `~~` or `` ` `` styles everything up to the end of the block. Earlier blocks are finished, so
 a stray `**` in one stays literal. Healing never makes a link from a partial address, and the link

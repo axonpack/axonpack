@@ -40,11 +40,23 @@ Lists nest by indent. Two or three spaces both work, because model output is rar
 
 A step can hold a code block, even with blank lines in it, as long as it is indented under the step.
 
+## Callouts, footnotes and references
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/callouts.png" alt="Tip, Warning and Note callouts, each with a coloured border and title" width={300} />
+  <img src="/streaming-markdown/screenshots/callouts-dark.png" alt="The same callouts in the dark palette" width={300} />
+  <img src="/streaming-markdown/screenshots/footnotes.png" alt="A reply with footnote marks, a reference link, and the notes below" width={300} />
+</div>
+
 ## Task lists
 
 A list item that starts with `[ ]` or `[x]` gets a check box. The box is read-only unless you pass
 `onTaskToggle`, which gets the item's source line (counted from 0) and the new state. Flip the marker
 on that line and pass the new text back:
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/tasks.png" alt="A release checklist with checked and open boxes, one nested" width={300} />
+</div>
 
 ```tsx
 <Markdown
@@ -60,6 +72,11 @@ on that line and pass the new text back:
 ```
 
 ## Tables
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/tables.png" alt="A table comparing three storage options, with bold cells and centred columns" width={300} />
+  <img src="/streaming-markdown/screenshots/tables-dark.png" alt="The same table in the dark palette" width={300} />
+</div>
 
 ```md
 | Name | Score |
@@ -94,12 +111,20 @@ Some syntax is off unless you turn it on, because the same characters show up in
 | `frontmatter` | `---` on the first line, YAML, then `---` or `...` | Nothing. `onFrontmatter` gets the YAML text once the closing line arrives. While streaming, an unclosed block hides what follows; in a finished text it is a rule |
 | `html`        | `<b>`, `<kbd>`, `<details>` | A small set of HTML tags. See [HTML](#html) |
 
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/definitions.png" alt="A definition list: three bold terms, each with an indented definition" width={300} />
+</div>
+
 While streaming, an open `++`, `==` or `||` styles the rest of the block like `**` does. A lone `^`
 or `~` waits for its closer, so `2^n` and `~5 min` don't flash.
 
 ## HTML
 
 With the `html` extension, these tags work. Any other tag shows as the text it was written as.
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/html.png" alt="Keyboard keys drawn as inline code, and two details blocks, one open" width={300} />
+</div>
 
 | Tags | Renders as |
 | --- | --- |
@@ -125,5 +150,4 @@ shows nothing, and a tag that isn't closed yet styles the rest of the block.
 
 ## Not built yet
 
-Math and raw HTML. They show as plain text
-for now.
+Math. It shows as plain text for now.

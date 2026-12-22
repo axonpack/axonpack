@@ -28,6 +28,11 @@ way: it is handed the text of the link as written, including relative paths.
 image itself, with its own aspect ratio. Add `=200x100` after the address (or `=200x`) to set the
 size. Screen readers read the alt text.
 
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/images.png" alt="A reply with a photo of a black puppy, as wide as the text column" width={300} />
+</div>
+
+
 An image loads only over `http` or `https`. A `data:` or `javascript:` address, or any other scheme,
 loads nothing and shows the alt text instead, and so does an image that fails to load.
 

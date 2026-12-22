@@ -2,7 +2,20 @@
 
 Markdown for React Native and Expo, built for text that is still streaming in, such as a chat reply from a language model. It is plain TypeScript. There is no native code, so it runs in Expo Go, on iOS, Android and web, and needs no rebuild.
 
-> Early work. Built so far: paragraphs, headings, lists, quotes, code blocks with syntax colours and a Copy button, bold, italic, strikethrough, inline code and links. Tables and the rest come in later releases. See [notes/](./notes/README.md) for what is done.
+<table>
+  <tr>
+    <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/streaming.png" width="260" alt="A chat reply half streamed in, with the cursor at the end" /></td>
+    <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/code-dark.png" width="260" alt="Highlighted TypeScript with Wrap and Copy buttons, in the dark palette" /></td>
+    <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/tables.png" width="260" alt="A table with bold cells and aligned columns" /></td>
+  </tr>
+  <tr>
+    <td>Unfinished bold, links and code fences look right while the reply arrives.</td>
+    <td>Code colours from react-pretty-print, with Copy and Wrap.</td>
+    <td>Tables, task lists, images, footnotes and callouts.</td>
+  </tr>
+</table>
+
+Math is not built yet. See [notes/](./notes/README.md) for what is done.
 
 ## Getting started
 
