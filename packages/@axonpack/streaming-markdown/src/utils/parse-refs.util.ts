@@ -13,6 +13,9 @@ export const refLabel = (label: string) => label.trim().replace(/\s+/g, ' ').toL
  */
 export function collectRefs(source: string): LinkRefs {
   const refs: LinkRefs = {};
+  // Runs on every streamed update over the whole text, so skip the line split when there is
+  // nothing to find.
+  if (!source.includes(']:')) return refs;
   let fence = false;
   for (const line of source.split('\n')) {
     if (/^ {0,3}(`{3,}|~{3,})/.test(line)) fence = !fence;

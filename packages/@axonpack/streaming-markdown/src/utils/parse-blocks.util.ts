@@ -436,6 +436,8 @@ export function createParser(options: ParseOptions = {}): (source: string) => Pa
   let prev = '';
   let prevRefs = '';
   let prevBlocks: BlockNode[] = [];
+  // Where the last block's line starts, so finding it again doesn't count lines from the top.
+  let mark = { line: 0, at: 0 };
 
   return (raw) => {
     const source = raw.replace(/\r\n?/g, '\n');
@@ -447,13 +449,16 @@ export function createParser(options: ParseOptions = {}): (source: string) => Pa
     const last = prevBlocks[prevBlocks.length - 1];
     if (!last || !sameRefs || !source.startsWith(prev)) {
       const result = run(source, o, true, 0, true);
+      mark = { line: 0, at: 0 };
       prev = source;
       prevBlocks = result.blocks;
       return result;
     }
     const line = Number(last.key.slice(1));
-    let from = 0;
-    for (let n = 0; n < line; n += 1) from = source.indexOf('\n', from) + 1;
+    if (line < mark.line) mark = { line: 0, at: 0 };
+    let from = mark.at;
+    for (let n = mark.line; n < line; n += 1) from = source.indexOf('\n', from) + 1;
+    mark = { line, at: from };
     const result = run(source.slice(from), o, true, line, line === 0);
     const blocks = [...prevBlocks.slice(0, -1), ...result.blocks];
     prev = source;
