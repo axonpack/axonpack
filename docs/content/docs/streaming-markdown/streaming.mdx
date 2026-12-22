@@ -59,6 +59,19 @@ every update while it grows.
 <Markdown fadeIn={400}>{text}</Markdown>
 ```
 
+## Very long texts
+
+`virtualized` draws the blocks in a `FlatList`, so a text with hundreds of blocks only draws the
+ones on screen. The Markdown then scrolls by itself: give it room with `flex: 1` on its parent and
+don't put it inside a `ScrollView`. A chat that already lists its messages in a `FlatList` doesn't
+need it, since each reply is one row there.
+
+```tsx
+<View style={{ flex: 1 }}>
+  <Markdown virtualized streaming={false}>{longText}</Markdown>
+</View>
+```
+
 ## Speed
 
 Finished blocks keep the same objects from one update to the next, and each block is memoised, so

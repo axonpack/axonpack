@@ -38,6 +38,7 @@ icon: BookOpen
 | `maxBlocks` | `number` | none | Draws only the first this many blocks (paragraphs, lists, tables and so on), for a preview. No caret shows when the end is cut off |
 | `fadeIn` | `boolean \| number` | `false` | Fades each new block in as it arrives, over 250 ms or the given milliseconds. Blocks from the first render show at once |
 | `holdUntilDone` | `('code' \| 'table')[]` | none | Shows a placeholder for a code block until its fence closes, and for a table until another block follows it or `streaming` is false |
+| `virtualized` | `boolean` | `false` | Draws the blocks in a `FlatList`, so only those on screen are drawn. The Markdown scrolls by itself; don't nest it in a `ScrollView` |
 | `direction` | `'auto' \| 'ltr' \| 'rtl'` | none | Text direction per block. `'auto'` reads each block's first letter, so Arabic or Hebrew goes right to left. Without it, blocks follow the app's layout |
 | `onFrontmatter` | `(yaml: string) => void` | none | With the `frontmatter` extension, called with the YAML at the top once its closing line arrives |
 

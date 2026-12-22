@@ -9,7 +9,10 @@ import { mathRenderers } from './components/math-renderers';
 import { DEMOS, EXTENSIONS, FEATURES, REPLY, RICH } from './sample';
 import { SHOTS } from './shots';
 
-type Tab = 'features' | 'stream';
+type Tab = 'features' | 'stream' | 'long';
+
+// A long text for the `virtualized` tab: only the rows on screen are drawn.
+const LONG = Array.from({ length: 20 }, (_, i) => `## Part ${i + 1}\n\n${RICH}`).join('\n\n');
 
 // Mentions and hashtags, as an example of your own inline syntax.
 const PLUGINS: InlinePlugin[] = [
@@ -85,7 +88,7 @@ export default function App() {
   useEffect(() => {
     if (!url) return;
     const q = ExpoLinking.parse(url).queryParams ?? {};
-    if (q.tab === 'features' || q.tab === 'stream') setTab(q.tab);
+    if (q.tab === 'features' || q.tab === 'stream' || q.tab === 'long') setTab(q.tab);
     if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
     if (typeof q.shot === 'string' && SHOTS[q.shot])
       setShot({
@@ -114,11 +117,11 @@ export default function App() {
     <View style={[styles.root, { backgroundColor: ui.bg }]}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <View style={styles.bar}>
-        {(['features', 'stream'] as const).map((t) => (
+        {(['features', 'stream', 'long'] as const).map((t) => (
           <Button
             key={t}
             id={`tab-${t}`}
-            label={t === 'features' ? 'Features' : 'Stream'}
+            label={{ features: 'Features', stream: 'Stream', long: 'Long' }[t]}
             on={tab === t}
             ui={ui}
             onPress={() => setTab(t)}
@@ -132,79 +135,85 @@ export default function App() {
         />
       </View>
 
-      <ScrollView contentContainerStyle={styles.body}>
-        {tab === 'features' ? (
-          <Markdown
-            colorScheme={scheme}
-            streaming={false}
-            extensions={[...EXTENSIONS]}
-            plugins={PLUGINS}
-            components={COMPONENTS}
-            renderers={renderers}
-            allowCopy
-            allowWrap
-            allowSvgPreview
-            onCopy={setCopied}
-            baseUrl="https://picsum.photos/"
-            onTaskToggle={(line, checked) => setDoc((d) => flipTask(d, line, checked))}
-            onLinkPress={(href) => Linking.openURL(href)}>
-            {doc}
-          </Markdown>
-        ) : null}
-        {tab === 'features' && copied ? (
-          <Text testID="copied" style={[styles.raw, { color: ui.muted }]}>
-            Copied: {copied}
-          </Text>
-        ) : null}
-        {tab === 'stream' ? (
-          <>
-            <View style={[styles.bar, styles.flush]}>
-              <Button
-                id="stream-reply"
-                label="Stream a reply"
-                ui={ui}
-                onPress={() => stream(REPLY)}
-              />
-              <Button id="stream-rich" label="Stream rich" ui={ui} onPress={() => stream(RICH)} />
-              <Button
-                id="stream-bold"
-                label="Open **"
-                ui={ui}
-                onPress={() => setText('This is **bo')}
-              />
-              <Button
-                id="stream-fence"
-                label="Open fence"
-                ui={ui}
-                onPress={() => setText('Run:\n\n```ts\nconst x = 1;')}
-              />
-              {streaming ? <Button id="stream-stop" label="Stop" ui={ui} onPress={stop} /> : null}
-            </View>
-            <View testID="stream-output">
-              <Markdown
-                colorScheme={scheme}
-                streaming
-                extensions={[...EXTENSIONS]}
-                plugins={PLUGINS}
-                components={COMPONENTS}
-                renderers={renderers}
-                cursor={streaming}
-                fadeIn
-                direction="auto"
-                allowCopy
-                allowWrap
-                allowSvgPreview
-                onTaskToggle={(line, checked) => setText((t) => flipTask(t, line, checked))}>
-                {text}
-              </Markdown>
-            </View>
-            <Text style={[styles.raw, { color: ui.muted }]}>Raw text so far:</Text>
-            <Text testID="stream-raw" style={[styles.raw, { color: ui.muted }]}>
-              {text}
+      {tab === 'long' ? (
+        <Markdown colorScheme={scheme} streaming={false} virtualized styles={LONG_STYLES}>
+          {LONG}
+        </Markdown>
+      ) : (
+        <ScrollView contentContainerStyle={styles.body}>
+          {tab === 'features' ? (
+            <Markdown
+              colorScheme={scheme}
+              streaming={false}
+              extensions={[...EXTENSIONS]}
+              plugins={PLUGINS}
+              components={COMPONENTS}
+              renderers={renderers}
+              allowCopy
+              allowWrap
+              allowSvgPreview
+              onCopy={setCopied}
+              baseUrl="https://picsum.photos/"
+              onTaskToggle={(line, checked) => setDoc((d) => flipTask(d, line, checked))}
+              onLinkPress={(href) => Linking.openURL(href)}>
+              {doc}
+            </Markdown>
+          ) : null}
+          {tab === 'features' && copied ? (
+            <Text testID="copied" style={[styles.raw, { color: ui.muted }]}>
+              Copied: {copied}
             </Text>
-          </>
-        ) : null}
-      </ScrollView>
+          ) : null}
+          {tab === 'stream' ? (
+            <>
+              <View style={[styles.bar, styles.flush]}>
+                <Button
+                  id="stream-reply"
+                  label="Stream a reply"
+                  ui={ui}
+                  onPress={() => stream(REPLY)}
+                />
+                <Button id="stream-rich" label="Stream rich" ui={ui} onPress={() => stream(RICH)} />
+                <Button
+                  id="stream-bold"
+                  label="Open **"
+                  ui={ui}
+                  onPress={() => setText('This is **bo')}
+                />
+                <Button
+                  id="stream-fence"
+                  label="Open fence"
+                  ui={ui}
+                  onPress={() => setText('Run:\n\n```ts\nconst x = 1;')}
+                />
+                {streaming ? <Button id="stream-stop" label="Stop" ui={ui} onPress={stop} /> : null}
+              </View>
+              <View testID="stream-output">
+                <Markdown
+                  colorScheme={scheme}
+                  streaming
+                  extensions={[...EXTENSIONS]}
+                  plugins={PLUGINS}
+                  components={COMPONENTS}
+                  renderers={renderers}
+                  cursor={streaming}
+                  fadeIn
+                  direction="auto"
+                  allowCopy
+                  allowWrap
+                  allowSvgPreview
+                  onTaskToggle={(line, checked) => setText((t) => flipTask(t, line, checked))}>
+                  {text}
+                </Markdown>
+              </View>
+              <Text style={[styles.raw, { color: ui.muted }]}>Raw text so far:</Text>
+              <Text testID="stream-raw" style={[styles.raw, { color: ui.muted }]}>
+                {text}
+              </Text>
+            </>
+          ) : null}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -248,6 +257,8 @@ function Button({
     </Pressable>
   );
 }
+
+const LONG_STYLES = { body: { paddingHorizontal: 16 } };
 
 const styles = StyleSheet.create({
   root: { flex: 1, paddingTop: 56 },

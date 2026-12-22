@@ -5,7 +5,7 @@
  */
 
 import { Fragment, useEffect, useMemo, useRef } from 'react';
-import { I18nManager, Linking, Platform, Text, useColorScheme, View } from 'react-native';
+import { FlatList, I18nManager, Linking, Platform, Text, useColorScheme, View } from 'react-native';
 
 import {
   createStyles,
@@ -127,6 +127,11 @@ export interface MarkdownProps {
    * `code` until its closing fence, `table` until the text ends or another block follows it.
    */
   holdUntilDone?: ('code' | 'table')[];
+  /**
+   * Draws the blocks in a FlatList, so a very long text only draws what is on screen. The Markdown
+   * then scrolls by itself, so don't put it inside a ScrollView.
+   */
+  virtualized?: boolean;
   /** Fades each new block in as it arrives, over 250 ms or the given milliseconds. */
   fadeIn?: boolean | number;
   /** Draws only the first this many blocks, for a preview. The parse still covers the whole text. */
@@ -168,6 +173,7 @@ export function Markdown({
   direction,
   fadeIn,
   holdUntilDone,
+  virtualized,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -295,36 +301,54 @@ export function Markdown({
     mounted.current = true;
   }, []);
   const shown = maxBlocks === undefined ? blocks : blocks.slice(0, maxBlocks);
+  const item = (b: BlockNode, i: number) => (
+    <>
+      {/* A line above a run of footnotes, so they don't read as one more numbered list. */}
+      {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
+        <View style={s.footnotesRule} accessible accessibilityLabel="Footnotes" />
+      ) : null}
+      {fadeIn ? (
+        <FadeIn ms={fadeIn === true ? 250 : fadeIn} skip={!mounted.current}>
+          {drawBlock(b, i)}
+        </FadeIn>
+      ) : (
+        drawBlock(b, i)
+      )}
+    </>
+  );
+  // The caret can't sit inline after a code block.
+  const caret =
+    showCursor &&
+    pending === 'codeBlock' &&
+    !hold?.includes('code') &&
+    shown.length === blocks.length ? (
+      <Text
+        {...env.textProps}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        style={[s.text, s.cursor]}>
+        ▋
+      </Text>
+    ) : null;
+
+  if (virtualized)
+    return (
+      <FlatList
+        style={s.body}
+        data={shown}
+        keyExtractor={(b) => b.key}
+        renderItem={({ item: b, index }) => item(b, index)}
+        // Finished blocks are the same objects, so only the last row draws again on an update.
+        extraData={env}
+        ListFooterComponent={caret}
+      />
+    );
   return (
     <View style={s.body}>
       {shown.map((b, i) => (
-        <Fragment key={b.key}>
-          {/* A line above a run of footnotes, so they don't read as one more numbered list. */}
-          {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
-            <View style={s.footnotesRule} accessible accessibilityLabel="Footnotes" />
-          ) : null}
-          {fadeIn ? (
-            <FadeIn ms={fadeIn === true ? 250 : fadeIn} skip={!mounted.current}>
-              {drawBlock(b, i)}
-            </FadeIn>
-          ) : (
-            drawBlock(b, i)
-          )}
-        </Fragment>
+        <Fragment key={b.key}>{item(b, i)}</Fragment>
       ))}
-      {/* The caret can't sit inline after a code block. */}
-      {showCursor &&
-      pending === 'codeBlock' &&
-      !hold?.includes('code') &&
-      shown.length === blocks.length ? (
-        <Text
-          {...env.textProps}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          style={[s.text, s.cursor]}>
-          ▋
-        </Text>
-      ) : null}
+      {caret}
     </View>
   );
 }
