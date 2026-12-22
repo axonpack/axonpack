@@ -29,6 +29,16 @@ interface Ctx {
   heal: boolean;
 }
 
+/** Longest first so `**` wins over `*`. */
+const DELIMS: [string, 'strong' | 'em' | 'strike'][] = [
+  ['***', 'strong'],
+  ['**', 'strong'],
+  ['__', 'strong'],
+  ['~~', 'strike'],
+  ['*', 'em'],
+  ['_', 'em'],
+];
+
 const key = (ctx: Ctx, kind: string) => `${ctx.prefix}:${kind}${ctx.n++}`;
 
 const ESCAPABLE = /[!-/:-@[-`{-~]/;
@@ -282,17 +292,8 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
     }
 
     // Longest delimiter first so `**` wins over `*`.
-    const delims: [string, 'strong' | 'em' | 'strike'][] = [
-      ['***', 'strong'],
-      ['**', 'strong'],
-      ['__', 'strong'],
-      ['~~', 'strike'],
-      ['*', 'em'],
-      ['_', 'em'],
-    ];
-
     let matched = false;
-    for (const [d, type] of delims) {
+    for (const [d, type] of DELIMS) {
       if (!src.startsWith(d, i)) continue;
 
       // snake_case stays intact.

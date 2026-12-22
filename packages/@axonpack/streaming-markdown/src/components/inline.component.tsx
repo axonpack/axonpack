@@ -19,20 +19,10 @@ export function Inline({ nodes, env }: InlineProps) {
           case 'text':
             return n.value;
           case 'strong':
-            return (
-              <Text key={n.key} style={s.strong}>
-                <Inline nodes={n.children} env={env} />
-              </Text>
-            );
           case 'em':
-            return (
-              <Text key={n.key} style={s.em}>
-                <Inline nodes={n.children} env={env} />
-              </Text>
-            );
           case 'strike':
             return (
-              <Text key={n.key} style={s.strike}>
+              <Text key={n.key} style={s[n.type]}>
                 <Inline nodes={n.children} env={env} />
               </Text>
             );
