@@ -1,12 +1,8 @@
-import { SQLITE_PAGE_SIZE, type SQLiteTable } from '../services/query-sqlite.service';
+import { SQLITE_PAGE_SIZE, type SQLiteColumn } from '../services/query-sqlite.service';
 
-/** The column line: each column with its declared type, `PK` and `NOT NULL`. */
-export function describeColumns(table: SQLiteTable): string {
-  return table.columns
-    .map(
-      (it) => `${it.name} ${it.type}${it.primaryKey ? ' PK' : ''}${it.notNull ? ' NOT NULL' : ''}`
-    )
-    .join(' · ');
+/** What a header says under a column's name: its declared type, and `NOT NULL`. */
+export function columnTypeLabel({ type, notNull }: Partial<SQLiteColumn>): string {
+  return [type, notNull && 'NOT NULL'].filter(Boolean).join(' ');
 }
 
 export function lastPageOf(total: number): number {

@@ -1,17 +1,9 @@
-import { describeColumns, lastPageOf, pageLabel, rowCountLabel } from '../table-summary.util';
+import { columnTypeLabel, lastPageOf, pageLabel, rowCountLabel } from '../table-summary.util';
 
-it('describes each column with its type and constraints', () => {
-  expect(
-    describeColumns({
-      name: 'notes',
-      type: 'table',
-      columns: [
-        { name: 'id', type: 'INTEGER', primaryKey: true, notNull: false },
-        { name: 'body', type: 'TEXT', primaryKey: false, notNull: true },
-        { name: 'extra', type: '', primaryKey: false, notNull: false },
-      ],
-    })
-  ).toBe('id INTEGER PK · body TEXT NOT NULL · extra ');
+it('labels a column by its declared type', () => {
+  expect(columnTypeLabel({ type: 'TEXT', notNull: true })).toBe('TEXT NOT NULL');
+  expect(columnTypeLabel({ type: 'INTEGER', notNull: false })).toBe('INTEGER');
+  expect(columnTypeLabel({})).toBe('');
 });
 
 it('pages 50 rows at a time', () => {

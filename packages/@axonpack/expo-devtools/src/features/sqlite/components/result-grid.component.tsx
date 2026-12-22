@@ -13,16 +13,13 @@ import {
   type SQLiteRow,
 } from '../services/query-sqlite.service';
 import { formatCell, isBlob } from '../utils/format-cell.util';
+import { columnTypeLabel } from '../utils/table-summary.util';
 
 /** Columns share the width while each stays at least this wide; past that the grid scrolls sideways. */
 const MIN_COLUMN_WIDTH = 120;
 
 /** A column as the header draws it. A typed query's columns have only a name. */
 export type GridColumn = Pick<SQLiteColumn, 'name'> & Partial<SQLiteColumn>;
-
-function typeLabel({ type, notNull }: GridColumn) {
-  return [type, notNull && 'NOT NULL'].filter(Boolean).join(' ');
-}
 
 export function ResultGrid({
   result,
@@ -70,7 +67,7 @@ export function ResultGrid({
               </View>
               {!!column.type && (
                 <Text style={styles.typeText} numberOfLines={1}>
-                  {typeLabel(column)}
+                  {columnTypeLabel(column)}
                 </Text>
               )}
             </View>
