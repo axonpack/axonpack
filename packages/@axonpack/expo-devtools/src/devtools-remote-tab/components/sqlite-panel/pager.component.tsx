@@ -1,24 +1,11 @@
-import { SQLITE_PAGE_SIZE } from '../../../features/sqlite/services/query-sqlite.service';
 import { sqliteStore } from '../../../features/sqlite/stores/sqlite.store';
+import { lastPageOf, pageLabel } from '../../../features/sqlite/utils/table-summary.util';
 
-/** The open table's schema and its page controls, or a typed query's row count. */
-export function Pager({
-  columns,
-  page,
-  total,
-}: {
-  /** The open table's schema line. `null` while a typed query's result is on screen. */
-  columns: string | null;
-  page: number;
-  total: number;
-}) {
-  const lastPage = Math.max(0, Math.ceil(total / SQLITE_PAGE_SIZE) - 1);
-  const firstRow = page * SQLITE_PAGE_SIZE;
+/** The open table's page controls, at the right end as in the app. */
+export function Pager({ page, total }: { page: number; total: number }) {
   return (
-    <div className="axonpack-net-bar axonpack-net-summary">
-      <span className="axonpack-sqlite-schema" title={columns ?? undefined}>
-        {columns}
-      </span>
+    <div className="axonpack-net-bar axonpack-sqlite-meta">
+      <span className="axonpack-net-spacer" />
       <button
         className="axonpack-net-button"
         data-icon="triangle-right"
@@ -28,17 +15,13 @@ export function Pager({
         disabled={page === 0}
         onClick={() => sqliteStore.setPage(page - 1)}
       />
-      <span>
-        {total === 0
-          ? '0 rows'
-          : `${firstRow + 1} to ${Math.min(firstRow + SQLITE_PAGE_SIZE, total)} of ${total}`}
-      </span>
+      <span>{pageLabel(page, total)}</span>
       <button
         className="axonpack-net-button"
         data-icon="triangle-right"
         title="Next page"
         aria-label="Next page"
-        disabled={page >= lastPage}
+        disabled={page >= lastPageOf(total)}
         onClick={() => sqliteStore.setPage(page + 1)}
       />
     </div>

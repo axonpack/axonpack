@@ -22,6 +22,7 @@ export const SQLITE_PANEL_CSS = `
   resize: vertical;
 }
 .axonpack-sqlite-query textarea:focus { border-color: var(--link); }
+.axonpack-sqlite-meta { padding: 0 8px; gap: 4px; color: var(--muted); white-space: nowrap; }
 .axonpack-sqlite-schema {
   flex: 1;
   min-width: 0;
@@ -40,5 +41,7 @@ export const SQLITE_PANEL_CSS = `
   white-space: pre-wrap;
 }
 .axonpack-sqlite-null { color: var(--muted); font-style: italic; }
-.axonpack-sqlite-cell { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer; }
+.axonpack-sqlite-row { cursor: pointer; }
+.axonpack-sqlite-row > span { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.axonpack-sqlite-column { margin-right: auto; font-weight: 700; color: var(--fg); }
 `;

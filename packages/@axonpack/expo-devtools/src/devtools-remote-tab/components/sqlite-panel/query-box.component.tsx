@@ -1,18 +1,19 @@
 import { sqliteStore } from '../../../features/sqlite/stores/sqlite.store';
+import { SyncedInput } from '../network-panel/synced-input.component';
 
-/** Cmd or Ctrl with Enter runs the query, as in a SQL client. */
+/**
+ * The SQL box. No Cmd+Enter: a key event reaches the app without its modifiers, and plain Enter is
+ * a new line, so Run is the button.
+ */
 export function QueryBox({ query }: { query: string }) {
   return (
     <div className="axonpack-sqlite-query">
-      <textarea
-        aria-label="SQL"
-        placeholder="SELECT * FROM ..."
-        spellCheck={false}
+      <SyncedInput
         value={query}
-        onChange={(event) => sqliteStore.setQuery(String(event.target.value))}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) sqliteStore.runQuery();
-        }}
+        onChange={sqliteStore.setQuery}
+        placeholder="SELECT * FROM ..."
+        label="SQL"
+        multiline
       />
       <button
         className="axonpack-net-action"

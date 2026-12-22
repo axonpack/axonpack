@@ -1,12 +1,10 @@
-import { formatCell } from '../../../features/sqlite/utils/format-cell.util';
 import type { SQLiteResult } from '../../../features/sqlite/services/query-sqlite.service';
+import { formatCell } from '../../../features/sqlite/utils/format-cell.util';
 
 /** Drawing is what costs, so a typed `SELECT *` on a big table stops here. The app's cap too. */
 const MAX_RENDERED_ROWS = 500;
 
-export type OpenCell = { column: string; row: number };
-
-/** The rows full width, one equal column each. A click on a cell opens its whole value. */
+/** The rows full width, one equal column each. A click on a row opens it whole. */
 export function ResultGrid({
   result,
   columns,
@@ -15,8 +13,9 @@ export function ResultGrid({
 }: {
   result: SQLiteResult;
   columns: string[];
-  selected: OpenCell | null;
-  onSelect: (cell: OpenCell) => void;
+  /** The open row's index in `result.rows`. */
+  selected: number | null;
+  onSelect: (row: number) => void;
 }) {
   if (result.error) return <p className="axonpack-sqlite-error">{result.error}</p>;
 
@@ -33,17 +32,19 @@ export function ResultGrid({
         ))}
       </div>
       {rows.map((row, index) => (
-        <div key={index} className="axonpack-net-row">
+        <div
+          key={index}
+          className="axonpack-net-row axonpack-sqlite-row"
+          data-selected={selected === index || undefined}
+          onClick={() => onSelect(index)}>
           {columns.map((column) => {
             const value = row[column];
             const text = formatCell(value);
             return (
               <span
                 key={column}
-                className={`axonpack-sqlite-cell${value == null ? ' axonpack-sqlite-null' : ''}`}
-                data-selected={(selected?.row === index && selected.column === column) || undefined}
-                title={text}
-                onClick={() => onSelect({ column, row: index })}>
+                className={value == null ? 'axonpack-sqlite-null' : undefined}
+                title={text}>
                 {text}
               </span>
             );
