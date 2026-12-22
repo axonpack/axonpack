@@ -111,6 +111,9 @@ export const Block = memo(function Block({
         </View>
       );
 
+    case 'frontmatter':
+      return null;
+
     case 'rule':
       return <View style={s.rule} />;
 

@@ -55,7 +55,8 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
       inline: { refs: collectRefs(text), extensions: options.extensions },
     },
     true,
-    0
+    0,
+    true
   );
 }
 
@@ -69,7 +70,14 @@ interface RunOptions {
   inline: InlineOptions;
 }
 
-function run(source: string, o: RunOptions, tail: boolean, offset: number): ParseResult {
+/** `top` is the document's own first line, where frontmatter may start. */
+function run(
+  source: string,
+  o: RunOptions,
+  tail: boolean,
+  offset: number,
+  top = false
+): ParseResult {
   const { streaming } = o;
   const inline = (text: string, key: string, heal = false) =>
     parseInline(text, key, heal, o.inline);
@@ -90,6 +98,24 @@ function run(source: string, o: RunOptions, tail: boolean, offset: number): Pars
     if (line.trim() === '') {
       i += 1;
       continue;
+    }
+
+    // Frontmatter: `---` on the first line, up to the next `---` or `...`. Kept, never drawn. While
+    // streaming, an unclosed one hides what follows; once the text is done, it is a rule after all.
+    if (top && i === 0 && /^---\s*$/.test(line) && o.inline.extensions?.includes('frontmatter')) {
+      let end = 1;
+      while (end < lines.length && !/^(?:---|\.\.\.)\s*$/.test(lines[end])) end += 1;
+      const open = end === lines.length;
+      if (!open || streaming) {
+        blocks.push({
+          type: 'frontmatter',
+          key: k(0),
+          value: lines.slice(1, end).join('\n'),
+          open,
+        });
+        i = end + 1;
+        continue;
+      }
     }
 
     const fence = line.match(FENCE);
@@ -382,7 +408,7 @@ export function createParser(options: ParseOptions = {}): (source: string) => Pa
     prevRefs = JSON.stringify(refs);
     const last = prevBlocks[prevBlocks.length - 1];
     if (!last || !sameRefs || !source.startsWith(prev)) {
-      const result = run(source, o, true, 0);
+      const result = run(source, o, true, 0, true);
       prev = source;
       prevBlocks = result.blocks;
       return result;
@@ -390,7 +416,7 @@ export function createParser(options: ParseOptions = {}): (source: string) => Pa
     const line = Number(last.key.slice(1));
     let from = 0;
     for (let n = 0; n < line; n += 1) from = source.indexOf('\n', from) + 1;
-    const result = run(source.slice(from), o, true, line);
+    const result = run(source.slice(from), o, true, line, line === 0);
     const blocks = [...prevBlocks.slice(0, -1), ...result.blocks];
     prev = source;
     prevBlocks = blocks;

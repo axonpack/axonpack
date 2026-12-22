@@ -27,7 +27,8 @@ export type Extension =
   | 'subscript'
   | 'emoji'
   | 'typographer'
-  | 'definitionList';
+  | 'definitionList'
+  | 'frontmatter';
 
 export type InlineNode =
   | { type: 'text'; key: string; value: string }
@@ -54,6 +55,8 @@ export type BlockNode =
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
   | { type: 'blockquote'; key: string; children: BlockNode[]; callout?: Callout }
   | { type: 'rule'; key: string }
+  /** The YAML between `---` lines at the top, with the `frontmatter` extension. Never drawn. */
+  | { type: 'frontmatter'; key: string; value: string; open: boolean }
   /** A term line followed by `: definition` lines, with the `definitionList` extension. */
   | { type: 'definitionList'; key: string; items: DefinitionItem[] }
   /** `[^label]: text`, rendered where it is written. */

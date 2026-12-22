@@ -4,7 +4,7 @@
  * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Linking, Text, useColorScheme, View } from 'react-native';
 
 import {
@@ -68,6 +68,11 @@ export interface MarkdownProps {
    * new state, so the app can flip `[ ]` and `[x]` in its text.
    */
   onTaskToggle?: (line: number, checked: boolean) => void;
+  /**
+   * With the `frontmatter` extension, called with the YAML between the `---` lines at the top once
+   * its closing line has arrived. The text is passed as written; parse it with any YAML library.
+   */
+  onFrontmatter?: (yaml: string) => void;
   /** Whether text can be selected. Default true. */
   selectable?: boolean;
   /** Called instead of Linking.openURL, so links can route in-app. */
@@ -92,6 +97,7 @@ export function Markdown({
   imageHeaders,
   selectable = true,
   onLinkPress,
+  onFrontmatter,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -111,6 +117,13 @@ export function Markdown({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [children, config]
   );
+
+  const head = blocks[0]?.type === 'frontmatter' && !blocks[0].open ? blocks[0].value : undefined;
+  useEffect(() => {
+    if (head !== undefined) onFrontmatter?.(head);
+    // Once per new frontmatter, not on every streamed character.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [head]);
 
   // Images reload when this changes, so it only changes with its two inputs.
   const urlRules = useMemo(() => ({ baseUrl, allowUrl }), [baseUrl, allowUrl]);
