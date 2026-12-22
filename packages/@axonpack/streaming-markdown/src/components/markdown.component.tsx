@@ -16,7 +16,7 @@ import {
   type MarkdownStyles,
 } from '../constants/theme.const';
 import type { BlockNode, Extension, InlinePlugin } from '../types/markdown.type';
-import type { ImageResolver, Renderers } from '../types/render-env.type';
+import type { EmbedComponents, ImageResolver, Renderers } from '../types/render-env.type';
 import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
@@ -43,6 +43,13 @@ export interface MarkdownProps {
    * (define it outside the component): a new one draws every block again.
    */
   plugins?: InlinePlugin[];
+  /**
+   * Your own components by tag name, such as `{ Chart, video: Video }`. A tag that opens a line
+   * (`<Chart data="1,2" />`, or `<Note>` ... `</Note>` around markdown) draws the component. Its
+   * attributes arrive as string props, minus `on*` and `style`, with any address through the URL
+   * rules. Other names stay text.
+   */
+  components?: EmbedComponents;
   /** Show a caret at the end while text is still arriving. Default false. */
   cursor?: boolean;
   /** Light or dark palette. Defaults to the device setting. */
@@ -105,6 +112,7 @@ export function Markdown({
   streaming = true,
   extensions,
   plugins,
+  components,
   cursor = false,
   colorScheme,
   palette,
@@ -133,10 +141,19 @@ export function Markdown({
   const s = useMemo(() => mergeStyles(createStyles(colors), custom), [colors, custom]);
   // The parser remembers the last text, so each update re-parses only the last block.
   // A new parser only when the options change; the extensions are compared by value.
-  const config = `${streaming}|${extensions?.join(',') ?? ''}|${plugins?.map((p) => `${p.name}:${p.pattern}`).join(',') ?? ''}`;
+  const names = components ? Object.keys(components) : undefined;
+  const config = [
+    streaming,
+    extensions?.join(','),
+    plugins?.map((p) => `${p.name}:${p.pattern}`).join(','),
+    names?.join(','),
+  ].join('|');
   const parser = useRef<{ config: string; next: ReturnType<typeof createParser> }>(null);
   if (parser.current?.config !== config)
-    parser.current = { config, next: createParser({ streaming, extensions, plugins }) };
+    parser.current = {
+      config,
+      next: createParser({ streaming, extensions, plugins, components: names }),
+    };
   const result = useMemo(
     () => (parsed ? { blocks: parsed } : parser.current!.next(children ?? '')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,6 +191,7 @@ export function Markdown({
       renderers,
       onLinkLongPress,
       plugins,
+      components,
       openLink: (href: string) => {
         if (onLinkPress) onLinkPress(href);
         // Relative links are the app's own routes, so only the app's handler may act on them.
@@ -197,6 +215,7 @@ export function Markdown({
       renderers,
       onLinkLongPress,
       plugins,
+      components,
       onLinkPress,
     ]
   );

@@ -82,6 +82,16 @@ export type BlockNode =
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
   | { type: 'blockquote'; key: string; children: BlockNode[]; callout?: Callout }
   | { type: 'rule'; key: string }
+  /** One of the app's own components, from a tag such as `<Chart data="1,2" />`. */
+  | {
+      type: 'component';
+      key: string;
+      name: string;
+      /** As written, minus `on*`, `style` and `children`. */
+      attrs: Record<string, string>;
+      /** The markdown between the opening and closing tags. */
+      children: BlockNode[];
+    }
   /** `<details>` with its `<summary>`, with the `html` extension. `expanded` is the `open` attribute. */
   | {
       type: 'details';
@@ -129,6 +139,7 @@ export interface InlineOptions {
   refs?: LinkRefs;
   extensions?: Extension[];
   plugins?: InlinePlugin[];
+  components?: string[];
 }
 
 export interface ParseOptions {
@@ -136,6 +147,8 @@ export interface ParseOptions {
   extensions?: Extension[];
   /** Your own inline syntax. See `InlinePlugin`. */
   plugins?: InlinePlugin[];
+  /** Tag names of your own components, such as `Chart`, read when they open a line. */
+  components?: string[];
   /**
    * The input may still be arriving. An unclosed inline delimiter stays literal text, and an
    * unclosed code fence becomes a code block. Default true.

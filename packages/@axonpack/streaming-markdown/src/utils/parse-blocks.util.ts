@@ -15,6 +15,7 @@ import type {
   ParseResult,
 } from '../types/markdown.type';
 import { collectRefs, REF_DEF } from './parse-refs.util';
+import { readComponentTag, tagBody } from './parse-html.util';
 import { parseInline } from './parse-inline.util';
 import { matchTable } from './parse-table.util';
 
@@ -54,7 +55,12 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
     text,
     {
       streaming: options.streaming ?? true,
-      inline: { refs: collectRefs(text), extensions: options.extensions, plugins: options.plugins },
+      inline: {
+        refs: collectRefs(text),
+        extensions: options.extensions,
+        plugins: options.plugins,
+        components: options.components,
+      },
     },
     true,
     0,
@@ -152,21 +158,32 @@ function run(
 
     // `<details>` up to its matching `</details>` (or the end), with the summary pulled out and
     // the rest parsed as markdown.
+    // An app's own component, self-closing or wrapping markdown. Checked before `<details>`, so an
+    // app may take that name too.
+    const tag = o.inline.components?.length && readComponentTag(line, o.inline.components);
+    if (tag) {
+      const start = i;
+      const { body, next } = tag.selfClosing
+        ? { body: '', next: i + 1 }
+        : tagBody(lines, i, tag.name, tag.length);
+      i = next;
+      const sub = run(body, o, tail && atEnd(i), offset + start);
+      if (sub.pending) pending = sub.pending;
+      blocks.push({
+        type: 'component',
+        key: k(start),
+        name: tag.name,
+        attrs: tag.attrs,
+        children: sub.blocks,
+      });
+      continue;
+    }
+
     const details = o.inline.extensions?.includes('html') && line.match(DETAILS);
     if (details) {
       const start = i;
-      let depth = 0;
-      for (; i < lines.length; i += 1) {
-        depth += (lines[i].match(/<details\b/gi) ?? []).length;
-        depth -= (lines[i].match(/<\/details\s*>/gi) ?? []).length;
-        if (depth <= 0) break;
-      }
-      const body = lines
-        .slice(start, i + 1)
-        .join('\n')
-        .slice(details[0].length)
-        .replace(/<\/details\s*>[^\n]*$/i, '');
-      i += 1;
+      const { body, next } = tagBody(lines, i, 'details', details[0].length, 'i');
+      i = next;
       const summary = body.match(/<summary[^>]*>([^\n]*?)(?:<\/summary\s*>|$)/im);
       const sub = run(
         summary ? body.replace(summary[0], '') : body,
@@ -403,6 +420,8 @@ function run(
       // The line before a `: ` line is a term, not part of this paragraph.
       if (para.length && defs && DEFINITION.test(lines[i + 1] ?? '')) break;
       if (para.length && o.inline.extensions?.includes('html') && DETAILS.test(raw)) break;
+      if (para.length && o.inline.components?.length && readComponentTag(raw, o.inline.components))
+        break;
       para.push(raw);
       i += 1;
     }
@@ -444,7 +463,12 @@ export function createParser(options: ParseOptions = {}): (source: string) => Pa
     const refs = collectRefs(source);
     const o = {
       streaming,
-      inline: { refs, extensions: options.extensions, plugins: options.plugins },
+      inline: {
+        refs,
+        extensions: options.extensions,
+        plugins: options.plugins,
+        components: options.components,
+      },
     };
     // A new or changed link definition can turn text anywhere above it into a link.
     const sameRefs = JSON.stringify(refs) === prevRefs;

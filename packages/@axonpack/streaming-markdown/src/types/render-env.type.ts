@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import type { MarkdownPalette, MarkdownStyleSheet } from '../constants/theme.const';
 import type { BlockNode, InlineNode, InlinePlugin } from './markdown.type';
@@ -31,6 +31,13 @@ export type Renderers = {
   [T in InlineNode['type']]?: NodeRenderer<Extract<InlineNode, { type: T }>>;
 };
 
+/**
+ * The app's own components by tag name. Each gets the tag's attributes as string props, with any
+ * address (`src`, `href`, `poster`, `uri`, `url`) already through the URL rules, and the markdown
+ * between its tags as `children`.
+ */
+export type EmbedComponents = Record<string, ComponentType<any>>;
+
 /** What every rendering component needs, passed down as one prop. */
 export interface RenderEnv {
   s: MarkdownStyleSheet;
@@ -50,4 +57,5 @@ export interface RenderEnv {
   renderers?: Renderers;
   onLinkLongPress?: (href: string) => void;
   plugins?: InlinePlugin[];
+  components?: EmbedComponents;
 }

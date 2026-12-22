@@ -5,6 +5,7 @@ import { CALLOUT_TITLES } from '../constants/theme.const';
 import type { BlockNode } from '../types/markdown.type';
 import type { NodeRenderer, RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
+import { safeUrl } from '../utils/safe-url.util';
 import { Details } from './details.component';
 import { Inline } from './inline.component';
 import { Paragraph } from './paragraph.component';
@@ -126,6 +127,22 @@ export const Block = memo(function Block({
             {children(node.children, true)}
           </Details>
         );
+
+      case 'component': {
+        const Embed = env.components?.[node.name];
+        if (!Embed) return null;
+        const props: Record<string, string> = {};
+        for (const [k, v] of Object.entries(node.attrs)) {
+          const url = /^(src|href|poster|uri|url)$/i.test(k);
+          const safe = url ? safeUrl(v, 'embed', env.urlRules) : v;
+          if (safe !== undefined) props[k] = safe;
+        }
+        return (
+          <Embed {...props}>
+            {node.children.length ? children(node.children, true) : undefined}
+          </Embed>
+        );
+      }
 
       case 'frontmatter':
         return null;

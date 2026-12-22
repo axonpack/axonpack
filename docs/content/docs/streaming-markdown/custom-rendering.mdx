@@ -50,6 +50,48 @@ capture groups as `groups`. Without `render` it shows as plain text.
   such as a link or a code span, wins over a plugin.
 - Define the array outside your component. A new array draws every block again.
 
+## Embed your own components
+
+`components` maps tag names to your own components. A tag that starts a line draws the component,
+either self-closing or around markdown:
+
+```tsx
+<Markdown components={{ Chart, Note }}>{text}</Markdown>
+```
+
+```md
+<Chart data="12,19,7" />
+
+<Note tone="info">
+The **markdown** in here is drawn as the note's `children`.
+</Note>
+```
+
+- Names match with case, so `<chart />` is not `Chart`. Any name not in the map stays as text.
+- Attributes arrive as string props. `on*` attributes, `style` and `children` are dropped and never
+  reach the component.
+- An address in `src`, `href`, `poster`, `uri` or `url` goes through the same URL rules as images
+  (http or https only, `baseUrl`, `allowUrl` with the use `'embed'`). One that fails is left out.
+- While streaming, a half-typed tag such as `<Cha` shows nothing, and a component whose closing tag
+  hasn't arrived yet is drawn with the markdown so far.
+- The tag must start a line. Inside a sentence it stays text.
+
+### Video
+
+There is no built-in player, since that needs a native module. Map `video` to the player your app
+uses, and its `src` arrives checked:
+
+```tsx
+import { VideoView, useVideoPlayer } from 'expo-video';
+
+const Video = ({ src }: { src?: string }) => {
+  const player = useVideoPlayer(src ?? null);
+  return src ? <VideoView player={player} style={{ width: '100%', aspectRatio: 16 / 9 }} /> : null;
+};
+
+<Markdown components={{ video: Video }}>{text}</Markdown>
+```
+
 ## Replace an element
 
 `renderers` takes a function per node type. It gets the node and its content already drawn, and

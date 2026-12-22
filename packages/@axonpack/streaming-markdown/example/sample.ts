@@ -141,6 +141,10 @@ Emoji shortcodes: :rocket: :tada: :+1: :white_check_mark:
 
 Thanks @ada for the review. Tracked in #release and #docs.
 
+## Your own component
+
+<Badge label="Shipped in 1.0" />
+
 ## Definition list
 
 Latency

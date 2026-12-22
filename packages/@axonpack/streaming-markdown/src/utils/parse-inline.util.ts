@@ -392,19 +392,21 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       }
     }
 
-    if (ch === '<' && ctx.opts.extensions?.includes('html')) {
-      const dropped = droppedEnd(src, i);
+    const allowHtml = ctx.opts.extensions?.includes('html') ?? false;
+    if (ch === '<' && (allowHtml || ctx.opts.components?.length)) {
+      const dropped = allowHtml ? droppedEnd(src, i) : undefined;
       if (dropped !== undefined) {
         i = dropped;
         continue;
       }
-      const tag = readTag(src, i);
+      const tag = allowHtml && readTag(src, i);
       if (tag) {
         i = html(tag, src, ctx, out, flush, pushLink);
         continue;
       }
-      // `<su` at the end of a growing block may become `<sup>`: show nothing until it does.
-      if (ctx.heal && partialTag(src.slice(i))) {
+      // `<su` at the end of a growing block may become `<sup>`, and `<Cha` a `<Chart>` of the
+      // app's: show nothing until it does.
+      if (ctx.heal && partialTag(src.slice(i), allowHtml, ctx.opts.components)) {
         i = src.length;
         continue;
       }

@@ -29,6 +29,15 @@ const PLUGINS: InlinePlugin[] = [
     render: (n) => <Text style={{ color: '#8250DF' }}>{n.value}</Text>,
   },
 ];
+
+// An app component the text can embed: <Badge label="..." />.
+const COMPONENTS = {
+  Badge: ({ label }: { label?: string }) => (
+    <View style={styles.badge}>
+      <Text style={styles.badgeText}>{label}</Text>
+    </View>
+  ),
+};
 type Scheme = 'light' | 'dark';
 
 const CHUNK = 4;
@@ -124,6 +133,7 @@ export default function App() {
             streaming={false}
             extensions={[...EXTENSIONS]}
             plugins={PLUGINS}
+            components={COMPONENTS}
             allowCopy
             allowWrap
             onCopy={setCopied}
@@ -168,6 +178,7 @@ export default function App() {
                 streaming
                 extensions={[...EXTENSIONS]}
                 plugins={PLUGINS}
+                components={COMPONENTS}
                 cursor={streaming}
                 allowCopy
                 allowWrap
@@ -232,5 +243,14 @@ const styles = StyleSheet.create({
   flush: { paddingHorizontal: 0 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
   body: { padding: 16, paddingBottom: 64 },
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#1F6FEB',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginBottom: 12,
+  },
+  badgeText: { color: '#FFFFFF', fontWeight: '600' },
   raw: { marginTop: 16, fontFamily: 'Menlo', fontSize: 12 },
 });
