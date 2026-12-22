@@ -27,6 +27,7 @@ icon: BookOpen
 | `allowUrl` | `(url, use: 'link' \| 'image' \| 'embed') => boolean` | none | The last say on every URL. `false` drops it |
 | `onLinkPress` | `(href: string) => void`   | `Linking`      | Called with the link as written                         |
 | `renderers` | `Renderers` | none | A function per node type that draws it instead. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
+| `onLinkLongPress` | `(href: string) => void` | none | Called with a link's address when it is held down |
 | `onFrontmatter` | `(yaml: string) => void` | none | With the `frontmatter` extension, called with the YAML at the top once its closing line arrives |
 
 ## Functions

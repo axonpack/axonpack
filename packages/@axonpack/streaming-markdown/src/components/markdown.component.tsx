@@ -84,6 +84,8 @@ export interface MarkdownProps {
   selectable?: boolean;
   /** Called instead of Linking.openURL, so links can route in-app. */
   onLinkPress?: (href: string) => void;
+  /** Called with a link's address when it is held down, for a menu of your own. */
+  onLinkLongPress?: (href: string) => void;
 }
 
 export function Markdown({
@@ -107,6 +109,7 @@ export function Markdown({
   onLinkPress,
   onFrontmatter,
   renderers,
+  onLinkLongPress,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -154,6 +157,7 @@ export function Markdown({
       resolveImage,
       imageHeaders,
       renderers,
+      onLinkLongPress,
       openLink: (href: string) => {
         if (onLinkPress) onLinkPress(href);
         // Relative links are the app's own routes, so only the app's handler may act on them.
@@ -175,6 +179,7 @@ export function Markdown({
       resolveImage,
       imageHeaders,
       renderers,
+      onLinkLongPress,
       onLinkPress,
     ]
   );

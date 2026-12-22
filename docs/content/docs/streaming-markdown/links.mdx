@@ -22,6 +22,9 @@ way: it is handed the text of the link as written, including relative paths.
 <Markdown onLinkPress={(href) => router.push(href)}>{text}</Markdown>
 ```
 
+`onLinkLongPress` is called with the address when a link is held down, for example to show a menu
+with Copy link and Share. Without it, a long press does nothing extra.
+
 ## Images
 
 `![alt](https://example.com/cat.png)` shows the picture as wide as the text, never wider than the

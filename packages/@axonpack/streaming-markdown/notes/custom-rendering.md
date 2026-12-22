@@ -1,7 +1,7 @@
 # Custom rendering
 
 - [x] `renderers`: a function per node type, block and inline, with the drawn `children` and `renderDefault()`
-- [ ] `onLinkLongPress`
+- [x] `onLinkLongPress`
 - [ ] Pre-parsed blocks as input
 - [ ] Plugins for custom inline syntax (mentions, hashtags)
 - [ ] Embedded components from a tag-to-component map

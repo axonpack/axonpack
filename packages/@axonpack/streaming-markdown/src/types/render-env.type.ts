@@ -48,4 +48,5 @@ export interface RenderEnv {
   imageHeaders?: Record<string, string>;
   onTaskToggle?: (line: number, checked: boolean) => void;
   renderers?: Renderers;
+  onLinkLongPress?: (href: string) => void;
 }

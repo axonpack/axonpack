@@ -38,3 +38,14 @@ test('a renderer replaces a node, gets its drawn children, and can keep the defa
   expect(r.root.findAllByProps({ testID: 'wrapped' }).length).toBeGreaterThan(0);
   expect(JSON.stringify(r.toJSON())).toContain('home');
 });
+
+test('onLinkLongPress gets the address', () => {
+  const held: string[] = [];
+  const r = render(
+    <Markdown streaming={false} onLinkLongPress={(href) => held.push(href)}>
+      {'[site](https://x.io)'}
+    </Markdown>
+  );
+  act(() => r.root.findAll((n) => n.props.accessibilityRole === 'link')[0].props.onLongPress());
+  expect(held).toEqual(['https://x.io']);
+});

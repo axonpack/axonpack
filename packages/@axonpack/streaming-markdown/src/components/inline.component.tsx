@@ -76,7 +76,8 @@ function draw(n: InlineNode, env: RenderEnv) {
           key={n.key}
           style={s.link}
           accessibilityRole="link"
-          onPress={() => env.openLink(n.href)}>
+          onPress={() => env.openLink(n.href)}
+          onLongPress={env.onLinkLongPress && (() => env.onLinkLongPress!(n.href))}>
           <Inline nodes={n.children} env={env} />
         </Text>
       );
