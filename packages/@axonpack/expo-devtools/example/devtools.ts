@@ -59,6 +59,22 @@ function openDatabase() {
 
 export const database = openDatabase();
 
+/** A second, tiny database so the SQLite tab's database dropdown has something to switch between. */
+function openSettingsDatabase() {
+  try {
+    const db = SQLite.openDatabaseSync('devtools-settings.db');
+    db.execSync(`
+      CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+      INSERT OR IGNORE INTO settings (key, value) VALUES ('theme', '{"mode":"dark","accent":"#a78bfa"}'), ('locale', 'en');
+    `);
+    return db;
+  } catch {
+    return null;
+  }
+}
+
+export const settingsDatabase = openSettingsDatabase();
+
 /** Proves the escape hatch: a store of our own, no native dependency involved. */
 export const memoryStore = new Map<string, string>();
 
@@ -186,7 +202,10 @@ export const devtoolsConfig = {
   },
   // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing.
   sqlite: {
-    databases: database ? [{ name: 'devtools-example.db', db: database }] : [],
+    databases: [
+      ...(database ? [{ name: 'devtools-example.db', db: database }] : []),
+      ...(settingsDatabase ? [{ name: 'devtools-settings.db', db: settingsDatabase }] : []),
+    ],
   },
   query: {
     clients: [
