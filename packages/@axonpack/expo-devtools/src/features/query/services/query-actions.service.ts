@@ -1,7 +1,7 @@
 import {
   forcedQueries,
-  queryStore,
   type ForcedQueryState,
+  type QueryClientLike,
   type QueryLike,
 } from '../stores/query.store';
 
@@ -20,29 +20,25 @@ function release(query: QueryLike) {
   query.setState(forced.saved);
 }
 
-function client() {
-  return queryStore.getState().client;
-}
-
-export function refetchQuery(query: QueryLike) {
+export function refetchQuery(client: QueryClientLike, query: QueryLike) {
   release(query);
   // TanStack Query reports a failed fetch on the query itself, so there is nothing to catch here.
-  client()?.refetchQueries(exactFilter(query));
+  client.refetchQueries(exactFilter(query));
 }
 
-export function invalidateQuery(query: QueryLike) {
+export function invalidateQuery(client: QueryClientLike, query: QueryLike) {
   release(query);
-  client()?.invalidateQueries(exactFilter(query));
+  client.invalidateQueries(exactFilter(query));
 }
 
-export function resetQuery(query: QueryLike) {
+export function resetQuery(client: QueryClientLike, query: QueryLike) {
   release(query);
-  client()?.resetQueries(exactFilter(query));
+  client.resetQueries(exactFilter(query));
 }
 
-export function removeQuery(query: QueryLike) {
+export function removeQuery(client: QueryClientLike, query: QueryLike) {
   forcedQueries.delete(query);
-  client()?.removeQueries(exactFilter(query));
+  client.removeQueries(exactFilter(query));
 }
 
 /**

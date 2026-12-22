@@ -174,6 +174,7 @@ storage: {
 | Option         | Type              | Default     | What it does                                                                                                   |
 | -------------- | ----------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
 | `query.client` | `QueryClientLike` | `undefined` | Your app's TanStack Query v5 `QueryClient`, the same one passed to `QueryClientProvider`. Unset leaves the Query tab out of the panel. |
+| `query.clients` | `NamedQueryClient[]` | `undefined` | Several clients, each as `{ name, client }`. Names must be unique; a repeat is ignored with a console error. Wins over `query.client` when both are set. |
 
 TanStack Query is not a dependency of this package, so the Query tab sees only the client handed to it
 here. From the tab you can refetch, invalidate, reset or remove a query, or hold it in a loading or
@@ -182,6 +183,22 @@ error state.
 ```ts
 query: { client: queryClient },
 ```
+
+An app with more than one client names each. The Query tab then shows a client dropdown in its toolbar, like the store dropdown in the Storage tab, and
+`devtools query` gets a `client` column:
+
+```ts
+query: {
+  clients: [
+    { name: 'app', client: appQueryClient },
+    { name: 'auth', client: authQueryClient },
+  ],
+},
+```
+
+A single `client` is the same as one client named `default`.
+
+![Query tab with a dropdown for the app and auth clients](/expo-devtools/screenshots/query-clients-auth.png)
 
 ## Navigation
 

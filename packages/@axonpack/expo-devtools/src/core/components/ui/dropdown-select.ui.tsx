@@ -1,45 +1,51 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { HIT_SLOP, TOUCH_TARGET } from '../../../core/constants/metrics.const';
-import type { StorageAdapterState } from '../stores/storage.store';
-import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
-import { ContextMenu, type ContextMenuItem } from '../../../core/components/ui/context-menu.ui';
+import { HIT_SLOP, TOUCH_TARGET } from '../../constants/metrics.const';
+import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
+import { ContextMenu, type ContextMenuItem } from './context-menu.ui';
+
+export type DropdownOption = { id: string; label: string; count: number };
 
 /** Breathing room between the button and the menu it drops. */
 const DROPDOWN_GAP = 4;
 
 /**
- * Which store the tab is looking at. A dropdown rather than a chip per store: the chips took a whole
- * row of their own and wrapped to two once an app registered four, while the toolbar already had the
- * width for one control. Built on `ContextMenu` with a `✓` on the active row, the same way the header's
- * theme picker does it.
+ * A dropdown for choosing one of several things the tab can look at, such as a store or a query
+ * client. A dropdown rather than a chip per option: the chips took a whole row of their own and
+ * wrapped to two once an app registered four, while the toolbar already had the width for one
+ * control. Built on `ContextMenu` with a `✓` on the active row, the same way the header's theme
+ * picker does it.
  */
-export function AdapterSelector({
-  adapters,
+export function DropdownSelect({
+  options,
   activeId,
   onChange,
+  icon,
+  accessibilityLabel,
 }: {
-  adapters: StorageAdapterState[];
+  options: DropdownOption[];
   activeId: string | null;
-  onChange: (adapterId: string) => void;
+  onChange: (id: string) => void;
+  icon: ComponentProps<typeof MaterialIcons>['name'];
+  accessibilityLabel: string;
 }) {
   const styles = useStyles();
   const COLORS = useThemeColors();
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const buttonRef = useRef<View>(null);
 
-  const active = adapters.find((state) => state.adapter.id === activeId) ?? adapters[0];
+  const active = options.find((option) => option.id === activeId) ?? options[0];
 
-  // One registered store is not a choice, and the summary below already names it.
-  if (adapters.length < 2 || active === undefined) return null;
+  // One option is not a choice, and the tab already names it.
+  if (options.length < 2 || active === undefined) return null;
 
-  const items: ContextMenuItem[] = adapters.map((state) => {
-    const label = `${state.adapter.name} (${state.entries.length})`;
+  const items: ContextMenuItem[] = options.map((option) => {
+    const label = `${option.label} (${option.count})`;
     return {
-      label: state.adapter.id === active.adapter.id ? `✓ ${label}` : label,
-      onPress: () => onChange(state.adapter.id),
+      label: option.id === active.id ? `✓ ${label}` : label,
+      onPress: () => onChange(option.id),
     };
   });
 
@@ -60,13 +66,13 @@ export function AdapterSelector({
         ref={buttonRef}
         onPress={openMenu}
         hitSlop={HIT_SLOP.default}
-        accessibilityLabel="Choose a store"
+        accessibilityLabel={accessibilityLabel}
         style={styles.button}>
-        <MaterialIcons name="storage" size={14} color={COLORS.textSecondary} />
+        <MaterialIcons name={icon} size={14} color={COLORS.textSecondary} />
         <Text style={styles.label} numberOfLines={1}>
-          {active.adapter.name}
+          {active.label}
         </Text>
-        <Text style={styles.count}>{active.entries.length}</Text>
+        <Text style={styles.count}>{active.count}</Text>
         <MaterialIcons name="arrow-drop-down" size={18} color={COLORS.textSecondary} />
       </TouchableOpacity>
       <ContextMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />
@@ -79,7 +85,7 @@ const useStyles = makeThemedStyles((COLORS) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    // Shrinks rather than pushing the toolbar's buttons off the row; a long store name truncates.
+    // Shrinks rather than pushing the toolbar's buttons off the row; a long name truncates.
     flexShrink: 1,
     maxWidth: 170,
     minHeight: TOUCH_TARGET.dense,

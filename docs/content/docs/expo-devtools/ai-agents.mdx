@@ -118,13 +118,13 @@ $ devtools topics
 topic     rows  actions                                          about
 network   214   override,block,unoverride,overrides,send,replay  HTTP, WebSocket and SSE since launch, newest first. state=error is every failed request; get shows frames and events
 console   87    -                                                console lines since launch (last 500), newest first; repeats fold into one row
-query     off   -                                                TanStack Query cache: queries (id is the query hash) and mutations, last updated first
+query     off   -                                                TanStack Query cache: queries (id is the query hash, or `<client>/<hash>` with several clients) and mutations, last updated first
 ...
 ```
 
 `actions` lists what a topic can change in the app. `off` means the app turned that feature off, or
 never set it up. Asking an off topic answers with
-one line that says why, such as `# query is off: no QueryClient in config.query.client`.
+one line that says why, such as `# query is off: no QueryClient in config.query.client or config.query.clients`.
 
 ### A topic's rows
 

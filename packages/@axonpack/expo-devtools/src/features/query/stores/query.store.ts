@@ -52,8 +52,13 @@ export type QueryClientLike = {
 
 export type ForcedQueryState = 'loading' | 'error';
 
+export type NamedQueryClient = { name: string; client: QueryClientLike };
+
 export type QueryRow = {
   hash: string;
+  /** The client the query lives in, which an action on it has to reach. */
+  clientName: string;
+  client: QueryClientLike;
   query: QueryLike;
   status: string;
   fetchStatus: string;
@@ -68,6 +73,7 @@ export type QueryRow = {
 
 export type MutationRow = {
   id: number;
+  clientName: string;
   key: readonly unknown[] | undefined;
   status: string;
   submittedAt: number;
@@ -85,10 +91,12 @@ export const forcedQueries = new WeakMap<
   { kind: ForcedQueryState; saved: QueryStateLike }
 >();
 
-function toQueryRow(query: QueryLike): QueryRow {
+function toQueryRow({ name, client }: NamedQueryClient, query: QueryLike): QueryRow {
   const { state } = query;
   return {
     hash: query.queryHash,
+    clientName: name,
+    client,
     query,
     status: state.status,
     fetchStatus: state.fetchStatus,
@@ -101,10 +109,11 @@ function toQueryRow(query: QueryLike): QueryRow {
   };
 }
 
-function toMutationRow(mutation: MutationLike): MutationRow {
+function toMutationRow({ name }: NamedQueryClient, mutation: MutationLike): MutationRow {
   const { state } = mutation;
   return {
     id: mutation.mutationId,
+    clientName: name,
     key: mutation.options.mutationKey,
     status: state.status,
     submittedAt: state.submittedAt,
@@ -115,40 +124,58 @@ function toMutationRow(mutation: MutationLike): MutationRow {
 }
 
 type QueryStoreState = {
-  client: QueryClientLike | null;
+  clients: NamedQueryClient[];
   queries: QueryRow[];
   mutations: MutationRow[];
 };
 
-const initial: QueryStoreState = { client: null, queries: [], mutations: [] };
+const initial: QueryStoreState = { clients: [], queries: [], mutations: [] };
+
+/** Names a single `{ client }` in the config, and shows in the CLI's `client` column. */
+export const DEFAULT_CLIENT_NAME = 'default';
+
+/**
+ * An id that can't repeat across clients: `<client>/<id>`. With one client it stays the plain id,
+ * so what an app with a single `client` prints and accepts doesn't change.
+ */
+export function qualifyId(clientName: string, id: string): string {
+  return queryStore.getClients().length > 1 ? `${clientName}/${id}` : id;
+}
 
 export const queryStore = createAxonStore(initial, (set, get) => ({
-  setClient: (client: QueryClientLike | null) => set({ client, queries: [], mutations: [] }),
-  hasClient: () => get().client !== null,
+  setClients: (clients: NamedQueryClient[]) => set({ clients, queries: [], mutations: [] }),
+  hasClient: () => get().clients.length > 0,
+  getClients: () => get().clients,
   getQueries: () => get().queries,
   getMutations: () => get().mutations,
   /**
-   * Snapshots both caches now and on every change, until the returned function is called. Only the
-   * open tab watches: TanStack Query fires a cache event for every fetch, and a closed panel has no
-   * reason to pay for each one.
+   * Snapshots every client's caches now and on every change, until the returned function is
+   * called. Only the open tab watches: TanStack Query fires a cache event for every fetch, and a
+   * closed panel has no reason to pay for each one.
    */
   watch: (): (() => void) => {
-    const { client } = get();
-    if (!client) return () => {};
-    const queryCache = client.getQueryCache();
-    const mutationCache = client.getMutationCache();
+    const { clients } = get();
     const refresh = () =>
       set({
-        queries: queryCache.getAll().map(toQueryRow),
-        mutations: mutationCache.getAll().map(toMutationRow),
+        queries: clients.flatMap((named) =>
+          named.client
+            .getQueryCache()
+            .getAll()
+            .map((query) => toQueryRow(named, query))
+        ),
+        mutations: clients.flatMap((named) =>
+          named.client
+            .getMutationCache()
+            .getAll()
+            .map((mutation) => toMutationRow(named, mutation))
+        ),
       });
     refresh();
-    const stopQueries = queryCache.subscribe(refresh);
-    const stopMutations = mutationCache.subscribe(refresh);
-    return () => {
-      stopQueries();
-      stopMutations();
-    };
+    const stops = clients.flatMap(({ client }) => [
+      client.getQueryCache().subscribe(refresh),
+      client.getMutationCache().subscribe(refresh),
+    ]);
+    return () => stops.forEach((stop) => stop());
   },
 }));
 

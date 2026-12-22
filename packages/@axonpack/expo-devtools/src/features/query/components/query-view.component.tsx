@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
 import { CacheDetailSheet, type CacheDetail } from './cache-detail-sheet.component';
 import { CacheRow } from './cache-row.component';
 import { QueryActions } from './query-actions.component';
 import { DevtoolsToolbar } from '../../../core/components/devtools-toolbar.component';
+import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { Chip } from '../../../core/components/ui/chip.ui';
 import { InsetPadding } from '../../../core/components/ui/inset-padding.ui';
 import type { Palette } from '../../../core/constants/theme.const';
@@ -74,14 +75,31 @@ function renderQueryRow(row: QueryRow, COLORS: Palette, onPress: (id: string) =>
 export function QueryView() {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  const queries = useQueryStore(queryStore.getQueries);
-  const mutations = useQueryStore(queryStore.getMutations);
+  const clients = useQueryStore(queryStore.getClients);
+  const allQueries = useQueryStore(queryStore.getQueries);
+  const allMutations = useQueryStore(queryStore.getMutations);
+  // The first client until one is picked; a name no longer in the list falls back to it too.
+  const [picked, setPicked] = useState<string | null>(null);
+  const clientName = clients.find(({ name }) => name === picked)?.name ?? clients[0]?.name;
+  const queries = useMemo(
+    () => allQueries.filter((row) => row.clientName === clientName),
+    [allQueries, clientName]
+  );
+  const mutations = useMemo(
+    () => allMutations.filter((row) => row.clientName === clientName),
+    [allMutations, clientName]
+  );
   const [section, setSection] = useState<Section>('queries');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => queryStore.watch(), []);
 
   const select = useCallback((id: string) => setSelectedId(id), []);
+
+  function pickClient(name: string) {
+    setPicked(name);
+    setSelectedId(null);
+  }
 
   function switchTo(next: Section) {
     setSection(next);
@@ -102,7 +120,18 @@ export function QueryView() {
   return (
     <View style={styles.container}>
       {/* No clear button: in every other tab it drops a log, and here it would wipe the app's cache. */}
-      <DevtoolsToolbar>
+      <DevtoolsToolbar
+        leading=<DropdownSelect
+          icon="sync-alt"
+          accessibilityLabel="Choose a client"
+          options={clients.map(({ name }) => ({
+            id: name,
+            label: name,
+            count: allQueries.filter((row) => row.clientName === name).length,
+          }))}
+          activeId={clientName ?? null}
+          onChange={pickClient}
+        />>
         <View style={styles.sections}>
           <Chip
             label={`Queries ${queries.length}`}
