@@ -4,6 +4,7 @@
     "jsx": "react-jsx",
     "target": "esnext",
     "moduleResolution": "bundler",
+    "customConditions": ["expo-source"],
     "module": "esnext",
     "moduleDetection": "force",
     "esModuleInterop": true,
