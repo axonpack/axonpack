@@ -408,6 +408,18 @@ describe('an action', () => {
     expect(stdout).toBe('# network · my-app · iPhone 16 · blocking https://x\n');
   });
 
+  it('sends --where to an action as an option, and still refuses other query flags', async () => {
+    expect(await main(['query', 'remove', '--where', 'client=auth'])).toBe(0);
+    expect(agent.act.mock.calls[0][0]).toMatchObject({
+      topic: 'query',
+      action: 'remove',
+      args: [],
+      options: { where: ['client=auth'] },
+    });
+    expect(await main(['query', 'remove', '--where', 'a=b', '--json'])).toBe(1);
+    expect(agent.act).toHaveBeenCalledTimes(1);
+  });
+
   it('reads --body-file here and sends its text as the body', async () => {
     const fs = require('node:fs');
     jest.spyOn(fs, 'readFileSync').mockImplementation((path) => {
@@ -428,7 +440,7 @@ describe('an action', () => {
   it.each([
     [
       ['network', 'send', 'GET', 'https://x', '--json'],
-      "query flags such as --where, --json and --out don't go with an action, and network send is one",
+      "query flags such as --json and --out don't go with an action, and network send is one",
     ],
     [['network', 'block', 'https://x', '--out', 'x.txt'], "don't go with an action"],
     [
@@ -651,6 +663,8 @@ describe('--help', () => {
     [['context', 'call', '--help'], HELP.context],
     [['console', '--help'], HELP.query],
     [['preview', '--help'], `${HELP.query}\n\n${HELP.preview}`],
+    [['query', '--help'], `${HELP.query}\n\n${HELP.queryActions}`],
+    [['query', 'remove', '--help'], HELP.queryActions],
     [['preview', 'download', '--help'], HELP.preview],
     [['help'], HELP.main],
     [['help', 'apps'], HELP.apps],

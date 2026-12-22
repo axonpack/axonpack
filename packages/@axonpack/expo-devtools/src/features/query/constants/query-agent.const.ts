@@ -1,5 +1,12 @@
-import type { AgentTopic } from '../../../agent/constants/agent-topics.const';
-import { qualifyId, queryStore } from '../stores/query.store';
+import type { AgentAction, AgentTopic } from '../../../agent/constants/agent-topics.const';
+import { runQuery } from '../../../agent/utils/run-query.util';
+import {
+  invalidateQuery,
+  refetchQuery,
+  removeQuery,
+  resetQuery,
+} from '../services/query-actions.service';
+import { qualifyId, queryStore, type QueryRow } from '../stores/query.store';
 import { queryStatusLabel, toJsonValue } from '../utils/format-query.util';
 
 type QueryAgentRow = {
@@ -63,6 +70,67 @@ function find(id: string): QueryAgentRow {
   throw new Error(`no query row "${id}", it may have aged out of the buffer`);
 }
 
+/**
+ * The queries a command names: one by id (as `get` finds it), or every one `--where` matches, found
+ * by running the list query for their ids so the clauses mean what they do there.
+ */
+function targets(id: string | undefined, where: string[] | undefined): QueryRow[] {
+  if ((id === undefined) === (where === undefined)) {
+    throw new Error('give an id or --where, not both and not neither');
+  }
+  const byId = new Map(
+    queryStore.getQueries().map((row) => [qualifyId(row.clientName, row.hash), row])
+  );
+  if (id !== undefined) {
+    const found = find(id);
+    if (found.type !== 'query')
+      throw new Error(`"${id}" is a mutation, only queries can be acted on`);
+    return [byId.get(found.id)!];
+  }
+  const reply = runQuery([QUERY_AGENT], {
+    topic: 'query',
+    where: [...where!, 'type=query'],
+    fields: 'id',
+    json: true,
+    full: true,
+    limit: Number.MAX_SAFE_INTEGER,
+  }).text;
+  if (reply.startsWith('error: ')) throw new Error(reply.slice('error: '.length));
+  return reply
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => byId.get(JSON.parse(line).id)!);
+}
+
+const VERBS = {
+  refetch: ['refetching', refetchQuery],
+  invalidate: ['invalidated', invalidateQuery],
+  reset: ['reset', resetQuery],
+  remove: ['removed', removeQuery],
+} as const;
+
+const ACTIONS: Record<string, AgentAction> = Object.fromEntries(
+  Object.entries(VERBS).map(([verb, [done, act]]) => [
+    verb,
+    {
+      usage: '<id> | --where <clause>...',
+      args: [0, 1],
+      options: ['where'],
+      run: ([id], { where }) => {
+        // The store keeps its rows in step only while the Query tab watches, so take a snapshot.
+        queryStore.watch()();
+        const hit = targets(id, where);
+        for (const { client, query } of hit) act(client, query);
+        const ids = hit.map((row) => qualifyId(row.clientName, row.hash));
+        return [
+          `# query · ${done} ${hit.length} ${hit.length === 1 ? 'query' : 'queries'}`,
+          ...ids,
+        ].join('\n');
+      },
+    } satisfies AgentAction,
+  ])
+);
+
 export const QUERY_AGENT: AgentTopic<QueryAgentRow> = {
   name: 'query',
   about:
@@ -84,4 +152,5 @@ export const QUERY_AGENT: AgentTopic<QueryAgentRow> = {
     error: (r) => r.error,
   },
   show: ['id', 'type', 'status', 'observers', 'error'],
+  actions: ACTIONS,
 };

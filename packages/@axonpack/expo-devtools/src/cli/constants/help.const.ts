@@ -309,7 +309,35 @@ Examples
   devtools preview update pr-7 --yes
   devtools preview delete pr-7 --yes`;
 
+const QUERY_ACTIONS = `devtools query <action> <id> | --where <clause>: act on TanStack Query queries
+
+The tab's buttons, from the CLI. <id> is the id column of \`devtools query\`: the query hash, or
+<client>/<hash> when the app has several QueryClients (a bare hash works while only one client
+holds it). Each --where acts on every matching query instead, with the query flags' clauses:
+\`--where client=auth\`. Mutations are never touched. Give an id or --where, not both.
+
+  refetch      fetch again now, whether or not the data is stale
+  invalidate   mark stale, and fetch again the ones a screen is watching
+  reset        back to the initial state, and fetch again the ones a screen is watching
+  remove       drop from the cache
+
+Each answers "# query · <done> <n> queries" and lists their ids. No match answers 0 and exits 0.
+refetch and invalidate don't wait for the fetch: \`devtools query --where status=error\` shows
+how it ended. A query held in the tab's Loading or Error state is put back first.
+
+Exit codes: 0 done, 1 an "error:" reply (no such id, an id in several clients, a mutation, a bad
+clause, neither or both of id and --where), 2 no app.
+
+${APP_FLAGS}
+
+Examples
+  devtools query refetch '["todos"]'
+  devtools query invalidate auth/'["session"]'
+  devtools query reset --where client=auth
+  devtools query remove --where 'status=error' --where 'observers=0'`;
+
 export const HELP = {
+  queryActions: QUERY_ACTIONS,
   main: MAIN,
   apps: APPS,
   topics: TOPICS,

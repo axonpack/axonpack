@@ -91,7 +91,8 @@ async function command(args: CliArgs): Promise<number> {
       topic: name,
       action,
       args: rest.slice(1),
-      options: args.options,
+      // `--where` is a query flag that an action may read too, to act on every matching row.
+      options: { ...args.options, ...(args.query.where && { where: args.query.where }) },
       ref: Math.random().toString(36).slice(2),
     };
     const reply = await ask(app, way, 'act', call);
@@ -114,8 +115,10 @@ async function command(args: CliArgs): Promise<number> {
 export function helpFor(name: string | undefined, action: boolean): string {
   if (name === undefined || name === 'help') return HELP.main;
   if (name === 'apps' || name === 'topics' || name === 'get') return HELP[name];
-  if (name !== 'network' && name !== 'context' && name !== 'preview') return HELP.query;
-  return action ? HELP[name] : `${HELP.query}\n\n${HELP[name]}`;
+  if (name !== 'network' && name !== 'context' && name !== 'preview' && name !== 'query')
+    return HELP.query;
+  const own = name === 'query' ? HELP.queryActions : HELP[name];
+  return action ? own : `${HELP.query}\n\n${own}`;
 }
 
 /** Query flags and action flags each go with their own kind of command, never quietly ignored. */
@@ -126,8 +129,9 @@ function flagError(args: CliArgs, name: string, action: string | undefined): str
       ? `--status, --body, --body-file, --content-type, --header, --yes and --all go with an action, such as devtools network override <url>. See devtools network --help`
       : undefined;
   }
-  if (Object.keys(args.query).length > 0 || args.out !== undefined) {
-    return `query flags such as --where, --json and --out don't go with an action, and ${name} ${action} is one. See devtools ${name} --help`;
+  const { where: _where, ...queryFlags } = args.query;
+  if (Object.keys(queryFlags).length > 0 || args.out !== undefined) {
+    return `query flags such as --json and --out don't go with an action, and ${name} ${action} is one. See devtools ${name} --help`;
   }
   if (args.options.body !== undefined && args.bodyFile !== undefined) {
     return 'pass --body or --body-file, not both';
