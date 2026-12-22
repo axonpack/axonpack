@@ -1,8 +1,8 @@
 import { Text, View } from 'react-native';
 
-import { useDetailStyles } from './shared.styles';
+import { useDetailStyles } from '../../../../core/components/detail-sheet.styles';
 import type { StorageEntry } from '../../stores/storage.store';
-import { isTreeValue, parseStoredJson } from '../../utils/classify-value.util';
+import { isTreeValue, parseStoredJson } from '../../../../core/utils/stored-json.util';
 import { findMatches, type Matcher } from '../../../../core/utils/text-search.util';
 import { JsonTree } from '../../../../core/components/json-tree';
 import { CopyIconButton } from '../../../../core/components/ui/copy-icon-button.ui';

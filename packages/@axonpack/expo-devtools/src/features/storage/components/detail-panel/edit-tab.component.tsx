@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
-import { useDetailStyles } from './shared.styles';
+import { useDetailStyles } from '../../../../core/components/detail-sheet.styles';
 import { TextArea } from '../../../../core/components/ui/text-area.ui';
 import { TOUCH_TARGET } from '../../../../core/constants/metrics.const';
 import { makeThemedStyles } from '../../../../core/utils/themed-styles.util';
 import { isEditableValueType, type StorageAdapter } from '../../services/define-adapter.service';
 import { setStorageValue } from '../../services/write-storage.service';
 import type { StorageEntry } from '../../stores/storage.store';
-import { parseStoredJson } from '../../utils/classify-value.util';
+import { parseStoredJson } from '../../../../core/utils/stored-json.util';
 
 export function EditTab({ entry, adapter }: { entry: StorageEntry; adapter: StorageAdapter }) {
   const detailStyles = useDetailStyles();

@@ -1,7 +1,7 @@
 import { ScrollView, Text, View } from 'react-native';
 
-import { useDetailStyles } from '../../storage/components/detail-panel/shared.styles';
-import { isTreeValue, parseStoredJson } from '../../storage/utils/classify-value.util';
+import { useDetailStyles } from '../../../core/components/detail-sheet.styles';
+import { isTreeValue, parseStoredJson } from '../../../core/utils/stored-json.util';
 import { JsonTree } from '../../../core/components/json-tree';
 import { BottomSheet } from '../../../core/components/ui/bottom-sheet.ui';
 import { CopyIconButton } from '../../../core/components/ui/copy-icon-button.ui';

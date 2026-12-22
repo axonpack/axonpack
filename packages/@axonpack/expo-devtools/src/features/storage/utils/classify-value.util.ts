@@ -1,6 +1,6 @@
 import type { Palette } from '../../../core/constants/theme.const';
 import type { StorageValueType } from '../services/define-adapter.service';
-import { isExpandable, type JsonValue } from '../../../core/utils/json-tree.util';
+import { parseStoredJson } from '../../../core/utils/stored-json.util';
 
 /**
  * What a row shows, as opposed to `StorageValueType` (what the driver typed the value as). A store
@@ -46,20 +46,6 @@ export function classifyStoredValue(
   }
 
   return 'string';
-}
-
-/** `null` for anything that isn't parseable JSON — including the literal text `null`. */
-export function parseStoredJson(text: string): JsonValue | null {
-  try {
-    return JSON.parse(text) as JsonValue;
-  } catch {
-    return null;
-  }
-}
-
-/** Whether the parsed value is worth rendering as a tree rather than as text. */
-export function isTreeValue(value: JsonValue | null): boolean {
-  return value !== null && isExpandable(value);
 }
 
 /** Takes the palette rather than closing over one — a sheet built at module load can't follow a theme. */

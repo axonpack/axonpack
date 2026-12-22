@@ -2,10 +2,7 @@ import { COPY_ATTRIBUTE } from '@axonpack/react-native-devtools-tab';
 
 import { findMatches, type Matcher } from '../../../../core/utils/text-search.util';
 import type { StorageEntry } from '../../../../features/storage/stores/storage.store';
-import {
-  isTreeValue,
-  parseStoredJson,
-} from '../../../../features/storage/utils/classify-value.util';
+import { isTreeValue, parseStoredJson } from '../../../../core/utils/stored-json.util';
 import { HighlightedText } from '../../console-panel/highlighted-text.component';
 import { JsonTree } from '../../network-panel/request-detail/json-tree.component';
 
