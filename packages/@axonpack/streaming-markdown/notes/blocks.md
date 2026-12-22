@@ -15,7 +15,7 @@
 - [x] Definition lists (`definitionList` extension): a term line, then `: ` lines. A blank line ends the list, so a finished list is never changed by the one after it, which keeps the streaming parser's frozen blocks valid
 - [x] Frontmatter (`frontmatter` extension): a `frontmatter` block that renders nothing, handed to `onFrontmatter` once closed. Only the document's first line counts (`run`'s `top` flag, so a quote or footnote on line 0 can't start one). While streaming an unclosed one hides the rest, because the YAML would otherwise flash as a rule and a setext heading
 - [x] `<details>` with `<summary>` (`html` extension), parsed to its matching `</details>`, nested ones counted
-- [ ] Math
+- [x] Math blocks (`math` extension, `utils/parse-math.util.ts`): `$$` or `\[` alone on a line up to the closing line, or `$$ x $$` on one line. Open blocks are `open: true` while streaming
 
 A block's key comes from the line it starts on (nested blocks too, so a task item's key is its source line for `onTaskToggle`), so it keeps its identity as text arrives below it. A nested list works with two or three spaces of indent, because model output is rarely exact about it. An unclosed code fence renders as code at once, since holding it back would restyle the whole snippet when the closing fence lands.
 

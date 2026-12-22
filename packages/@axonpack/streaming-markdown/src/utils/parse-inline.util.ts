@@ -24,6 +24,7 @@ import {
   size,
   type Tag,
 } from './parse-html.util';
+import { inlineMath } from './parse-math.util';
 import { refLabel } from './parse-refs.util';
 
 /**
@@ -294,6 +295,19 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
   let i = 0;
   while (i < src.length) {
     const ch = src[i];
+
+    if (
+      (ch === '$' || (ch === '\\' && src[i + 1] === '(')) &&
+      ctx.opts.extensions?.includes('math')
+    ) {
+      const math = inlineMath(src, i, ctx.heal);
+      if (math) {
+        flush();
+        out.push({ type: 'math', key: key(ctx, 'm'), value: math.value });
+        i = math.end;
+        continue;
+      }
+    }
 
     if (ch === '\\' && i + 1 < src.length) {
       const next = src[i + 1];

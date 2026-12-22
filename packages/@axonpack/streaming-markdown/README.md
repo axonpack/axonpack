@@ -15,7 +15,7 @@ Markdown for React Native and Expo, built for text that is still streaming in, s
   </tr>
 </table>
 
-Math is not built yet. See [notes/](./notes/README.md) for what is done.
+See [notes/](./notes/README.md) for what is done.
 
 ## Getting started
 
@@ -40,32 +40,32 @@ const Message = ({ text, isStreaming }: { text: string; isStreaming: boolean }) 
 
 Pass the whole text received so far on every render. In the last block, an unclosed `**`, `*`, `~~` or `` ` `` styles the text to the end of the block, and a half-typed link shows its label, so raw markers never flash. Only the last block is parsed again on each update.
 
-| Prop                           | Default        | What it does                                                                                                                                                 |
-| ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `children`                     | none           | The markdown source                                                                                                                                          |
-| `blocks`                       | none           | Blocks from `parse`, drawn instead of `children`                                                                                                             |
-| `highlight`                    | `true`         | Colour code when `@axonpack/react-pretty-print` is installed                                                                                                 |
-| `allowSvgPreview`              | `false`        | Draws a finished svg fence as the picture                                                                                                                    |
-| `allowWrap`                    | `false`        | Adds a Wrap button to code blocks, for long lines                                                                                                            |
-| `allowCopy`                    | `false`        | Adds a Copy button to code blocks. Copies with `expo-clipboard` if installed                                                                                 |
-| `onCopy`                       | none           | Called with the code instead of the clipboard                                                                                                                |
-| `onTaskToggle`                 | none           | Makes task boxes pressable; gets the source line and new state                                                                                               |
-| `baseUrl`                      | none           | Resolves relative image addresses                                                                                                                            |
-| `resolveImage`, `imageHeaders` | none           | Load images your own way, or with headers                                                                                                                    |
-| `allowUrl`                     | none           | The last say on every link and image URL                                                                                                                     |
-| `extensions`                   | none           | Turns on `++underline++`, `==highlight==`, `\|\|spoiler\|\|`, `x^2^`, `H~2~O`, `:emoji:`, smart quotes, definition lists, frontmatter and a safe HTML subset |
-| `streaming`                    | `true`         | Treat the text as unfinished. Set `false` for a full text                                                                                                    |
-| `cursor`                       | `false`        | Show a caret at the end while streaming                                                                                                                      |
-| `colorScheme`                  | device setting | `'light'` or `'dark'`                                                                                                                                        |
-| `palette`                      | none           | Replaces colours of the chosen scheme                                                                                                                        |
-| `styles`                       | none           | Per-element style overrides, merged over the theme                                                                                                           |
-| `selectable`                   | `true`         | Whether text can be selected                                                                                                                                 |
-| `onLinkPress`                  | `Linking`      | Called with the href instead of opening it                                                                                                                   |
-| `onLinkLongPress`              | none           | Called when a link is held down                                                                                                                              |
-| `components`                   | none           | Your own components by tag name, such as `<Chart />`                                                                                                         |
-| `plugins`                      | none           | Your own inline syntax, such as `@mentions`                                                                                                                  |
-| `renderers`                    | none           | Draw any node type yourself                                                                                                                                  |
-| `onFrontmatter`                | none           | Gets the YAML at the top of the text (`frontmatter` extension); it is never drawn                                                                            |
+| Prop                           | Default        | What it does                                                                                                                                                       |
+| ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `children`                     | none           | The markdown source                                                                                                                                                |
+| `blocks`                       | none           | Blocks from `parse`, drawn instead of `children`                                                                                                                   |
+| `highlight`                    | `true`         | Colour code when `@axonpack/react-pretty-print` is installed                                                                                                       |
+| `allowSvgPreview`              | `false`        | Draws a finished svg fence as the picture                                                                                                                          |
+| `allowWrap`                    | `false`        | Adds a Wrap button to code blocks, for long lines                                                                                                                  |
+| `allowCopy`                    | `false`        | Adds a Copy button to code blocks. Copies with `expo-clipboard` if installed                                                                                       |
+| `onCopy`                       | none           | Called with the code instead of the clipboard                                                                                                                      |
+| `onTaskToggle`                 | none           | Makes task boxes pressable; gets the source line and new state                                                                                                     |
+| `baseUrl`                      | none           | Resolves relative image addresses                                                                                                                                  |
+| `resolveImage`, `imageHeaders` | none           | Load images your own way, or with headers                                                                                                                          |
+| `allowUrl`                     | none           | The last say on every link and image URL                                                                                                                           |
+| `extensions`                   | none           | Turns on `++underline++`, `==highlight==`, `\|\|spoiler\|\|`, `x^2^`, `H~2~O`, `:emoji:`, smart quotes, definition lists, frontmatter, a safe HTML subset and math |
+| `streaming`                    | `true`         | Treat the text as unfinished. Set `false` for a full text                                                                                                          |
+| `cursor`                       | `false`        | Show a caret at the end while streaming                                                                                                                            |
+| `colorScheme`                  | device setting | `'light'` or `'dark'`                                                                                                                                              |
+| `palette`                      | none           | Replaces colours of the chosen scheme                                                                                                                              |
+| `styles`                       | none           | Per-element style overrides, merged over the theme                                                                                                                 |
+| `selectable`                   | `true`         | Whether text can be selected                                                                                                                                       |
+| `onLinkPress`                  | `Linking`      | Called with the href instead of opening it                                                                                                                         |
+| `onLinkLongPress`              | none           | Called when a link is held down                                                                                                                                    |
+| `components`                   | none           | Your own components by tag name, such as `<Chart />`                                                                                                               |
+| `plugins`                      | none           | Your own inline syntax, such as `@mentions`                                                                                                                        |
+| `renderers`                    | none           | Draw any node type yourself                                                                                                                                        |
+| `onFrontmatter`                | none           | Gets the YAML at the top of the text (`frontmatter` extension); it is never drawn                                                                                  |
 
 Also exported: `parse`, `parseInline`, `LIGHT_PALETTE`, `DARK_PALETTE` and the node types.
 

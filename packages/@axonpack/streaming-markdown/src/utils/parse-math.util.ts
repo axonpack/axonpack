@@ -1,0 +1,46 @@
+/**
+ * Math, with the `math` extension: `$x$`, `$$x$$` and `\(x\)` inline, and `$$` or `\[` blocks.
+ *
+ * Prices stay text: an opening `$` needs a non-space after it, and a closing `$` needs a non-space
+ * before it and no digit after it, so `$5 and $10` is not math. While streaming, an open run is math
+ * to the end of the block, except when it starts with a digit (`I paid $5`).
+ */
+export function inlineMath(src: string, i: number, heal: boolean) {
+  if (src.startsWith('\\(', i)) {
+    const close = src.indexOf('\\)', i + 2);
+    if (close !== -1) return { value: src.slice(i + 2, close), end: close + 2 };
+    return heal ? { value: src.slice(i + 2), end: src.length } : undefined;
+  }
+  const d = src[i + 1] === '$' ? '$$' : '$';
+  const from = i + d.length;
+  const first = src[from];
+  if (first === undefined || /\s/.test(first)) return undefined;
+  for (let j = from + 1; j < src.length; j += 1) {
+    if (src[j] === '\\') j += 1;
+    else if (src.startsWith(d, j) && !/\s/.test(src[j - 1]) && !/\d/.test(src[j + d.length] ?? ''))
+      return { value: src.slice(from, j), end: j + d.length };
+  }
+  return heal && !/\d/.test(first) ? { value: src.slice(from), end: src.length } : undefined;
+}
+
+/** A line that opens a math block: `$$` or `\[` alone, or a whole `$$ x $$` on one line. */
+export const MATH_BLOCK = /^ {0,3}(?:(\$\$|\\\[)\s*$|\$\$(.+)\$\$\s*$|\\\[(.+)\\\]\s*$)/;
+
+/** The math block opened on `lines[i]`, up to its closing line, or to the end while open. */
+export function mathBlock(lines: string[], i: number) {
+  const m = lines[i].match(MATH_BLOCK);
+  if (!m) return undefined;
+  const one = m[2] ?? m[3];
+  if (one !== undefined) return { value: one.trim(), next: i + 1, open: false };
+  const close = m[1] === '$$' ? '$$' : '\\]';
+  const body: string[] = [];
+  for (let j = i + 1; j < lines.length; j += 1) {
+    const line = lines[j].trimEnd();
+    if (line.endsWith(close)) {
+      body.push(line.slice(0, -close.length));
+      return { value: body.join('\n').trim(), next: j + 1, open: false };
+    }
+    body.push(lines[j]);
+  }
+  return { value: body.join('\n').trim(), next: lines.length, open: true };
+}

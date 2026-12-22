@@ -6,6 +6,7 @@ import type { BlockNode } from '../types/markdown.type';
 import type { NodeRenderer, RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
 import { safeUrl } from '../utils/safe-url.util';
+import { texText } from '../utils/tex-text.util';
 import { Details } from './details.component';
 import { Inline } from './inline.component';
 import { Paragraph } from './paragraph.component';
@@ -144,6 +145,17 @@ export const Block = memo(function Block({
           </Embed>
         );
       }
+
+      // Without a `mathBlock` renderer, TeX reads as Unicode text on a line of its own.
+      case 'mathBlock':
+        return (
+          <Text
+            selectable={selectable}
+            accessibilityLabel={node.value}
+            style={[s.text, s.mathBlock, inItem && s.tight, atEnd && s.flush]}>
+            {texText(node.value)}
+          </Text>
+        );
 
       case 'frontmatter':
         return null;

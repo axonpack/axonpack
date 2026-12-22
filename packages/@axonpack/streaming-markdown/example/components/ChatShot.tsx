@@ -1,14 +1,17 @@
 import { Markdown } from '@axonpack/streaming-markdown';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { EXTENSIONS } from '../sample';
 import { SHOTS } from '../shots';
+import { mathRenderers } from './math-renderers';
 
 // One chat turn with no example chrome, for the docs screenshots.
 export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut?: number }) {
   const { prompt, reply } = SHOTS[shot];
   const streaming = cut !== undefined && cut < reply.length;
   const ui = dark ? DARK : LIGHT;
+  const renderers = useMemo(() => mathRenderers(ui.fg), [ui.fg]);
   return (
     <View style={[styles.root, { backgroundColor: ui.bg }]}>
       <View style={[styles.header, { borderColor: ui.line }]}>
@@ -27,6 +30,7 @@ export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut
           allowCopy
           allowWrap
           allowSvgPreview
+          renderers={renderers}
           onCopy={() => {}}
           onTaskToggle={() => {}}>
           {streaming ? reply.slice(0, cut) : reply}

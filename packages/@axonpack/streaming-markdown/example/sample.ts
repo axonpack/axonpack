@@ -151,6 +151,14 @@ Thanks @ada for the review. Tracked in #release and #docs.
 <svg viewBox="0 0 120 60"><rect width="120" height="60" rx="12" fill="#1F6FEB"/><circle cx="30" cy="30" r="14" fill="#fff"/></svg>
 \`\`\`
 
+## Math
+
+Euler's identity $e^{i\\pi} + 1 = 0$, and a price of $5 stays a price.
+
+$$
+\\int_0^1 x^2\\,dx = \\frac{1}{3}
+$$
+
 ## Definition list
 
 Latency
@@ -182,6 +190,7 @@ export const EXTENSIONS = [
   'definitionList',
   'frontmatter',
   'html',
+  'math',
 ] as const;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.

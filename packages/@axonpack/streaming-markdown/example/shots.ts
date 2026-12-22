@@ -133,6 +133,20 @@ Another app may own the shortcut.
 
 Tap **Code** to see the source. The shapes are plain circles and one path, so it scales to any size.`,
   },
+  math: {
+    prompt: 'What is the quadratic formula?',
+    reply: String.raw`For $ax^2 + bx + c = 0$ with $a \ne 0$, the two roots are:
+
+$$
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+$$
+
+The part under the root, $\Delta = b^2 - 4ac$, tells you how many real roots there are:
+
+- $\Delta > 0$: two real roots
+- $\Delta = 0$: one repeated root
+- $\Delta < 0$: two complex roots`,
+  },
   definitions: {
     prompt: 'Explain the streaming terms.',
     reply: `A few words you will see in the logs:

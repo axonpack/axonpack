@@ -5,6 +5,7 @@ import type { InlineNode } from '../types/markdown.type';
 import type { NodeRenderer, RenderEnv } from '../types/render-env.type';
 import { safeUrl } from '../utils/safe-url.util';
 import { scriptText } from '../utils/script-text.util';
+import { texText } from '../utils/tex-text.util';
 import { Spoiler } from './spoiler.component';
 
 interface InlineProps {
@@ -63,6 +64,13 @@ function draw(n: InlineNode, env: RenderEnv) {
       return (
         <Text key={n.key} style={s[n.type]}>
           <Inline nodes={n.children} env={env} />
+        </Text>
+      );
+    // Without a `math` renderer, TeX reads as Unicode text: `x^2` as `x²`.
+    case 'math':
+      return (
+        <Text key={n.key} style={s.math} accessibilityLabel={n.value}>
+          {texText(n.value)}
         </Text>
       );
     case 'code':

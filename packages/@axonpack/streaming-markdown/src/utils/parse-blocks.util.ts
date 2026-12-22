@@ -16,6 +16,7 @@ import type {
 } from '../types/markdown.type';
 import { collectRefs, REF_DEF } from './parse-refs.util';
 import { readComponentTag, tagBody } from './parse-html.util';
+import { MATH_BLOCK, mathBlock } from './parse-math.util';
 import { parseInline } from './parse-inline.util';
 import { matchTable } from './parse-table.util';
 
@@ -199,6 +200,13 @@ function run(
         expanded: /\bopen\b/i.test(details[1] ?? ''),
         children: sub.blocks,
       });
+      continue;
+    }
+
+    const math = o.inline.extensions?.includes('math') && mathBlock(lines, i);
+    if (math) {
+      blocks.push({ type: 'mathBlock', key: k(i), value: math.value, open: math.open });
+      i = math.next;
       continue;
     }
 
@@ -420,6 +428,7 @@ function run(
       // The line before a `: ` line is a term, not part of this paragraph.
       if (para.length && defs && DEFINITION.test(lines[i + 1] ?? '')) break;
       if (para.length && o.inline.extensions?.includes('html') && DETAILS.test(raw)) break;
+      if (para.length && o.inline.extensions?.includes('math') && MATH_BLOCK.test(raw)) break;
       if (para.length && o.inline.components?.length && readComponentTag(raw, o.inline.components))
         break;
       para.push(raw);

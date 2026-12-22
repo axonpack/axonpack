@@ -1,10 +1,11 @@
 import { Markdown, type InlinePlugin } from '@axonpack/streaming-markdown';
 import * as ExpoLinking from 'expo-linking';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ChatShot } from './components/ChatShot';
+import { mathRenderers } from './components/math-renderers';
 import { DEMOS, EXTENSIONS, FEATURES, REPLY, RICH } from './sample';
 import { SHOTS } from './shots';
 
@@ -95,6 +96,7 @@ export default function App() {
   }, [url, stream]);
 
   const ui = dark ? DARK : LIGHT;
+  const renderers = useMemo(() => mathRenderers(ui.fg), [ui.fg]);
 
   if (shot)
     return (
@@ -134,6 +136,7 @@ export default function App() {
             extensions={[...EXTENSIONS]}
             plugins={PLUGINS}
             components={COMPONENTS}
+            renderers={renderers}
             allowCopy
             allowWrap
             allowSvgPreview
@@ -180,6 +183,7 @@ export default function App() {
                 extensions={[...EXTENSIONS]}
                 plugins={PLUGINS}
                 components={COMPONENTS}
+                renderers={renderers}
                 cursor={streaming}
                 allowCopy
                 allowWrap

@@ -31,7 +31,8 @@ export type Extension =
   | 'typographer'
   | 'definitionList'
   | 'frontmatter'
-  | 'html';
+  | 'html'
+  | 'math';
 
 /** Text matched by an `InlinePlugin`. */
 export interface CustomNode {
@@ -61,6 +62,8 @@ export type InlineNode =
   | CustomNode
   | { type: Span; key: string; children: InlineNode[] }
   | { type: 'code'; key: string; value: string }
+  /** TeX from `$x$`, `$$x$$` or `\(x\)`, with the `math` extension. */
+  | { type: 'math'; key: string; value: string }
   | { type: 'link'; key: string; href: string; children: InlineNode[] }
   | { type: 'break'; key: string }
   | { type: 'footnoteRef'; key: string; label: string }
@@ -82,6 +85,8 @@ export type BlockNode =
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
   | { type: 'blockquote'; key: string; children: BlockNode[]; callout?: Callout }
   | { type: 'rule'; key: string }
+  /** TeX from a `$$` or `\[` block, with the `math` extension. `open` while its closer is to come. */
+  | { type: 'mathBlock'; key: string; value: string; open: boolean }
   /** One of the app's own components, from a tag such as `<Chart data="1,2" />`. */
   | {
       type: 'component';

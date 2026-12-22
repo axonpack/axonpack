@@ -93,7 +93,7 @@ table at once, before its delimiter row arrives, so it doesn't flash as a line o
 Some syntax is off unless you turn it on, because the same characters show up in plain text:
 
 ```tsx
-<Markdown extensions={['underline', 'highlight', 'spoiler', 'superscript', 'subscript', 'emoji', 'typographer', 'definitionList', 'frontmatter', 'html']}>
+<Markdown extensions={['underline', 'highlight', 'spoiler', 'superscript', 'subscript', 'emoji', 'typographer', 'definitionList', 'frontmatter', 'html', 'math']}>
   {text}
 </Markdown>
 ```
@@ -109,6 +109,7 @@ Some syntax is off unless you turn it on, because the same characters show up in
 | `emoji`       | `:rocket:`      | 🚀. About 200 common GitHub and Slack names. An unknown name stays as typed |
 | `definitionList` | `Term` then `: Definition` on the next line | The term in bold, each definition indented below it. Lines indented under a definition continue it, and a blank line ends the list |
 | `frontmatter` | `---` on the first line, YAML, then `---` or `...` | Nothing. `onFrontmatter` gets the YAML text once the closing line arrives. While streaming, an unclosed block hides what follows; in a finished text it is a rule |
+| `math`        | `$x^2$`, `\(x\)`, `$$` blocks | Math. See [Math](#math) |
 | `html`        | `<b>`, `<kbd>`, `<details>` | A small set of HTML tags. See [HTML](#html) |
 
 <div className="not-prose flex flex-wrap gap-4">
@@ -148,6 +149,27 @@ shows nothing, and a tag that isn't closed yet styles the rest of the block.
 - A `*` followed by a space is not italic, so `2 * 3 * 4` stays as written.
 - A `_` inside a word is left alone, so `snake_case` stays as written.
 
-## Not built yet
+## Math
 
-Math. It shows as plain text for now.
+With the `math` extension, TeX between dollar signs is math:
+
+| Syntax | Renders as |
+| --- | --- |
+| `$x^2$`, `$$x^2$$`, `\(x^2\)` | Inline math |
+| `$$` or `\[` on a line, the TeX, then `$$` or `\]` | A math block. `$$ x^2 $$` on one line works too |
+
+Prices stay text. An opening `$` needs a character other than a space after it, and a closing `$`
+needs one before it and no digit after it, so `It costs $5 and $10` is not math. `\$` is a dollar sign.
+While streaming, an open `$x^2 +` is already math up to the end of the block, unless it starts with a
+digit, and an open `$$` block shows the TeX so far.
+
+Without a renderer, math reads as Unicode text: `x^2` as x², `\Delta` as Δ, `\frac{a}{b}` as a/b,
+`\sqrt{x}` as √x, and the Greek letters and common symbols. That covers most chat replies with no
+extra install. For real typesetting, draw it yourself with the `math` and `mathBlock`
+[renderers](/docs/streaming-markdown/custom-rendering#math-with-katex).
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/math.png" alt="A reply with inline math as Unicode text and the quadratic formula typeset by KaTeX" width={300} />
+  <img src="/streaming-markdown/screenshots/math-dark.png" alt="The same reply in the dark palette" width={300} />
+  <img src="/streaming-markdown/screenshots/math-streaming.png" alt="The reply cut off inside inline math, already shown as math" width={300} />
+</div>
