@@ -42,6 +42,12 @@ test('a price before math does not pair with it', () => {
   expect(inl('$3 for $n$ items, $4 each')).toEqual([t('$3 for '), m('n'), t(' items, $4 each')]);
 });
 
+test('spaces inside the dollars only for content that is clearly TeX', () => {
+  expect(inl('so $ b^2 - 4ac $ here')).toEqual([t('so '), m('b^2 - 4ac'), t(' here')]);
+  expect(inl('$ \\alpha $')).toEqual([m('\\alpha')]);
+  for (const s of ['$ 5 and $ 10', 'a $ b $ c', '$ x^2 $5']) expect(inl(s)).toEqual([t(s)]);
+});
+
 test('while streaming, an open run is math to the end, but not a price', () => {
   expect(inl('so $x^2 + ', true)).toEqual([t('so '), m('x^2 + ')]);
   expect(inl('so \\(x', true)).toEqual([t('so '), m('x')]);

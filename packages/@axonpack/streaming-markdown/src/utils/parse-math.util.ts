@@ -1,7 +1,8 @@
 /**
  * Math, with the `math` extension: `$x$`, `$$x$$` and `\(x\)` inline, and `$$` or `\[` blocks.
  *
- * Prices stay text: an opening `$` needs a non-space after it, and the first `$` after it closes
+ * Prices stay text: an opening `$` needs a non-space after it (unless the content is clearly TeX,
+ * as in `$ x^2 $`), and the first `$` after it closes
  * only with a non-space before it and no digit after it, so `$5 and $10` is not math. While streaming, an open run is math
  * to the end of the block, except when it starts with a digit (`I paid $5`).
  */
@@ -14,12 +15,12 @@ export function inlineMath(src: string, i: number, heal: boolean) {
   const d = src[i + 1] === '$' ? '$$' : '$';
   const from = i + d.length;
   const first = src[from];
-  if (first === undefined || /\s/.test(first)) return undefined;
+  if (first === undefined) return undefined;
   for (let j = from + 1; j < src.length; j += 1) {
     if (src[j] === '\\') j += 1;
     else if (src.startsWith(d, j)) return closeAt(src, from, j, d);
   }
-  return heal && !/\d/.test(first) ? { value: src.slice(from), end: src.length } : undefined;
+  return heal && !/[\s\d]/.test(first) ? { value: src.slice(from), end: src.length } : undefined;
 }
 
 // Only the first `$` after the opener may close it, as in pandoc: when it can't (`$5, get $x$`),
@@ -28,7 +29,10 @@ function closeAt(src: string, from: number, j: number, d: string) {
   const value = src.slice(from, j);
   const end = j + d.length;
   if (/\d/.test(src[end] ?? '')) return undefined;
-  return /\s/.test(value[value.length - 1]) ? undefined : { value, end };
+  if (!/\s/.test(value[0]) && !/\s/.test(value[value.length - 1])) return { value, end };
+  // Models often write `$ b^2 - 4ac $`. Spaces inside are allowed only for content that is clearly
+  // TeX, so `$ 5 and $ 10` stays text.
+  return /[\^_]|\\[a-zA-Z]/.test(value) && value.trim() ? { value: value.trim(), end } : undefined;
 }
 
 /** A line that opens a math block: `$$` or `\[` alone, or a whole `$$ x $$` on one line. */

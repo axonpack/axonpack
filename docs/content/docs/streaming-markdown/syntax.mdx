@@ -159,7 +159,9 @@ With the `math` extension, TeX between dollar signs is math:
 | `$$` or `\[` on a line, the TeX, then `$$` or `\]` | A math block. `$$ x^2 $$` on one line works too |
 
 Prices stay text. An opening `$` needs a character other than a space after it, and a closing `$`
-needs one before it and no digit after it, so `It costs $5 and $10` is not math. `\$` is a dollar sign.
+needs one before it and no digit after it, so `It costs $5 and $10` is not math. Only the first `$`
+after an opening one can close it, so in `Pay $5, get $x^2$` only `$x^2$` is math. Spaces inside,
+as in `$ b^2 - 4ac $`, are fine when the text holds `^`, `_` or a `\command`. `\$` is a dollar sign.
 While streaming, an open `$x^2 +` is already math up to the end of the block, unless it starts with a
 digit, and an open `$$` block shows the TeX so far.
 
