@@ -107,6 +107,7 @@ export function createStyles(c: MarkdownPalette) {
     // Room for the scroll indicator, which is drawn over the last line of code.
     codeScroll: { paddingBottom: 8 },
     codeHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
+    codeBlockText: { fontFamily: mono, fontSize: 13.5, lineHeight: 20, color: c.codeText },
     codeBlockLang: {
       fontFamily: mono,
       fontSize: 11,

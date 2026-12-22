@@ -1,0 +1,33 @@
+---
+title: Code
+description: Syntax colours, the language label and the Copy button on fenced code.
+icon: Code
+---
+
+A fenced block shows its language above the code and scrolls sideways when a line is long.
+
+## Syntax colours
+
+Colours turn on when your app installs `@axonpack/react-pretty-print`:
+
+```sh
+npx expo install @axonpack/react-pretty-print
+```
+
+Without it, code renders as plain monospace text. Nothing is logged and no setup is needed. Set
+`highlight={false}` to keep code plain even when the package is installed.
+
+Fence names such as `ts`, `py`, `sh`, `zsh`, `yml`, `rs`, `c++` and `docker` map to the language
+they stand for. A name the highlighter doesn't know renders plain. The code keeps the indentation
+it arrived with. The light or dark theme follows `colorScheme`.
+
+## Copy button
+
+Pass `onCopy` and each block gets a Copy button that calls it with the block's text. Without
+`onCopy` there is no button, because the clipboard is the app's to choose.
+
+```tsx
+import * as Clipboard from 'expo-clipboard';
+
+<Markdown onCopy={(code) => Clipboard.setStringAsync(code)}>{text}</Markdown>;
+```

@@ -13,3 +13,7 @@
 A block's key comes from the line it starts on, so it keeps its identity as text arrives below it. A nested list works with two or three spaces of indent, because model output is rarely exact about it. An unclosed code fence renders as code at once, since holding it back would restyle the whole snippet when the closing fence lands.
 
 Not planned: native rendering, which would break Expo Go and web.
+
+## Code highlighting
+
+Fenced code is coloured by `@axonpack/react-pretty-print`, an optional peer dependency. `utils/highlighter.util.ts` asks for it with a `require` inside try/catch (the same pattern `expo-devtools` uses for its optional support packages), so a missing package means plain code, no throw and no log, and the first render is already coloured. `highlight={false}` forces plain. `format` is always off so the reply's indentation is kept. Fence aliases live in `constants/fence-alias.const.ts`; an unknown language is `plain`. The Copy button shows only with `onCopy`.

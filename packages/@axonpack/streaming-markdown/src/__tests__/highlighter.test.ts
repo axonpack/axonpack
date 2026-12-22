@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 
-import { fenceLanguage } from '../utils/fence-language.util';
+import { fenceLanguage as fl, highlighter } from '../utils/highlighter.util';
+
+const fenceLanguage = (lang?: string) => fl(highlighter!.languages, lang);
 
 test('names, aliases and unknown fences', () => {
   expect(fenceLanguage('typescript')).toBe('typescript');

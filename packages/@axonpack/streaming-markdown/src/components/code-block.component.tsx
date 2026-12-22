@@ -1,8 +1,7 @@
-import { CodeHighlight } from '@axonpack/react-pretty-print';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import type { RenderEnv } from '../types/render-env.type';
-import { fenceLanguage } from '../utils/fence-language.util';
+import { fenceLanguage, highlighter } from '../utils/highlighter.util';
 
 interface CodeBlockProps {
   lang?: string;
@@ -13,8 +12,15 @@ interface CodeBlockProps {
 
 const primitives = { View, Text, Pressable };
 
+const Plain = ({ value, style }: { value: string; style: unknown }) => (
+  <Text selectable style={style as object}>
+    {value}
+  </Text>
+);
+
 export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
-  const { s, onCopy } = env;
+  const { s, onCopy, highlight } = env;
+  const h = highlight ? highlighter : undefined;
   return (
     <View style={style as object}>
       {lang || onCopy ? (
@@ -28,13 +34,17 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
         </View>
       ) : null}
       <ScrollView horizontal contentContainerStyle={s.codeScroll}>
-        <CodeHighlight
-          primitives={primitives}
-          code={value}
-          language={fenceLanguage(lang)}
-          theme={env.codeTheme}
-          format={false}
-        />
+        {h ? (
+          <h.CodeHighlight
+            primitives={primitives}
+            code={value}
+            language={fenceLanguage(h.languages, lang)}
+            theme={env.dark ? h.dark : h.light}
+            format={false}
+          />
+        ) : (
+          <Plain value={value} style={s.codeBlockText} />
+        )}
       </ScrollView>
     </View>
   );

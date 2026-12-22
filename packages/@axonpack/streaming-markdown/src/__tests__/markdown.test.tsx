@@ -107,3 +107,13 @@ test('a code block is highlighted and Copy calls onCopy with the code', () => {
 test('no Copy button without onCopy', () => {
   expect(render('```ts\nx\n```').findAllByType(Pressable)).toHaveLength(0);
 });
+
+test('highlight={false} renders code plain even with the highlighter installed', () => {
+  const root = render('```ts\nconst x = 1;\n```', { highlight: false });
+  const colours = root
+    .findAllByType(Text)
+    .map((t: any) => StyleSheet.flatten(t.props.style)?.color)
+    .filter(Boolean);
+  expect(new Set(colours).size).toBeLessThanOrEqual(2);
+  expect(flat(root.findAllByType(ScrollView)[0])).toBe('const x = 1;');
+});

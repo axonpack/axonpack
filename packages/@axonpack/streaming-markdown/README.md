@@ -2,7 +2,7 @@
 
 Markdown for React Native and Expo, built for text that is still streaming in, such as a chat reply from a language model. It is plain TypeScript. There is no native code, so it runs in Expo Go, on iOS, Android and web, and needs no rebuild.
 
-> Early work. Only the core is built: paragraphs, headings, lists, quotes, code blocks, bold, italic, strikethrough, inline code and links. Tables, code highlighting and the rest come in later releases. See [notes/](./notes/README.md) for what is done.
+> Early work. Built so far: paragraphs, headings, lists, quotes, code blocks with syntax colours and a Copy button, bold, italic, strikethrough, inline code and links. Tables and the rest come in later releases. See [notes/](./notes/README.md) for what is done.
 
 ## Getting started
 
@@ -27,20 +27,26 @@ const Message = ({ text, isStreaming }: { text: string; isStreaming: boolean }) 
 
 Pass the whole text received so far on every render. In the last block, an unclosed `**`, `*`, `~~` or `` ` `` styles the text to the end of the block, and a half-typed link shows its label, so raw markers never flash. Only the last block is parsed again on each update.
 
-| Prop          | Default        | What it does                                              |
-| ------------- | -------------- | --------------------------------------------------------- |
-| `children`    | required       | The markdown source                                       |
-| `streaming`   | `true`         | Treat the text as unfinished. Set `false` for a full text |
-| `cursor`      | `false`        | Show a caret at the end while streaming                   |
-| `colorScheme` | device setting | `'light'` or `'dark'`                                     |
-| `palette`     | none           | Replaces colours of the chosen scheme                     |
-| `styles`      | none           | Per-element style overrides, merged over the theme        |
-| `selectable`  | `true`         | Whether text can be selected                              |
-| `onLinkPress` | `Linking`      | Called with the href instead of opening it                |
+| Prop          | Default        | What it does                                                 |
+| ------------- | -------------- | ------------------------------------------------------------ |
+| `children`    | required       | The markdown source                                          |
+| `highlight`   | `true`         | Colour code when `@axonpack/react-pretty-print` is installed |
+| `onCopy`      | none           | Adds a Copy button to code blocks; called with the code      |
+| `streaming`   | `true`         | Treat the text as unfinished. Set `false` for a full text    |
+| `cursor`      | `false`        | Show a caret at the end while streaming                      |
+| `colorScheme` | device setting | `'light'` or `'dark'`                                        |
+| `palette`     | none           | Replaces colours of the chosen scheme                        |
+| `styles`      | none           | Per-element style overrides, merged over the theme           |
+| `selectable`  | `true`         | Whether text can be selected                                 |
+| `onLinkPress` | `Linking`      | Called with the href instead of opening it                   |
 
 Also exported: `parse`, `parseInline`, `LIGHT_PALETTE`, `DARK_PALETTE` and the node types.
 
 ## Notes
+
+## Code highlighting
+
+Install `@axonpack/react-pretty-print` and fenced code is coloured (`highlight={false}` turns it off). Without it code renders plain, with no error and no log.
 
 Design and status per area live in [notes/](./notes/README.md). Third-party code is listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 

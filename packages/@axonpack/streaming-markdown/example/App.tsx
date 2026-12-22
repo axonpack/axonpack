@@ -17,6 +17,7 @@ export default function App() {
   const [scheme, setScheme] = useState<Scheme>('light');
   const [text, setText] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [copied, setCopied] = useState('');
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const dark = scheme === 'dark';
 
@@ -44,7 +45,7 @@ export default function App() {
   useEffect(() => stop, [stop]);
 
   // Open with a link to set the screen, e.g. streamingmarkdownexample://?tab=stream&scheme=dark&demo=reply
-  // demo: reply | bold | link | image | fence. The simulator has no tap tool, so this is how it is driven there.
+  // demo: reply | bold | link | image | code | fence. The simulator has no tap tool, so this is how it is driven there.
   const url = ExpoLinking.useLinkingURL();
   useEffect(() => {
     if (!url) return;
@@ -55,6 +56,10 @@ export default function App() {
     if (q.demo === 'bold') setText('This is **bo');
     if (q.demo === 'link') setText('Read *the [docs](http');
     if (q.demo === 'image') setText('Here it is: ![pic](http');
+    if (q.demo === 'code')
+      setText(
+        '```ts\nconst answer: number = 42; // a very long line that scrolls sideways instead of wrapping\nreturn answer;\n```\n\n```py\ndef hi(n):\n    return n\n```'
+      );
     if (q.demo === 'fence') setText('Run:\n\n```ts\nconst x = 1;');
   }, [url, stream]);
 
@@ -87,10 +92,17 @@ export default function App() {
           <Markdown
             colorScheme={scheme}
             streaming={false}
+            onCopy={setCopied}
             onLinkPress={(href) => Linking.openURL(href)}>
             {FEATURES}
           </Markdown>
-        ) : (
+        ) : null}
+        {tab === 'features' && copied ? (
+          <Text testID="copied" style={[styles.raw, { color: ui.muted }]}>
+            Copied: {copied}
+          </Text>
+        ) : null}
+        {tab === 'stream' ? (
           <>
             <View style={[styles.bar, styles.flush]}>
               <Button
@@ -123,7 +135,7 @@ export default function App() {
               {text}
             </Text>
           </>
-        )}
+        ) : null}
       </ScrollView>
     </View>
   );

@@ -43,6 +43,17 @@ const answer: number = 42; // a very long line that scrolls sideways instead of 
 \`\`\`
 
     indented code block
+
+Highlighted fences, an alias (\`py\`) and an unknown language:
+
+\`\`\`py
+def greet(name):
+    return f"hello {name}"  # a comment
+\`\`\`
+
+\`\`\`klingon
+qapla' stays plain
+\`\`\`
 `;
 
 // What a language model might send, cut into chunks to show streaming.
