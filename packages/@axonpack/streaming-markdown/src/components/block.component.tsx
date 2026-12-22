@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import type { BlockNode } from '../types/markdown.type';
@@ -14,7 +15,13 @@ interface BlockProps {
   atEnd?: boolean;
 }
 
-export function Block({ node, env, isLast, inItem = false, atEnd = false }: BlockProps) {
+export const Block = memo(function Block({
+  node,
+  env,
+  isLast,
+  inItem = false,
+  atEnd = false,
+}: BlockProps) {
   const { s, selectable } = env;
 
   const children = (nodes: BlockNode[], tight: boolean) =>
@@ -89,4 +96,4 @@ export function Block({ node, env, isLast, inItem = false, atEnd = false }: Bloc
     case 'rule':
       return <View style={s.rule} />;
   }
-}
+});

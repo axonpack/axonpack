@@ -11,9 +11,12 @@ import { linkKind } from './link-kind.util';
 /**
  * Inline parser: emphasis, code spans, links, autolinks, strikethrough, escapes and entities.
  *
- * Streaming rule: an opening delimiter with no closer is literal text. If `**bo` turned bold as
- * soon as it arrived and went back to plain once the text showed it was never closed, the line
- * would flicker. Holding it as text means each span changes once, in one direction.
+ * Streaming rule: in the last block of a document that is still arriving (`heal`), an opening
+ * delimiter with no closer styles the text to the end of the block, so `**bo` shows bold `bo`
+ * instead of raw markers. A half-typed link shows its label, a half-typed image shows nothing, and
+ * a URL touching the end stays text, because it may still be growing. Healing never makes a link
+ * from a partial destination. Everywhere else (finished blocks, a finished document) an opener
+ * with no closer is literal text.
  */
 
 interface Ctx {
@@ -22,6 +25,8 @@ interface Ctx {
   n: number;
   /** Links don't nest, so a link's label gets no autolinks. */
   inLink: boolean;
+  /** Unclosed markers style the rest of the text. Off inside a span that did close. */
+  heal: boolean;
 }
 
 const key = (ctx: Ctx, kind: string) => `${ctx.prefix}:${kind}${ctx.n++}`;
@@ -105,8 +110,8 @@ function trimUrl(url: string): string {
   return out;
 }
 
-export function parseInline(src: string, prefix: string): InlineNode[] {
-  return walk(src, { prefix, n: 0, inLink: false });
+export function parseInline(src: string, prefix: string, heal = false): InlineNode[] {
+  return walk(src, { prefix, n: 0, inLink: false, heal });
 }
 
 function walk(src: string, ctx: Ctx): InlineNode[] {
@@ -123,7 +128,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
     // A blocked scheme keeps its label as plain text, so the reader still sees what was written.
     if (linkKind(href) === 'blocked') {
       flush();
-      out.push(...walk(label, { ...ctx, prefix: `${ctx.prefix}:x${ctx.n++}`, n: 0 }));
+      out.push(...walk(label, { ...ctx, prefix: `${ctx.prefix}:x${ctx.n++}`, n: 0, heal: false }));
       return;
     }
     flush();
@@ -132,7 +137,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       type: 'link',
       key: k,
       href,
-      children: walk(label, { prefix: k, n: 0, inLink: true }),
+      children: walk(label, { prefix: k, n: 0, inLink: true, heal: false }),
     });
   };
 
@@ -185,9 +190,18 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       let close = src.indexOf(fence, i + n);
       while (close !== -1 && src[close + n] === '`') close = src.indexOf(fence, close + n + 1);
       if (close === -1) {
-        // Unterminated, so literal. This is the streaming rule.
-        text += fence;
-        i += n;
+        if (ctx.heal) {
+          const value = src
+            .slice(i + n)
+            .replace(/\n/g, ' ')
+            .trim();
+          flush();
+          if (value) out.push({ type: 'code', key: key(ctx, 'c'), value });
+          i = src.length;
+        } else {
+          text += fence;
+          i += n;
+        }
         continue;
       }
       flush();
@@ -214,8 +228,22 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       const m = BARE_URL.exec(src);
       const url = m && trimUrl(m[0]);
       if (url && url.length > url.indexOf('://') + 3) {
-        pushLink(url, url);
+        // At the end of a growing block the address may be cut short, so don't link it yet.
+        if (ctx.heal && i + m![0].length === src.length) text += url;
+        else pushLink(url, url);
         i += url.length;
+        continue;
+      }
+    }
+
+    // A half-typed image shows nothing until its address is whole.
+    if (ch === '!' && ctx.heal && src[i + 1] === '[') {
+      const labelEnd = findClose(src, i + 2, ']');
+      if (
+        labelEnd === -1 ||
+        (src[labelEnd + 1] === '(' && findParenClose(src, labelEnd + 2) === -1)
+      ) {
+        i = src.length;
         continue;
       }
     }
@@ -232,6 +260,19 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
             .replace(/\s+("[^"]*"|'[^']*')$/, '');
           pushLink(dest.replace(/^<(.*)>$/, '$1'), src.slice(i + 1, labelEnd));
           i = hrefEnd + 1;
+          continue;
+        }
+      }
+      if (ctx.heal && !ctx.inLink && !/\s/.test(src[i + 1] ?? ' ')) {
+        // `[label](http` or `[label` still typing: show the label, never a link to a part address.
+        const half = labelEnd === -1 || src[labelEnd + 1] === '(';
+        if (half) {
+          const end = labelEnd === -1 ? src.length : labelEnd;
+          flush();
+          out.push(
+            ...walk(src.slice(i + 1, end), { ...ctx, prefix: `${ctx.prefix}:x${ctx.n++}`, n: 0 })
+          );
+          i = src.length;
           continue;
         }
       }
@@ -258,10 +299,21 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       if (d[0] === '_' && i > 0 && /\w/.test(src[i - 1])) break;
       // An opener is followed by a non-space, so `2 * 3 * 4` is not emphasis.
       const after = src[i + d.length];
+      if (after === undefined && ctx.heal && i > 0 && !/\s/.test(src[i - 1])) {
+        // A marker typed at the very end, as in `**bold*`, is the start of its closer.
+        i += d.length;
+        matched = true;
+        break;
+      }
       if (after === undefined || /\s/.test(after)) break;
 
-      const close = findEmphasisClose(src, i + d.length, d);
-      if (close === -1) break;
+      let close = findEmphasisClose(src, i + d.length, d);
+      // Healing: the run is open, so it styles everything up to the end of the block.
+      const open = close === -1 && ctx.heal;
+      if (close === -1) {
+        if (!open) break;
+        close = src.length;
+      }
 
       flush();
       const k = key(ctx, type[0]);
@@ -269,6 +321,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
         prefix: k,
         n: 0,
         inLink: ctx.inLink,
+        heal: open,
       });
 
       if (d === '***') {
@@ -277,7 +330,7 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
         out.push({ type, key: k, children });
       }
 
-      i = close + d.length;
+      i = open ? close : close + d.length;
       matched = true;
       break;
     }

@@ -4,7 +4,7 @@
  * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { Linking, Text, useColorScheme, View } from 'react-native';
 
 import {
@@ -16,7 +16,7 @@ import {
   type MarkdownStyles,
 } from '../constants/theme.const';
 import { linkKind } from '../utils/link-kind.util';
-import { parse } from '../utils/parse-blocks.util';
+import { createParser } from '../utils/parse-blocks.util';
 import { Block } from './block.component';
 
 export interface MarkdownProps {
@@ -58,21 +58,30 @@ export function Markdown({
       ),
     [scheme, palette, custom]
   );
+  // The parser remembers the last text, so each update re-parses only the last block.
+  const parser = useRef<{ streaming: boolean; next: ReturnType<typeof createParser> }>(null);
+  if (parser.current?.streaming !== streaming)
+    parser.current = { streaming, next: createParser({ streaming }) };
   const { blocks, pending } = useMemo(
-    () => parse(children ?? '', { streaming }),
+    () => parser.current!.next(children ?? ''),
     [children, streaming]
   );
 
-  const env = {
-    s,
-    selectable,
-    showCursor: cursor && streaming,
-    openLink: (href: string) => {
-      if (onLinkPress) onLinkPress(href);
-      // Relative links are the app's own routes, so only the app's handler may act on them.
-      else if (linkKind(href) === 'absolute') Linking.openURL(href.trim()).catch(() => {});
-    },
-  };
+  // Stable between updates, so the memoised blocks skip rendering when only the tail changed.
+  const showCursor = cursor && streaming;
+  const env = useMemo(
+    () => ({
+      s,
+      selectable,
+      showCursor,
+      openLink: (href: string) => {
+        if (onLinkPress) onLinkPress(href);
+        // Relative links are the app's own routes, so only the app's handler may act on them.
+        else if (linkKind(href) === 'absolute') Linking.openURL(href.trim()).catch(() => {});
+      },
+    }),
+    [s, selectable, showCursor, onLinkPress]
+  );
 
   return (
     <View style={s.body}>
@@ -80,7 +89,7 @@ export function Markdown({
         <Block key={b.key} node={b} env={env} isLast={i === blocks.length - 1} />
       ))}
       {/* The caret can't sit inline after a code block. */}
-      {env.showCursor && pending === 'codeBlock' ? <Text style={[s.text, s.cursor]}>▋</Text> : null}
+      {showCursor && pending === 'codeBlock' ? <Text style={[s.text, s.cursor]}>▋</Text> : null}
     </View>
   );
 }

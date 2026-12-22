@@ -27,8 +27,22 @@ const startsBlock = (line: string) =>
   HEADING.test(line) || FENCE.test(line) || RULE.test(line) || QUOTE.test(line);
 
 export function parse(source: string, options: ParseOptions = {}): ParseResult {
-  const streaming = options.streaming ?? true;
+  return run(source, options.streaming ?? true, true, 0);
+}
+
+/**
+ * `tail` says this text ends where the whole document ends. Only then can its last run still be
+ * growing, so only then is an unclosed inline marker healed. `offset` shifts the block keys when
+ * parsing starts partway down the document.
+ */
+function run(source: string, streaming: boolean, tail: boolean, offset: number): ParseResult {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  const atEnd = (from: number) => {
+    for (let j = from; j < lines.length; j += 1) if (lines[j].trim() !== '') return false;
+    return true;
+  };
+  const heal = (from: number) => streaming && tail && atEnd(from);
+  const k = (line: number) => `b${offset + line}`;
   const blocks: BlockNode[] = [];
   let pending: ParseResult['pending'];
 
@@ -62,7 +76,7 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
       // snippet when the closing fence lands.
       blocks.push({
         type: 'codeBlock',
-        key: `b${start}`,
+        key: k(start),
         lang: fence[2],
         value: body.join('\n'),
         open: !closed,
@@ -73,7 +87,7 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
 
     // Before lists, so `---` is not a bullet.
     if (RULE.test(line)) {
-      blocks.push({ type: 'rule', key: `b${i}` });
+      blocks.push({ type: 'rule', key: k(i) });
       i += 1;
       continue;
     }
@@ -83,9 +97,9 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
       const level = heading[1].length as 1 | 2 | 3 | 4 | 5 | 6;
       blocks.push({
         type: 'heading',
-        key: `b${i}`,
+        key: k(i),
         level,
-        children: parseInline(heading[2].replace(/\s+#+\s*$/, ''), `b${i}`),
+        children: parseInline(heading[2].replace(/\s+#+\s*$/, ''), k(i), heal(i + 1)),
       });
       // A heading on the last line may still be growing.
       if (streaming && i === lines.length - 1) pending = 'heading';
@@ -100,9 +114,9 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
         inner.push(lines[i].match(QUOTE)![1]);
         i += 1;
       }
-      const sub = parse(inner.join('\n'), { streaming });
+      const sub = run(inner.join('\n'), streaming, tail && atEnd(i), 0);
       if (sub.pending) pending = sub.pending;
-      blocks.push({ type: 'blockquote', key: `b${start}`, children: sub.blocks });
+      blocks.push({ type: 'blockquote', key: k(start), children: sub.blocks });
       continue;
     }
 
@@ -165,14 +179,14 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
           i += 1;
         }
 
-        const sub = parse(content.join('\n'), { streaming });
+        const sub = run(content.join('\n'), streaming, tail && atEnd(i), 0);
         if (sub.pending) pending = sub.pending;
-        items.push({ key: `b${itemStart}`, children: sub.blocks });
+        items.push({ key: k(itemStart), children: sub.blocks });
       }
 
       blocks.push({
         type: 'list',
-        key: `b${start}`,
+        key: k(start),
         ordered: isOrdered,
         start: isOrdered ? Number(ordered![2]) : 1,
         items,
@@ -191,7 +205,7 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
         i += 1;
       }
       while (body.length && body[body.length - 1].trim() === '') body.pop();
-      blocks.push({ type: 'codeBlock', key: `b${start}`, value: body.join('\n'), open: false });
+      blocks.push({ type: 'codeBlock', key: k(start), value: body.join('\n'), open: false });
       continue;
     }
 
@@ -215,17 +229,51 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
     if (setext) {
       blocks.push({
         type: 'heading',
-        key: `b${start}`,
+        key: k(start),
         level: setext,
-        children: parseInline(text, `b${start}`),
+        children: parseInline(text, k(start)),
       });
       continue;
     }
-    blocks.push({ type: 'paragraph', key: `b${start}`, children: parseInline(text, `b${start}`) });
+    blocks.push({
+      type: 'paragraph',
+      key: k(start),
+      children: parseInline(text, k(start), heal(i)),
+    });
     if (streaming && i >= lines.length) {
       pending = pending ?? pendingInline(text);
     }
   }
 
   return { blocks, pending };
+}
+
+/**
+ * Streaming parser with a memory. When the new source only adds text to the old one, blocks before
+ * the last one can't change, so they are kept as the same objects (React.memo skips them) and
+ * only the text from the last block's first line is parsed again.
+ */
+export function createParser(options: ParseOptions = {}): (source: string) => ParseResult {
+  const streaming = options.streaming ?? true;
+  let prev = '';
+  let prevBlocks: BlockNode[] = [];
+
+  return (raw) => {
+    const source = raw.replace(/\r\n?/g, '\n');
+    const last = prevBlocks[prevBlocks.length - 1];
+    if (!last || !source.startsWith(prev)) {
+      const result = run(source, streaming, true, 0);
+      prev = source;
+      prevBlocks = result.blocks;
+      return result;
+    }
+    const line = Number(last.key.slice(1));
+    let from = 0;
+    for (let n = 0; n < line; n += 1) from = source.indexOf('\n', from) + 1;
+    const result = run(source.slice(from), streaming, true, line);
+    const blocks = [...prevBlocks.slice(0, -1), ...result.blocks];
+    prev = source;
+    prevBlocks = blocks;
+    return { blocks, pending: result.pending };
+  };
 }
