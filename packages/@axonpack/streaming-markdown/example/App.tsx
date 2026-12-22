@@ -44,7 +44,7 @@ export default function App() {
   useEffect(() => stop, [stop]);
 
   // Open with a link to set the screen, e.g. streamingmarkdownexample://?tab=stream&scheme=dark&demo=reply
-  // demo: reply | bold | fence. The simulator has no tap tool, so this is how it is driven there.
+  // demo: reply | bold | link | image | fence. The simulator has no tap tool, so this is how it is driven there.
   const url = ExpoLinking.useLinkingURL();
   useEffect(() => {
     if (!url) return;
@@ -53,6 +53,8 @@ export default function App() {
     if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
     if (q.demo === 'reply') stream(REPLY);
     if (q.demo === 'bold') setText('This is **bo');
+    if (q.demo === 'link') setText('Read *the [docs](http');
+    if (q.demo === 'image') setText('Here it is: ![pic](http');
     if (q.demo === 'fence') setText('Run:\n\n```ts\nconst x = 1;');
   }, [url, stream]);
 
