@@ -35,7 +35,10 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
         <View style={s.codeHeader}>
           <Text style={s.codeBlockLang}>{lang}</Text>
           {onCopy ? (
-            <Pressable accessibilityRole="button" onPress={() => onCopy(value)}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Copy code"
+              onPress={() => onCopy(value)}>
               <Text style={s.codeBlockLang}>Copy</Text>
             </Pressable>
           ) : null}

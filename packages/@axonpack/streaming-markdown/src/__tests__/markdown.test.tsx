@@ -100,6 +100,7 @@ test('a code block is highlighted and Copy calls onCopy with the code', () => {
     .filter(Boolean);
   expect(new Set(colours).size).toBeGreaterThan(2);
   const copy = root.findAllByType(Pressable)[0];
+  expect(copy.props.accessibilityLabel).toBe('Copy code');
   act(() => copy.props.onPress());
   expect(onCopy).toHaveBeenCalledWith('const x = 1;');
 });
