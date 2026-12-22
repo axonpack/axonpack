@@ -1,0 +1,317 @@
+/*!
+ * Adapted from react-native-streaming-markdown
+ * Copyright (c) 2026 Syed Arbab Ali Shah
+ * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
+ */
+
+import type { InlineNode } from '../types/markdown.type';
+import { decodeEntity } from './decode-entities.util';
+
+/**
+ * Inline parser: emphasis, code spans, links, autolinks, strikethrough, escapes and entities.
+ *
+ * Streaming rule: an opening delimiter with no closer is literal text. If `**bo` turned bold as
+ * soon as it arrived and went back to plain once the text showed it was never closed, the line
+ * would flicker. Holding it as text means each span changes once, in one direction.
+ */
+
+interface Ctx {
+  /** Key prefix taken from the containing block. */
+  prefix: string;
+  n: number;
+  /** Links don't nest, so a link's label gets no autolinks. */
+  inLink: boolean;
+}
+
+const key = (ctx: Ctx, kind: string) => `${ctx.prefix}:${kind}${ctx.n++}`;
+
+const ESCAPABLE = /[!-/:-@[-`{-~]/;
+const BARE_URL = /https?:\/\/[^\s<]+/y;
+const ANGLE_URL = /<([a-z][a-z0-9+.-]{1,31}:[^\s<>]*)>/iy;
+const ENTITY = /&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/iy;
+
+/** Find `delim`, or -1. A backslash escapes the next character. */
+function findClose(src: string, from: number, delim: string): number {
+  let i = from;
+  while (i <= src.length - delim.length) {
+    if (src[i] === '\\') {
+      i += 2;
+      continue;
+    }
+    if (src.startsWith(delim, i)) return i;
+    i += 1;
+  }
+  return -1;
+}
+
+/** Find the `)` that closes a link destination, counting nested pairs like `a_(b)`. */
+function findParenClose(src: string, from: number): number {
+  let depth = 0;
+  for (let i = from; i < src.length; i += 1) {
+    if (src[i] === '\\') i += 1;
+    else if (src[i] === '(') depth += 1;
+    else if (src[i] === ')') {
+      if (depth === 0) return i;
+      depth -= 1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Find the closer for emphasis. It must follow a non-space character, and a single `*` or `_`
+ * skips over longer runs so `*a **b** c*` closes at the last star.
+ */
+function findEmphasisClose(src: string, from: number, delim: string): number {
+  let i = from;
+  while (i <= src.length - delim.length) {
+    const c = src[i];
+    if (c === '\\') {
+      i += 2;
+      continue;
+    }
+    if (c === '`') {
+      const end = src.indexOf('`', i + 1);
+      if (end !== -1) {
+        i = end + 1;
+        continue;
+      }
+    }
+    if (src.startsWith(delim, i)) {
+      if (delim.length === 1 && src[i + 1] === delim) {
+        while (src[i] === delim) i += 1;
+        continue;
+      }
+      const spaced = i === from || /\s/.test(src[i - 1]);
+      const after = src[i + delim.length];
+      const wordBound = delim === '_' && after !== undefined && /\w/.test(after);
+      if (!spaced && !wordBound) return i;
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+/** Trailing punctuation is not part of a bare URL, and neither is an unmatched `)`. */
+function trimUrl(url: string): string {
+  let out = url;
+  while (out) {
+    const last = out[out.length - 1];
+    const unmatchedParen = last === ')' && out.split(')').length > out.split('(').length;
+    if (!/[.,:;!?'"*_~]/.test(last) && !unmatchedParen) break;
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+
+export function parseInline(src: string, prefix: string): InlineNode[] {
+  return walk(src, { prefix, n: 0, inLink: false });
+}
+
+function walk(src: string, ctx: Ctx): InlineNode[] {
+  const out: InlineNode[] = [];
+  let text = '';
+
+  const flush = () => {
+    if (text) {
+      out.push({ type: 'text', key: key(ctx, 't'), value: text });
+      text = '';
+    }
+  };
+  const pushLink = (href: string, label: string) => {
+    flush();
+    const k = key(ctx, 'a');
+    out.push({
+      type: 'link',
+      key: k,
+      href,
+      children: walk(label, { prefix: k, n: 0, inLink: true }),
+    });
+  };
+
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+
+    if (ch === '\\' && i + 1 < src.length) {
+      const next = src[i + 1];
+      if (next === '\n') {
+        text = text.replace(/ +$/, '');
+        flush();
+        out.push({ type: 'break', key: key(ctx, 'br') });
+        i += 2;
+      } else if (ESCAPABLE.test(next)) {
+        text += next;
+        i += 2;
+      } else {
+        text += ch;
+        i += 1;
+      }
+      continue;
+    }
+
+    // A single newline is a line break, not a space: chat replies use it on purpose.
+    if (ch === '\n') {
+      text = text.replace(/ +$/, '');
+      flush();
+      out.push({ type: 'break', key: key(ctx, 'br') });
+      i += 1;
+      continue;
+    }
+
+    if (ch === '&') {
+      ENTITY.lastIndex = i;
+      const m = ENTITY.exec(src);
+      const decoded = m && decodeEntity(m[1]);
+      if (m && decoded) {
+        text += decoded;
+        i += m[0].length;
+        continue;
+      }
+    }
+
+    // Code span: a run of backticks closes at the next run of the same length.
+    if (ch === '`') {
+      let n = 1;
+      while (src[i + n] === '`') n += 1;
+      const fence = '`'.repeat(n);
+      let close = src.indexOf(fence, i + n);
+      while (close !== -1 && src[close + n] === '`') close = src.indexOf(fence, close + n + 1);
+      if (close === -1) {
+        // Unterminated, so literal. This is the streaming rule.
+        text += fence;
+        i += n;
+        continue;
+      }
+      flush();
+      let value = src.slice(i + n, close).replace(/\n/g, ' ');
+      if (value.length > 2 && value.startsWith(' ') && value.endsWith(' '))
+        value = value.slice(1, -1);
+      out.push({ type: 'code', key: key(ctx, 'c'), value });
+      i = close + n;
+      continue;
+    }
+
+    if (ch === '<' && !ctx.inLink) {
+      ANGLE_URL.lastIndex = i;
+      const m = ANGLE_URL.exec(src);
+      if (m) {
+        pushLink(m[1], m[1]);
+        i += m[0].length;
+        continue;
+      }
+    }
+
+    if (ch === 'h' && !ctx.inLink && (i === 0 || !/\w/.test(src[i - 1]))) {
+      BARE_URL.lastIndex = i;
+      const m = BARE_URL.exec(src);
+      const url = m && trimUrl(m[0]);
+      if (url && url.length > url.indexOf('://') + 3) {
+        pushLink(url, url);
+        i += url.length;
+        continue;
+      }
+    }
+
+    // Link: [label](href "title")
+    if (ch === '[') {
+      const labelEnd = ctx.inLink ? -1 : findClose(src, i + 1, ']');
+      if (labelEnd !== -1 && src[labelEnd + 1] === '(') {
+        const hrefEnd = findParenClose(src, labelEnd + 2);
+        if (hrefEnd !== -1) {
+          const dest = src
+            .slice(labelEnd + 2, hrefEnd)
+            .trim()
+            .replace(/\s+("[^"]*"|'[^']*')$/, '');
+          pushLink(dest.replace(/^<(.*)>$/, '$1'), src.slice(i + 1, labelEnd));
+          i = hrefEnd + 1;
+          continue;
+        }
+      }
+      text += ch;
+      i += 1;
+      continue;
+    }
+
+    // Longest delimiter first so `**` wins over `*`.
+    const delims: [string, 'strong' | 'em' | 'strike'][] = [
+      ['***', 'strong'],
+      ['**', 'strong'],
+      ['~~', 'strike'],
+      ['*', 'em'],
+      ['_', 'em'],
+    ];
+
+    let matched = false;
+    for (const [d, type] of delims) {
+      if (!src.startsWith(d, i)) continue;
+
+      // snake_case stays intact.
+      if (d === '_' && i > 0 && /\w/.test(src[i - 1])) break;
+      // An opener is followed by a non-space, so `2 * 3 * 4` is not emphasis.
+      const after = src[i + d.length];
+      if (after === undefined || /\s/.test(after)) break;
+
+      const close = findEmphasisClose(src, i + d.length, d);
+      if (close === -1) break;
+
+      flush();
+      const k = key(ctx, type[0]);
+      const children = walk(src.slice(i + d.length, close), {
+        prefix: k,
+        n: 0,
+        inLink: ctx.inLink,
+      });
+
+      if (d === '***') {
+        out.push({ type: 'strong', key: k, children: [{ type: 'em', key: `${k}:i`, children }] });
+      } else {
+        out.push({ type, key: k, children });
+      }
+
+      i = close + d.length;
+      matched = true;
+      break;
+    }
+    if (matched) continue;
+
+    text += ch;
+    i += 1;
+  }
+
+  flush();
+  return out;
+}
+
+/** Whether the text ends inside an inline construct that has not been closed. */
+export function pendingInline(src: string): 'emphasis' | 'link' | undefined {
+  let inCode = false;
+  let i = 0;
+  let openLink = false;
+
+  while (i < src.length) {
+    if (src[i] === '\\') {
+      i += 2;
+      continue;
+    }
+    if (src[i] === '`') {
+      inCode = !inCode;
+      i += 1;
+      continue;
+    }
+    if (!inCode) {
+      if (src[i] === '[') openLink = true;
+      else if (src[i] === ')') openLink = false;
+    }
+    i += 1;
+  }
+
+  if (inCode) return 'emphasis';
+  if (openLink) return 'link';
+
+  for (const d of ['**', '~~', '*', '_']) {
+    const count = src.split(d).length - 1;
+    if (count % 2 === 1) return 'emphasis';
+  }
+  return undefined;
+}

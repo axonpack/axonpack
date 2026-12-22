@@ -1,0 +1,142 @@
+/*!
+ * Adapted from react-native-streaming-markdown
+ * Copyright (c) 2026 Syed Arbab Ali Shah
+ * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
+ */
+
+import { Platform, StyleSheet } from 'react-native';
+
+export interface MarkdownPalette {
+  text: string;
+  heading: string;
+  muted: string;
+  link: string;
+  border: string;
+  codeBackground: string;
+  codeText: string;
+  codeInlineText: string;
+}
+
+export const LIGHT_PALETTE: MarkdownPalette = {
+  text: '#1A1A1A',
+  heading: '#111111',
+  muted: '#57606A',
+  link: '#1F6FEB',
+  border: '#D0D7DE',
+  codeBackground: '#F6F7F9',
+  codeText: '#24292F',
+  codeInlineText: '#B02A5B',
+};
+
+export const DARK_PALETTE: MarkdownPalette = {
+  text: '#E6E6E6',
+  heading: '#FFFFFF',
+  muted: '#9DA7B3',
+  link: '#58A6FF',
+  border: '#3D444D',
+  codeBackground: '#161B22',
+  codeText: '#E6EDF3',
+  codeInlineText: '#FF7B9C',
+};
+
+const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
+
+/**
+ * `StyleSheet.create` copies the colours it is given, so the sheet is built per palette rather
+ * than once at load. Each entry is a plain style, so a consumer can override one without
+ * restating the rest.
+ */
+export function createStyles(c: MarkdownPalette) {
+  const heading = { fontWeight: '700' as const, color: c.heading, marginTop: 8 };
+  return StyleSheet.create({
+    body: {},
+    paragraph: { marginBottom: 12 },
+    itemParagraph: { marginBottom: 0 },
+
+    text: { fontSize: 16, lineHeight: 24, color: c.text },
+    strong: { fontWeight: '700' },
+    em: { fontStyle: 'italic' },
+    strike: { textDecorationLine: 'line-through' },
+    link: { color: c.link, textDecorationLine: 'underline' },
+
+    heading1: { ...heading, fontSize: 28, lineHeight: 36, marginBottom: 10 },
+    heading2: { ...heading, fontSize: 23, lineHeight: 31, marginBottom: 9 },
+    heading3: { ...heading, fontSize: 20, lineHeight: 28, fontWeight: '600', marginBottom: 8 },
+    heading4: {
+      ...heading,
+      fontSize: 18,
+      lineHeight: 26,
+      fontWeight: '600',
+      marginTop: 6,
+      marginBottom: 6,
+    },
+    heading5: {
+      ...heading,
+      fontSize: 16,
+      lineHeight: 24,
+      fontWeight: '600',
+      marginTop: 6,
+      marginBottom: 6,
+    },
+    heading6: {
+      ...heading,
+      fontSize: 15,
+      lineHeight: 22,
+      fontWeight: '600',
+      color: c.muted,
+      marginTop: 6,
+      marginBottom: 6,
+    },
+
+    codeInline: {
+      fontFamily: mono,
+      fontSize: 14,
+      backgroundColor: c.codeBackground,
+      color: c.codeInlineText,
+    },
+    codeBlock: {
+      backgroundColor: c.codeBackground,
+      borderRadius: 6,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.border,
+      padding: 12,
+      marginBottom: 12,
+    },
+    codeBlockText: { fontFamily: mono, fontSize: 13.5, lineHeight: 20, color: c.codeText },
+    codeBlockLang: {
+      fontFamily: mono,
+      fontSize: 11,
+      color: c.muted,
+      marginBottom: 6,
+      textTransform: 'uppercase',
+    },
+
+    list: { marginBottom: 12 },
+    listItem: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 },
+    listMarker: { fontSize: 16, lineHeight: 24, color: c.muted, marginRight: 8, minWidth: 20 },
+    listContent: { flex: 1 },
+
+    blockquote: {
+      borderLeftWidth: 3,
+      borderLeftColor: c.border,
+      paddingLeft: 12,
+      marginBottom: 12,
+    },
+
+    rule: { height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginVertical: 16 },
+
+    cursor: { color: c.link },
+  });
+}
+
+export type MarkdownStyleSheet = ReturnType<typeof createStyles>;
+export type MarkdownStyles = Partial<Record<keyof MarkdownStyleSheet, object>>;
+
+export function mergeStyles(base: MarkdownStyleSheet, custom?: MarkdownStyles): MarkdownStyleSheet {
+  if (!custom) return base;
+  const out: Record<string, unknown> = { ...base };
+  for (const k of Object.keys(custom) as (keyof MarkdownStyleSheet)[]) {
+    out[k] = [base[k], custom[k]];
+  }
+  return out as MarkdownStyleSheet;
+}

@@ -1,0 +1,60 @@
+import { expect, test, vi } from 'vitest';
+import { Text } from 'react-native';
+import { act, create } from 'react-test-renderer';
+
+import { Markdown } from '../index';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const render = (src: string, props = {}) => {
+  let r!: ReturnType<typeof create>;
+  act(() => {
+    r = create(
+      <Markdown colorScheme="light" {...props}>
+        {src}
+      </Markdown>
+    );
+  });
+  return r.root;
+};
+
+const flat = (node: any): string =>
+  []
+    .concat(node.children)
+    .map((c: any) => (typeof c === 'string' ? c : flat(c)))
+    .join('');
+
+test('bold renders as styled text, with no asterisks left', () => {
+  const root = render('Pick **three** ideas:\n\n1. First\n2. Second');
+  const texts = root.findAllByType(Text).map(flat);
+  expect(texts).toContain('Pick three ideas:');
+  expect(texts.join('|')).not.toContain('*');
+  expect(texts).toEqual(expect.arrayContaining(['1.', '2.', 'First', 'Second']));
+  const bold = root.findAllByType(Text).find((t) => flat(t) === 'three')!;
+  expect(JSON.stringify(bold.props.style)).toContain('700');
+});
+
+test('headings have the header role and keep their own size', () => {
+  const h = render('## Title').findByProps({ accessibilityRole: 'header' });
+  expect(JSON.stringify(h.props.style)).toContain('23');
+});
+
+test('links have the link role and call onLinkPress', () => {
+  const onLinkPress = vi.fn();
+  const link = render('[a](https://x.y)', { onLinkPress }).findByProps({
+    accessibilityRole: 'link',
+  });
+  link.props.onPress();
+  expect(onLinkPress).toHaveBeenCalledWith('https://x.y');
+});
+
+test('text is selectable by default and can be switched off', () => {
+  expect(render('a').findAllByType(Text)[0].props.selectable).toBe(true);
+  expect(render('a', { selectable: false }).findAllByType(Text)[0].props.selectable).toBe(false);
+});
+
+test('dark scheme changes the text colour', () => {
+  const colour = (scheme: string) =>
+    JSON.stringify(render('a', { colorScheme: scheme }).findAllByType(Text)[0].props.style);
+  expect(colour('dark')).not.toEqual(colour('light'));
+});

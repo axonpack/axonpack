@@ -1,0 +1,49 @@
+/*!
+ * Adapted from react-native-streaming-markdown
+ * Copyright (c) 2026 Syed Arbab Ali Shah
+ * Released under the MIT License. See THIRD_PARTY_NOTICES.md.
+ */
+
+/**
+ * The document model.
+ *
+ * Every node has a `key` taken from its position in the source, not from its index in a list.
+ * While markdown streams in, node N keeps its key from one frame to the next, so React updates it
+ * instead of remounting it.
+ */
+
+export type InlineNode =
+  | { type: 'text'; key: string; value: string }
+  | { type: 'strong'; key: string; children: InlineNode[] }
+  | { type: 'em'; key: string; children: InlineNode[] }
+  | { type: 'strike'; key: string; children: InlineNode[] }
+  | { type: 'code'; key: string; value: string }
+  | { type: 'link'; key: string; href: string; children: InlineNode[] }
+  | { type: 'break'; key: string };
+
+export type BlockNode =
+  | { type: 'paragraph'; key: string; children: InlineNode[] }
+  | { type: 'heading'; key: string; level: 1 | 2 | 3 | 4 | 5 | 6; children: InlineNode[] }
+  | { type: 'codeBlock'; key: string; lang?: string; value: string; open: boolean }
+  | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
+  | { type: 'blockquote'; key: string; children: BlockNode[] }
+  | { type: 'rule'; key: string };
+
+export interface ListItem {
+  key: string;
+  children: BlockNode[];
+}
+
+export interface ParseOptions {
+  /**
+   * The input may still be arriving. An unclosed inline delimiter stays literal text, and an
+   * unclosed code fence becomes a code block. Default true.
+   */
+  streaming?: boolean;
+}
+
+export interface ParseResult {
+  blocks: BlockNode[];
+  /** Set when the document ends inside an unfinished construct. */
+  pending?: 'codeBlock' | 'emphasis' | 'link' | 'heading' | 'listItem';
+}
