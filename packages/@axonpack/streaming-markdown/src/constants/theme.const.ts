@@ -127,6 +127,27 @@ export function createStyles(c: MarkdownPalette) {
       marginBottom: 12,
     },
 
+    table: { marginBottom: 12 },
+    tableContent: { paddingBottom: 8 },
+    tableBox: {
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.border,
+      borderRadius: 6,
+      overflow: 'hidden',
+    },
+    tableRow: { flexDirection: 'row' },
+    tableHeaderRow: { backgroundColor: c.codeBackground },
+    tableCell: {
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      justifyContent: 'center',
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: c.border,
+    },
+    tableCellBorder: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.border },
+    tableHeader: { fontWeight: '700' },
+    flushBorder: { borderBottomWidth: 0 },
+
     rule: { height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginVertical: 16 },
 
     cursor: { color: c.link },

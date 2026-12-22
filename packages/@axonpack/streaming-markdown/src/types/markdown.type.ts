@@ -27,7 +27,17 @@ export type BlockNode =
   | { type: 'codeBlock'; key: string; lang?: string; value: string; open: boolean }
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
   | { type: 'blockquote'; key: string; children: BlockNode[] }
-  | { type: 'rule'; key: string };
+  | { type: 'rule'; key: string }
+  | {
+      type: 'table';
+      key: string;
+      /** One entry per column. */
+      align: ('left' | 'center' | 'right' | undefined)[];
+      head: InlineNode[][];
+      rows: InlineNode[][][];
+      /** Still streaming: the delimiter row or the last row may be unfinished. */
+      open: boolean;
+    };
 
 export interface ListItem {
   key: string;

@@ -6,6 +6,7 @@
 
 import type { BlockNode, ListItem, ParseOptions, ParseResult } from '../types/markdown.type';
 import { parseInline } from './parse-inline.util';
+import { matchTable } from './parse-table.util';
 
 /**
  * Block parser.
@@ -189,6 +190,26 @@ function run(source: string, streaming: boolean, tail: boolean, offset: number):
         start: isOrdered ? Number(ordered![2]) : 1,
         items,
       });
+      continue;
+    }
+
+    const table = matchTable(lines, i, heal, startsBlock);
+    if (table) {
+      const key = k(i);
+      const last = table.rows.length;
+      const cells = (row: string[], r: number) =>
+        row.map((cell, c) =>
+          parseInline(cell, `${key}:${r}.${c}`, table.open && r === last && c === row.length - 1)
+        );
+      blocks.push({
+        type: 'table',
+        key,
+        align: table.align,
+        head: cells(table.head, 0),
+        rows: table.rows.map((row, r) => cells(row, r + 1)),
+        open: table.open,
+      });
+      i = table.end;
       continue;
     }
 

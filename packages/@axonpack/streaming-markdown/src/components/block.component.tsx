@@ -5,6 +5,7 @@ import type { BlockNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
 import { Inline } from './inline.component';
+import { Table } from './table.component';
 
 interface BlockProps {
   node: BlockNode;
@@ -94,5 +95,8 @@ export const Block = memo(function Block({
 
     case 'rule':
       return <View style={s.rule} />;
+
+    case 'table':
+      return <Table node={node} env={env} />;
   }
 });

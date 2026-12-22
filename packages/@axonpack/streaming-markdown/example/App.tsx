@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { FEATURES, REPLY } from './sample';
+import { DEMOS, FEATURES, REPLY, RICH } from './sample';
 
 type Tab = 'features' | 'stream';
 type Scheme = 'light' | 'dark';
@@ -45,7 +45,7 @@ export default function App() {
   useEffect(() => stop, [stop]);
 
   // Open with a link to set the screen, e.g. streamingmarkdownexample://?tab=stream&scheme=dark&demo=reply
-  // demo: reply | bold | link | image | code | fence. The simulator has no tap tool, so this is how it is driven there.
+  // demo: reply, rich (both streamed) or a key of DEMOS in sample.ts. The simulator has no tap tool, so this is how it is driven there.
   const url = ExpoLinking.useLinkingURL();
   useEffect(() => {
     if (!url) return;
@@ -53,14 +53,8 @@ export default function App() {
     if (q.tab === 'features' || q.tab === 'stream') setTab(q.tab);
     if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
     if (q.demo === 'reply') stream(REPLY);
-    if (q.demo === 'bold') setText('This is **bo');
-    if (q.demo === 'link') setText('Read *the [docs](http');
-    if (q.demo === 'image') setText('Here it is: ![pic](http');
-    if (q.demo === 'code')
-      setText(
-        '```ts\nconst answer: number = 42; // a very long line that scrolls sideways instead of wrapping\nreturn answer;\n```\n\n```py\ndef hi(n):\n    return n\n```'
-      );
-    if (q.demo === 'fence') setText('Run:\n\n```ts\nconst x = 1;');
+    else if (q.demo === 'rich') stream(RICH);
+    else if (typeof q.demo === 'string' && DEMOS[q.demo]) setText(DEMOS[q.demo]);
   }, [url, stream]);
 
   const ui = dark ? DARK : LIGHT;
@@ -95,7 +89,7 @@ export default function App() {
             allowCopy
             onCopy={setCopied}
             onLinkPress={(href) => Linking.openURL(href)}>
-            {FEATURES}
+            {`${FEATURES}\n\n${RICH}`}
           </Markdown>
         ) : null}
         {tab === 'features' && copied ? (
@@ -112,6 +106,7 @@ export default function App() {
                 ui={ui}
                 onPress={() => stream(REPLY)}
               />
+              <Button id="stream-rich" label="Stream rich" ui={ui} onPress={() => stream(RICH)} />
               <Button
                 id="stream-bold"
                 label="Open **"

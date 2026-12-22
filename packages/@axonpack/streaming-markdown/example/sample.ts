@@ -74,3 +74,23 @@ echo "have fun"
 \`\`\`
 
 Enjoy!`;
+
+// The phase 4 to 7 features, shown under FEATURES and streamed by "Stream rich".
+export const RICH = `## Tables
+
+| Left | Centre | Right |
+| :--- | :----: | ----: |
+| **bold** | \`code\` | 1.50 |
+| a much longer cell that scrolls | x | 200 |
+`;
+
+// Fixed texts for the stream tab, picked with ?demo=<key>.
+export const DEMOS: Record<string, string> = {
+  bold: 'This is **bo',
+  link: 'Read *the [docs](http',
+  image: 'Here it is: ![pic](http',
+  code: '\`\`\`ts\nconst answer: number = 42; // a very long line that scrolls sideways instead of wrapping\nreturn answer;\n\`\`\`\n\n\`\`\`py\ndef hi(n):\n    return n\n\`\`\`',
+  fence: 'Run:\n\n\`\`\`ts\nconst x = 1;',
+  table: '| Name | Score |\n| :-- | --: |\n| Ada | 10 |\n| Bob | **2',
+  'table-head': '| Name | Score |\n| :-',
+};
