@@ -1,11 +1,11 @@
-import { blobLabel } from './format-cell.util';
+import { blobLabel, isBlob } from './format-cell.util';
 import type { SQLiteRow } from '../services/query-sqlite.service';
 
 /** A row with each BLOB swapped for its label, since `JSON.stringify` would list every byte. */
 function jsonSafeRow(row: SQLiteRow): SQLiteRow {
   const safe: SQLiteRow = {};
   for (const [column, value] of Object.entries(row)) {
-    safe[column] = value instanceof Uint8Array ? blobLabel(value) : value;
+    safe[column] = isBlob(value) ? blobLabel(value) : value;
   }
   return safe;
 }

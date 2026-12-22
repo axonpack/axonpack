@@ -1,9 +1,9 @@
-import { blobLabel } from './format-cell.util';
+import { blobLabel, isBlob } from './format-cell.util';
 import type { SQLiteRow } from '../services/query-sqlite.service';
 
 function csvField(value: unknown): string {
   if (value === null || value === undefined) return '';
-  const text = value instanceof Uint8Array ? blobLabel(value) : String(value);
+  const text = isBlob(value) ? blobLabel(value) : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
