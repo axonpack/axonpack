@@ -111,6 +111,23 @@ Markdown Extra[^extra].
 [^1]: In 2004.
 [^extra]: A footnote can run on
   over more than one line.
+
+## Callouts
+
+> [!NOTE]
+> Useful to know.
+
+> [!TIP]
+> A better way.
+
+> [!IMPORTANT]
+> Needed to succeed.
+
+> [!WARNING]
+> Needs attention **now**.
+
+> [!CAUTION]
+> Could go wrong.
 `;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.

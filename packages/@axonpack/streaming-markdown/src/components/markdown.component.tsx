@@ -88,14 +88,11 @@ export function Markdown({
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
-  const s = useMemo(
-    () =>
-      mergeStyles(
-        createStyles({ ...(scheme === 'dark' ? DARK_PALETTE : LIGHT_PALETTE), ...palette }),
-        custom
-      ),
-    [scheme, palette, custom]
+  const colors = useMemo(
+    () => ({ ...(scheme === 'dark' ? DARK_PALETTE : LIGHT_PALETTE), ...palette }),
+    [scheme, palette]
   );
+  const s = useMemo(() => mergeStyles(createStyles(colors), custom), [colors, custom]);
   // The parser remembers the last text, so each update re-parses only the last block.
   const parser = useRef<{ streaming: boolean; next: ReturnType<typeof createParser> }>(null);
   if (parser.current?.streaming !== streaming)
@@ -112,6 +109,7 @@ export function Markdown({
   const env = useMemo(
     () => ({
       s,
+      palette: colors,
       selectable,
       showCursor,
       dark: scheme === 'dark',
@@ -130,6 +128,7 @@ export function Markdown({
     }),
     [
       s,
+      colors,
       selectable,
       showCursor,
       scheme,
@@ -138,7 +137,6 @@ export function Markdown({
       onCopy,
       onTaskToggle,
       urlRules,
-      allowUrl,
       resolveImage,
       imageHeaders,
       onLinkPress,

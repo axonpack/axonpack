@@ -32,6 +32,7 @@ import { LIGHT_PALETTE, Markdown } from '@axonpack/streaming-markdown';
 | `codeBackground`  | Code blocks and inline code    |
 | `codeText`        | Code block text                |
 | `codeInlineText`  | Inline code text               |
+| `note`, `tip`, `important`, `warning`, `caution` | The border and title of each kind of callout |
 
 `LIGHT_PALETTE` and `DARK_PALETTE` are exported, so you can spread one and change a few values.
 
@@ -43,9 +44,13 @@ import { LIGHT_PALETTE, Markdown } from '@axonpack/streaming-markdown';
 <Markdown styles={{ heading1: { fontSize: 32 }, paragraph: { marginBottom: 20 } }}>{text}</Markdown>
 ```
 
-Keys: `body`, `paragraph`, `tight`, `flush`, `text`, `strong`, `em`, `strike`, `link`, `heading1` to
-`heading6`, `codeInline`, `codeBlock`, `codeBlockText`, `codeBlockLang`, `list`, `listItem`,
-`listMarker`, `listContent`, `blockquote`, `rule` and `cursor`.
+Keys: `body`, `paragraph`, `tight`, `flush`, `text`, `strong`, `em`, `strike`, `link`, `heading1`,
+`heading2`, `heading3`, `heading4`, `heading5`, `heading6`, `codeInline`, `codeBlock`, `codeScroll`,
+`codeHeader`, `codeBlockText`, `codeBlockLang`, `list`, `listItem`, `listMarker`, `listContent`,
+`checkbox`, `checkboxChecked`, `checkboxMark`, `blockquote`, `table`, `tableContent`, `tableBox`,
+`tableRow`, `tableHeaderRow`, `tableCell`, `tableCellBorder`, `tableHeader`, `flushBorder`,
+`footnote`, `footnoteLabel`, `footnoteRef`, `imageBox`, `image`, `imagePlaceholder`, `imageAlt`,
+`callout`, `calloutTitle`, `rule` and `cursor`.
 
 ## Selecting text and reading it aloud
 

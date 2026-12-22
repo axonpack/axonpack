@@ -1,4 +1,4 @@
-import type { MarkdownStyleSheet } from '../constants/theme.const';
+import type { MarkdownPalette, MarkdownStyleSheet } from '../constants/theme.const';
 import type { UrlRules } from '../utils/safe-url.util';
 
 export interface ImageSource {
@@ -14,6 +14,7 @@ export type ImageResolver = (
 /** What every rendering component needs, passed down as one prop. */
 export interface RenderEnv {
   s: MarkdownStyleSheet;
+  palette: MarkdownPalette;
   openLink: (href: string) => void;
   selectable: boolean;
   showCursor: boolean;

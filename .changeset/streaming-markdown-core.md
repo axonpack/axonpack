@@ -10,3 +10,4 @@
 - **Images**: `![alt](url)` shows a real image at the column's width with its own aspect ratio, or at a size set with `=200x100`. Only http and https load. `baseUrl` resolves relative addresses, `imageHeaders` adds request headers, `resolveImage` picks the source (async allowed), and `allowUrl` gets the last say on every link and image.
 - **SVG images**: drawn with `react-native-svg` when the app installs it (optional), and a link to the file otherwise.
 - **References and footnotes**: `[text][id]`, `[text][]` and `[id]` links and `![alt][id]` images, with the definition anywhere in the text, and `[^1]` footnote marks with their notes.
+- **Callouts**: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` quotes get a coloured border and a title. The five colours are in the palette.

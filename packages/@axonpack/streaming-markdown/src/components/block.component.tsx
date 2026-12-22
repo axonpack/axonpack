@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Text, View } from 'react-native';
 
+import { CALLOUT_TITLES } from '../constants/theme.const';
 import type { BlockNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
@@ -94,7 +95,18 @@ export const Block = memo(function Block({
 
     case 'blockquote':
       return (
-        <View style={[s.blockquote, inItem && s.tight, atEnd && s.flush]}>
+        <View
+          style={[
+            s.blockquote,
+            node.callout && [s.callout, { borderLeftColor: env.palette[node.callout] }],
+            inItem && s.tight,
+            atEnd && s.flush,
+          ]}>
+          {node.callout ? (
+            <Text style={[s.calloutTitle, { color: env.palette[node.callout] }]}>
+              {CALLOUT_TITLES[node.callout]}
+            </Text>
+          ) : null}
           {children(node.children, inItem)}
         </View>
       );

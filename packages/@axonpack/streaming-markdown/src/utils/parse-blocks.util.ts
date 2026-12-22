@@ -6,6 +6,7 @@
 
 import type {
   BlockNode,
+  Callout,
   InlineOptions,
   ListItem,
   ParseOptions,
@@ -31,6 +32,7 @@ const ORDERED = /^(\s*)(\d{1,9})[.)]\s+(.*)$/;
 const QUOTE = /^ {0,3}>\s?(.*)$/;
 const INDENTED = /^(?: {4}|\t)/;
 const FOOTNOTE = /^ {0,3}\[\^([^\]\s]+)\]:\s?(.*)$/;
+const CALLOUT = /^\[!(note|tip|important|warning|caution)\]\s*$/i;
 const TASK = /^\[([ xX])\](?:\s+|$)/;
 
 const startsBlock = (line: string) =>
@@ -164,9 +166,18 @@ function run(source: string, o: RunOptions, tail: boolean, offset: number): Pars
         inner.push(lines[i].match(QUOTE)![1]);
         i += 1;
       }
+      // `> [!NOTE]` makes a callout. While `[!NO` is still arriving it shows as an empty quote.
+      const alert = inner[0].match(CALLOUT);
+      const partial = !alert && /^\[!\w*\]?\s*$/.test(inner[0]) && heal(i);
+      if (alert || partial) inner[0] = '';
       const sub = run(inner.join('\n'), o, tail && atEnd(i), offset + start);
       if (sub.pending) pending = sub.pending;
-      blocks.push({ type: 'blockquote', key: k(start), children: sub.blocks });
+      blocks.push({
+        type: 'blockquote',
+        key: k(start),
+        children: sub.blocks,
+        ...(alert && { callout: alert[1].toLowerCase() as Callout }),
+      });
       continue;
     }
 

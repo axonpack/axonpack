@@ -15,7 +15,21 @@ export interface MarkdownPalette {
   codeBackground: string;
   codeText: string;
   codeInlineText: string;
+  /** Callout colours, one per kind of `> [!NOTE]`. */
+  note: string;
+  tip: string;
+  important: string;
+  warning: string;
+  caution: string;
 }
+
+export const CALLOUT_TITLES = {
+  note: 'Note',
+  tip: 'Tip',
+  important: 'Important',
+  warning: 'Warning',
+  caution: 'Caution',
+};
 
 export const LIGHT_PALETTE: MarkdownPalette = {
   text: '#1A1A1A',
@@ -26,6 +40,11 @@ export const LIGHT_PALETTE: MarkdownPalette = {
   codeBackground: '#F6F7F9',
   codeText: '#24292F',
   codeInlineText: '#B02A5B',
+  note: '#0969DA',
+  tip: '#1A7F37',
+  important: '#8250DF',
+  warning: '#9A6700',
+  caution: '#CF222E',
 };
 
 export const DARK_PALETTE: MarkdownPalette = {
@@ -37,6 +56,11 @@ export const DARK_PALETTE: MarkdownPalette = {
   codeBackground: '#161B22',
   codeText: '#E6EDF3',
   codeInlineText: '#FF7B9C',
+  note: '#4493F8',
+  tip: '#3FB950',
+  important: '#AB7DF8',
+  warning: '#D29922',
+  caution: '#F85149',
 };
 
 const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
@@ -168,6 +192,9 @@ export function createStyles(c: MarkdownPalette) {
     image: { borderRadius: 6 },
     imagePlaceholder: { width: '100%', aspectRatio: 16 / 9, backgroundColor: c.codeBackground },
     imageAlt: { color: c.muted, fontStyle: 'italic', marginBottom: 12 },
+
+    callout: { borderLeftWidth: 4, paddingVertical: 4 },
+    calloutTitle: { fontSize: 15, lineHeight: 22, fontWeight: '700', marginBottom: 4 },
 
     rule: { height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginVertical: 16 },
 

@@ -12,6 +12,9 @@
  * instead of remounting it.
  */
 
+/** A GitHub alert: `> [!NOTE]` and the other four. */
+export type Callout = 'note' | 'tip' | 'important' | 'warning' | 'caution';
+
 export type InlineNode =
   | { type: 'text'; key: string; value: string }
   | { type: 'strong'; key: string; children: InlineNode[] }
@@ -37,7 +40,7 @@ export type BlockNode =
   | { type: 'heading'; key: string; level: 1 | 2 | 3 | 4 | 5 | 6; children: InlineNode[] }
   | { type: 'codeBlock'; key: string; lang?: string; value: string; open: boolean }
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
-  | { type: 'blockquote'; key: string; children: BlockNode[] }
+  | { type: 'blockquote'; key: string; children: BlockNode[]; callout?: Callout }
   | { type: 'rule'; key: string }
   /** `[^label]: text`, rendered where it is written. */
   | { type: 'footnote'; key: string; label: string; children: BlockNode[] }

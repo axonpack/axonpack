@@ -36,12 +36,13 @@ icon: BookOpen
 ## Colours
 
 `LIGHT_PALETTE` and `DARK_PALETTE`, each a `MarkdownPalette` with `text`, `heading`, `muted`, `link`,
-`border`, `codeBackground`, `codeText` and `codeInlineText`.
+`border`, `codeBackground`, `codeText`, `codeInlineText`, and the callout colours `note`, `tip`,
+`important`, `warning` and `caution`.
 
 ## Types
 
 `BlockNode`: `paragraph`, `heading` (with `level`), `codeBlock` (with `lang`, `value`, `open`),
-`list` (with `ordered`, `start`, `items`), `blockquote`, `rule`, `footnote` (with `label` and `children`) and `table` (with `align`, `head`,
+`list` (with `ordered`, `start`, `items`), `blockquote` (with `callout` on a `> [!NOTE]` quote), `rule`, `footnote` (with `label` and `children`) and `table` (with `align`, `head`,
 `rows` and `open`, where each cell is a list of inline nodes).
 
 `InlineNode`: `text`, `strong`, `em`, `strike`, `code`, `link` (with `href`), `break`, `footnoteRef` (with `label`) and `image`
@@ -52,5 +53,5 @@ A `ListItem` has `key`, `children` and, on a task item, `checked`.
 Every node has a `key` taken from where it starts in the source (`b<line>` for blocks, nested ones too), so a node keeps its key as text
 arrives after it.
 
-Also exported: `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
+Also exported: `Callout`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
 `MarkdownStyles`.
