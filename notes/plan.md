@@ -64,6 +64,13 @@ _Shipped._
 Over-the-air PR previews for an Expo app: one JS bundle per task branch in your own bucket, switched
 in the app without a native rebuild. Its docs: [docs/content/docs/preview](../docs/content/docs/preview/index.mdx).
 
+## @axonpack/streaming-markdown
+
+_Core built; streaming healing, code highlighting, tables and math planned._
+
+Markdown for React Native and Expo, made for text that is still streaming in. Its docs:
+[docs/content/docs/streaming-markdown](../docs/content/docs/streaming-markdown/index.mdx).
+
 ## @axonpack/api-kit
 
 _Planned — no package yet._

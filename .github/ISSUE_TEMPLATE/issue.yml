@@ -11,6 +11,7 @@ body:
         - "@axonpack/in-app-updates"
         - "@axonpack/react-native-devtools-tab"
         - "@axonpack/react-pretty-print"
+        - "@axonpack/streaming-markdown"
         - "@axonpack/core"
         - Docs site
         - Other or not sure
