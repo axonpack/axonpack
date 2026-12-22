@@ -44,7 +44,7 @@ test('onLinkLongPress gets the address', () => {
   const held: string[] = [];
   const r = render(
     <Markdown streaming={false} onLinkLongPress={(href) => held.push(href)}>
-      {'[site](https://x.io)'}
+      [site](https://x.io)
     </Markdown>
   );
   act(() => r.root.findAll((n) => n.props.accessibilityRole === 'link')[0].props.onLongPress());
@@ -53,7 +53,7 @@ test('onLinkLongPress gets the address', () => {
 
 test('pre-parsed blocks are drawn as given, and children is ignored', () => {
   const { blocks } = parse('# From the server', { streaming: false });
-  const r = render(<Markdown blocks={blocks}>{'ignored'}</Markdown>);
+  const r = render(<Markdown blocks={blocks}>ignored</Markdown>);
   const json = JSON.stringify(r.toJSON());
   expect(json).toContain('From the server');
   expect(json).not.toContain('ignored');
