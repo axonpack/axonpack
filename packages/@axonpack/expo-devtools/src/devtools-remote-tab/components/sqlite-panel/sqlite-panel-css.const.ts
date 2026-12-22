@@ -42,6 +42,8 @@ export const SQLITE_PANEL_CSS = `
 }
 .axonpack-sqlite-null { color: var(--muted); font-style: italic; }
 .axonpack-sqlite-row { cursor: pointer; }
+.axonpack-sqlite-export { display: inline-flex; align-items: center; gap: 2px; text-decoration: none; }
+.axonpack-sqlite-export::before { width: 14px; height: 14px; }
 .axonpack-sqlite-row > span { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .axonpack-sqlite-column { margin-right: auto; font-weight: 700; color: var(--fg); }
 `;

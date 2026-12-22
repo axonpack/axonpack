@@ -1,4 +1,15 @@
+import { useState } from 'react';
+
+import { isSQLiteClearAllowed } from '../../../features/sqlite/services/clear-sqlite-table.service';
+import {
+  exportSQLiteTable,
+  sqliteExportFileName,
+  type SQLiteExportFormat,
+} from '../../../features/sqlite/services/export-sqlite-table.service';
 import { sqliteStore, type SQLiteState } from '../../../features/sqlite/stores/sqlite.store';
+import { Checkbox } from '../network-panel/checkbox.component';
+
+const FORMATS: SQLiteExportFormat[] = ['csv', 'json'];
 
 /**
  * The pickers come first, flush left, and the actions sit at the right end. A single database or
@@ -7,10 +18,33 @@ import { sqliteStore, type SQLiteState } from '../../../features/sqlite/stores/s
 export function SqliteToolbar({
   databases,
   activeIndex,
+  showInternal,
   tables,
   table,
   loading,
-}: Pick<SQLiteState, 'databases' | 'activeIndex' | 'tables' | 'table' | 'loading'>) {
+  onClear,
+}: Pick<
+  SQLiteState,
+  'databases' | 'activeIndex' | 'showInternal' | 'tables' | 'table' | 'loading'
+> & { onClear: () => void }) {
+  const [exportFile, setExportFile] = useState<{ href: string; name: string } | null>(null);
+  const db = databases[activeIndex]?.db;
+  const openTable = tables.find((it) => it.name === table);
+
+  // A download has to be a link the page follows itself, since a click cannot wait on the app, so
+  // the file is read on hover, as Storage's export is.
+  // ponytail: a row written between hover and click is left out of the file.
+  async function buildExport(format: SQLiteExportFormat) {
+    if (!db || !openTable) return;
+    const { text, error } = await exportSQLiteTable(db, openTable, format);
+    if (error) return;
+    const type = format === 'csv' ? 'text/csv' : 'application/json';
+    setExportFile({
+      href: `data:${type};charset=utf-8,${encodeURIComponent(text)}`,
+      name: sqliteExportFileName(openTable.name, format),
+    });
+  }
+
   return (
     <div className="axonpack-net-bar" role="toolbar" aria-label="SQLite">
       {databases.length > 1 ? (
@@ -46,6 +80,12 @@ export function SqliteToolbar({
       ) : (
         <span className="axonpack-sto-store-name">{tables[0]?.name}</span>
       )}
+      <Checkbox
+        label="Internal tables"
+        title="List SQLite's own sqlite_ tables too"
+        checked={showInternal}
+        onChange={() => sqliteStore.toggleInternal()}
+      />
       <span className="axonpack-net-spacer" />
       {loading && <span className="axonpack-sto-read">Loading…</span>}
       <button
@@ -55,6 +95,32 @@ export function SqliteToolbar({
         <span className="axonpack-material" data-material="refresh" />
         Refresh
       </button>
+      {openTable && (
+        <>
+          <span className="axonpack-net-divider" />
+          {FORMATS.map((format) => (
+            <a
+              key={format}
+              className="axonpack-sto-text-button axonpack-sqlite-export"
+              data-icon="download"
+              title={`Download ${openTable.name} as ${format.toUpperCase()}`}
+              href={exportFile?.name.endsWith(`.${format}`) ? exportFile.href : undefined}
+              download={exportFile?.name}
+              onMouseEnter={() => buildExport(format)}>
+              {format.toUpperCase()}
+            </a>
+          ))}
+          {isSQLiteClearAllowed() && (
+            <button
+              className="axonpack-net-action"
+              data-tone="error"
+              title={`Delete every row of ${openTable.name}`}
+              onClick={onClear}>
+              Clear table
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 }

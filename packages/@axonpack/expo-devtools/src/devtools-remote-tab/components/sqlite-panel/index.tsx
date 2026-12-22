@@ -21,8 +21,21 @@ const GRID_MIN = 120;
  * page and the typed query are shared with the app. Which row is open is this surface's own.
  */
 export function SqlitePanel() {
-  const { databases, activeIndex, tables, table, page, total, query, result, loading } =
-    useSQLiteStore();
+  const {
+    databases,
+    activeIndex,
+    showInternal,
+    tables,
+    table,
+    page,
+    total,
+    query,
+    result,
+    loading,
+  } = useSQLiteStore();
+  const [confirming, setConfirming] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
   const [openRow, setOpenRow] = useState<number | null>(null);
   const [gridWidth, setGridWidth] = useState(GRID_WIDTH);
   const [resizing, setResizing] = useState(false);
@@ -44,6 +57,16 @@ export function SqlitePanel() {
   const columns = openTable ? openTable.columns.map((it) => it.name) : (result?.columns ?? []);
   const row = openRow !== null ? result?.rows[openRow] : undefined;
 
+  // Asked in the tab, not through `Alert`, which would open on the device.
+  async function clear() {
+    setClearing(true);
+    setClearError(null);
+    const error = await sqliteStore.clearTable();
+    setClearing(false);
+    if (error) setClearError(error);
+    else setConfirming(false);
+  }
+
   return (
     <div className="axonpack-net axonpack-sto">
       <style>{NETWORK_PANEL_CSS}</style>
@@ -52,10 +75,33 @@ export function SqlitePanel() {
       <SqliteToolbar
         databases={databases}
         activeIndex={activeIndex}
+        showInternal={showInternal}
         tables={tables}
         table={table}
         loading={loading}
+        onClear={() => setConfirming(true)}
       />
+      {confirming && table !== null && (
+        <div className="axonpack-sto-confirm" role="alertdialog">
+          <span>{clearError ?? `Delete every row of "${table}"? This can't be undone.`}</span>
+          <button
+            className="axonpack-net-action"
+            disabled={clearing}
+            onClick={() => {
+              setConfirming(false);
+              setClearError(null);
+            }}>
+            Cancel
+          </button>
+          <button
+            className="axonpack-net-action"
+            data-tone="error"
+            disabled={clearing}
+            onClick={clear}>
+            {clearing ? 'Clearing…' : 'Clear table'}
+          </button>
+        </div>
+      )}
       <QueryBox query={query} />
       {openTable ? (
         <>
