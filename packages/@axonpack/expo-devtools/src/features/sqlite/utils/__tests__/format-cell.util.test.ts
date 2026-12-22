@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 
 import { runQuery, type SQLiteDatabaseLike } from '../../services/query-sqlite.service';
-import { formatCell } from '../format-cell.util';
+import { cellJson, formatCell } from '../format-cell.util';
 import { sqliteRowsCsv } from '../sqlite-csv.util';
 import { sqliteRowJson } from '../sqlite-json.util';
 
@@ -31,4 +31,19 @@ it('labels a BLOB that a nitro-shaped connection returns as an ArrayBuffer', asy
   expect(formatCell(row.data)).toBe('<blob 3 bytes>');
   expect(JSON.parse(sqliteRowJson(row))).toEqual({ data: '<blob 3 bytes>' });
   expect(sqliteRowsCsv(['data'], [row])).toBe('data\r\n<blob 3 bytes>');
+});
+
+describe('cellJson', () => {
+  it('parses a JSON object or array, and JSON stored as a JSON string', () => {
+    expect(cellJson('{"a":1}')).toEqual({ a: 1 });
+    expect(cellJson(JSON.stringify(JSON.stringify([1, 2])))).toEqual([1, 2]);
+  });
+
+  it('is null for anything that is not a tree', () => {
+    expect(cellJson('plain')).toBeNull();
+    expect(cellJson('"just text"')).toBeNull();
+    expect(cellJson('42')).toBeNull();
+    expect(cellJson(42)).toBeNull();
+    expect(cellJson(null)).toBeNull();
+  });
 });
