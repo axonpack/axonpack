@@ -1,8 +1,8 @@
-import type { SQLiteResult } from '../../../features/sqlite/services/query-sqlite.service';
+import {
+  SQLITE_MAX_RENDERED_ROWS,
+  type SQLiteResult,
+} from '../../../features/sqlite/services/query-sqlite.service';
 import { formatCell } from '../../../features/sqlite/utils/format-cell.util';
-
-/** Drawing is what costs, so a typed `SELECT *` on a big table stops here. The app's cap too. */
-const MAX_RENDERED_ROWS = 500;
 
 /** The rows full width, one equal column each. A click on a row opens it whole. */
 export function ResultGrid({
@@ -19,7 +19,7 @@ export function ResultGrid({
 }) {
   if (result.error) return <p className="axonpack-sqlite-error">{result.error}</p>;
 
-  const rows = result.rows.slice(0, MAX_RENDERED_ROWS);
+  const rows = result.rows.slice(0, SQLITE_MAX_RENDERED_ROWS);
   return (
     <div
       className="axonpack-net-grid"
