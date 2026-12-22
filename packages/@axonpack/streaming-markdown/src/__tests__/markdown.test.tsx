@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 import { Markdown } from '../index';
@@ -82,4 +82,10 @@ test('the last block in a list item or quote has no bottom margin of its own', (
     .findAllByType(View)
     .filter((v) => StyleSheet.flatten(v.props.style)?.marginBottom === 0);
   expect(nested.length).toBeGreaterThan(0);
+});
+
+test('a code block scrolls sideways and shows the scroll indicator', () => {
+  const scroller = render('```\nx\n```').findByType(ScrollView);
+  expect(scroller.props.horizontal).toBe(true);
+  expect(scroller.props.showsHorizontalScrollIndicator).not.toBe(false);
 });
