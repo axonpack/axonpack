@@ -1,11 +1,12 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { MONOSPACE } from '../../../core/constants/typography.const';
 import { makeThemedStyles } from '../../../core/utils/themed-styles.util';
-import type { SQLiteResult } from '../services/query-sqlite.service';
+import type { SQLiteResult, SQLiteRow } from '../services/query-sqlite.service';
 import { formatCell } from '../utils/format-cell.util';
 
-const COLUMN_WIDTH = 140;
+/** Columns share the width while each stays at least this wide; past that the grid scrolls sideways. */
+const MIN_COLUMN_WIDTH = 120;
 
 /**
  * A query result is already all in memory by the time it gets here, but drawing it is what costs.
@@ -13,7 +14,15 @@ const COLUMN_WIDTH = 140;
  */
 const MAX_RENDERED_ROWS = 500;
 
-export function ResultGrid({ result, columns }: { result: SQLiteResult; columns: string[] }) {
+export function ResultGrid({
+  result,
+  columns,
+  onPressRow,
+}: {
+  result: SQLiteResult;
+  columns: string[];
+  onPressRow: (row: SQLiteRow) => void;
+}) {
   const styles = useStyles();
 
   if (result.error) {
@@ -27,8 +36,8 @@ export function ResultGrid({ result, columns }: { result: SQLiteResult; columns:
   const rows = result.rows.slice(0, MAX_RENDERED_ROWS);
 
   return (
-    <ScrollView horizontal style={styles.grid}>
-      <View>
+    <ScrollView horizontal style={styles.grid} contentContainerStyle={styles.gridContent}>
+      <View style={styles.table}>
         <View style={[styles.row, styles.headerRow]}>
           {columns.map((column) => (
             <Text key={column} style={[styles.cell, styles.headerCell]} numberOfLines={1}>
@@ -36,20 +45,19 @@ export function ResultGrid({ result, columns }: { result: SQLiteResult; columns:
             </Text>
           ))}
         </View>
-        <ScrollView>
+        <ScrollView style={styles.body}>
           {rows.length === 0 && <Text style={styles.empty}>No rows</Text>}
           {rows.map((row, index) => (
-            <View key={index} style={styles.row}>
+            <TouchableOpacity key={index} style={styles.row} onPress={() => onPressRow(row)}>
               {columns.map((column) => (
                 <Text
                   key={column}
                   style={[styles.cell, row[column] == null && styles.nullCell]}
-                  numberOfLines={1}
-                  selectable>
+                  numberOfLines={1}>
                   {formatCell(row[column])}
                 </Text>
               ))}
-            </View>
+            </TouchableOpacity>
           ))}
           {result.rows.length > rows.length && (
             <Text style={styles.empty}>
@@ -66,6 +74,17 @@ const useStyles = makeThemedStyles((COLORS) => ({
   grid: {
     flex: 1,
   },
+  // Fills the panel when the columns fit; wider than it when they don't, which is what scrolls.
+  gridContent: {
+    minWidth: '100%',
+    flexGrow: 1,
+  },
+  table: {
+    flex: 1,
+  },
+  body: {
+    flex: 1,
+  },
   row: {
     flexDirection: 'row',
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -75,7 +94,8 @@ const useStyles = makeThemedStyles((COLORS) => ({
     backgroundColor: COLORS.surface,
   },
   cell: {
-    width: COLUMN_WIDTH,
+    flex: 1,
+    minWidth: MIN_COLUMN_WIDTH,
     paddingHorizontal: 8,
     paddingVertical: 6,
     fontSize: 12,

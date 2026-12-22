@@ -558,9 +558,9 @@ const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) fro
 
 | Control           | What it does                                                                                                 |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| Refresh (⟳)       | Re-reads the table list and the page on screen. Nothing polls.                                               |
-| Database dropdown | Which database the tab shows. Appears once a second one is registered.                                        |
-| Table dropdown    | Every table and view, `sqlite_` internals left out. Pick one to page through its rows.                        |
+| Refresh (⟳)       | At the right end. Re-reads the table list and the page on screen. Nothing polls.                             |
+| Database dropdown | Which database the tab shows. Appears once a second one is registered.                                       |
+| Table dropdown    | Every table and view, `sqlite_` internals left out. Pick one to page through its rows.                       |
 | Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen. |
 | Column line       | The open table's columns with their declared type, `PK` and `NOT NULL`.                                      |
 | Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                  |
