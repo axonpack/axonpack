@@ -11,4 +11,4 @@
 - **SVG images**: drawn with `react-native-svg` when the app installs it (optional), and a link to the file otherwise.
 - **References and footnotes**: `[text][id]`, `[text][]` and `[id]` links and `![alt][id]` images, with the definition anywhere in the text, and `[^1]` footnote marks with their notes.
 - **Callouts**: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` quotes get a coloured border and a title. The five colours are in the palette.
-- **Extensions**: `extensions` turns on `++underline++`, `==highlight==`, `||spoiler||` (tap to show), `x^2^`, `H~2~O` and `:emoji:` shortcodes. They are off by default because the characters are common in plain text.
+- **Extensions**: `extensions` turns on `++underline++`, `==highlight==`, `||spoiler||` (tap to show), `x^2^`, `H~2~O` `:emoji:` shortcodes, and a typographer for curly quotes and dashes. They are off by default because the characters are common in plain text.

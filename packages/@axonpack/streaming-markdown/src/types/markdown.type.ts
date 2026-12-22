@@ -20,7 +20,7 @@ export type Span = 'strong' | 'em' | 'strike' | 'underline' | 'mark' | 'spoiler'
 
 /** Syntax that is off unless asked for, because it reads differently in plain text. */
 export type Extension =
-  'underline' | 'highlight' | 'spoiler' | 'superscript' | 'subscript' | 'emoji';
+  'underline' | 'highlight' | 'spoiler' | 'superscript' | 'subscript' | 'emoji' | 'typographer';
 
 export type InlineNode =
   | { type: 'text'; key: string; value: string }

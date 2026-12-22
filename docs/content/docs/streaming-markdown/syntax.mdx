@@ -76,7 +76,7 @@ table at once, before its delimiter row arrives, so it doesn't flash as a line o
 Some syntax is off unless you turn it on, because the same characters show up in plain text:
 
 ```tsx
-<Markdown extensions={['underline', 'highlight', 'spoiler', 'superscript', 'subscript', 'emoji']}>
+<Markdown extensions={['underline', 'highlight', 'spoiler', 'superscript', 'subscript', 'emoji', 'typographer']}>
   {text}
 </Markdown>
 ```
@@ -88,6 +88,7 @@ Some syntax is off unless you turn it on, because the same characters show up in
 | `spoiler`     | `\|\|text\|\|`  | Hidden under a bar until it is tapped                            |
 | `superscript` | `x^2^`          | `x²`. Characters with no raised form are drawn smaller instead   |
 | `subscript`   | `H~2~O`         | `H₂O`, the same way. `~~text~~` is still strikethrough           |
+| `typographer` | `"a" -- b...`   | Curly quotes and apostrophes, `--` as –, `---` as —, `...` as …, and `(c)`, `(r)`, `(tm)`, `+-` as ©, ®, ™, ±. Never inside code |
 | `emoji`       | `:rocket:`      | 🚀. About 200 common GitHub and Slack names. An unknown name stays as typed |
 
 While streaming, an open `++`, `==` or `||` styles the rest of the block like `**` does. A lone `^`

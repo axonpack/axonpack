@@ -134,6 +134,8 @@ Markdown Extra[^extra].
 ++Underlined++, ==highlighted==, a spoiler: ||tap to read||, x^2^, H~2~O and e^iπ^.
 
 Emoji shortcodes: :rocket: :tada: :+1: :white_check_mark:
+
+"Smart quotes" -- it's done... --- (c) 2026 (tm)
 `;
 
 // Every extension, so the example shows all of them.
@@ -143,6 +145,8 @@ export const EXTENSIONS = [
   'spoiler',
   'superscript',
   'subscript',
+  'emoji',
+  'typographer',
 ] as const;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.

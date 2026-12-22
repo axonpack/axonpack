@@ -144,6 +144,17 @@ function destination(raw: string) {
   };
 }
 
+/** Dashes, ellipses and symbols. Quotes are done in the walk, where the text before is known. */
+const typographer = (text: string) =>
+  text
+    .replace(/---/g, '\u2014')
+    .replace(/--/g, '\u2013')
+    .replace(/\.\.\./g, '\u2026')
+    .replace(/\(c\)/gi, '\u00a9')
+    .replace(/\(r\)/gi, '\u00ae')
+    .replace(/\(tm\)/gi, '\u2122')
+    .replace(/\+-/g, '\u00b1');
+
 export function parseInline(
   src: string,
   prefix: string,
@@ -173,9 +184,10 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
   const out: InlineNode[] = [];
   let text = '';
 
+  const smart = ctx.opts.extensions?.includes('typographer');
   const flush = () => {
     if (text) {
-      out.push({ type: 'text', key: key(ctx, 't'), value: text });
+      out.push({ type: 'text', key: key(ctx, 't'), value: smart ? typographer(text) : text });
       text = '';
     }
   };
@@ -222,6 +234,14 @@ function walk(src: string, ctx: Ctx): InlineNode[] {
       text = text.replace(/ +$/, '');
       flush();
       out.push({ type: 'break', key: key(ctx, 'br') });
+      i += 1;
+      continue;
+    }
+
+    // Curly quotes: opening at the start or after a space or bracket, closing anywhere else.
+    if (smart && (ch === '"' || ch === "'")) {
+      const opening = i === 0 || /[\s([{\u2013\u2014]/.test(src[i - 1]);
+      text += ch === '"' ? (opening ? '\u201c' : '\u201d') : opening ? '\u2018' : '\u2019';
       i += 1;
       continue;
     }

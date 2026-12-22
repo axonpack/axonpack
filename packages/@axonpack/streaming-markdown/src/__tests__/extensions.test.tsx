@@ -74,3 +74,16 @@ test('emoji shortcodes, only when on, and not inside code', () => {
   expect(text(':rocket:', [])).toBe(':rocket:');
   expect(text('`:rocket:`', ['emoji'])).toBe(':rocket:');
 });
+
+test('typographer: quotes, dashes, ellipsis and symbols, but not in code', () => {
+  const text = (src: string, extensions: Extension[]) =>
+    parseInline(src, 'k', false, { extensions })
+      .map((n: any) => n.value ?? n.children?.[0]?.value)
+      .join('|');
+  const on: Extension[] = ['typographer'];
+  expect(text(`"Hi" -- it's (c) 2026... ---a +-1`, on)).toBe(
+    '\u201cHi\u201d \u2013 it\u2019s \u00a9 2026\u2026 \u2014a \u00b11'
+  );
+  expect(text(`**"bold"** '\`a--b\`'`, on)).toBe('\u201cbold\u201d| \u2018|a--b|\u2019');
+  expect(text('"a" --', [])).toBe('"a" --');
+});
