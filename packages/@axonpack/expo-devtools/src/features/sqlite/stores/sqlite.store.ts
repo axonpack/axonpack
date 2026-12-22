@@ -106,6 +106,8 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
       set({ activeIndex, tables: [], table: null, page: 0, total: 0, query: '', result: null });
       return loadTables();
     },
+    /** Whether the app registered any database, which is what shows the tab. */
+    hasDatabases: () => get().databases.length > 0,
     loadTables,
     toggleInternal: () => {
       set({ showInternal: !get().showInternal });

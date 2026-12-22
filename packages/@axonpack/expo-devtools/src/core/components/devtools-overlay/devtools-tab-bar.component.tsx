@@ -9,7 +9,7 @@ import {
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
-import { type SQLiteState, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
+import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
 import { supportsStore, useSupportsStore } from '../../stores/supports.store';
@@ -47,10 +47,6 @@ const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'ai-usage', label: 'CLI', icon: 'smart-toy' },
   { key: 'debug', label: 'Debug', icon: 'construction' },
 ];
-
-function hasRegisteredDatabases(state: SQLiteState) {
-  return state.databases.length > 0;
-}
 
 /**
  * The tabs to offer. One given `false` is left out: the app has nothing it could ever show there.
@@ -99,7 +95,7 @@ export function DevtoolsTabBar({
   // Query client.
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
   const hasQueryClient = useQueryStore(queryStore.hasClient);
-  const hasDatabases = useSQLiteStore(hasRegisteredDatabases);
+  const hasDatabases = useSQLiteStore(sqliteStore.hasDatabases);
   const supports = useSupportsStore(supportsStore.getSupports);
   const logo = useAppLogoStore(appLogoStore.getLogo);
   const tabs = shownTabs(
