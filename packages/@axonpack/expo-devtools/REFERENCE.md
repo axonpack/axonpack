@@ -556,18 +556,35 @@ const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) fro
 <DevtoolsProvider config={{ sqlite: { databases: [{ name: 'app.db', db }] } }}>
 ```
 
-| Control           | What it does                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| Refresh (⟳)       | At the right end. Re-reads the table list and the page on screen. Nothing polls.                             |
-| Database dropdown | Which database the tab shows. Appears once a second one is registered.                                       |
-| Table dropdown    | Every table and view, `sqlite_` internals left out. Pick one to page through its rows.                       |
-| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen. |
-| Column line       | The open table's columns with their declared type, `PK` and `NOT NULL`.                                      |
-| Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                  |
+| Control           | What it does                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Database dropdown | Which database the tab shows. Appears once a second one is registered. Switching starts from the first table.            |
+| Table dropdown    | Every table and view. Pick one to page through its rows. After a typed query it reads **Query result**.                  |
+| Refresh (⟳)       | At the right end. Re-reads the table list and the page on screen. Nothing polls.                                         |
+| Eye button        | Shows SQLite's own `sqlite_` tables, such as `sqlite_sequence`. Hidden until you turn it on.                             |
+| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when `sqlite.allowClear` is set. Shown while a table is open. |
+| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen.             |
+| Clear query (✕)   | Empties the query box.                                                                                                   |
+| Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                              |
 
-A bad query shows the error SQLite gave back, in red, where the rows would be. Nothing throws, and the
-next query works. A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in
-italics and a BLOB as its byte count. The tab is not in the React Native DevTools tab yet.
+Each column header shows the name, the declared type and `NOT NULL`, and a key icon on the primary
+key. The columns share the panel's width and scroll sideways once they don't fit. A bad query shows
+the error SQLite gave back, in red, where the rows would be. Nothing throws, and the next query works.
+A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in italics and a BLOB
+as a badge with its size. `expo-sqlite`'s `getAllAsync` runs only the first statement of SQL that
+holds several.
+
+- **Tap a row** to see every column in full, JSON as a tree (also JSON saved as a JSON string). The
+  header copies the row as JSON or shares it.
+- **Redaction** uses `storage.redactKeys`: a column whose name matches, and the other columns of a row
+  whose `key` column holds a matching key, show `[redacted]` in the grid, the row sheet, copy, share
+  and export.
+- **Export** reads every row of the open table, 500 at a time, and shares it as CSV or JSON. A BLOB is
+  written as its size and NULL as an empty CSV field.
+- **Clear table** runs `DELETE FROM` on the open table after a confirm. It is refused unless the app
+  sets `sqlite.allowClear: true`.
+
+The tab is not in the React Native DevTools tab yet.
 
 ## Preview tab
 
@@ -1626,8 +1643,10 @@ a key of `config.themes`.
 | `storage.adapters`                   | `StorageAdapterDefinition[]`  | `undefined` | The stores the Storage tab can see. Nothing is discovered automatically.                                                                                                                                                                                                                                       |
 | `storage.maxKeys`                    | `number`                      | `undefined` | Deprecated and ignored: every key is listed, and values are read as rows are shown.                                                                                                                                                                                                                            |
 | `storage.readOnly`                   | `boolean`                     | `false`     | Blanket read-only default; an individual adapter can still set its own.                                                                                                                                                                                                                                        |
-| `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case.                                                                                                                                                                                                                           |
+| `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case. The SQLite tab uses the same list for column names and the `key` column.                                                                                                                                                  |
 | `storage.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactKeys` on each value read. Change `text`, or return `null` to hide.                                                                                                                                                                                                                           |
+| `sqlite.databases`                   | `{ name, db }[]`              | `undefined` | The open `expo-sqlite` databases or `react-native-nitro-sqlite` connections the SQLite tab can see, each under a name. Unset leaves the tab out.                                                                                                                                                               |
+| `sqlite.allowClear`                  | `boolean`                     | `false`     | Offer **Clear table**, which deletes every row of the open table after a confirm.                                                                                                                                                                                                                              |
 | `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Several clients as `{ name, client }`, with unique names. Adds a client dropdown to the Query tab. Wins over `query.client`.                                                                                                                                                                                   |
 | `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |
 | `navigation.disabledByDefault`       | `boolean`                     | `false`     | Open the Navigation tab paused. The route on screen is still shown.                                                                                                                                                                                                                                            |

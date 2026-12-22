@@ -146,7 +146,7 @@ console: {
 | `storage.adapters`   | `StorageAdapterDefinition[]` | `undefined` | The stores the Storage tab can see. Nothing is discovered automatically. |
 | `storage.maxKeys`    | `number`                     | `undefined` | Deprecated and ignored. Every key is listed, and a value is read when its row is on screen. |
 | `storage.readOnly`   | `boolean`                    | `false`     | Blanket read-only default; an individual adapter can still set its own. |
-| `storage.redactKeys` | `readonly (string \| RegExp)[]` | `[]`     | Keys whose values are shown as `[redacted]`, in every store. A string matches a whole key without regard to case; a `RegExp` is tested as written. |
+| `storage.redactKeys` | `readonly (string \| RegExp)[]` | `[]`     | Keys whose values are shown as `[redacted]`, in every store. A string matches a whole key without regard to case; a `RegExp` is tested as written. The [SQLite tab](/docs/expo-devtools/sqlite#redacted-values) uses the same list for column names and for the `key` column of a key-value table. |
 | `storage.redact`     | `(entry: StorageEntry) => StorageEntry \| null` | `undefined` | Runs after `redactKeys`, each time a value is read, before the tab keeps it. Return the entry with its `text` changed, the entry as it is, or `null` to hide the key. If it throws, the key is hidden. Only `text` is taken from what it returns. |
 
 See [Storage adapters](/docs/expo-devtools/reference/storage-adapters) for how to build one.
@@ -174,8 +174,9 @@ storage: {
 | Option             | Type                                | Default | What it does                                                                                                                  |
 | ------------------ | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `sqlite.databases` | `{ name: string; db: SQLiteDatabaseLike }[]` | `[]`    | Open databases to inspect, each under a name. An `expo-sqlite` database or a `react-native-nitro-sqlite` connection. Empty leaves the SQLite tab out. |
+| `sqlite.allowClear` | `boolean` | `false` | Offer **Clear table**, which deletes every row of the open table after a confirm. Off, the tab never deletes rows. |
 
-The SQL you type runs as written, writes included, on the app's own connection. See [SQLite](/docs/expo-devtools/sqlite).
+The SQL you type runs as written, writes included, on the app's own connection. Values that `storage.redactKeys` names show as `[redacted]`. See [SQLite](/docs/expo-devtools/sqlite).
 
 ## Query
 

@@ -9,9 +9,16 @@ in. This note also says why it is not part of the Storage tab.
 - [x] Lists every table and view with its columns
 - [x] Pages through a table's rows
 - [x] Runs a typed query and shows its rows, or the error SQLite gave back
+- [x] Shows a tapped row in full, and copies or shares it as JSON
+- [x] Redacts values by `storage.redactKeys`
+- [x] Hides SQLite's own `sqlite_` tables behind a toggle
+- [x] Exports the open table as CSV or JSON
+- [x] Clears a table, only with `sqlite.allowClear` and after a confirm
 - [ ] The same tab in React Native DevTools
+- [ ] A `sqlite` topic for the `devtools` command line tool. There is none yet, so an agent can't
+      read the databases.
 - [ ] Edit a row in place
-- [ ] Export a result
+- [ ] Export a typed query's result
 
 ## Decisions worth knowing
 
@@ -31,3 +38,13 @@ in. This note also says why it is not part of the Storage tab.
   the table picked after it.
 - **Paging is LIMIT and OFFSET.** That walks every skipped row, so a deep page of a huge table is slow.
   Paging on `rowid` would be faster, but views and `WITHOUT ROWID` tables have none.
+- **Redaction reuses Storage's list.** `storage.redactKeys` already names the app's secrets, and a
+  key-value table holds the same keys a store would. A matching column name, or a matching `key`
+  column, hides the rest of the row. It happens in `runQuery`, so every reader after it, export
+  included, sees only the redacted value. A query that selects neither can't be caught.
+- **Clearing is refused below the button.** `clearSQLiteTable` checks `sqlite.allowClear` itself, so
+  no caller can delete rows the app did not agree to.
+- **Export reads in pages of 500**, so a big table is not one huge read, and holds the rows only long
+  enough to build the file.
+- **expo-sqlite runs one statement.** `getAllAsync` prepares only the first statement of SQL that holds
+  several, so the rest of a pasted script is ignored.
