@@ -51,7 +51,8 @@ export function createStyles(c: MarkdownPalette) {
   return StyleSheet.create({
     body: {},
     paragraph: { marginBottom: 12 },
-    itemParagraph: { marginBottom: 0 },
+    // Blocks inside a list item sit close to their siblings; the item adds its own gap.
+    tight: { marginBottom: 4 },
 
     text: { fontSize: 16, lineHeight: 24, color: c.text },
     strong: { fontWeight: '700' },
