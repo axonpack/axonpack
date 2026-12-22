@@ -76,7 +76,7 @@ export default function App() {
           </Markdown>
         ) : (
           <>
-            <View style={styles.bar}>
+            <View style={[styles.bar, styles.flush]}>
               <Button
                 id="stream-reply"
                 label="Stream a reply"
