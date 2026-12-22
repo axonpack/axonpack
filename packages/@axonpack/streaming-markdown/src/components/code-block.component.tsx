@@ -75,7 +75,10 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
     <View style={style as object}>
       {lang || copy || env.allowWrap ? (
         <View style={s.codeHeader}>
-          <Text {...env.textProps} style={[s.codeBlockLang, s.codeBlockLangName]}>
+          <Text
+            {...env.textProps}
+            accessibilityLabel={lang ? `${lang} code` : undefined}
+            style={[s.codeBlockLang, s.codeBlockLangName]}>
             {lang}
           </Text>
           {svg ? (

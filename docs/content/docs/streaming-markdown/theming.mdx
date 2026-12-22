@@ -82,4 +82,6 @@ follow the app's own layout.
 ## Selecting text and reading it aloud
 
 Text is selectable by default. Set `selectable={false}` to turn that off. Headings have the `header`
-role and links have the `link` role, so screen readers announce them.
+role and links have the `link` role, so screen readers announce them. Images read their alt text,
+a code block reads its language ("ts code"), and a `<details>` summary reads its words without the
+arrow in front. The caret while streaming is hidden from screen readers.

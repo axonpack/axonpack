@@ -283,7 +283,11 @@ export function Markdown({
       ))}
       {/* The caret can't sit inline after a code block. */}
       {showCursor && pending === 'codeBlock' && shown.length === blocks.length ? (
-        <Text {...env.textProps} style={[s.text, s.cursor]}>
+        <Text
+          {...env.textProps}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={[s.text, s.cursor]}>
           ▋
         </Text>
       ) : null}
