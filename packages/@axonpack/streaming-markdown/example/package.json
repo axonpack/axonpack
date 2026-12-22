@@ -5,6 +5,7 @@
   "dependencies": {
     "@axonpack/streaming-markdown": "*",
     "expo": "~58.0.7",
+    "expo-linking": "~58.0.11",
     "expo-status-bar": "58.0.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",

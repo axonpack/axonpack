@@ -1,4 +1,5 @@
 import { Markdown } from '@axonpack/streaming-markdown';
+import * as ExpoLinking from 'expo-linking';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -41,6 +42,19 @@ export default function App() {
   );
 
   useEffect(() => stop, [stop]);
+
+  // Open with a link to set the screen, e.g. streamingmarkdownexample://?tab=stream&scheme=dark&demo=reply
+  // demo: reply | bold | fence. The simulator has no tap tool, so this is how it is driven there.
+  const url = ExpoLinking.useLinkingURL();
+  useEffect(() => {
+    if (!url) return;
+    const q = ExpoLinking.parse(url).queryParams ?? {};
+    if (q.tab === 'features' || q.tab === 'stream') setTab(q.tab);
+    if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
+    if (q.demo === 'reply') stream(REPLY);
+    if (q.demo === 'bold') setText('This is **bo');
+    if (q.demo === 'fence') setText('Run:\n\n```ts\nconst x = 1;');
+  }, [url, stream]);
 
   const ui = dark ? DARK : LIGHT;
 
