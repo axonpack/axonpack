@@ -53,7 +53,7 @@ when the devtools are enabled.
 | Pager             | 50 rows a page, with the table's row count.                                                                    |
 
 Each column header shows the column's name, its declared type and `NOT NULL`, and a key icon on the
-primary key. The columns share the panel's width and scroll sideways once they don't fit.
+primary key. Number columns are narrow and text columns wider; together they fill the panel's width and scroll sideways once they don't fit.
 
 A bad query shows the error SQLite gave back, in red, where the rows would be. Nothing throws, and the
 next query works. A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in

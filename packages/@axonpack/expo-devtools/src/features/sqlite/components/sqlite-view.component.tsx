@@ -89,7 +89,9 @@ export function SQLiteView() {
   const menuItems: ContextMenuItem[] = [
     { label: 'Export as CSV', onPress: () => exportAs('csv') },
     { label: 'Export as JSON', onPress: () => exportAs('json') },
-    ...(isSQLiteClearAllowed() ? [{ label: 'Clear table', onPress: confirmClear }] : []),
+    ...(isSQLiteClearAllowed()
+      ? [{ label: 'Clear table', onPress: confirmClear, destructive: true }]
+      : []),
   ];
 
   return (
@@ -163,6 +165,7 @@ export function SQLiteView() {
             placeholder="SELECT * FROM ..."
             minHeight={44}
             bordered
+            style={styles.queryText}
           />
         </View>
         {query.length > 0 && (
@@ -240,6 +243,12 @@ const useStyles = makeThemedStyles((COLORS) => ({
   },
   queryInput: {
     flex: 1,
+  },
+  // Grows with the query, so a long one is read from its start, and scrolls only past six lines.
+  // `flex: 1` pinned it to the box's minimum height and scrolled a two-line query to its end.
+  queryText: {
+    flex: 0,
+    maxHeight: 96,
   },
   metaRow: {
     flexDirection: 'row',
