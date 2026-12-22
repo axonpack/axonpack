@@ -132,7 +132,7 @@ it. Run `bun install` inside `docs/` to work on it.
 
 ## Development
 
-Bun only, pinned via `devEngines.packageManager` (Bun 1.3.14, Node >= 24).
+Bun only, pinned via `devEngines.packageManager` (Bun 1.4.2, Node >= 24).
 
 ```sh
 git clone https://github.com/axonpack/axonpack.git
