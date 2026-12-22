@@ -1,0 +1,79 @@
+---
+title: Streaming
+description: What you see while text is still arriving.
+icon: Layers
+---
+
+A reply from a language model arrives in pieces, and each render holds a document that is not
+finished. This page says how the package treats an unfinished piece.
+
+| The text so far ends with | You see                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `This is **bo`            | `bo` in bold. The raw `**` never shows                           |
+| `**bold*`                 | `bold` in bold. The half-typed closer is hidden                  |
+| `` `fo ``                 | `fo` as inline code                                              |
+| ` ```ts` and some code    | A code block at once, with the code so far                       |
+| `[a link](http`           | `a link` as plain text. It becomes a link when the `)` arrives   |
+| `![alt](http`             | Nothing. The image is skipped until its address is whole         |
+| `see https://exa`         | The text. It becomes a link once more text shows it is whole     |
+| A half-typed heading      | The heading so far                                               |
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/healing.png" alt="A reply cut off inside a bold run: the half-typed words already show in bold, with no stars" width={300} />
+</div>
+
+Healing applies to the last block only, and only while `streaming` is `true`. An open `**`, `*`,
+`***`, `~~` or `` ` `` styles everything up to the end of the block. Earlier blocks are finished, so
+a stray `**` in one stays literal. Healing never makes a link from a partial address, and the link
+scheme rules still apply.
+
+An unclosed code fence renders as code right away, and the closing fence only ends it.
+
+## The `streaming` prop
+
+`streaming` is `true` by default. Set it to `false` for text you already hold in full, such as a
+message loaded from storage.
+
+## Hold code and tables until they are done
+
+Code and tables can look jumpy while they grow line by line. `holdUntilDone` shows a placeholder
+instead: a code block until its closing fence arrives, and a table until another block follows it or
+`streaming` turns false.
+
+```tsx
+<Markdown holdUntilDone={['code', 'table']}>{text}</Markdown>
+```
+
+![A "Writing code" placeholder in place of a code block that is still streaming](/streaming-markdown/screenshots/hold-until-done.png)
+
+The placeholder uses the `placeholder` and `placeholderText` style keys.
+
+## Fade blocks in
+
+`fadeIn` fades each new block in as it arrives, over 250 ms, or over the number of milliseconds you
+pass. Blocks already there on the first render show at once, and a block fades only once, not on
+every update while it grows.
+
+```tsx
+<Markdown fadeIn>{text}</Markdown>
+<Markdown fadeIn={400}>{text}</Markdown>
+```
+
+## Very long texts
+
+`virtualized` draws the blocks in a `FlatList`, so a text with hundreds of blocks only draws the
+ones on screen. The Markdown then scrolls by itself: give it room with `flex: 1` on its parent and
+don't put it inside a `ScrollView`. A chat that already lists its messages in a `FlatList` doesn't
+need it, since each reply is one row there.
+
+```tsx
+<View style={{ flex: 1 }}>
+  <Markdown virtualized streaming={false}>{longText}</Markdown>
+</View>
+```
+
+## Speed
+
+Finished blocks keep the same objects from one update to the next, and each block is memoised, so
+only the last block is parsed and rendered again. On a 56 KB reply that is about 0.02 ms per update
+instead of 3.3 ms.

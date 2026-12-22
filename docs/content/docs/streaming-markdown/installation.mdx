@@ -1,0 +1,43 @@
+---
+title: Installation
+description: Install the package. It has no setup step and no native code.
+icon: Download
+---
+
+You need this page once, when you add the package.
+
+```sh
+npx expo install @axonpack/streaming-markdown
+# or: bun add @axonpack/streaming-markdown
+```
+
+That is all. There is no config plugin, no `pod install` and no native rebuild, so it runs in Expo Go.
+
+## Requirements
+
+| Needs                      | When   |
+| -------------------------- | ------ |
+| React 18 or later          | Always |
+| React Native 0.72 or later | Always |
+
+React and React Native are peer dependencies, so your app keeps its own single copy of each. The
+package has no other dependencies.
+
+## Check that it works
+
+Render a string and look for real bold text, not asterisks:
+
+```tsx
+import { Markdown } from '@axonpack/streaming-markdown';
+
+export default function App() {
+  return <Markdown>{'Pick **three** ideas:\n\n1. First\n2. Second'}</Markdown>;
+}
+```
+
+You should see "three" in bold and a numbered list. If you see `**three**`, the package is not the
+one being rendered. See [Troubleshooting](/docs/streaming-markdown/troubleshooting).
+
+## Optional: code colours
+
+Install `@axonpack/react-pretty-print` to colour fenced code, `expo-clipboard` for the Copy button that `allowCopy` adds, and `react-native-svg` to draw SVG images. All three are optional. Without the highlighter code renders plain, without the clipboard the button needs `onCopy`, and without `react-native-svg` an SVG image is a link to the file. See [Code](/docs/streaming-markdown/code) and [Links and images](/docs/streaming-markdown/links).

@@ -30,6 +30,7 @@ module.exports = {
         "@axonpack/preview",
         "@axonpack/react-native-devtools-tab",
         "@axonpack/react-pretty-print",
+        "@axonpack/streaming-markdown",
         "linter",
         "docs",
       ],

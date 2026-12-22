@@ -42,6 +42,7 @@ links to its own README, which has the install steps and a quick start.
 | [`@axonpack/react-pretty-print`](./packages/@axonpack/react-pretty-print)               | Collapsible JSON and XML trees and a syntax highlighter, for React and React Native from one implementation            | Expo Go and the web                         | [![npm](https://img.shields.io/npm/v/@axonpack/react-pretty-print.svg)](https://www.npmjs.com/package/@axonpack/react-pretty-print)               |
 | [`@axonpack/in-app-updates`](./packages/@axonpack/in-app-updates)                       | Store version checks, force updates and a ready-made update modal                                                      | Expo Go and development builds              | [![npm](https://img.shields.io/npm/v/@axonpack/in-app-updates.svg)](https://www.npmjs.com/package/@axonpack/in-app-updates)                       |
 | [`@axonpack/preview`](./packages/@axonpack/preview)                                     | Over-the-air PR previews: a JS bundle per branch in your own bucket, switched in the installed app                     | Development and release builds, not Expo Go | [![npm](https://img.shields.io/npm/v/@axonpack/preview.svg)](https://www.npmjs.com/package/@axonpack/preview)                                     |
+| [`@axonpack/streaming-markdown`](./packages/@axonpack/streaming-markdown)               | Markdown for React Native and Expo, built for text that is still streaming in                                          | Expo Go, development builds and the web     | [![npm](https://img.shields.io/npm/v/@axonpack/streaming-markdown.svg)](https://www.npmjs.com/package/@axonpack/streaming-markdown)               |
 
 ## Related
 
@@ -57,6 +58,7 @@ npm install @axonpack/react-native-devtools-tab
 npm install @axonpack/react-pretty-print
 npx expo install @axonpack/in-app-updates expo-application expo-localization
 npx expo install @axonpack/preview expo-file-system
+npm install @axonpack/streaming-markdown
 ```
 
 Each package README has its quick start, and the [documentation](https://axonpack.dev/docs) has the

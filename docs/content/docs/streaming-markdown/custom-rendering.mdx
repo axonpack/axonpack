@@ -1,0 +1,191 @@
+---
+title: Custom rendering
+description: Draw any element yourself, add your own syntax, and embed your own components.
+icon: Puzzle
+---
+
+## Parse it yourself
+
+Pass `blocks` instead of the text to draw a document parsed somewhere else, such as on your server,
+in a worker or from a cache. `parse` and `createParser` make them:
+
+```tsx
+const blocks = parse(text, { streaming: false }).blocks;
+
+<Markdown blocks={blocks} />
+```
+
+`children` is ignored when `blocks` is set. While streaming, keep finished blocks as the same
+objects from one update to the next, which `createParser` does, so they are not drawn again.
+
+## Add your own syntax
+
+`plugins` adds inline syntax of your own, such as `@mentions` and `#tags`. Each plugin has a `name`,
+a `pattern`, and an optional `render`:
+
+```tsx
+const plugins: InlinePlugin[] = [
+  {
+    name: 'mention',
+    pattern: /@(\w+)/,
+    render: (node) => (
+      <Text style={{ color: '#1F6FEB' }} onPress={() => openProfile(node.groups[0])}>
+        {node.value}
+      </Text>
+    ),
+  },
+  { name: 'tag', pattern: /#(\w+)/ },
+];
+
+<Markdown plugins={plugins}>{text}</Markdown>
+```
+
+A match becomes a `custom` node with the plugin's `name`, the matched text as `value`, and the
+capture groups as `groups`. Without `render` it shows as plain text.
+
+- A pattern is tried only where a word starts: at the start of a line, or after a character that is
+  not a letter, digit or `_`. So `me@ada.io` is not a mention.
+- It is never tried inside code or a link, and it can sit inside bold or italic.
+- Plugins are tried in order, and the first match wins. Built-in syntax that starts at the same place,
+  such as a link or a code span, wins over a plugin.
+- Define the array outside your component. A new array draws every block again.
+
+## Embed your own components
+
+`components` maps tag names to your own components. A tag that starts a line draws the component,
+either self-closing or around markdown:
+
+```tsx
+<Markdown components={{ Chart, Note }}>{text}</Markdown>
+```
+
+```md
+<Chart data="12,19,7" />
+
+<Note tone="info">
+The **markdown** in here is drawn as the note's `children`.
+</Note>
+```
+
+- Names match with case, so `<chart />` is not `Chart`. Any name not in the map stays as text.
+- Attributes arrive as string props. `on*` attributes, `style` and `children` are dropped and never
+  reach the component.
+- An address in `src`, `href`, `poster`, `uri` or `url` goes through the same URL rules as images
+  (http or https only, `baseUrl`, `allowUrl` with the use `'embed'`). One that fails is left out.
+- While streaming, a half-typed tag such as `<Cha` shows nothing, and a component whose closing tag
+  hasn't arrived yet is drawn with the markdown so far.
+- The tag must start a line. Inside a sentence it stays text.
+
+### Video
+
+There is no built-in player, since that needs a native module. Map `video` to the player your app
+uses, and its `src` arrives checked:
+
+```tsx
+import { VideoView, useVideoPlayer } from 'expo-video';
+
+const Video = ({ src }: { src?: string }) => {
+  const player = useVideoPlayer(src ?? null);
+  return src ? <VideoView player={player} style={{ width: '100%', aspectRatio: 16 / 9 }} /> : null;
+};
+
+<Markdown components={{ video: Video }}>{text}</Markdown>
+```
+
+## Replace an element
+
+`renderers` takes a function per node type. It gets the node and its content already drawn, and
+returns what to show in its place:
+
+```tsx
+<Markdown
+  renderers={{
+    heading: (node, { children }) => <MyHeading level={node.level}>{children}</MyHeading>,
+    rule: () => <Divider />,
+  }}>
+  {text}
+</Markdown>
+```
+
+Return `undefined` to keep the built-in element for that node. Call `renderDefault()` to draw the
+built-in element inside your own, for example to wrap every code block in a card:
+
+```tsx
+renderers={{ codeBlock: (_, { renderDefault }) => <Card>{renderDefault()}</Card> }}
+```
+
+The keys are the node types in the [Reference](/docs/streaming-markdown/reference#types): block types
+such as `paragraph`, `heading`, `codeBlock`, `list`, `table` and `blockquote`, and inline types such
+as `text`, `strong`, `code`, `link` and `image`. `children` is set for nodes that hold other nodes.
+
+### Math with KaTeX
+
+The package parses math and leaves the typesetting to you. KaTeX in an
+[Expo DOM component](https://docs.expo.dev/guides/dom-components/) is one way, and runs on iOS,
+Android and web. Install `katex` (and `react-native-webview` for iOS and Android), then:
+
+```tsx title="math-view.tsx"
+'use dom';
+
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+
+export default function MathView({ tex }: { tex: string; dom?: import('expo/dom').DOMProps }) {
+  const html = katex.renderToString(tex, { displayMode: true, throwOnError: false });
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+}
+```
+
+```tsx
+const renderers: Renderers = {
+  mathBlock: (node) =>
+    node.open ? undefined : <MathView tex={node.value} dom={{ matchContents: true }} />,
+};
+```
+
+Use it for `mathBlock` only. A web view can't sit inside a line of native text, so inline math keeps
+the built-in Unicode text. Returning `undefined` while `node.open` is true keeps the Unicode text until
+the closing `$$` arrives, so KaTeX never sees half a formula.
+
+### Style links by address
+
+A `link` renderer sees the address, so links can look different by where they go:
+
+```tsx
+renderers={{
+  link: (node, { children }) =>
+    node.href.startsWith('/')
+      ? <Text style={{ color: 'green' }} onPress={() => router.push(node.href)}>{children}</Text>
+      : undefined,
+}}
+```
+
+A custom renderer takes over the whole element, so it also takes over the press and the URL check.
+Return `undefined` for links you don't handle and they keep both.
+
+### Copy a block as markdown
+
+`blockSource(text, node)` gives back the markdown a block was parsed from. With a renderer that
+wraps the block, a long press can copy it:
+
+```tsx
+import * as Clipboard from 'expo-clipboard';
+import { blockSource, Markdown } from '@axonpack/streaming-markdown';
+
+<Markdown
+  selectable={false}
+  renderers={{
+    paragraph: (node, { renderDefault }) => (
+      <Pressable onLongPress={() => Clipboard.setStringAsync(blockSource(text, node))}>
+        {renderDefault()}
+      </Pressable>
+    ),
+  }}>
+  {text}
+</Markdown>
+```
+
+Pass `blockSource` the same `extensions` as the `Markdown` as its third argument. It parses the
+text again, so call it in a handler, not while drawing. Set `selectable={false}` on iOS, or a long
+press opens the system's Copy bubble as well. The system's own selection menu can't get a "Copy as
+markdown" item: changing that menu takes native code.

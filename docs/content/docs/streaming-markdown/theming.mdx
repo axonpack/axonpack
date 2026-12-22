@@ -1,0 +1,87 @@
+---
+title: Theming
+description: Light and dark colours, and a style override for each element.
+icon: Palette
+---
+
+## Light and dark
+
+The colours follow the device. Choose one yourself with `colorScheme`:
+
+```tsx
+<Markdown colorScheme="dark">{text}</Markdown>
+```
+
+## Change the colours
+
+`palette` replaces some colours of the chosen scheme:
+
+```tsx
+import { LIGHT_PALETTE, Markdown } from '@axonpack/streaming-markdown';
+
+<Markdown palette={{ link: '#7C3AED', codeBackground: '#F3E8FF' }}>{text}</Markdown>
+```
+
+| Colour            | Used for                       |
+| ----------------- | ------------------------------ |
+| `text`            | Body text                      |
+| `heading`         | Headings                       |
+| `muted`           | List markers, code language    |
+| `link`            | Links and the caret            |
+| `border`          | Quote bar, rules, code border  |
+| `codeBackground`  | Code blocks and inline code    |
+| `codeText`        | Code block text                |
+| `codeInlineText`  | Inline code text               |
+| `mark`          | Behind `==highlighted==` text  |
+| `note`, `tip`, `important`, `warning`, `caution` | The border and title of each kind of callout |
+
+`LIGHT_PALETTE` and `DARK_PALETTE` are exported, so you can spread one and change a few values.
+
+## Change one element
+
+`styles` is merged over the theme, one key per element:
+
+```tsx
+<Markdown styles={{ heading1: { fontSize: 32 }, paragraph: { marginBottom: 20 } }}>{text}</Markdown>
+```
+
+Keys: `body`, `paragraph`, `tight`, `flush`, `text`, `strong`, `em`, `strike`, `underline`, `mark`,
+`sup`, `sub`, `spoiler`, `spoilerShown`, `link`, `heading1`, `heading2`, `heading3`, `heading4`,
+`heading5`, `heading6`, `codeInline`, `codeBlock`, `codeScroll`, `codeHeader`, `codeBlockText`, `codeBlockLangName`, `codeButtonOn`,
+`codeBlockLang`, `placeholder`, `placeholderText`, `list`, `listItem`, `listMarker`, `listContent`, `checkbox`, `checkboxChecked`,
+`checkboxMark`, `blockquote`, `table`, `tableContent`, `tableBox`, `tableRow`, `tableHeaderRow`,
+`tableCell`, `tableCellBorder`, `tableHeader`, `flushBorder`, `footnotesRule`, `footnote`, `footnoteLabel`, `definitionTerm`, `definition`, `details`, `detailsSummary`, `detailsBody`, `math`, `mathBlock`,
+`footnoteRef`, `imageBox`, `image`, `imagePlaceholder`, `imageAlt`, `callout`, `calloutTitle`,
+`rule` and `cursor`.
+
+## Text size
+
+Text follows the system font size setting. `maxFontSizeMultiplier` caps how far it grows, and
+`allowFontScaling={false}` turns the scaling off. `numberOfLines` cuts each paragraph, heading,
+list item and table cell at that many lines with an ellipsis, which suits previews in a list.
+`maxBlocks` draws only the first few blocks of the text.
+
+```tsx
+<Markdown maxFontSizeMultiplier={1.5} numberOfLines={3} maxBlocks={2}>{text}</Markdown>
+```
+
+## Right-to-left text
+
+Set `direction="auto"` and each block takes the direction of its first letter. A paragraph that
+starts in Arabic or Hebrew is aligned to the right, its list markers and quote border move to the
+right too, and an English block next to it stays on the left. Code and math always read left to
+right. `direction="rtl"` or `"ltr"` sets one direction for every block. Without the prop, blocks
+follow the app's own layout.
+
+```tsx
+<Markdown direction="auto">{text}</Markdown>
+```
+
+![Arabic and Hebrew blocks aligned to the right next to an English one](/streaming-markdown/screenshots/rtl.png)
+
+## Selecting text and reading it aloud
+
+Text is selectable by default. Set `selectable={false}` to turn that off. Headings have the `header`
+role and links have the `link` role, so screen readers announce them. Images read their alt text,
+a code block reads its language ("ts code"), and a `<details>` summary reads its words without the
+arrow in front. The caret while streaming is hidden from screen readers.

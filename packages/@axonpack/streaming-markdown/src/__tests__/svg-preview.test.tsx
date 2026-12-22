@@ -1,0 +1,77 @@
+import { expect, test, vi } from 'vitest';
+import { View } from 'react-native';
+import { act, create } from 'react-test-renderer';
+
+import { Markdown } from '../index';
+import { sanitizeSvg } from '../utils/svg.util';
+
+const svg = vi.hoisted(() => ({ SvgXml: undefined as unknown }));
+vi.mock('../utils/svg.util', async (original) => ({
+  ...(await original<object>()),
+  get SvgXml() {
+    return svg.SvgXml;
+  },
+}));
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const FENCE = '```svg\n<svg viewBox="0 0 200 100"><rect width="200" height="100"/></svg>\n```';
+const FakeSvg = (p: { xml: string; width: number; height: number }) => <View testID="svg" {...p} />;
+
+const render = (text: string, props = {}) => {
+  let r!: ReturnType<typeof create>;
+  act(() => {
+    r = create(
+      <Markdown allowSvgPreview {...props}>
+        {text}
+      </Markdown>
+    );
+  });
+  const box = r.root.findAll((n) => typeof n.props.onLayout === 'function' && n.type === View)[0];
+  if (box) act(() => box.props.onLayout({ nativeEvent: { layout: { width: 300 } } }));
+  return r;
+};
+
+test('sanitizeSvg drops script, style, foreignObject and handlers, and checks links', () => {
+  const dirty =
+    '<svg onload="x()"><script>evil()</script><style>*{}</style><foreignObject><div/><iframe/></foreignObject>' +
+    '<a href="javascript:alert(1)"><use xlink:href="#dot"/></a><image href="https://x.io/a.png"/><rect ONCLICK=\'y\'/></svg>';
+  const clean = sanitizeSvg(dirty, {});
+  expect(clean).not.toMatch(/script|style|foreignObject|iframe|onload|onclick|javascript/i);
+  expect(clean).toContain('xlink:href="#dot"');
+  expect(clean).toContain('href="https://x.io/a.png"');
+  expect(sanitizeSvg('<svg><script>a', {})).toBe('<svg>');
+});
+
+test('sanitizeSvg drops style attributes, animation elements, and images allowUrl refuses', () => {
+  const dirty =
+    '<svg><rect style="fill:url(https://evil.com)"/><a><set attributeName="href" to="javascript:x"/></a>' +
+    '<animate values="javascript:x"></animate><animateMotion/><animateTransform/>' +
+    '<image href="https://evil.com/t.png"/><image href="https://ok.io/a.png"/></svg>';
+  const clean = sanitizeSvg(dirty, { allowUrl: (url) => url.startsWith('https://ok.io/') });
+  expect(clean).not.toMatch(/style|evil|javascript|<set|<animate/i);
+  expect(clean).toContain('href="https://ok.io/a.png"');
+});
+
+test('a finished svg fence draws at the column width, and Code switches back', () => {
+  svg.SvgXml = FakeSvg;
+  const r = render(FENCE, { streaming: false });
+  const drawn = r.root.findByProps({ testID: 'svg' });
+  expect(drawn.props).toMatchObject({ width: 300, height: 150 });
+  act(() => r.root.findByProps({ accessibilityLabel: 'Show the code' }).props.onPress());
+  expect(r.root.findAllByProps({ testID: 'svg' })).toHaveLength(0);
+  expect(JSON.stringify(r.toJSON())).toContain('viewBox');
+});
+
+test('stays code while streaming, when off, or without react-native-svg', () => {
+  svg.SvgXml = FakeSvg;
+  expect(render(FENCE.slice(0, -3)).root.findAllByProps({ testID: 'svg' })).toHaveLength(0);
+  expect(
+    render(FENCE, { allowSvgPreview: false, streaming: false }).root.findAllByProps({
+      testID: 'svg',
+    })
+  ).toHaveLength(0);
+  svg.SvgXml = undefined;
+  const r = render(FENCE, { streaming: false });
+  expect(r.root.findAllByProps({ accessibilityLabel: 'Show the code' })).toHaveLength(0);
+});

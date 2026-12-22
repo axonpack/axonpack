@@ -1,0 +1,88 @@
+---
+title: Code
+description: Syntax colours, the language label and the Copy button on fenced code.
+icon: Code
+---
+
+A fenced block shows its language above the code and scrolls sideways when a line is long.
+
+## Syntax colours
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/code.png" alt="A TypeScript hook with syntax colours, a TSX label and Wrap and Copy buttons" width={300} />
+  <img src="/streaming-markdown/screenshots/code-dark.png" alt="The same code in the dark palette" width={300} />
+</div>
+
+Colours turn on when your app installs `@axonpack/react-pretty-print`:
+
+```sh
+npx expo install @axonpack/react-pretty-print
+```
+
+Without it, code renders as plain monospace text. Nothing is logged and no setup is needed. Set
+`highlight={false}` to keep code plain even when the package is installed.
+
+Fence names such as `ts`, `py`, `sh`, `zsh`, `yml`, `rs`, `c++` and `docker` map to the language
+they stand for. A name the highlighter doesn't know renders plain. The code keeps the indentation
+it arrived with. The light or dark theme follows `colorScheme`.
+
+## Copy button
+
+Set `allowCopy` and each block gets a Copy button. It copies with `expo-clipboard` when your app
+has it installed:
+
+```sh
+npx expo install expo-clipboard
+```
+
+```tsx
+<Markdown allowCopy>{text}</Markdown>
+```
+
+Pass `onCopy` to handle the copy yourself. It is called with the block's text, and the clipboard is
+not touched:
+
+```tsx
+<Markdown allowCopy onCopy={(code) => share(code)}>
+  {text}
+</Markdown>
+```
+
+After a press the label reads "Copied" for a moment. Without `allowCopy` there is no button. With
+`allowCopy` but no `onCopy` and no `expo-clipboard`, there is no button either.
+
+## SVG preview
+
+Set `allowSvgPreview` and a finished ` ```svg ` or ` ```xml ` fence that holds an `<svg>` is drawn as
+the picture, as wide as the block and keeping its aspect ratio. A Code button in the header switches
+to the source, and Preview switches back.
+
+```tsx
+<Markdown allowSvgPreview>{text}</Markdown>
+```
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/svg-preview.png" alt="An svg fence drawn as a sun behind a cloud, with Code and Copy buttons" width={300} />
+  <img src="/streaming-markdown/screenshots/svg-preview-dark.png" alt="The same picture in the dark palette" width={300} />
+</div>
+
+It needs `react-native-svg`. Without it, and while the fence is still streaming, the block stays code,
+so a half-written picture never shows. The SVG is cleaned before it is drawn: `<script>`, `<style>` and
+`<foreignObject>` are removed with their contents, so are `on*` attributes, and every `href` and
+`xlink:href` goes through the URL rules for images. Links to `#id` inside the file are kept.
+
+SVG images from `![alt](file.svg)` are cleaned the same way.
+
+## Wrap button
+
+Long lines scroll sideways by default. Set `allowWrap` and each block gets a Wrap button next to
+Copy. Pressing it wraps the lines to the width of the block, and pressing it again goes back to the
+scroll. Each block keeps its own setting.
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/code-wrap.png" alt="The same hook with Wrap on: long lines wrap inside the block" width={300} />
+</div>
+
+```tsx
+<Markdown allowCopy allowWrap>{text}</Markdown>
+```

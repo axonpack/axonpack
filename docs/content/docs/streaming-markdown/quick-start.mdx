@@ -1,0 +1,42 @@
+---
+title: Quick start
+description: Render a message, then feed it text as it streams in.
+icon: Zap
+---
+
+## A finished message
+
+```tsx
+import { Markdown } from '@axonpack/streaming-markdown';
+
+<Markdown streaming={false}>{message.content}</Markdown>
+```
+
+`streaming={false}` says the text is complete. The default is `true`, which is the safe choice while
+a reply is still arriving.
+
+## A reply that is arriving
+
+Pass everything received so far on every render. Don't send only the new piece.
+
+```tsx
+const [text, setText] = useState('');
+
+useEffect(() => {
+  for await (const piece of reply) setText((t) => t + piece);
+}, []);
+
+<Markdown streaming cursor>{text}</Markdown>
+```
+
+`cursor` shows a caret at the end while text is still coming. An unclosed `**` or `` ` `` in
+the last block styles the text to the end, and a half-typed link shows its label. See
+[Streaming](/docs/streaming-markdown/streaming).
+
+## Open a link in your app
+
+```tsx
+<Markdown onLinkPress={(href) => router.push(href)}>{text}</Markdown>
+```
+
+Without `onLinkPress`, web links open with `Linking.openURL`. See [Links](/docs/streaming-markdown/links).

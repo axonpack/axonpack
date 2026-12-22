@@ -1,7 +1,7 @@
 # Contributing to Axonpack
 
 Thanks for taking the time to contribute! This repo hosts `@axonpack/*` — free, open-source
-foundation libraries for React Native / Expo apps. Five are published:
+foundation libraries for React Native / Expo apps. Six are published:
 [`@axonpack/expo-devtools`](./packages/@axonpack/expo-devtools) and
 [`@axonpack/react-pretty-print`](./packages/@axonpack/react-pretty-print). A third,
 [`@axonpack/react-native-devtools-tab`](./packages/@axonpack/react-native-devtools-tab), puts your
@@ -10,7 +10,9 @@ own tab in React Native DevTools. The fourth,
 version of the app and shows an update modal. The fifth,
 [`@axonpack/preview`](./packages/@axonpack/preview), is for pull request previews over the air: it
 publishes a JS bundle per branch to your own bucket and lets QA switch to it in the installed app,
-with no native rebuild. The devtools
+with no native rebuild. The sixth,
+[`@axonpack/streaming-markdown`](./packages/@axonpack/streaming-markdown), shows markdown in React
+Native and Expo, including text that is still streaming in. The devtools
 [documentation](https://axonpack.dev/docs/expo-devtools) covers what it does, and its
 [notes](./packages/@axonpack/expo-devtools/notes/README.md) record what is built, area by area, and
 what is still open.
@@ -145,7 +147,7 @@ commitlint (see `commitlint.config.js`):
   `chore`, `revert`, `wip`, `release`.
 - **Scope** — optional, but if given it must be one of the names in `scope-enum`
   (`commitlint.config.js`): `@axonpack/expo-devtools`, `@axonpack/react-native-devtools-tab`,
-  `@axonpack/react-pretty-print`, `@axonpack/in-app-updates`, `@axonpack/preview`, `linter` or `docs`. Commits touching a package's example app conventionally take no scope.
+  `@axonpack/react-pretty-print`, `@axonpack/in-app-updates`, `@axonpack/preview`, `@axonpack/streaming-markdown`, `linter` or `docs`. Commits touching a package's example app conventionally take no scope.
 
 ```
 feat(@axonpack/expo-devtools): add cookie jar visibility for webview requests

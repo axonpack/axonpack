@@ -215,6 +215,15 @@
           "code": "import { UpdatePrompt } from '@axonpack/in-app-updates';\nimport { Text, View } from 'react-native';\n\nexport default function App() {\n  return (\n    <View style={{ flex: 1 }}>\n      <Text>My app</Text>\n      <UpdatePrompt />\n    </View>\n  );\n}"
         }
       },
+      "streaming-markdown": {
+        "scene": "A chat reply arrives a few characters at a time. Halfway through, the screen shows `**bo` where the bold text should be, and a code block flashes as plain text before it settles.",
+        "fix": "Streaming Markdown turns the text received so far into React Native text on every render. An opening `**` or link with no closer yet stays plain until the closer arrives, an open code fence is already a code block, and only http, https, mailto and tel links can be pressed. It is plain TypeScript, so it runs in Expo Go.",
+        "sample": {
+          "lang": "tsx",
+          "title": "Message.tsx",
+          "code": "import { Markdown } from '@axonpack/streaming-markdown';\n\nexport const Message = ({ text, done }: { text: string; done: boolean }) => (\n  <Markdown streaming={!done} cursor={!done}>\n    {text}\n  </Markdown>\n);"
+        }
+      },
       "axonpdf": {
         "scene": "A customer asks for a year of orders as a PDF. The report is 3,000 pages, and the server runs out of memory halfway through, or the browser tab freezes until it finishes.",
         "fix": "axonpdf renders React components to PDF and writes each page as soon as it is laid out, so a 5,000-page report renders in under 500 MB. It lays out with flexbox and embeds only the characters each font uses. In the browser it can render in a Web Worker.",

@@ -1,0 +1,26 @@
+{
+  "title": "Streaming Markdown",
+  "description": "Markdown for React Native and Expo, built for text that is still streaming in",
+  "root": true,
+  "icon": "FileText",
+  "pages": [
+    "---Get it working---",
+    "index",
+    "installation",
+    "quick-start",
+    "---Using it---",
+    "syntax",
+    "code",
+    "streaming",
+    "links",
+    "theming",
+    "custom-rendering",
+    "---Help---",
+    "troubleshooting",
+    "---Reference---",
+    "reference",
+    "---Releases---",
+    "changelog"
+  ],
+  "defaultOpen": true
+}

@@ -1,0 +1,76 @@
+---
+title: Reference
+description: Every export, prop and node type.
+icon: BookOpen
+---
+
+## `<Markdown>`
+
+| Prop          | Type                       | Default        | What it does                                            |
+| ------------- | -------------------------- | -------------- | ------------------------------------------------------- |
+| `children`    | `string`                   | none           | The markdown source                                     |
+| `blocks`      | `BlockNode[]`              | none           | Blocks parsed already. Drawn instead of `children`      |
+| `extensions`  | `Extension[]` | none | Turns on `underline`, `highlight`, `spoiler`, `superscript`, `subscript`, `emoji`, `typographer`, `definitionList`, `frontmatter`, `html` and `math`. See [Syntax](/docs/streaming-markdown/syntax) |
+| `streaming`   | `boolean`                  | `true`         | The text may be unfinished. Set `false` for a full text |
+| `cursor`      | `boolean`                  | `false`        | Show a caret at the end while `streaming`               |
+| `colorScheme` | `'light' \| 'dark'`        | device setting | The palette to use                                      |
+| `palette`     | `Partial<MarkdownPalette>` | none           | Replaces colours of the chosen scheme                   |
+| `styles`      | `MarkdownStyles`           | none           | A style per element, merged over the theme              |
+| `selectable`  | `boolean`                  | `true`         | Whether text can be selected                            |
+| `highlight`   | `boolean`                  | `true`         | Colour fenced code when `@axonpack/react-pretty-print` is installed. Plain code without it |
+| `allowSvgPreview` | `boolean`              | `false`        | Draw a finished svg or xml fence as the picture, with a Code button. Needs `react-native-svg` |
+| `allowWrap`   | `boolean`                  | `false`        | Show a Wrap button on code blocks that wraps long lines instead of scrolling |
+| `allowCopy`   | `boolean`                  | `false`        | Show a Copy button on code blocks. It calls `onCopy`, or copies with `expo-clipboard` when that is installed. No button with neither |
+| `onCopy`      | `(code: string) => void`   | none           | Called with a code block's text by its Copy button, instead of the clipboard |
+| `onTaskToggle` | `(line: number, checked: boolean) => void` | none | Makes task boxes pressable. Gets the item's source line (from 0) and the new state |
+| `baseUrl` | `string` | none | Resolves relative image addresses |
+| `imageHeaders` | `Record<string, string>` | none | Sent with every image request |
+| `resolveImage` | `(src) => string \| { uri, headers } \| undefined \| Promise<...>` | none | Picks what an image loads. `undefined` falls back to the URL rules |
+| `allowUrl` | `(url, use: 'link' \| 'image' \| 'embed') => boolean` | none | The last say on every URL. `false` drops it |
+| `onLinkPress` | `(href: string) => void`   | `Linking`      | Called with the link as written                         |
+| `plugins` | `InlinePlugin[]` | none | Your own inline syntax, such as `@mentions`. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
+| `components` | `Record<string, ComponentType>` | none | Your own components by tag name, such as `{ Chart, video: Video }`. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
+| `renderers` | `Renderers` | none | A function per node type that draws it instead. See [Custom rendering](/docs/streaming-markdown/custom-rendering) |
+| `onLinkLongPress` | `(href: string) => void` | none | Called with a link's address when it is held down. A paragraph or heading that holds a link then can't be selected |
+| `allowFontScaling` | `boolean` | `true` | Whether text follows the system font size setting |
+| `maxFontSizeMultiplier` | `number` | none | The most the system font size setting may scale text, such as `1.5` |
+| `numberOfLines` | `number` | none | Cuts each paragraph, heading, list item and table cell at this many lines, with an ellipsis |
+| `maxBlocks` | `number` | none | Draws only the first this many blocks (paragraphs, lists, tables and so on), for a preview. No caret shows when the end is cut off |
+| `fadeIn` | `boolean \| number` | `false` | Fades each new block in as it arrives, over 250 ms or the given milliseconds. Blocks from the first render show at once |
+| `holdUntilDone` | `('code' \| 'table')[]` | none | Shows a placeholder for a code block until its fence closes, and for a table until another block follows it or `streaming` is false |
+| `virtualized` | `boolean` | `false` | Draws the blocks in a `FlatList`, so only those on screen are drawn. The Markdown scrolls by itself; don't nest it in a `ScrollView` |
+| `direction` | `'auto' \| 'ltr' \| 'rtl'` | none | Text direction per block. `'auto'` reads each block's first letter, so Arabic or Hebrew goes right to left. Without it, blocks follow the app's layout |
+| `onFrontmatter` | `(yaml: string) => void` | none | With the `frontmatter` extension, called with the YAML at the top once its closing line arrives |
+
+## Functions
+
+| Function                             | Returns                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `parse(source, { streaming?, extensions?, plugins?, components? })`| `{ blocks, pending? }`. `pending` is `'codeBlock'` while the text ends inside an unclosed fence                           |
+| `createParser({ streaming?, extensions?, plugins?, components? })`| A function `(source) => { blocks, pending? }` that keeps finished blocks as the same objects and parses only the last one |
+| `parseInline(source, prefix, heal?, { refs? })` | The inline nodes of one string. `prefix` starts each node's `key`. `heal` styles unclosed markers to the end. `refs` holds link definitions by lower-cased label |
+| `blockSource(source, block, options?)` | The markdown `block` was parsed from, trimmed. A block inside a list or quote gets the text up to the next top-level block. Parses `source` again, so call it from a handler |
+
+## Colours
+
+`LIGHT_PALETTE` and `DARK_PALETTE`, each a `MarkdownPalette` with `text`, `heading`, `muted`, `link`,
+`border`, `codeBackground`, `codeText`, `codeInlineText`, `mark`, and the callout colours `note`, `tip`,
+`important`, `warning` and `caution`.
+
+## Types
+
+`BlockNode`: `paragraph`, `heading` (with `level`), `codeBlock` (with `lang`, `value`, `open`),
+`list` (with `ordered`, `start`, `items`), `blockquote` (with `callout` on a `> [!NOTE]` quote), `rule`, `footnote` (with `label` and `children`), `frontmatter` (with `value` and `open`, never drawn), `details` (with `summary`, `expanded` and `children`), `component` (with `name`, `attrs` and `children`), `mathBlock` (with `value` and `open`), `definitionList` (with `items`, each a `DefinitionItem` with `term` and `definitions`) and `table` (with `align`, `head`,
+`rows` and `open`, where each cell is a list of inline nodes).
+
+`InlineNode`: `text`, `custom` (a plugin match, with `name`, `value` and `groups`), `math` (with `value`), the styled runs (`Span`: `strong`, `em`, `strike`, `underline`, `mark`, `spoiler`,
+`sup`, `sub`), `code`, `link` (with `href`), `break`, `footnoteRef` (with `label`) and `image`
+(with `src`, `alt`, and optional `title`, `width` and `height`).
+
+A `ListItem` has `key`, `children` and, on a task item, `checked`.
+
+Every node has a `key` taken from where it starts in the source (`b<line>` for blocks, nested ones too), so a node keeps its key as text
+arrives after it.
+
+Also exported: `Callout`, `EmbedComponents`, `CustomNode`, `InlinePlugin`, `DefinitionItem`, `Extension`, `Span`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `NodeRenderer`, `Renderers`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
+`MarkdownStyles`.
