@@ -32,8 +32,9 @@ export const memoryStore = new Map<string, string>();
 
 export const SECURE_KEYS = ['session', 'pin'];
 
-/** The one client the Query demo provides to its screen and the Query tab reads. */
+/** The clients the Query demo provides to its screens and the Query tab reads, as two names. */
 export const queryClient = new QueryClient();
+export const authQueryClient = new QueryClient();
 
 const previewConfig: PreviewConfig = {
   enabled: true,
@@ -151,7 +152,12 @@ export const devtoolsConfig = {
         : entry;
     },
   },
-  query: { client: queryClient },
+  query: {
+    clients: [
+      { name: 'app', client: queryClient },
+      { name: 'auth', client: authQueryClient },
+    ],
+  },
   // Preview through the devtools: no PreviewProvider of the app's own, and a Preview tab in the
   // panel. Without EXPO_PUBLIC_PREVIEW_S3_URL in .env (see the preview example's .env.example) the
   // tab says previews aren't set up, and the dev preview servers still show.

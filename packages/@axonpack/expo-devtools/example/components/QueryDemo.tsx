@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton } from './ActionButton';
-import { queryClient } from '../devtools';
+import { authQueryClient, queryClient } from '../devtools';
 
 const BASE_URL = 'https://jsonplaceholder.typicode.com';
 
@@ -74,6 +74,13 @@ function QueryScreen() {
 
       <QueryCard title="User" queryKey={['user', 1]} path="/users/1" />
       <QueryCard title="Always fails" queryKey={['missing']} path="/does-not-exist" />
+
+      <Text style={styles.heading}>Auth client</Text>
+      <QueryClientProvider client={authQueryClient}>
+        <QueryCard title="Session" queryKey={['session']} path="/users/2" />
+        {/* The same key as the app client's User, to show a hash repeating across clients. */}
+        <QueryCard title="User" queryKey={['user', 1]} path="/users/1" />
+      </QueryClientProvider>
 
       <Text style={styles.heading}>Mutation</Text>
       <View style={styles.row}>
