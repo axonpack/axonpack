@@ -35,6 +35,13 @@ test('prices and lone dollars stay text', () => {
   expect(strip(parseInline('$x$', 'k'))).toEqual([t('$x$')]);
 });
 
+test('a price before math does not pair with it', () => {
+  expect(inl('Pay $5, get $x^2$ back')).toEqual([t('Pay $5, get '), m('x^2'), t(' back')]);
+  expect(inl('From $5 to $10, and $y$.')).toEqual([t('From $5 to $10, and '), m('y'), t('.')]);
+  expect(inl('$a$ costs $3')).toEqual([m('a'), t(' costs $3')]);
+  expect(inl('$3 for $n$ items, $4 each')).toEqual([t('$3 for '), m('n'), t(' items, $4 each')]);
+});
+
 test('while streaming, an open run is math to the end, but not a price', () => {
   expect(inl('so $x^2 + ', true)).toEqual([t('so '), m('x^2 + ')]);
   expect(inl('so \\(x', true)).toEqual([t('so '), m('x')]);
