@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, SectionList, Text, View, type ViewToken } from 'react-native';
 
-import { AdapterSelector } from './adapter-selector.component';
 import { AddKeySheet } from './add-key-sheet.component';
 import { DetailPanel } from './detail-panel';
 import { EmptyState } from './empty-state.component';
@@ -13,6 +12,7 @@ import {
   DevtoolsToolbar,
   ToolbarDivider,
 } from '../../../core/components/devtools-toolbar.component';
+import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { InsetPadding } from '../../../core/components/ui/inset-padding.ui';
 import { animateNextLayout } from '../../../core/utils/layout-animation.util';
@@ -188,8 +188,14 @@ export function StorageView() {
       {/* No record button and no clear button: storage is a pull, not a stream, and "clear" means
           "clear the log" in every other tab — it must never come to mean "wipe your storage". */}
       <DevtoolsToolbar
-        leading=<AdapterSelector
-          adapters={adapters}
+        leading=<DropdownSelect
+          icon="storage"
+          accessibilityLabel="Choose a store"
+          options={adapters.map(({ adapter, entries }) => ({
+            id: adapter.id,
+            label: adapter.name,
+            count: entries.length,
+          }))}
           activeId={state?.adapter.id ?? null}
           onChange={storageViewStore.setActiveId}
         />>
