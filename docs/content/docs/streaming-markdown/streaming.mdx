@@ -34,6 +34,17 @@ An unclosed code fence renders as code right away, and the closing fence only en
 `streaming` is `true` by default. Set it to `false` for text you already hold in full, such as a
 message loaded from storage.
 
+## Fade blocks in
+
+`fadeIn` fades each new block in as it arrives, over 250 ms, or over the number of milliseconds you
+pass. Blocks already there on the first render show at once, and a block fades only once, not on
+every update while it grows.
+
+```tsx
+<Markdown fadeIn>{text}</Markdown>
+<Markdown fadeIn={400}>{text}</Markdown>
+```
+
 ## Speed
 
 Finished blocks keep the same objects from one update to the next, and each block is memoised, so

@@ -22,6 +22,7 @@ import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
 import { Block } from './block.component';
+import { FadeIn } from './fade-in.component';
 
 export interface MarkdownProps {
   /** The markdown source. Pass the partial string as it streams in. */
@@ -121,6 +122,8 @@ export interface MarkdownProps {
    * Arabic or similar, and left to right otherwise. Without it, blocks follow the app's layout.
    */
   direction?: 'auto' | 'ltr' | 'rtl';
+  /** Fades each new block in as it arrives, over 250 ms or the given milliseconds. */
+  fadeIn?: boolean | number;
   /** Draws only the first this many blocks, for a preview. The parse still covers the whole text. */
   maxBlocks?: number;
   /** Cuts each paragraph, heading and cell at this many lines, with an ellipsis. */
@@ -158,6 +161,7 @@ export function Markdown({
   numberOfLines,
   maxBlocks,
   direction,
+  fadeIn,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -263,6 +267,19 @@ export function Markdown({
       : { ...env, s: flipStyles(env.s, d) };
   const dirEnv = useMemo(() => ({ ltr: flip('ltr'), rtl: flip('rtl') }), [env]);
   const dirOf = (b: BlockNode) => (direction === 'auto' ? blockDirection(b) : direction!);
+  const drawBlock = (b: BlockNode, i: number) =>
+    direction ? (
+      <View {...({ dir: dirOf(b) } as object)}>
+        <Block node={b} env={dirEnv[dirOf(b)]} isLast={i === blocks.length - 1} />
+      </View>
+    ) : (
+      <Block node={b} env={env} isLast={i === blocks.length - 1} />
+    );
+  // Blocks already there on the first render show at once; only later ones fade in.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+  }, []);
   const shown = maxBlocks === undefined ? blocks : blocks.slice(0, maxBlocks);
   return (
     <View style={s.body}>
@@ -272,12 +289,12 @@ export function Markdown({
           {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
             <View style={s.footnotesRule} accessible accessibilityLabel="Footnotes" />
           ) : null}
-          {direction ? (
-            <View {...({ dir: dirOf(b) } as object)}>
-              <Block node={b} env={dirEnv[dirOf(b)]} isLast={i === blocks.length - 1} />
-            </View>
+          {fadeIn ? (
+            <FadeIn ms={fadeIn === true ? 250 : fadeIn} skip={!mounted.current}>
+              {drawBlock(b, i)}
+            </FadeIn>
           ) : (
-            <Block node={b} env={env} isLast={i === blocks.length - 1} />
+            drawBlock(b, i)
           )}
         </Fragment>
       ))}

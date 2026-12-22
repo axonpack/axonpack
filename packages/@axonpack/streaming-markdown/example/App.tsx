@@ -185,6 +185,8 @@ export default function App() {
                 components={COMPONENTS}
                 renderers={renderers}
                 cursor={streaming}
+                fadeIn
+                direction="auto"
                 allowCopy
                 allowWrap
                 allowSvgPreview
