@@ -121,7 +121,9 @@ const ACTIONS: Record<string, AgentAction> = Object.fromEntries(
         queryStore.watch()();
         const hit = targets(id, where);
         for (const { client, query } of hit) act(client, query);
-        const ids = hit.map((row) => qualifyId(row.clientName, row.hash));
+        // By id, not the list's last-updated order, which ties and flips between queries fetched
+        // in the same millisecond.
+        const ids = hit.map((row) => qualifyId(row.clientName, row.hash)).sort();
         return [
           `# query · ${done} ${hit.length} ${hit.length === 1 ? 'query' : 'queries'}`,
           ...ids,

@@ -55,7 +55,7 @@ describe('query actions', () => {
 
   it('acts on every match of --where and nothing else', () => {
     expect(act('remove', [], ['client=auth'])).toBe(
-      '# query · removed 2 queries\nauth/["todos"]\nauth/["session"]'
+      '# query · removed 2 queries\nauth/["session"]\nauth/["todos"]'
     );
     expect(auth.getQueryCache().getAll()).toHaveLength(0);
     expect(app.getQueryCache().getAll()).toHaveLength(1);
