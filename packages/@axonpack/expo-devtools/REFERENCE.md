@@ -556,16 +556,16 @@ const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) fro
 <DevtoolsProvider config={{ sqlite: { databases: [{ name: 'app.db', db }] } }}>
 ```
 
-| Control           | What it does                                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Database dropdown | Which database the tab shows. Appears once a second one is registered. Switching starts from the first table.            |
-| Table dropdown    | Every table and view. Pick one to page through its rows. After a typed query it reads **Query result**.                  |
-| Refresh (⟳)       | At the right end. Re-reads the table list and the page on screen. Nothing polls.                                         |
-| Eye button        | Shows SQLite's own `sqlite_` tables, such as `sqlite_sequence`. Hidden until you turn it on.                             |
-| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when `sqlite.allowClear` is set. Shown while a table is open. |
-| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen.             |
-| Clear query (✕)   | Empties the query box.                                                                                                   |
-| Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                              |
+| Control           | What it does                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database dropdown | Which database the tab shows. Appears once a second one is registered. Switching starts from the first table.                               |
+| Table dropdown    | Every table and view. Pick one to page through its rows; its `SELECT` goes in the query box. After a typed query it reads **Query result**. |
+| Refresh (⟳)       | At the right end. Re-reads the table list and the page on screen. Nothing polls.                                                            |
+| Eye button        | Shows SQLite's own `sqlite_` tables, such as `sqlite_sequence`. Hidden until you turn it on.                                                |
+| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when `sqlite.allowClear` is set. Shown while a table is open.                    |
+| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen.                                |
+| Clear query (✕)   | Empties the query box.                                                                                                                      |
+| Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                                                 |
 
 Each column header shows the name, the declared type and `NOT NULL`, and a key icon on the primary
 key. The columns share the panel's width and scroll sideways once they don't fit. A bad query shows
