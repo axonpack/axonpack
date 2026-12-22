@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { Linking, Text } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 import { Markdown } from '../index';
@@ -66,4 +66,20 @@ test('relative links go to onLinkPress only, never to Linking', () => {
     .forEach((l) => l.props.onPress());
   expect(open.mock.calls).toEqual([['https://x.y']]);
   open.mockRestore();
+});
+
+test('the last block in a list item or quote has no bottom margin of its own', () => {
+  const gap = (src: string, marker: string) => {
+    const node = render(src)
+      .findAllByType(Text)
+      .find((t) => flat(t).startsWith(marker))!;
+    return StyleSheet.flatten(node.props.style).marginBottom;
+  };
+  expect(gap('- a\n  - b\n- c', 'b')).toBe(0);
+  expect(gap('- a\n  b2\n\n  c2', 'a')).toBe(4);
+  expect(gap('> a\n>\n> b', 'b')).toBe(0);
+  const nested = render('- a\n  - b')
+    .findAllByType(View)
+    .filter((v) => StyleSheet.flatten(v.props.style)?.marginBottom === 0);
+  expect(nested.length).toBeGreaterThan(0);
 });

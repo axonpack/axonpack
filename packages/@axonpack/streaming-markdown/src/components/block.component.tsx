@@ -10,9 +10,11 @@ interface BlockProps {
   isLast: boolean;
   /** Paragraphs in a list item sit tight against their siblings. */
   inItem?: boolean;
+  /** Last child of a list item or quote: the container already adds the gap below it. */
+  atEnd?: boolean;
 }
 
-export function Block({ node, env, isLast, inItem = false }: BlockProps) {
+export function Block({ node, env, isLast, inItem = false, atEnd = false }: BlockProps) {
   const { s, selectable } = env;
 
   const children = (nodes: BlockNode[], tight: boolean) =>
@@ -22,6 +24,7 @@ export function Block({ node, env, isLast, inItem = false }: BlockProps) {
         node={child}
         env={env}
         inItem={tight}
+        atEnd={i === nodes.length - 1}
         isLast={isLast && i === nodes.length - 1}
       />
     ));
@@ -29,7 +32,9 @@ export function Block({ node, env, isLast, inItem = false }: BlockProps) {
   switch (node.type) {
     case 'paragraph':
       return (
-        <Text selectable={selectable} style={[s.text, s.paragraph, inItem && s.tight]}>
+        <Text
+          selectable={selectable}
+          style={[s.text, s.paragraph, inItem && s.tight, atEnd && s.flush]}>
           <Inline nodes={node.children} env={env} />
           {isLast && env.showCursor ? <Text style={s.cursor}> ▋</Text> : null}
         </Text>
@@ -52,7 +57,7 @@ export function Block({ node, env, isLast, inItem = false }: BlockProps) {
 
     case 'codeBlock':
       return (
-        <View style={[s.codeBlock, inItem && s.tight]}>
+        <View style={[s.codeBlock, inItem && s.tight, atEnd && s.flush]}>
           {node.lang ? <Text style={s.codeBlockLang}>{node.lang}</Text> : null}
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <Text selectable={selectable} style={s.codeBlockText}>
@@ -64,7 +69,7 @@ export function Block({ node, env, isLast, inItem = false }: BlockProps) {
 
     case 'list':
       return (
-        <View style={[s.list, inItem && s.tight]}>
+        <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
           {node.items.map((item, idx) => (
             <View key={item.key} style={s.listItem}>
               <Text style={s.listMarker}>{node.ordered ? `${node.start + idx}.` : '•'}</Text>
@@ -76,7 +81,9 @@ export function Block({ node, env, isLast, inItem = false }: BlockProps) {
 
     case 'blockquote':
       return (
-        <View style={[s.blockquote, inItem && s.tight]}>{children(node.children, inItem)}</View>
+        <View style={[s.blockquote, inItem && s.tight, atEnd && s.flush]}>
+          {children(node.children, inItem)}
+        </View>
       );
 
     case 'rule':
