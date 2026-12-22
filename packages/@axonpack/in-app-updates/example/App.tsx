@@ -83,7 +83,8 @@ export default function App() {
 
   // inappupdatesexample://?p=flexibleAccepted runs a fake Play scenario.
   const fake = url?.match(/[?&]p=([A-Za-z]+)/)?.[1] as
-    NativeFakeScenario | undefined;
+    | NativeFakeScenario
+    | undefined;
 
   const mock = scenario === "live" ? undefined : MOCKS[scenario];
 

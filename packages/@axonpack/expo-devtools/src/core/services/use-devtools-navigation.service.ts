@@ -38,7 +38,8 @@ export function useDevtoolsNavigation(
   name: string = ROOT_CONTAINER
 ): void {
   const hostRoute = useContext(getReactNavigationRouteContext() ?? NO_ROUTE) as
-    { key?: string } | undefined;
+    | { key?: string }
+    | undefined;
   const hostRouteKey = hostRoute?.key;
 
   useEffect(() => {

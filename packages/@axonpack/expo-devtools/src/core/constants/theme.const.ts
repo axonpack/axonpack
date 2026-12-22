@@ -184,7 +184,13 @@ export type ThemeId = string;
  * `defaultTheme`, or the `base` a custom theme patches.
  */
 export type BuiltInThemeId =
-  'light' | 'dark' | 'dracula' | 'nord' | 'monokai' | 'one-dark' | 'solarized-light';
+  | 'light'
+  | 'dark'
+  | 'dracula'
+  | 'nord'
+  | 'monokai'
+  | 'one-dark'
+  | 'solarized-light';
 
 /** A custom palette, as passed in the config's `themes`. */
 /**

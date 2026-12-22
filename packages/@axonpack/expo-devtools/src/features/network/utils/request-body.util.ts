@@ -85,8 +85,7 @@ function fieldsByteSize(fields: RequestField[]): number | undefined {
   let total = 0;
   for (const field of fields) {
     if (field.kind === 'text') total += utf8ByteLength(field.value) + utf8ByteLength(field.name);
-    else if (field.size === undefined)
-      return undefined; // one unknown part makes the whole unknown
+    else if (field.size === undefined) return undefined; // one unknown part makes the whole unknown
     else total += field.size;
   }
   return total;

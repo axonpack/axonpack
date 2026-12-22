@@ -36,7 +36,10 @@ const LIST_MIN = 120;
  * one would keep showing the value you just changed.
  */
 type Pane =
-  { kind: 'key'; key: string; tab?: 'edit' } | { kind: 'add' } | { kind: 'import' } | null;
+  | { kind: 'key'; key: string; tab?: 'edit' }
+  | { kind: 'add' }
+  | { kind: 'import' }
+  | null;
 
 /**
  * Chrome's Local Storage view over the same stores the in-app Storage tab reads. The store on
