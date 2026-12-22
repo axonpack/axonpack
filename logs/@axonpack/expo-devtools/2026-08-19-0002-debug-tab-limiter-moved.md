@@ -30,7 +30,7 @@ Promoted the Limiter out of the Performance tab into a new top-level Debug tab.
 
 - **The crash message still said "Crash from the devtools Limiter"** — a locator that stopped being
   true the moment the Limiter stopped being a tab. Now `Deliberate crash from @axonpack/expo-devtools
-(JS thread | main thread)`: it names the package, not the tab, because the string becomes the crash
+  (JS thread | main thread)`: it names the package, not the tab, because the string becomes the crash
   record's message and outlives whatever UI it was pressed from. A comment on the constant says so.
 - **"Limiter" is gone from the UI entirely.** A `CollapsibleSection title="Limiter"` was tried first,
   since removing the section chip left the controls with no heading at all — but the tab bar already

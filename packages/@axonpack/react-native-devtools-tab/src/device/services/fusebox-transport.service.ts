@@ -24,7 +24,8 @@ type Dispatcher = {
 
 function getDispatcher(): Dispatcher | undefined {
   return (globalThis as Record<string, unknown>)[DISPATCHER] as
-    Dispatcher | undefined;
+    | Dispatcher
+    | undefined;
 }
 
 /**

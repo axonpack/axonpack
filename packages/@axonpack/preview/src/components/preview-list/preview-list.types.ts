@@ -66,7 +66,8 @@ export type DevtoolsPaletteLike = {
 
 /** What the list's `theme` prop takes: nothing, a partial theme, or an expo-devtools palette. */
 export type PreviewListThemeInput =
-  Partial<PreviewListTheme> | DevtoolsPaletteLike;
+  | Partial<PreviewListTheme>
+  | DevtoolsPaletteLike;
 
 export type PreviewListLabels = {
   /** @deprecated No longer shown: the list opens with the card for what runs now. */

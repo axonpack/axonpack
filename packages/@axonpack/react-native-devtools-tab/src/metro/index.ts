@@ -393,7 +393,8 @@ function pointDebuggerAt(roots: string[]): void {
       path.join(middleware, "dist/utils/getDevToolsFrontendUrl"),
     );
     const original = loaded.default as
-      ((...args: unknown[]) => string) | undefined;
+      | ((...args: unknown[]) => string)
+      | undefined;
     if (typeof original !== "function") return;
     if ((original as { patchedBy?: string }).patchedBy) return;
 
@@ -702,7 +703,8 @@ export function withReactNativeDevtoolsTab<
   };
 
   const previous = config.server?.enhanceMiddleware as
-    ((middleware: Middleware, server: unknown) => Middleware) | undefined;
+    | ((middleware: Middleware, server: unknown) => Middleware)
+    | undefined;
 
   return {
     ...config,

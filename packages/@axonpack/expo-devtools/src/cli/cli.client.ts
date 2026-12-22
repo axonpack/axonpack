@@ -241,7 +241,9 @@ async function listApps(apps: readonly App[], args: CliArgs): Promise<number> {
 
 async function listTopics(app: App, way: Way, args: CliArgs): Promise<number> {
   const hello = (await callAgent(app, way, 'hello', undefined, TIMEOUT_MS)) as
-    AgentHello | null | typeof NO_REPLY;
+    | AgentHello
+    | null
+    | typeof NO_REPLY;
   if (hello === NO_REPLY) return fail(1, noReply(app));
   if (hello == null) return fail(2, noAgent(app));
   if (!args.query.json) print(`# topics · ${app.slug} · ${app.device}`);

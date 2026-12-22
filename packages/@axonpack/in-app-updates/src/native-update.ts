@@ -29,7 +29,10 @@ export const INSTALL_STATUS_DOWNLOADED = 11;
 const FINISHED = [4, 5, 6]; // installed, failed, canceled
 
 export type NativeUpdateOutcome =
-  "accepted" | "declined" | "failed" | "unavailable";
+  | "accepted"
+  | "declined"
+  | "failed"
+  | "unavailable";
 
 /** The cases the fake Play can play. See setNativeUpdateFake(). */
 export type NativeFakeScenario =
@@ -56,7 +59,8 @@ type NativeModule = {
 const nativeModule = (): NativeModule | undefined => {
   // The literal require sits directly inside a try, so Metro treats it as optional.
   let expo:
-    { requireOptionalNativeModule?: <T>(name: string) => T | null } | undefined;
+    | { requireOptionalNativeModule?: <T>(name: string) => T | null }
+    | undefined;
   try {
     expo = require("expo");
   } catch {

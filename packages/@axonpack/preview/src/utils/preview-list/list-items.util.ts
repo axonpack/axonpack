@@ -8,7 +8,10 @@ import type {
 
 /** A line of plain text in the list; the component turns the name into the label. */
 export type ListHint =
-  "noBuildSlug" | "noDevPreviewServers" | "empty" | "noBuildKey";
+  | "noBuildSlug"
+  | "noDevPreviewServers"
+  | "empty"
+  | "noBuildKey";
 
 /** Where a row sits in a group drawn as one card: it decides the corners and the separator. */
 export type GroupPosition = "first" | "middle" | "last" | "only";

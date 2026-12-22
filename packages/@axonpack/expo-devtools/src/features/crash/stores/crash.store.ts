@@ -9,7 +9,11 @@ import { createStoreHook } from '../../../core/stores/axon.store';
  * is captured while the app is still running and can be shown immediately.
  */
 export type CrashKind =
-  'js-fatal' | 'js-error' | 'unhandled-rejection' | 'react-render' | 'native-exception';
+  | 'js-fatal'
+  | 'js-error'
+  | 'unhandled-rejection'
+  | 'react-render'
+  | 'native-exception';
 
 /** Which log a breadcrumb came from: the Console tab, the Network tab or the Navigation tab. */
 export type CrashBreadcrumbCategory = 'console' | 'network' | 'navigation';

@@ -11,7 +11,8 @@ export const RESOURCE_TYPE_ICONS: Record<ResourceType, MaterialIconName> = {
 };
 
 export type ResponseTypeVisual =
-  { kind: 'material'; icon: MaterialIconName; color: string } | { kind: 'json'; color: string };
+  | { kind: 'material'; icon: MaterialIconName; color: string }
+  | { kind: 'json'; color: string };
 
 const ORANGE = '#e8710a';
 

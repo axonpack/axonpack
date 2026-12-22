@@ -8,7 +8,12 @@ export type ParsedVersion = {
 };
 
 export type UpdateType =
-  "none" | "major" | "minor" | "patch" | "prerelease" | "build";
+  | "none"
+  | "major"
+  | "minor"
+  | "patch"
+  | "prerelease"
+  | "build";
 
 // Numbers, then an optional tag: "-beta.2", "-rc1", "_canary", or letters straight after the digits
 // ("1.2.3beta"). Build metadata after "+" is split off first.

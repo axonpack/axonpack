@@ -18,7 +18,8 @@ const NO_CONTAINER = createContext<unknown>(undefined);
  */
 export function NavigationContextBridge() {
   const container = useContext(getReactNavigationContainerContext() ?? NO_CONTAINER) as
-    NavigationContainerLike | undefined;
+    | NavigationContainerLike
+    | undefined;
 
   useEffect(() => {
     if (!container || !navigationStore.isEnabled()) return;
