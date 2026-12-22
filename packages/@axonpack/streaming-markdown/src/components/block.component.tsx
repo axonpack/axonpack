@@ -6,6 +6,7 @@ import type { BlockNode } from '../types/markdown.type';
 import type { NodeRenderer, RenderEnv } from '../types/render-env.type';
 import { CodeBlock } from './code-block.component';
 import { safeUrl } from '../utils/safe-url.util';
+import { selectableWith } from '../utils/selectable.util';
 import { texText } from '../utils/tex-text.util';
 import { Details } from './details.component';
 import { Inline } from './inline.component';
@@ -60,7 +61,7 @@ export const Block = memo(function Block({
       case 'heading':
         return (
           <Text
-            selectable={selectable}
+            selectable={selectableWith(node.children, env)}
             accessibilityRole="header"
             style={[
               s.text,

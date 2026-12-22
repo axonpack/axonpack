@@ -5,6 +5,7 @@ import type { InlineNode } from '../types/markdown.type';
 import type { RenderEnv } from '../types/render-env.type';
 import { MarkdownImage } from './image.component';
 import { Inline } from './inline.component';
+import { selectableWith } from '../utils/selectable.util';
 
 interface ParagraphProps {
   nodes: InlineNode[];
@@ -18,9 +19,9 @@ interface ParagraphProps {
  * images is split: each run of text is a `Text`, each image a block of its own between them.
  */
 export function Paragraph({ nodes, env, style, cursor }: ParagraphProps) {
-  const { s, selectable } = env;
+  const { s } = env;
   const text = (run: InlineNode[], last: boolean) => (
-    <Text selectable={selectable} style={style as object}>
+    <Text selectable={selectableWith(run, env)} style={style as object}>
       <Inline nodes={run} env={env} />
       {last && cursor ? <Text style={s.cursor}> ▋</Text> : null}
     </Text>

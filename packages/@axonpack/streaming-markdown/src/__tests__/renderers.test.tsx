@@ -51,6 +51,20 @@ test('onLinkLongPress gets the address', () => {
   expect(held).toEqual(['https://x.io']);
 });
 
+test('with onLinkLongPress, text holding a link is not selectable, so iOS shows no Copy bubble', () => {
+  const selectable = (props: object) =>
+    render(
+      <Markdown streaming={false} {...props}>
+        {'[site](https://x.io) here\n\nplain'}
+      </Markdown>
+    )
+      .root.findAllByType(Text)
+      .filter((t) => typeof t.props.selectable === 'boolean')
+      .map((t) => t.props.selectable);
+  expect(selectable({})).toEqual([true, true]);
+  expect(selectable({ onLinkLongPress: () => {} })).toEqual([false, true]);
+});
+
 test('pre-parsed blocks are drawn as given, and children is ignored', () => {
   const { blocks } = parse('# From the server', { streaming: false });
   const r = render(<Markdown blocks={blocks}>ignored</Markdown>);

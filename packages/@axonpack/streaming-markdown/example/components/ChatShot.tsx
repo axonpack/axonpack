@@ -31,6 +31,7 @@ export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut
           allowWrap
           allowSvgPreview
           renderers={renderers}
+          onLinkLongPress={(href) => alert(`Held: ${href}`)}
           onCopy={() => {}}
           onTaskToggle={() => {}}>
           {streaming ? reply.slice(0, cut) : reply}
