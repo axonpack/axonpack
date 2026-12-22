@@ -119,7 +119,7 @@ npx devtools context call store.dispatch '{"type":"cart/clear"}' --yes
 ```
 
 It works with any package manager, needs Node 22 or newer and `expo start`, and keeps every redaction
-you configured, `console.redactKeys` and `console.redact` for what it reads through `context` included. The CLI tab lists each query and action, and the reply it got.
+you configured, `console.redactKeys` and `console.redact` for what it reads through `context` included. `devtools query refetch|invalidate|reset|remove` acts on TanStack Query queries. The CLI tab lists each query and action, and the reply it got.
 An agent should narrow before it reads: `--count`, `--fields` and `--limit` on a list, then
 `get <id> --shape` and `--pick` for one part of a row. [Narrow before you read](https://axonpack.dev/docs/expo-devtools/ai-agents#narrow-before-you-read)
 has the order.

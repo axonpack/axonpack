@@ -93,6 +93,7 @@ Every flag, field, output line and error message is listed in the
 | `devtools <topic> [flags]`  | A topic's rows, newest first                               |
 | `devtools get <topic> <id>` | One row, whole                                             |
 | `devtools network <action>` | Mock, block or send a request. See [below](#mocking-and-sending-requests) |
+| `devtools query <action>`   | Refetch, invalidate, reset or remove queries. See [below](#acting-on-queries) |
 | `devtools context call <name>` | Call a function the app exposed. See [below](#calling-what-the-app-exposes) |
 | `devtools <command> --help` | Every flag of one command, with examples                   |
 
@@ -118,7 +119,7 @@ $ devtools topics
 topic     rows  actions                                          about
 network   214   override,block,unoverride,overrides,send,replay  HTTP, WebSocket and SSE since launch, newest first. state=error is every failed request; get shows frames and events
 console   87    -                                                console lines since launch (last 500), newest first; repeats fold into one row
-query     off   -                                                TanStack Query cache: queries (id is the query hash, or `<client>/<hash>` with several clients) and mutations, last updated first
+query     off   refetch,invalidate,reset,remove                                             TanStack Query cache: queries (id is the query hash, or `<client>/<hash>` with several clients) and mutations, last updated first
 ...
 ```
 
@@ -344,6 +345,23 @@ flags are in the [CLI reference](/docs/expo-devtools/reference/cli#actions).
 - **Every action is recorded**, refused ones too, in the [CLI tab](#the-cli-tab).
 - **Development only**, like the rest of the tool.
 
+## Acting on queries
+
+`devtools query refetch|invalidate|reset|remove` are the Query tab's buttons, from the terminal. Pass
+the `id` that `devtools query` lists (`<client>/<hash>` with several `QueryClient`s, or the bare hash
+while only one client holds it), or `--where` to act on every query it matches:
+
+```
+$ devtools query invalidate --where client=auth --where 'observers=0'
+# query · my-app · iPhone 16 Pro · invalidated 2 queries
+auth/["session"]
+auth/["profile"]
+```
+
+Mutations are never touched. `refetch` and `invalidate` don't wait for the fetch, so read the result
+with `devtools query --where status=error`. The [CLI reference](/docs/expo-devtools/reference/cli#query-actions)
+has every reply and error.
+
 ## Calling what the app exposes
 
 The app can hand objects and functions to the Console tab's `>` prompt in
@@ -557,6 +575,7 @@ npx skills add axonpack/skills
 | What changed the Redux state               | `devtools redux --where 'type~cart/'`                                                        |
 | What changed a Zustand store               | `devtools zustand --where 'store=cart'`                                                      |
 | How a screen handles a failing endpoint    | `devtools network override <exact url> --status 500 --body '{"error":"down"}'`, open the screen, read `devtools console`, then `devtools network unoverride --all` |
+| Whether a screen recovers from a stale cache | `devtools query invalidate --where 'id~todos'`, then read `devtools query --where status=error` |
 | Whether an endpoint answers from the app   | `devtools network send GET <url>`, then `devtools get network <id>` for the body             |
 | To run a preview or another dev server     | `devtools preview`, then `devtools preview switch <id> --yes`. Needs the [preview support](/docs/expo-devtools/supports/preview) |
 | To download, update or delete a preview    | `devtools preview --where kind=preview`, then `devtools preview download <id> --yes` (or `update`, `delete`) |

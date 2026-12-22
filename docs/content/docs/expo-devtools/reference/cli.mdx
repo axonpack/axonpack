@@ -521,10 +521,10 @@ and looks for dev servers, behind a `# wait:` line. `get` prints preview's own o
 
 ## Actions
 
-`devtools <topic> <action> [args] [flags]` changes something in the app. `network` and `context`
+`devtools <topic> <action> [args] [flags]` changes something in the app. `network`, `context` and `query`
 have actions, and so does `preview` from the preview support; `devtools topics` lists each topic's
-actions. Query flags (`--where`, `--json`, `--out` and the rest)
-don't go with an action, and action flags don't go with a query: either is an error before the tool
+actions. Query flags (`--json`, `--out` and the rest)
+don't go with an action, except `--where` on a `query` action, and action flags don't go with a query: either is an error before the tool
 looks for an app. Every action, refused ones too, is listed in the
 [CLI tab](/docs/expo-devtools/reference/cli-tab), marked as an action.
 
@@ -538,6 +538,7 @@ looks for an app. Every action, refused ones too, is listed in the
 | `--content-type` | MIME type                    | `override`                   | The mocked `content-type`. Default `application/json`.                               |
 | `--header`       | `'Name: value'`, repeatable  | `send`, `replay`             | A request header. In `replay` it replaces a header of the same name, any case.       |
 | `--yes`          | none                         | `send`, `replay`, `call`, `switch`, `default`, `download`, `update`, `delete` | Needed for `send` and `replay` with any method but GET, HEAD and OPTIONS, and always for `context call` and for every `preview` action. The app checks it, so a call through the window relay needs it too. |
+| `--where`        | clause, repeatable           | `refetch`, `invalidate`, `reset`, `remove` | Act on every query the clause matches instead of one `<id>`. Same clauses as a list. |
 | `--all`          | none                         | `unoverride`                 | Remove every override instead of one.                                                |
 
 ### network actions
@@ -583,6 +584,27 @@ While the request is in flight the app answers `# wait: sending <METHOD> <url> a
 tool asks again every 200 ms within the [5 seconds](#timing). A request that takes longer carries on
 in the app. Running the command again would send it again, so the error points at the CLI tab and
 `devtools cli` instead, where the action is listed once it ends.
+
+### query actions
+
+`refetch`, `invalidate`, `reset` and `remove` are the Query tab's buttons of the same names, run on
+the app's own `QueryClient`. Name one query by its `id` (`devtools query` shows it, and `<client>/<hash>`
+with several clients; a bare hash works while only one client holds it), or pass `--where` to act on
+every query it matches, such as `--where client=auth`. Give an id or `--where`, not both. A mutation is
+never touched, so `--where` always adds `type=query`. A query the tab holds in a forced Loading or Error
+state is put back first.
+
+| Action       | Args              | Flags     | Reply                                                                                       |
+| ------------ | ----------------- | --------- | ------------------------------------------------------------------------------------------- |
+| `refetch`    | `<id>`, or none   | `--where` | `# query · refetching <n> queries`, then one id per line. It doesn't wait for the fetch      |
+| `invalidate` | `<id>`, or none   | `--where` | `# query · invalidated <n> queries`, then one id per line. A watched query fetches again     |
+| `reset`      | `<id>`, or none   | `--where` | `# query · reset <n> queries`, then one id per line. A watched query fetches again           |
+| `remove`     | `<id>`, or none   | `--where` | `# query · removed <n> queries`, then one id per line                                        |
+
+`--where` repeats, and its clauses mean what they do in a list. A `--where` that matches nothing
+answers `<n>` as `0`, with no ids, and exits 0.
+
+![devtools query refetch and remove, by id and by --where client=auth](/expo-devtools/screenshots/query-cli-actions.png)
 
 ### context actions
 
@@ -700,6 +722,10 @@ The app's own errors are one `error: ...` line on stdout. The tool's own errors 
 | `bad --<flag>. usage: ...`, for a value of the wrong kind (only through the window relay)     | 1    |
 | `"<url>" is not a whole URL. Use the exact URL the app requests, https:// and query included`  | 1    |
 | `bad --status <value>: use 100 to 599`                                                        | 1    |
+| `"<id>" is a mutation, only queries can be acted on`                                         | 1    |
+| `give an id or --where, not both and not neither`                                             | 1    |
+| `"<id>" is in <n> clients, use <client>/<id> or ...`, for a bare hash in several clients      | 1    |
+| `no query row "<id>", it may have aged out of the buffer`, for an id no query has             | 1    |
 | `no override on <url>. devtools network overrides lists them`                                 | 1    |
 | `bad method "<method>": use GET, POST, ...`                                                   | 1    |
 | `<METHOD> can change data on the server, so it needs --yes. GET, HEAD and OPTIONS go without` | 1    |
