@@ -166,6 +166,9 @@ export function createStyles(c: MarkdownPalette) {
     checkboxChecked: { backgroundColor: c.link, borderColor: c.link },
     checkboxMark: { color: '#FFFFFF', fontSize: 11, lineHeight: 14, fontWeight: '700' },
 
+    definitionTerm: { fontWeight: '700' },
+    definition: { paddingLeft: 16, marginBottom: 4 },
+
     blockquote: {
       borderLeftWidth: 3,
       borderLeftColor: c.border,

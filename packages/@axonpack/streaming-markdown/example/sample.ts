@@ -136,6 +136,14 @@ Markdown Extra[^extra].
 Emoji shortcodes: :rocket: :tada: :+1: :white_check_mark:
 
 "Smart quotes" -- it's done... --- (c) 2026 (tm)
+
+## Definition list
+
+Latency
+: The time until the first token arrives.
+
+Throughput
+: Tokens per second once the reply is flowing.
 `;
 
 // Every extension, so the example shows all of them.
@@ -147,6 +155,7 @@ export const EXTENSIONS = [
   'subscript',
   'emoji',
   'typographer',
+  'definitionList',
 ] as const;
 
 // Fixed texts for the stream tab, picked with ?demo=<key>.

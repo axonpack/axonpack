@@ -20,7 +20,14 @@ export type Span = 'strong' | 'em' | 'strike' | 'underline' | 'mark' | 'spoiler'
 
 /** Syntax that is off unless asked for, because it reads differently in plain text. */
 export type Extension =
-  'underline' | 'highlight' | 'spoiler' | 'superscript' | 'subscript' | 'emoji' | 'typographer';
+  | 'underline'
+  | 'highlight'
+  | 'spoiler'
+  | 'superscript'
+  | 'subscript'
+  | 'emoji'
+  | 'typographer'
+  | 'definitionList';
 
 export type InlineNode =
   | { type: 'text'; key: string; value: string }
@@ -47,6 +54,8 @@ export type BlockNode =
   | { type: 'list'; key: string; ordered: boolean; start: number; items: ListItem[] }
   | { type: 'blockquote'; key: string; children: BlockNode[]; callout?: Callout }
   | { type: 'rule'; key: string }
+  /** A term line followed by `: definition` lines, with the `definitionList` extension. */
+  | { type: 'definitionList'; key: string; items: DefinitionItem[] }
   /** `[^label]: text`, rendered where it is written. */
   | { type: 'footnote'; key: string; label: string; children: BlockNode[] }
   | {
@@ -65,6 +74,13 @@ export interface ListItem {
   children: BlockNode[];
   /** Set on a task item (`- [ ]` or `- [x]`). */
   checked?: boolean;
+}
+
+export interface DefinitionItem {
+  key: string;
+  term: InlineNode[];
+  /** One entry per `: ` line, with its indented continuation lines. */
+  definitions: InlineNode[][];
 }
 
 /** Link definitions (`[id]: url "title"`) by lower-cased label. */

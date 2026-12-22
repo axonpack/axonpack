@@ -10,6 +10,7 @@ export type { MarkdownPalette, MarkdownStyles } from './constants/theme.const';
 export type {
   BlockNode,
   Callout,
+  DefinitionItem,
   Extension,
   InlineNode,
   InlineOptions,

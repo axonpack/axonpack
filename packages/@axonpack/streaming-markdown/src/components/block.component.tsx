@@ -122,6 +122,24 @@ export const Block = memo(function Block({
         </View>
       );
 
+    case 'definitionList':
+      return (
+        <View style={[s.list, inItem && s.tight, atEnd && s.flush]}>
+          {node.items.map((item) => (
+            <View key={item.key}>
+              <Text selectable={selectable} style={[s.text, s.definitionTerm]}>
+                <Inline nodes={item.term} env={env} />
+              </Text>
+              {item.definitions.map((d, i) => (
+                <Text key={i} selectable={selectable} style={[s.text, s.definition]}>
+                  <Inline nodes={d} env={env} />
+                </Text>
+              ))}
+            </View>
+          ))}
+        </View>
+      );
+
     case 'table':
       return <Table node={node} env={env} />;
   }

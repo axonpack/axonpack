@@ -9,7 +9,7 @@ icon: BookOpen
 | Prop          | Type                       | Default        | What it does                                            |
 | ------------- | -------------------------- | -------------- | ------------------------------------------------------- |
 | `children`    | `string`                   | required       | The markdown source                                     |
-| `extensions`  | `Extension[]` | none | Turns on `underline`, `highlight`, `spoiler`, `superscript`, `subscript`, `emoji` and `typographer`. See [Syntax](/docs/streaming-markdown/syntax) |
+| `extensions`  | `Extension[]` | none | Turns on `underline`, `highlight`, `spoiler`, `superscript`, `subscript`, `emoji`, `typographer` and `definitionList`. See [Syntax](/docs/streaming-markdown/syntax) |
 | `streaming`   | `boolean`                  | `true`         | The text may be unfinished. Set `false` for a full text |
 | `cursor`      | `boolean`                  | `false`        | Show a caret at the end while `streaming`               |
 | `colorScheme` | `'light' \| 'dark'`        | device setting | The palette to use                                      |
@@ -43,7 +43,7 @@ icon: BookOpen
 ## Types
 
 `BlockNode`: `paragraph`, `heading` (with `level`), `codeBlock` (with `lang`, `value`, `open`),
-`list` (with `ordered`, `start`, `items`), `blockquote` (with `callout` on a `> [!NOTE]` quote), `rule`, `footnote` (with `label` and `children`) and `table` (with `align`, `head`,
+`list` (with `ordered`, `start`, `items`), `blockquote` (with `callout` on a `> [!NOTE]` quote), `rule`, `footnote` (with `label` and `children`), `definitionList` (with `items`, each a `DefinitionItem` with `term` and `definitions`) and `table` (with `align`, `head`,
 `rows` and `open`, where each cell is a list of inline nodes).
 
 `InlineNode`: `text`, the styled runs (`Span`: `strong`, `em`, `strike`, `underline`, `mark`, `spoiler`,
@@ -55,5 +55,5 @@ A `ListItem` has `key`, `children` and, on a task item, `checked`.
 Every node has a `key` taken from where it starts in the source (`b<line>` for blocks, nested ones too), so a node keeps its key as text
 arrives after it.
 
-Also exported: `Callout`, `Extension`, `Span`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
+Also exported: `Callout`, `DefinitionItem`, `Extension`, `Span`, `InlineOptions`, `LinkRefs`, `ImageResolver`, `ImageSource`, `UrlUse`, `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
 `MarkdownStyles`.

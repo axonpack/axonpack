@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
+import type { Extension } from '../types/markdown.type';
 import { createParser, parse } from '../utils/parse-blocks.util';
 import { parseInline } from '../utils/parse-inline.util';
 
@@ -76,13 +77,24 @@ describe('createParser', () => {
     '\n| a | b |\n|:-|-:|\n| 1 | **2** |\n| 3 | 4 |\n\nafter the table\n' +
     '\n- [ ] todo\n- [x] done\n  - [ ] nested\n\n> - [x] quoted\n' +
     '\nAn image ![alt *x*](https://x.io/a.png "t" =10x20) here\n' +
-    '\nSee [the docs][d] and [d], a note[^1].\n\n[d]: https://x.io "T"\n\n[^1]: The note\n  goes on.\n';
+    '\nSee [the docs][d] and [d], a note[^1].\n\n[d]: https://x.io "T"\n\n[^1]: The note\n  goes on.\n' +
+    '\nIntro line\nTerm **one**\n: First *def*\n  more\n: Second\n\nTerm two\n: Def\n\nafter\n';
+  const ALL: Extension[] = [
+    'underline',
+    'highlight',
+    'spoiler',
+    'superscript',
+    'subscript',
+    'emoji',
+    'typographer',
+    'definitionList',
+  ];
 
-  test('every prefix matches a full parse', () => {
-    const next = createParser();
+  test.each([[[]], [ALL]])('every prefix matches a full parse (extensions %j)', (extensions) => {
+    const next = createParser({ extensions });
     for (let n = 1; n <= doc.length; n += 1) {
       const src = doc.slice(0, n);
-      expect(next(src)).toEqual(parse(src));
+      expect(next(src)).toEqual(parse(src, { extensions }));
     }
   });
 

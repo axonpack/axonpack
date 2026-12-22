@@ -7,6 +7,8 @@
 import type {
   BlockNode,
   Callout,
+  DefinitionItem,
+  InlineNode,
   InlineOptions,
   ListItem,
   ParseOptions,
@@ -34,6 +36,8 @@ const INDENTED = /^(?: {4}|\t)/;
 const FOOTNOTE = /^ {0,3}\[\^([^\]\s]+)\]:\s?(.*)$/;
 const CALLOUT = /^\[!(note|tip|important|warning|caution)\]\s*$/i;
 const TASK = /^\[([ xX])\](?:\s+|$)/;
+/** `: definition`. A lone `:` counts, so the list shows as soon as the colon arrives. */
+const DEFINITION = /^ {0,3}:(?:\s+(.*))?$/;
 
 const startsBlock = (line: string) =>
   HEADING.test(line) ||
@@ -284,6 +288,30 @@ function run(source: string, o: RunOptions, tail: boolean, offset: number): Pars
       continue;
     }
 
+    // Definition list: a term line, then one or more `: ` lines. A blank line ends the list, so a
+    // finished list never changes when the next one arrives.
+    const defs = o.inline.extensions?.includes('definitionList');
+    if (defs && DEFINITION.test(lines[i + 1] ?? '') && !DEFINITION.test(line)) {
+      const start = i;
+      const items: DefinitionItem[] = [];
+      while (i < lines.length && DEFINITION.test(lines[i + 1] ?? '')) {
+        const termLine = i;
+        const term = inline(lines[i].trim(), k(i));
+        const definitions: InlineNode[][] = [];
+        i += 1;
+        while (i < lines.length && DEFINITION.test(lines[i])) {
+          const at = i;
+          const text = [lines[i].match(DEFINITION)![1] ?? ''];
+          i += 1;
+          while (i < lines.length && /^\s{2,}\S/.test(lines[i])) text.push(lines[i++].trim());
+          definitions.push(inline(text.join('\n'), k(at), heal(i)));
+        }
+        items.push({ key: k(termLine), term, definitions });
+      }
+      blocks.push({ type: 'definitionList', key: k(start), items });
+      continue;
+    }
+
     if (INDENTED.test(line)) {
       const start = i;
       const body: string[] = [];
@@ -309,6 +337,8 @@ function run(source: string, o: RunOptions, tail: boolean, offset: number): Pars
         break;
       }
       if (startsBlock(raw) || BULLET.test(raw) || ORDERED.test(raw)) break;
+      // The line before a `: ` line is a term, not part of this paragraph.
+      if (para.length && defs && DEFINITION.test(lines[i + 1] ?? '')) break;
       para.push(raw);
       i += 1;
     }
