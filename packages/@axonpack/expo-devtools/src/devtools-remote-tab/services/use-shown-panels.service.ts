@@ -5,6 +5,7 @@ import {
   navigationStore,
   useNavigationStore,
 } from '../../features/navigation/stores/navigation.store';
+import { useSQLiteStore } from '../../features/sqlite/stores/sqlite.store';
 import { SupportPanel } from '../components/support-panel.component';
 import { PANELS, type AxonpackPanel } from '../constants/panels.const';
 
@@ -31,6 +32,7 @@ export function shownPanels(
  */
 export function useShownPanels(): AxonpackPanel[] {
   const routerFound = useNavigationStore(navigationStore.getRouterKind) !== null;
+  const hasDatabases = useSQLiteStore((state) => state.databases.length > 0);
   const supports = useSupportsStore(supportsStore.getSupports);
   // Built once per support list, so a panel's component keeps its identity and stays mounted.
   const supportPanels = useMemo(
@@ -45,7 +47,7 @@ export function useShownPanels(): AxonpackPanel[] {
     [supports]
   );
   return useMemo(
-    () => shownPanels({ navigation: routerFound }, supportPanels),
-    [routerFound, supportPanels]
+    () => shownPanels({ navigation: routerFound, sqlite: hasDatabases }, supportPanels),
+    [routerFound, hasDatabases, supportPanels]
   );
 }
