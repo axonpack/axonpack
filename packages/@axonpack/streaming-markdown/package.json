@@ -18,7 +18,7 @@
   "homepage": "https://axonpack.dev/docs/streaming-markdown/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/axonpack/axonpack.git",
+    "url": "git+https://github.com/axonpack/axonpack.git",
     "directory": "packages/@axonpack/streaming-markdown"
   },
   "publishConfig": {
