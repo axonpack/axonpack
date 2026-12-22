@@ -115,6 +115,24 @@ Yes. Open **Keyboard Shortcuts**, search for *Show All Commands*, and press the 
 Another app may own the shortcut.
 </details>`,
   },
+  svg: {
+    prompt: 'Draw a simple logo for a weather app.',
+    reply: `Here is a sun behind a cloud, as SVG:
+
+\`\`\`svg
+<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="150" cy="62" r="34" fill="#FDB813"/>
+  <g stroke="#FDB813" stroke-width="6" stroke-linecap="round">
+    <line x1="150" y1="10" x2="150" y2="20"/>
+    <line x1="196" y1="62" x2="206" y2="62"/>
+    <line x1="183" y1="29" x2="190" y2="22"/>
+  </g>
+  <path d="M60 130h110a30 30 0 0 0 0-60 42 42 0 0 0-80-8 34 34 0 0 0-30 68z" fill="#E8EEF7" stroke="#8FA6C8" stroke-width="4"/>
+</svg>
+\`\`\`
+
+Tap **Code** to see the source. The shapes are plain circles and one path, so it scales to any size.`,
+  },
   definitions: {
     prompt: 'Explain the streaming terms.',
     reply: `A few words you will see in the logs:

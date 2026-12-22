@@ -76,6 +76,7 @@ export const Block = memo(function Block({
           <CodeBlock
             lang={node.lang}
             value={node.value}
+            open={node.open}
             env={env}
             style={[s.codeBlock, inItem && s.tight, atEnd && s.flush]}
           />

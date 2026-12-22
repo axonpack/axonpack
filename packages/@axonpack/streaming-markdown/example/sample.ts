@@ -145,6 +145,12 @@ Thanks @ada for the review. Tracked in #release and #docs.
 
 <Badge label="Shipped in 1.0" />
 
+## SVG preview
+
+\`\`\`svg
+<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="12" fill="#1F6FEB"/><circle cx="30" cy="30" r="14" fill="#fff"/></svg>
+\`\`\`
+
 ## Definition list
 
 Latency

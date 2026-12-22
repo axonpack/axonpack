@@ -51,6 +51,28 @@ not touched:
 After a press the label reads "Copied" for a moment. Without `allowCopy` there is no button. With
 `allowCopy` but no `onCopy` and no `expo-clipboard`, there is no button either.
 
+## SVG preview
+
+Set `allowSvgPreview` and a finished ` ```svg ` or ` ```xml ` fence that holds an `<svg>` is drawn as
+the picture, as wide as the block and keeping its aspect ratio. A Code button in the header switches
+to the source, and Preview switches back.
+
+```tsx
+<Markdown allowSvgPreview>{text}</Markdown>
+```
+
+<div className="not-prose flex flex-wrap gap-4">
+  <img src="/streaming-markdown/screenshots/svg-preview.png" alt="An svg fence drawn as a sun behind a cloud, with Code and Copy buttons" width={300} />
+  <img src="/streaming-markdown/screenshots/svg-preview-dark.png" alt="The same picture in the dark palette" width={300} />
+</div>
+
+It needs `react-native-svg`. Without it, and while the fence is still streaming, the block stays code,
+so a half-written picture never shows. The SVG is cleaned before it is drawn: `<script>`, `<style>` and
+`<foreignObject>` are removed with their contents, so are `on*` attributes, and every `href` and
+`xlink:href` goes through the URL rules for images. Links to `#id` inside the file are kept.
+
+SVG images from `![alt](file.svg)` are cleaned the same way.
+
 ## Wrap button
 
 Long lines scroll sideways by default. Set `allowWrap` and each block gets a Wrap button next to

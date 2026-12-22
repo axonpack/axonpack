@@ -49,6 +49,7 @@ export interface RenderEnv {
   highlight: boolean;
   allowCopy: boolean;
   allowWrap: boolean;
+  allowSvgPreview: boolean;
   onCopy?: (code: string) => void;
   urlRules: UrlRules;
   resolveImage?: ImageResolver;

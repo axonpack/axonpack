@@ -4,10 +4,14 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { RenderEnv } from '../types/render-env.type';
 import { copyToClipboard } from '../utils/clipboard.util';
 import { fenceLanguage, highlighter } from '../utils/highlighter.util';
+import { SvgXml } from '../utils/svg.util';
+import { SvgPreview } from './svg-preview.component';
 
 interface CodeBlockProps {
   lang?: string;
   value: string;
+  /** The closing fence hasn't arrived yet. */
+  open: boolean;
   env: RenderEnv;
   style: unknown;
 }
@@ -27,12 +31,20 @@ const Plain = ({ value, style }: { value: string; style: unknown }) => (
   </Text>
 );
 
-export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
+export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
   const { s, highlight } = env;
   // The app's own handler wins; without one, expo-clipboard if it is installed; otherwise no button.
   const copy = env.allowCopy ? (env.onCopy ?? copyToClipboard) : undefined;
   const [copied, setCopied] = useState(false);
   const [wrap, setWrap] = useState(false);
+  // Only a finished fence, so a half-written picture never flashes.
+  const svg =
+    env.allowSvgPreview &&
+    !open &&
+    SvgXml &&
+    /^(svg|xml)$/i.test(lang ?? '') &&
+    value.includes('<svg');
+  const [preview, setPreview] = useState(true);
   useEffect(() => {
     if (!copied) return;
     const t = setTimeout(() => setCopied(false), 1500);
@@ -64,7 +76,16 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
       {lang || copy || env.allowWrap ? (
         <View style={s.codeHeader}>
           <Text style={[s.codeBlockLang, s.codeBlockLangName]}>{lang}</Text>
-          {env.allowWrap ? (
+          {svg ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={preview ? 'Show the code' : 'Show the picture'}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              onPress={() => setPreview((v) => !v)}>
+              <Text style={s.codeBlockLang}>{preview ? 'Code' : 'Preview'}</Text>
+            </Pressable>
+          ) : null}
+          {env.allowWrap && !(svg && preview) ? (
             <Pressable
               accessibilityRole="switch"
               accessibilityLabel="Wrap lines"
@@ -88,7 +109,9 @@ export function CodeBlock({ lang, value, env, style }: CodeBlockProps) {
           ) : null}
         </View>
       ) : null}
-      {wrap ? (
+      {svg && preview ? (
+        <SvgPreview xml={value} env={env} />
+      ) : wrap ? (
         code
       ) : (
         <ScrollView horizontal contentContainerStyle={s.codeScroll}>

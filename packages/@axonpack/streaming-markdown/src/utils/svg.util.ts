@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react';
 
+import { safeUrl, type UrlRules } from './safe-url.util';
+
 /**
  * `react-native-svg` is an optional peer, loaded like the highlighter: without it an SVG image
  * shows as a link to the file.
@@ -20,4 +22,23 @@ export function svgRatio(xml: string): number | undefined {
   const w = Number(box?.[1] ?? root.match(/\bwidth\s*=\s*["']([\d.]+)/i)?.[1]);
   const h = Number(box?.[2] ?? root.match(/\bheight\s*=\s*["']([\d.]+)/i)?.[1]);
   return w > 0 && h > 0 ? w / h : undefined;
+}
+
+/**
+ * SVG through the same rules as the HTML subset before `SvgXml` sees it: script, style and
+ * foreignObject go with their contents, event attributes go, and every `href` or `xlink:href` passes
+ * `safeUrl` as an image (a `#id` inside the file is kept). One that fails is removed.
+ */
+export function sanitizeSvg(xml: string, rules: UrlRules): string {
+  return xml
+    .replace(/<(script|style|foreignObject)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(script|style|foreignObject)\b[^>]*\/>/gi, '')
+    .replace(/<(script|style|foreignObject)\b[\s\S]*$/i, '')
+    .replace(/\s+on[\w-]*\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(\s(?:xlink:)?href\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi, (all, attr, a, b) => {
+      const url = (a ?? b).trim();
+      if (url.startsWith('#')) return all;
+      const safe = safeUrl(url, 'image', rules);
+      return safe ? `${attr}"${safe.replace(/"/g, '&quot;')}"` : '';
+    });
 }

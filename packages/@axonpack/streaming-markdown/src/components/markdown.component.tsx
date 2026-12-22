@@ -65,6 +65,13 @@ export interface MarkdownProps {
    * is installed. With neither, there is no button. Default false.
    */
   allowCopy?: boolean;
+  /**
+   * Draw a finished ```svg or ```xml fence that holds an `<svg>` as the picture, with a button to
+   * switch to the code. Needs `react-native-svg`; without it, and while the fence is still open, it
+   * stays code. The SVG is cleaned first (no script, style, foreignObject or event attributes, and
+   * links through the URL rules). Default false.
+   */
+  allowSvgPreview?: boolean;
   /** Show a Wrap button on code blocks that wraps long lines instead of scrolling. Default false. */
   allowWrap?: boolean;
   /** Called with a code block's text when its Copy button is pressed, instead of the clipboard. */
@@ -120,6 +127,7 @@ export function Markdown({
   highlight = true,
   allowCopy = false,
   allowWrap = false,
+  allowSvgPreview = false,
   onCopy,
   onTaskToggle,
   baseUrl,
@@ -183,6 +191,7 @@ export function Markdown({
       highlight,
       allowCopy,
       allowWrap,
+      allowSvgPreview,
       onCopy,
       onTaskToggle,
       urlRules,
@@ -207,6 +216,7 @@ export function Markdown({
       highlight,
       allowCopy,
       allowWrap,
+      allowSvgPreview,
       onCopy,
       onTaskToggle,
       urlRules,

@@ -18,6 +18,7 @@ icon: BookOpen
 | `styles`      | `MarkdownStyles`           | none           | A style per element, merged over the theme              |
 | `selectable`  | `boolean`                  | `true`         | Whether text can be selected                            |
 | `highlight`   | `boolean`                  | `true`         | Colour fenced code when `@axonpack/react-pretty-print` is installed. Plain code without it |
+| `allowSvgPreview` | `boolean`              | `false`        | Draw a finished svg or xml fence as the picture, with a Code button. Needs `react-native-svg` |
 | `allowWrap`   | `boolean`                  | `false`        | Show a Wrap button on code blocks that wraps long lines instead of scrolling |
 | `allowCopy`   | `boolean`                  | `false`        | Show a Copy button on code blocks. It calls `onCopy`, or copies with `expo-clipboard` when that is installed. No button with neither |
 | `onCopy`      | `(code: string) => void`   | none           | Called with a code block's text by its Copy button, instead of the clipboard |

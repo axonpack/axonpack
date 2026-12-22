@@ -26,6 +26,7 @@ export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut
           extensions={[...EXTENSIONS]}
           allowCopy
           allowWrap
+          allowSvgPreview
           onCopy={() => {}}
           onTaskToggle={() => {}}>
           {streaming ? reply.slice(0, cut) : reply}

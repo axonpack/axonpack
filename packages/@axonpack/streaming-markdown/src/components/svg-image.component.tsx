@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import type { ImageSource, RenderEnv } from '../types/render-env.type';
-import { SvgXml, svgRatio } from '../utils/svg.util';
+import { sanitizeSvg, SvgXml, svgRatio } from '../utils/svg.util';
 
 interface SvgImageProps {
   source: ImageSource;
@@ -15,8 +15,8 @@ interface SvgImageProps {
 }
 
 /**
- * The file is fetched as text (with the image headers) and drawn by `react-native-svg`, which runs
- * no scripts. Without that package, or when the fetch fails, the image is a link to the file.
+ * The file is fetched as text (with the image headers), cleaned by `sanitizeSvg`, and drawn by
+ * `react-native-svg`. Without that package, or when the fetch fails, the image is a link to the file.
  */
 export function SvgImage({ source, alt, room, width, height, env }: SvgImageProps) {
   const [xml, setXml] = useState<string | null>();
@@ -26,11 +26,11 @@ export function SvgImage({ source, alt, room, width, height, env }: SvgImageProp
     fetch(source.uri, { headers: source.headers })
       .then((r) => (r.ok ? r.text() : null))
       .catch(() => null)
-      .then((text) => live && setXml(text));
+      .then((text) => live && setXml(text && sanitizeSvg(text, env.urlRules)));
     return () => {
       live = false;
     };
-  }, [source]);
+  }, [source, env.urlRules]);
 
   if (!SvgXml || xml === null) {
     return (

@@ -136,6 +136,7 @@ export default function App() {
             components={COMPONENTS}
             allowCopy
             allowWrap
+            allowSvgPreview
             onCopy={setCopied}
             baseUrl="https://picsum.photos/"
             onTaskToggle={(line, checked) => setDoc((d) => flipTask(d, line, checked))}
@@ -182,6 +183,7 @@ export default function App() {
                 cursor={streaming}
                 allowCopy
                 allowWrap
+                allowSvgPreview
                 onTaskToggle={(line, checked) => setText((t) => flipTask(t, line, checked))}>
                 {text}
               </Markdown>
