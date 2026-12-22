@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: Create PDF files from React components, in Node, in the browser and in a Web Worker.
+description: Create PDF files from React components, in Node, in the browser, in a Web Worker and on iOS and Android.
 icon: House
 ---
 
@@ -8,6 +8,11 @@ icon: House
 such as `Document`, `Page`, `View` and `Text`, lay it out with flexbox, and render it to a file, a
 stream, a Blob or a viewer. Layout and PDF writing run in a Rust engine, with Yoga for flexbox, compiled to WebAssembly,
 which is published on its own as `@axonpdf/core`.
+
+<Callout>
+  On iOS and Android, in a React Native or Expo app, install `@axonpdf/react-native` instead:
+  `npx expo install @axonpdf/react-native`. See [React Native](/docs/axonpdf/react-native).
+</Callout>
 
 ```sh
 npm install @axonpdf/react react
