@@ -1,0 +1,155 @@
+import { Markdown } from '@axonpack/streaming-markdown';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { FEATURES, REPLY } from './sample';
+
+type Tab = 'features' | 'stream';
+type Scheme = 'light' | 'dark';
+
+const CHUNK = 4;
+const TICK_MS = 40;
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('features');
+  const [scheme, setScheme] = useState<Scheme>('light');
+  const [text, setText] = useState('');
+  const [streaming, setStreaming] = useState(false);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const dark = scheme === 'dark';
+
+  const stop = useCallback(() => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+    setStreaming(false);
+  }, []);
+
+  const stream = useCallback(
+    (source: string) => {
+      stop();
+      let at = 0;
+      setText('');
+      setStreaming(true);
+      timer.current = setInterval(() => {
+        at += CHUNK;
+        setText(source.slice(0, at));
+        if (at >= source.length) stop();
+      }, TICK_MS);
+    },
+    [stop]
+  );
+
+  useEffect(() => stop, [stop]);
+
+  const ui = dark ? DARK : LIGHT;
+
+  return (
+    <View style={[styles.root, { backgroundColor: ui.bg }]}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <View style={styles.bar}>
+        {(['features', 'stream'] as const).map((t) => (
+          <Button
+            key={t}
+            id={`tab-${t}`}
+            label={t === 'features' ? 'Features' : 'Stream'}
+            on={tab === t}
+            ui={ui}
+            onPress={() => setTab(t)}
+          />
+        ))}
+        <Button
+          id="scheme"
+          label={dark ? 'Light' : 'Dark'}
+          ui={ui}
+          onPress={() => setScheme(dark ? 'light' : 'dark')}
+        />
+      </View>
+
+      <ScrollView contentContainerStyle={styles.body}>
+        {tab === 'features' ? (
+          <Markdown
+            colorScheme={scheme}
+            streaming={false}
+            onLinkPress={(href) => Linking.openURL(href)}>
+            {FEATURES}
+          </Markdown>
+        ) : (
+          <>
+            <View style={styles.bar}>
+              <Button
+                id="stream-reply"
+                label="Stream a reply"
+                ui={ui}
+                onPress={() => stream(REPLY)}
+              />
+              <Button
+                id="stream-bold"
+                label="Open **"
+                ui={ui}
+                onPress={() => setText('This is **bo')}
+              />
+              <Button
+                id="stream-fence"
+                label="Open fence"
+                ui={ui}
+                onPress={() => setText('Run:\n\n```ts\nconst x = 1;')}
+              />
+              {streaming ? <Button id="stream-stop" label="Stop" ui={ui} onPress={stop} /> : null}
+            </View>
+            <View testID="stream-output">
+              <Markdown colorScheme={scheme} streaming cursor={streaming}>
+                {text}
+              </Markdown>
+            </View>
+            <Text style={[styles.raw, { color: ui.muted }]}>Raw text so far:</Text>
+            <Text testID="stream-raw" style={[styles.raw, { color: ui.muted }]}>
+              {text}
+            </Text>
+          </>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+interface Ui {
+  bg: string;
+  fg: string;
+  muted: string;
+  chip: string;
+}
+const LIGHT: Ui = { bg: '#FFFFFF', fg: '#1A1A1A', muted: '#57606A', chip: '#EEF0F3' };
+const DARK: Ui = { bg: '#0D1117', fg: '#E6E6E6', muted: '#9DA7B3', chip: '#222A33' };
+
+function Button({
+  id,
+  label,
+  on,
+  ui,
+  onPress,
+}: {
+  id: string;
+  label: string;
+  on?: boolean;
+  ui: Ui;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      testID={id}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.chip, { backgroundColor: on ? '#1F6FEB' : ui.chip }]}>
+      <Text style={{ color: on ? '#FFFFFF' : ui.fg }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, paddingTop: 56 },
+  bar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
+  body: { padding: 16, paddingBottom: 64 },
+  raw: { marginTop: 16, fontFamily: 'Menlo', fontSize: 12 },
+});

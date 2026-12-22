@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "streaming-markdown-example",
+    "slug": "streaming-markdown-example",
+    "version": "1.0.0",
+    "scheme": "streamingmarkdownexample",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.axonpack.streamingmarkdownexample"
+    },
+    "android": {
+      "package": "io.github.axonpack.streamingmarkdownexample",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "favicon": "./assets/favicon.png" }
+  }
+}

@@ -42,6 +42,7 @@
     "packages/@axonpack/in-app-updates/example",
     "packages/@axonpack/preview/example",
     "packages/@axonpack/react-pretty-print/example-web",
-    "packages/@axonpack/react-pretty-print/example-native"
+    "packages/@axonpack/react-pretty-print/example-native",
+    "packages/@axonpack/streaming-markdown/example"
   ]
 }
