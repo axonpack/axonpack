@@ -1,0 +1,33 @@
+---
+title: Overview
+description: Show markdown in a React Native or Expo app, including text that is still arriving.
+icon: House
+---
+
+This package turns a markdown string into React Native text. It is made for chat replies from a
+language model, where the text grows a few characters at a time and every render shows an unfinished
+document.
+
+<LatestRelease slug="streaming-markdown" />
+
+```sh
+npx expo install @axonpack/streaming-markdown
+```
+
+```tsx
+import { Markdown } from '@axonpack/streaming-markdown';
+
+export const Message = ({ text }: { text: string }) => <Markdown>{text}</Markdown>;
+```
+
+It is plain TypeScript. There is no native code, so it runs in Expo Go, on iOS, Android and web, and
+adding it needs no rebuild.
+
+## What it does today
+
+- Paragraphs, headings, lists, quotes, code blocks, bold, italic, strikethrough, inline code and links. See [Syntax](/docs/streaming-markdown/syntax).
+- Keeps a half-received `**` or code fence from flashing. See [Streaming](/docs/streaming-markdown/streaming).
+- Opens only `http`, `https`, `mailto` and `tel` links. See [Links](/docs/streaming-markdown/links).
+- Light and dark colours, and a style override for every element. See [Theming](/docs/streaming-markdown/theming).
+
+Tables, images, task lists, code highlighting and math are not built yet.

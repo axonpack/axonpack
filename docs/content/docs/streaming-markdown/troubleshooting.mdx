@@ -1,0 +1,36 @@
+---
+title: Troubleshooting
+description: The most common problems, with the cause and the fix for each.
+icon: LifeBuoy
+---
+
+Each item has the symptom, the cause and the fix.
+
+## I see `**` or `#` in the text
+
+**Cause.** The text is not reaching `<Markdown>` as a plain string, for example it is wrapped in
+quotes or escaped twice.
+
+**Fix.** Log the value you pass in. It should contain real `**` characters and real newlines, not `\\n`.
+
+## A link does nothing
+
+**Cause.** It is a relative path with no `onLinkPress`, or its scheme is blocked.
+
+**Fix.** Pass `onLinkPress`. See [Links](/docs/streaming-markdown/links).
+
+## Lines I wrote on separate lines run together, or the other way round
+
+**Cause.** A single newline is a line break here. A blank line starts a new paragraph.
+
+**Fix.** Use a blank line between paragraphs.
+
+## A table, an image or a checkbox shows as text
+
+**Cause.** Those are not built yet. See [Syntax](/docs/streaming-markdown/syntax).
+
+## Two copies of React Native in a monorepo
+
+**Cause.** The package imports `react-native`, and a workspace install can give it its own copy.
+
+**Fix.** Make Metro resolve `react-native` from your app, as the example app's `metro.config.js` does.

@@ -1,0 +1,47 @@
+---
+title: Syntax
+description: The markdown that renders today, and what does not yet.
+icon: BookOpen
+---
+
+| Syntax                                         | Renders as                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| A blank line                                   | A new paragraph                                             |
+| A single newline                               | A line break                                                |
+| `# One` to `###### Six`                        | Headings. A line under text with `===` or `---` also works  |
+| `---`, `***`                                   | A horizontal rule                                           |
+| `> text`                                       | A quote. Quotes nest                                        |
+| `- item`, `* item`, `+ item`                   | A bullet list                                               |
+| `1. item`                                      | A numbered list. `3.` starts the list at 3                  |
+| ` ```ts ` fence, or four spaces                | A code block that scrolls sideways                          |
+| `**bold**`, `__bold__`                         | Bold                                                        |
+| `*italic*`, `_italic_`                         | Italic                                                      |
+| `~~text~~`                                     | Strikethrough                                               |
+| `` `code` ``                                   | Inline code. A longer fence like ` ``a`b`` ` also works     |
+| `[text](https://...)`, `<https://...>`         | A link. A bare `https://...` becomes one too                |
+| `\*`, `&amp;`, `&copy;`                        | An escaped character, and common HTML entities             |
+
+## Lists
+
+Lists nest by indent. Two or three spaces both work, because model output is rarely exact:
+
+```md
+1. First
+   - nested
+     - deeper
+2. Second
+```
+
+A step can hold a code block, even with blank lines in it, as long as it is indented under the step.
+
+## Where the rules are plain
+
+- A single newline is a line break. CommonMark would make it a space, but chat replies use it on
+  purpose, and there is no option to turn it off.
+- A `*` followed by a space is not italic, so `2 * 3 * 4` stays as written.
+- A `_` inside a word is left alone, so `snake_case` stays as written.
+
+## Not built yet
+
+Tables, images, task lists, footnotes, code highlighting, math and raw HTML. They show as plain text
+for now.

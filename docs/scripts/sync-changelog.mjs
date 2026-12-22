@@ -24,6 +24,7 @@ const PACKAGES = [
   { name: '@axonpack/react-pretty-print', slug: 'react-pretty-print' },
   { name: '@axonpack/in-app-updates', slug: 'in-app-updates' },
   { name: '@axonpack/preview', slug: 'preview' },
+  { name: '@axonpack/streaming-markdown', slug: 'streaming-markdown' },
   { name: '@axonpdf/react', slug: 'axonpdf' },
 ];
 

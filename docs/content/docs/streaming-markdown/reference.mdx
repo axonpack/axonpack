@@ -1,0 +1,43 @@
+---
+title: Reference
+description: Every export, prop and node type.
+icon: BookOpen
+---
+
+## `<Markdown>`
+
+| Prop          | Type                                     | Default        | What it does                                                      |
+| ------------- | ---------------------------------------- | -------------- | ----------------------------------------------------------------- |
+| `children`    | `string`                                 | required       | The markdown source                                               |
+| `streaming`   | `boolean`                                | `true`         | The text may be unfinished. Set `false` for a full text           |
+| `cursor`      | `boolean`                                | `false`        | Show a caret at the end while `streaming`                         |
+| `colorScheme` | `'light' \| 'dark'`                      | device setting | The palette to use                                                |
+| `palette`     | `Partial<MarkdownPalette>`               | none           | Replaces colours of the chosen scheme                             |
+| `styles`      | `MarkdownStyles`                         | none           | A style per element, merged over the theme                        |
+| `selectable`  | `boolean`                                | `true`         | Whether text can be selected                                      |
+| `onLinkPress` | `(href: string) => void`                 | `Linking`      | Called with the link as written                                   |
+
+## Functions
+
+| Function                        | Returns                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| `parse(source, { streaming? })` | `{ blocks, pending? }`. `pending` names the unfinished construct at the end |
+| `parseInline(source, prefix)`   | The inline nodes of one string. `prefix` starts each node's `key`       |
+
+## Colours
+
+`LIGHT_PALETTE` and `DARK_PALETTE`, each a `MarkdownPalette` with `text`, `heading`, `muted`, `link`,
+`border`, `codeBackground`, `codeText` and `codeInlineText`.
+
+## Types
+
+`BlockNode`: `paragraph`, `heading` (with `level`), `codeBlock` (with `lang`, `value`, `open`),
+`list` (with `ordered`, `start`, `items`), `blockquote` and `rule`.
+
+`InlineNode`: `text`, `strong`, `em`, `strike`, `code`, `link` (with `href`) and `break`.
+
+Every node has a `key` taken from where it starts in the source, so a node keeps its key as text
+arrives after it.
+
+Also exported: `ListItem`, `ParseOptions`, `ParseResult`, `MarkdownProps`, `MarkdownPalette`,
+`MarkdownStyles`.

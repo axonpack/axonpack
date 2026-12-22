@@ -1,0 +1,32 @@
+---
+title: Streaming
+description: What you see while text is still arriving.
+icon: Layers
+---
+
+A reply from a language model arrives in pieces, and each render holds a document that is not
+finished. This page says how the package treats an unfinished piece.
+
+| The text so far ends with | You see                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `This is **bo`            | The text `**bo`. It turns bold once the closing `**` arrives     |
+| ` ```ts` and some code    | A code block at once, with the code so far                        |
+| `[a link](http`           | The text as typed. It becomes a link when the `)` arrives        |
+| A half-typed heading      | The heading so far                                               |
+
+An opening delimiter with no closer is plain text. If it turned bold on arrival and went back to
+plain when the text showed it was never closed, the line would flicker. Held as text, each span
+changes once, in one direction.
+
+An unclosed code fence is the one exception: it renders as code right away, because holding it back
+would restyle the whole snippet when the closing fence lands.
+
+## The `streaming` prop
+
+`streaming` is `true` by default. Set it to `false` for text you already hold in full, such as a
+message loaded from storage.
+
+## What it does not do yet
+
+The raw `**` still shows for a moment before its closer arrives. Hiding it needs a step that closes
+unfinished syntax for display, and that is not built. Each render also parses the whole text.

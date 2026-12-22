@@ -1,0 +1,23 @@
+---
+title: Links
+description: Which links become links, and what happens when one is pressed.
+icon: ShieldAlert
+---
+
+Only four kinds of link are made:
+
+| Link                                        | Pressing it                                              |
+| ------------------------------------------- | -------------------------------------------------------- |
+| `http://`, `https://`, `mailto:`, `tel:`    | Calls `onLinkPress`, or `Linking.openURL` if there is none |
+| A relative path such as `/docs/x` or `#top` | Calls `onLinkPress`. Without one, nothing happens        |
+
+Any other scheme, such as `javascript:` or `data:`, is not made into a link. The label shows as plain
+text, so the reader still sees what was written. The scheme is read without case, after removing
+spaces and control characters, so `JavaScript:` and ` javascript:` are caught too.
+
+Model output can contain anything a user typed into the prompt, so treat `onLinkPress` the same
+way: it is handed the text of the link as written, including relative paths.
+
+```tsx
+<Markdown onLinkPress={(href) => router.push(href)}>{text}</Markdown>
+```

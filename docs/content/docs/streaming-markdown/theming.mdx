@@ -1,0 +1,53 @@
+---
+title: Theming
+description: Light and dark colours, and a style override for each element.
+icon: Palette
+---
+
+## Light and dark
+
+The colours follow the device. Choose one yourself with `colorScheme`:
+
+```tsx
+<Markdown colorScheme="dark">{text}</Markdown>
+```
+
+## Change the colours
+
+`palette` replaces some colours of the chosen scheme:
+
+```tsx
+import { LIGHT_PALETTE, Markdown } from '@axonpack/streaming-markdown';
+
+<Markdown palette={{ link: '#7C3AED', codeBackground: '#F3E8FF' }}>{text}</Markdown>
+```
+
+| Colour            | Used for                       |
+| ----------------- | ------------------------------ |
+| `text`            | Body text                      |
+| `heading`         | Headings                       |
+| `muted`           | List markers, code language    |
+| `link`            | Links and the caret            |
+| `border`          | Quote bar, rules, code border  |
+| `codeBackground`  | Code blocks and inline code    |
+| `codeText`        | Code block text                |
+| `codeInlineText`  | Inline code text               |
+
+`LIGHT_PALETTE` and `DARK_PALETTE` are exported, so you can spread one and change a few values.
+
+## Change one element
+
+`styles` is merged over the theme, one key per element:
+
+```tsx
+<Markdown styles={{ heading1: { fontSize: 32 }, paragraph: { marginBottom: 20 } }}>{text}</Markdown>
+```
+
+Keys: `body`, `paragraph`, `tight`, `flush`, `text`, `strong`, `em`, `strike`, `link`, `heading1` to
+`heading6`, `codeInline`, `codeBlock`, `codeBlockText`, `codeBlockLang`, `list`, `listItem`,
+`listMarker`, `listContent`, `blockquote`, `rule` and `cursor`.
+
+## Selecting text and reading it aloud
+
+Text is selectable by default. Set `selectable={false}` to turn that off. Headings have the `header`
+role and links have the `link` role, so screen readers announce them.
