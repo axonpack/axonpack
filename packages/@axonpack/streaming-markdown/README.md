@@ -1,6 +1,20 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/expo-devtools/docs/logo.png" width="88" alt="Axonpack" />
+
 # @axonpack/streaming-markdown
 
-Markdown for React Native and Expo, built for text that is still streaming in, such as a chat reply from a language model. It is plain TypeScript. There is no native code, so it runs in Expo Go, on iOS, Android and web, and needs no rebuild.
+**Markdown for React Native and Expo, made for text that is still streaming in.**
+
+Pass a chat reply from a language model as it arrives. Unfinished bold, links and code fences look
+right at every step, and only the last block is parsed again. Plain TypeScript with no native code,
+so it runs in Expo Go, on iOS, Android and the web.
+
+**[Documentation](https://axonpack.dev/docs/streaming-markdown)** · [Quick start](https://axonpack.dev/docs/streaming-markdown/quick-start) · [Reference](https://axonpack.dev/docs/streaming-markdown/reference) · [Changelog](https://axonpack.dev/docs/streaming-markdown/changelog)
+
+[![npm version](https://img.shields.io/npm/v/@axonpack/streaming-markdown.svg)](https://www.npmjs.com/package/@axonpack/streaming-markdown)
+[![npm downloads](https://img.shields.io/npm/dm/@axonpack/streaming-markdown.svg)](https://www.npmjs.com/package/@axonpack/streaming-markdown)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/axonpack/axonpack/blob/main/LICENSE)
 
 <table>
   <tr>
@@ -15,18 +29,19 @@ Markdown for React Native and Expo, built for text that is still streaming in, s
   </tr>
 </table>
 
-See [notes/](./notes/README.md) for what is done.
+</div>
 
-## Getting started
+## Installation
 
 ```sh
-npm install @axonpack/streaming-markdown
-# or: bun add @axonpack/streaming-markdown
+npx expo install @axonpack/streaming-markdown
 ```
 
-React 18 or newer and React Native 0.72 or newer are peer dependencies.
+React 18 or newer and React Native 0.72 or newer are peer dependencies. Three optional packages add
+features when installed: `@axonpack/react-pretty-print` colours code, `expo-clipboard` backs the Copy
+button, and `react-native-svg` draws SVG images.
 
-## Usage
+## Setup
 
 ```tsx
 import { Markdown } from '@axonpack/streaming-markdown';
@@ -77,13 +92,39 @@ Pass the whole text received so far on every render. In the last block, an unclo
 
 Also exported: `parse`, `createParser`, `parseInline`, `blockSource` (a block's markdown, for copy as markdown), `LIGHT_PALETTE`, `DARK_PALETTE` and the node types.
 
-## Notes
+## Documentation
 
-## Code highlighting
+Everything else is on the docs site.
 
-Install `@axonpack/react-pretty-print` and fenced code is coloured (`highlight={false}` turns it off). Without it code renders plain, with no error and no log.
+| Page                                                                              | What is on it                                                                 |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Quick start](https://axonpack.dev/docs/streaming-markdown/quick-start)           | A finished message, a reply that is arriving, and links that open in your app |
+| [Syntax](https://axonpack.dev/docs/streaming-markdown/syntax)                     | Every block and inline form, the opt-in extensions, HTML and math             |
+| [Streaming](https://axonpack.dev/docs/streaming-markdown/streaming)               | How unfinished text is drawn, placeholders, fading in and very long texts     |
+| [Code](https://axonpack.dev/docs/streaming-markdown/code)                         | Syntax colours, the Copy and Wrap buttons and SVG preview                     |
+| [Links and images](https://axonpack.dev/docs/streaming-markdown/links)            | The URL rules, `onLinkPress`, image loading and SVG images                    |
+| [Theming](https://axonpack.dev/docs/streaming-markdown/theming)                   | Colours, styles per element, text size, right-to-left text and screen readers |
+| [Custom rendering](https://axonpack.dev/docs/streaming-markdown/custom-rendering) | Your own renderers, inline syntax and components, KaTeX and copy as markdown  |
+| [Reference](https://axonpack.dev/docs/streaming-markdown/reference)               | Every prop, function, style key and node type                                 |
+| [Changelog](https://axonpack.dev/docs/streaming-markdown/changelog)               | Every published release, also in [`CHANGELOG.md`](./CHANGELOG.md)             |
 
-Design and status per area live in [notes/](./notes/README.md). Third-party code is listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+## Example app
+
+`example/` is an Expo app with three tabs and a light and dark switch. Features shows every block and
+extension in one document, Stream plays sample replies one chunk at a time, and Long shows a very long
+text with `virtualized`. Deep links such as `streamingmarkdownexample://?tab=stream&demo=reply`
+open a screen directly.
+
+```sh
+cd example
+bun run start   # Expo Go
+bun run web
+```
+
+## What's built, and what isn't
+
+Design and status per area live in [notes/](./notes/README.md). Third-party code is listed in
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 ## License
 
