@@ -93,7 +93,7 @@ export function DetailPanel({
   const menuItems: ContextMenuItem[] = [
     ...buildStorageCopyMenuItems(active),
     ...(adapter.canDelete && !active.redacted
-      ? [{ label: 'Delete key', onPress: confirmDelete }]
+      ? [{ label: 'Delete key', onPress: confirmDelete, destructive: true }]
       : []),
   ];
 
