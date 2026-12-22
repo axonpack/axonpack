@@ -383,11 +383,16 @@ then reads the values on its page, and `--grep` or a `--where`, `--sort` or `--g
 ### query
 
 The TanStack Query cache: queries and mutations, the one updated last first. `off` with no
-`QueryClient` in `config.query.client`.
+`QueryClient` in `config.query.client` or `config.query.clients`.
+
+With one client an id is the query hash, as before. With several, an id is `<client>/<hash>` (or
+`<client>/mutation-<n>`), because hashes repeat across clients. `get` also takes the bare hash when
+only one client holds it, and otherwise says which ids to use.
 
 | Field           | Value                                                    |
 | --------------- | -------------------------------------------------------- |
-| **`id`**        | The query hash, or `mutation-<n>`                        |
+| **`id`**        | The query hash, or `mutation-<n>`; `<client>/<id>` with several clients |
+| `client`        | The client's name (`default` for a single `client`); filter with `--where client=<name>` |
 | `t`             | When it last updated, or when the mutation was submitted |
 | **`type`**      | `query` or `mutation`                                    |
 | `key`           | A mutation's key                                         |
