@@ -4,7 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ChatShot } from './components/ChatShot';
 import { DEMOS, EXTENSIONS, FEATURES, REPLY, RICH } from './sample';
+import { SHOTS } from './shots';
 
 type Tab = 'features' | 'stream';
 type Scheme = 'light' | 'dark';
@@ -19,6 +21,7 @@ export default function App() {
   const [streaming, setStreaming] = useState(false);
   const [copied, setCopied] = useState('');
   const [doc, setDoc] = useState(`${FEATURES}\n\n${RICH}`);
+  const [shot, setShot] = useState<{ key: string; cut?: number }>();
 
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const dark = scheme === 'dark';
@@ -54,12 +57,23 @@ export default function App() {
     const q = ExpoLinking.parse(url).queryParams ?? {};
     if (q.tab === 'features' || q.tab === 'stream') setTab(q.tab);
     if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
+    if (typeof q.shot === 'string' && SHOTS[q.shot])
+      setShot({ key: q.shot, cut: typeof q.cut === 'string' ? Number(q.cut) : undefined });
+    else setShot(undefined);
     if (q.demo === 'reply') stream(REPLY);
     else if (q.demo === 'rich') stream(RICH);
     else if (typeof q.demo === 'string' && DEMOS[q.demo]) setText(DEMOS[q.demo]);
   }, [url, stream]);
 
   const ui = dark ? DARK : LIGHT;
+
+  if (shot)
+    return (
+      <>
+        <StatusBar style={dark ? 'light' : 'dark'} />
+        <ChatShot shot={shot.key} dark={dark} cut={shot.cut} />
+      </>
+    );
 
   return (
     <View style={[styles.root, { backgroundColor: ui.bg }]}>
