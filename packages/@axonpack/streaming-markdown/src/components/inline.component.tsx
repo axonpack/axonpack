@@ -22,7 +22,11 @@ export function Inline({ nodes, env }: InlineProps) {
           case 'text':
             return n.value;
           case 'spoiler':
-            return <Spoiler key={n.key} nodes={n.children} env={env} />;
+            return (
+              <Spoiler key={n.key} env={env}>
+                <Inline nodes={n.children} env={env} />
+              </Spoiler>
+            );
           case 'strong':
           case 'em':
           case 'strike':
