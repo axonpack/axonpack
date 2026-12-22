@@ -56,14 +56,17 @@ function find(id: string): QueryAgentRow {
   const bare = all.filter((row) => row.id.endsWith(`/${id}`));
   if (bare.length === 1) return bare[0];
   if (bare.length > 1) {
-    throw new Error(`"${id}" is in ${bare.length} clients, use ${bare.map((r) => r.id).join(' or ')}`);
+    throw new Error(
+      `"${id}" is in ${bare.length} clients, use ${bare.map((r) => r.id).join(' or ')}`
+    );
   }
   throw new Error(`no query row "${id}", it may have aged out of the buffer`);
 }
 
 export const QUERY_AGENT: AgentTopic<QueryAgentRow> = {
   name: 'query',
-  about: 'TanStack Query cache: queries (id is the query hash, or `<client>/<hash>` with several clients) and mutations, last updated first',
+  about:
+    'TanStack Query cache: queries (id is the query hash, or `<client>/<hash>` with several clients) and mutations, last updated first',
   rows,
   find,
   enabled: queryStore.hasClient,

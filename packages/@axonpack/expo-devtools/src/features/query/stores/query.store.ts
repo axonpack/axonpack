@@ -158,10 +158,16 @@ export const queryStore = createAxonStore(initial, (set, get) => ({
     const refresh = () =>
       set({
         queries: clients.flatMap((named) =>
-          named.client.getQueryCache().getAll().map((query) => toQueryRow(named, query))
+          named.client
+            .getQueryCache()
+            .getAll()
+            .map((query) => toQueryRow(named, query))
         ),
         mutations: clients.flatMap((named) =>
-          named.client.getMutationCache().getAll().map((mutation) => toMutationRow(named, mutation))
+          named.client
+            .getMutationCache()
+            .getAll()
+            .map((mutation) => toMutationRow(named, mutation))
         ),
       });
     refresh();

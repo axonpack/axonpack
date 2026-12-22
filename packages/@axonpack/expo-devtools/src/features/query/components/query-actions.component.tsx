@@ -17,14 +17,24 @@ export function QueryActions({ row }: { row: QueryRow }) {
   const { query, client } = row;
   return (
     <View style={styles.row}>
-      <Chip label="Refetch" icon="refresh" active={false} onPress={() => refetchQuery(client, query)} />
+      <Chip
+        label="Refetch"
+        icon="refresh"
+        active={false}
+        onPress={() => refetchQuery(client, query)}
+      />
       <Chip
         label="Invalidate"
         icon="history"
         active={false}
         onPress={() => invalidateQuery(client, query)}
       />
-      <Chip label="Reset" icon="restart-alt" active={false} onPress={() => resetQuery(client, query)} />
+      <Chip
+        label="Reset"
+        icon="restart-alt"
+        active={false}
+        onPress={() => resetQuery(client, query)}
+      />
       <Chip
         label="Remove"
         icon="delete-outline"
