@@ -8,8 +8,9 @@ import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { TextArea } from '../../../core/components/ui/text-area.ui';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
-import { SQLITE_PAGE_SIZE, type SQLiteRow } from '../services/query-sqlite.service';
+import type { SQLiteRow } from '../services/query-sqlite.service';
 import { sqliteStore, useSQLiteStore } from '../stores/sqlite.store';
+import { describeColumns, lastPageOf, pageLabel, rowCountLabel } from '../utils/table-summary.util';
 
 export function SQLiteView() {
   const styles = useStyles();
@@ -27,8 +28,7 @@ export function SQLiteView() {
   const openTable = tables.find((it) => it.name === table);
   // A table's columns come from its schema, so an empty table still shows its header.
   const columns = openTable ? openTable.columns.map((it) => it.name) : (result?.columns ?? []);
-  const lastPage = Math.max(0, Math.ceil(total / SQLITE_PAGE_SIZE) - 1);
-  const firstRow = page * SQLITE_PAGE_SIZE;
+  const lastPage = lastPageOf(total);
 
   return (
     <View style={styles.container}>
@@ -97,12 +97,7 @@ export function SQLiteView() {
       {openTable ? (
         <>
           <Text style={[styles.meta, styles.schema]} numberOfLines={1}>
-            {openTable.columns
-              .map(
-                (it) =>
-                  `${it.name} ${it.type}${it.primaryKey ? ' PK' : ''}${it.notNull ? ' NOT NULL' : ''}`
-              )
-              .join(' · ')}
+            {describeColumns(openTable)}
           </Text>
           <View style={styles.metaRow}>
             <View style={styles.spacer} />
@@ -113,11 +108,7 @@ export function SQLiteView() {
               label="Previous page"
               dense
             />
-            <Text style={styles.meta}>
-              {total === 0
-                ? '0 rows'
-                : `${firstRow + 1} to ${Math.min(firstRow + SQLITE_PAGE_SIZE, total)} of ${total}`}
-            </Text>
+            <Text style={styles.meta}>{pageLabel(page, total)}</Text>
             <IconButton
               name="chevron-right"
               color={COLORS.textSecondary}
@@ -131,9 +122,7 @@ export function SQLiteView() {
         result &&
         !result.error && (
           <View style={styles.metaRow}>
-            <Text style={styles.meta}>
-              {result.rows.length} {result.rows.length === 1 ? 'row' : 'rows'}
-            </Text>
+            <Text style={styles.meta}>{rowCountLabel(result.rows.length)}</Text>
           </View>
         )
       )}
