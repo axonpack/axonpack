@@ -36,6 +36,7 @@ icon: BookOpen
 | `maxFontSizeMultiplier` | `number` | none | The most the system font size setting may scale text, such as `1.5` |
 | `numberOfLines` | `number` | none | Cuts each paragraph, heading, list item and table cell at this many lines, with an ellipsis |
 | `maxBlocks` | `number` | none | Draws only the first this many blocks (paragraphs, lists, tables and so on), for a preview. No caret shows when the end is cut off |
+| `direction` | `'auto' \| 'ltr' \| 'rtl'` | none | Text direction per block. `'auto'` reads each block's first letter, so Arabic or Hebrew goes right to left. Without it, blocks follow the app's layout |
 | `onFrontmatter` | `(yaml: string) => void` | none | With the `frontmatter` extension, called with the YAML at the top once its closing line arrives |
 
 ## Functions

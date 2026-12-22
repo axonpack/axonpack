@@ -5,7 +5,7 @@
  */
 
 import { Fragment, useEffect, useMemo, useRef } from 'react';
-import { Linking, Text, useColorScheme, View } from 'react-native';
+import { I18nManager, Linking, Platform, Text, useColorScheme, View } from 'react-native';
 
 import {
   createStyles,
@@ -17,6 +17,7 @@ import {
 } from '../constants/theme.const';
 import type { BlockNode, Extension, InlinePlugin } from '../types/markdown.type';
 import type { EmbedComponents, ImageResolver, Renderers } from '../types/render-env.type';
+import { blockDirection, flipStyles } from '../utils/direction.util';
 import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
@@ -115,6 +116,11 @@ export interface MarkdownProps {
   allowFontScaling?: boolean;
   /** The largest the system font size setting may scale text, such as 1.5. */
   maxFontSizeMultiplier?: number;
+  /**
+   * Text direction per block. `auto` picks right to left for a block whose first letter is Hebrew,
+   * Arabic or similar, and left to right otherwise. Without it, blocks follow the app's layout.
+   */
+  direction?: 'auto' | 'ltr' | 'rtl';
   /** Draws only the first this many blocks, for a preview. The parse still covers the whole text. */
   maxBlocks?: number;
   /** Cuts each paragraph, heading and cell at this many lines, with an ellipsis. */
@@ -151,6 +157,7 @@ export function Markdown({
   maxFontSizeMultiplier,
   numberOfLines,
   maxBlocks,
+  direction,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -248,6 +255,14 @@ export function Markdown({
     ]
   );
 
+  // One env per direction, so the memoised blocks still see the same object on every update. The
+  // web flips a block with its `dir` attribute alone; native gets a flipped style sheet.
+  const flip = (d: 'ltr' | 'rtl') =>
+    Platform.OS === 'web' || d === (I18nManager.isRTL ? 'rtl' : 'ltr')
+      ? env
+      : { ...env, s: flipStyles(env.s, d) };
+  const dirEnv = useMemo(() => ({ ltr: flip('ltr'), rtl: flip('rtl') }), [env]);
+  const dirOf = (b: BlockNode) => (direction === 'auto' ? blockDirection(b) : direction!);
   const shown = maxBlocks === undefined ? blocks : blocks.slice(0, maxBlocks);
   return (
     <View style={s.body}>
@@ -257,7 +272,13 @@ export function Markdown({
           {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
             <View style={s.footnotesRule} accessible accessibilityLabel="Footnotes" />
           ) : null}
-          <Block node={b} env={env} isLast={i === blocks.length - 1} />
+          {direction ? (
+            <View {...({ dir: dirOf(b) } as object)}>
+              <Block node={b} env={dirEnv[dirOf(b)]} isLast={i === blocks.length - 1} />
+            </View>
+          ) : (
+            <Block node={b} env={env} isLast={i === blocks.length - 1} />
+          )}
         </Fragment>
       ))}
       {/* The caret can't sit inline after a code block. */}

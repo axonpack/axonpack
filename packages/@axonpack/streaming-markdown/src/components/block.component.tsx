@@ -110,7 +110,13 @@ export const Block = memo(function Block({
           <View
             style={[
               s.blockquote,
-              node.callout && [s.callout, { borderLeftColor: env.palette[node.callout] }],
+              node.callout && [
+                s.callout,
+                {
+                  borderStartColor: env.palette[node.callout],
+                  borderEndColor: env.palette[node.callout],
+                },
+              ],
               inItem && s.tight,
               atEnd && s.flush,
             ]}>

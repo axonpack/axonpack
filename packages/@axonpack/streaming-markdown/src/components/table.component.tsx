@@ -44,7 +44,7 @@ export function Table({ node, env }: { node: TableNode; env: RenderEnv }) {
                   style={[
                     s.text,
                     r === 0 && s.tableHeader,
-                    { textAlign: node.align[c] ?? 'left' },
+                    node.align[c] && { textAlign: node.align[c] },
                   ]}>
                   <Inline nodes={cell} env={env} />
                 </Text>

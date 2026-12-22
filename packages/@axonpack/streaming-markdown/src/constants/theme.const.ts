@@ -154,7 +154,7 @@ export function createStyles(c: MarkdownPalette) {
 
     list: { marginBottom: 12 },
     listItem: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 },
-    listMarker: { fontSize: 16, lineHeight: 24, color: c.muted, marginRight: 8, minWidth: 20 },
+    listMarker: { fontSize: 16, lineHeight: 24, color: c.muted, marginEnd: 8, minWidth: 20 },
     listContent: { flex: 1 },
     checkbox: {
       width: 16,
@@ -174,15 +174,15 @@ export function createStyles(c: MarkdownPalette) {
 
     details: { marginBottom: 12 },
     detailsSummary: { fontWeight: '600' },
-    detailsBody: { paddingLeft: 14, paddingTop: 6 },
+    detailsBody: { paddingStart: 14, paddingTop: 6 },
 
     definitionTerm: { fontWeight: '700' },
-    definition: { paddingLeft: 16, marginBottom: 4 },
+    definition: { paddingStart: 16, marginBottom: 4 },
 
     blockquote: {
-      borderLeftWidth: 3,
-      borderLeftColor: c.border,
-      paddingLeft: 12,
+      borderStartWidth: 3,
+      borderStartColor: c.border,
+      paddingStart: 12,
       marginBottom: 12,
     },
 
@@ -203,7 +203,7 @@ export function createStyles(c: MarkdownPalette) {
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: c.border,
     },
-    tableCellBorder: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.border },
+    tableCellBorder: { borderStartWidth: StyleSheet.hairlineWidth, borderStartColor: c.border },
     tableHeader: { fontWeight: '700' },
     flushBorder: { borderBottomWidth: 0 },
 
@@ -214,7 +214,7 @@ export function createStyles(c: MarkdownPalette) {
       marginBottom: 12,
     },
     footnote: { flexDirection: 'row', marginBottom: 4 },
-    footnoteLabel: { fontSize: 14, lineHeight: 24, color: c.muted, marginRight: 6, minWidth: 20 },
+    footnoteLabel: { fontSize: 14, lineHeight: 24, color: c.muted, marginEnd: 6, minWidth: 20 },
     footnoteRef: { fontSize: 12, color: c.link },
 
     imageBox: { marginBottom: 12 },
@@ -222,7 +222,7 @@ export function createStyles(c: MarkdownPalette) {
     imagePlaceholder: { width: '100%', aspectRatio: 16 / 9, backgroundColor: c.codeBackground },
     imageAlt: { color: c.muted, fontStyle: 'italic', marginBottom: 12 },
 
-    callout: { borderLeftWidth: 4, paddingVertical: 4 },
+    callout: { borderStartWidth: 4, paddingVertical: 4 },
     calloutTitle: { fontSize: 15, lineHeight: 22, fontWeight: '700', marginBottom: 4 },
 
     rule: { height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginVertical: 16 },

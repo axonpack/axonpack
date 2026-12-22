@@ -39,6 +39,6 @@ test('a callout shows its title and border in the kind colour', () => {
   expect(StyleSheet.flatten(title.props.style).color).toBe('#CF222E');
   const box = r.root
     .findAllByType(View)
-    .find((v) => StyleSheet.flatten(v.props.style)?.borderLeftColor === '#CF222E');
+    .find((v) => StyleSheet.flatten(v.props.style)?.borderStartColor === '#CF222E');
   expect(box).toBeDefined();
 });

@@ -30,6 +30,7 @@ export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut
           allowCopy
           allowWrap
           allowSvgPreview
+          direction="auto"
           renderers={renderers}
           onLinkLongPress={(href) => alert(`Held: ${href}`)}
           onCopy={() => {}}

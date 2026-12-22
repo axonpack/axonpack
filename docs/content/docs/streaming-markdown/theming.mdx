@@ -65,6 +65,20 @@ list item and table cell at that many lines with an ellipsis, which suits previe
 <Markdown maxFontSizeMultiplier={1.5} numberOfLines={3} maxBlocks={2}>{text}</Markdown>
 ```
 
+## Right-to-left text
+
+Set `direction="auto"` and each block takes the direction of its first letter. A paragraph that
+starts in Arabic or Hebrew is aligned to the right, its list markers and quote border move to the
+right too, and an English block next to it stays on the left. Code and math always read left to
+right. `direction="rtl"` or `"ltr"` sets one direction for every block. Without the prop, blocks
+follow the app's own layout.
+
+```tsx
+<Markdown direction="auto">{text}</Markdown>
+```
+
+![Arabic and Hebrew blocks aligned to the right next to an English one](/streaming-markdown/screenshots/rtl.png)
+
 ## Selecting text and reading it aloud
 
 Text is selectable by default. Set `selectable={false}` to turn that off. Headings have the `header`

@@ -147,6 +147,24 @@ The part under the root, $\Delta = b^2 - 4ac$, tells you how many real roots the
 - $\Delta = 0$: one repeated root
 - $\Delta < 0$: two complex roots`,
   },
+  rtl: {
+    prompt: 'Say hello in Arabic and Hebrew.',
+    reply: `Here are both, each in its own direction:
+
+**بالعربية:** مرحبا! كيف حالك اليوم؟
+
+- صباح الخير
+- مساء الخير
+
+**בעברית:** שלום! מה שלומך היום?
+
+1. בוקר טוב
+2. ערב טוב
+
+> שימו לב: כל פסקה מקבלת את הכיוון של האות הראשונה שלה.
+
+English stays left to right.`,
+  },
   definitions: {
     prompt: 'Explain the streaming terms.',
     reply: `A few words you will see in the logs:
