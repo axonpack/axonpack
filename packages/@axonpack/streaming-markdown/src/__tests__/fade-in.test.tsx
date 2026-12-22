@@ -25,7 +25,7 @@ test('fadeIn fades only blocks that arrive after the first render', () => {
 test('no FadeIn without the prop', () => {
   let r!: ReturnType<typeof create>;
   act(() => {
-    r = create(<Markdown>{'One'}</Markdown>);
+    r = create(<Markdown>One</Markdown>);
   });
   expect(r.root.findAllByType(FadeIn)).toHaveLength(0);
 });

@@ -59,6 +59,8 @@ export interface RenderEnv {
   onLinkLongPress?: (href: string) => void;
   plugins?: InlinePlugin[];
   components?: EmbedComponents;
+  streaming: boolean;
+  holdUntilDone?: ('code' | 'table')[];
   /** Spread on every text element: font scaling and the line limit. */
   textProps: TextLimits;
 }

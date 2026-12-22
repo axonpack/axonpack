@@ -7,7 +7,17 @@ import { SHOTS } from '../shots';
 import { mathRenderers } from './math-renderers';
 
 // One chat turn with no example chrome, for the docs screenshots.
-export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut?: number }) {
+export function ChatShot({
+  shot,
+  dark,
+  cut,
+  hold,
+}: {
+  shot: string;
+  dark: boolean;
+  cut?: number;
+  hold?: boolean;
+}) {
   const { prompt, reply } = SHOTS[shot];
   const streaming = cut !== undefined && cut < reply.length;
   const ui = dark ? DARK : LIGHT;
@@ -31,6 +41,7 @@ export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut
           allowWrap
           allowSvgPreview
           direction="auto"
+          holdUntilDone={hold ? HOLD : undefined}
           renderers={renderers}
           onLinkLongPress={(href) => alert(`Held: ${href}`)}
           onCopy={() => {}}
@@ -41,6 +52,8 @@ export function ChatShot({ shot, dark, cut }: { shot: string; dark: boolean; cut
     </View>
   );
 }
+
+const HOLD = ['code', 'table'] as ('code' | 'table')[];
 
 const LIGHT = { bg: '#FFFFFF', fg: '#1A1A1A', bubble: '#EEF1F5', line: '#E5E7EB' };
 const DARK = { bg: '#0D1117', fg: '#E6E6E6', bubble: '#1C232C', line: '#21262D' };

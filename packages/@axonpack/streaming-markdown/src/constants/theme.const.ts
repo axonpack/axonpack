@@ -152,6 +152,17 @@ export function createStyles(c: MarkdownPalette) {
       textTransform: 'uppercase',
     },
 
+    placeholder: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      backgroundColor: c.codeBackground,
+      borderRadius: 6,
+      padding: 12,
+      marginBottom: 12,
+    },
+    placeholderText: { fontSize: 14, lineHeight: 20, color: c.muted },
+
     list: { marginBottom: 12 },
     listItem: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 },
     listMarker: { fontSize: 16, lineHeight: 24, color: c.muted, marginEnd: 8, minWidth: 20 },

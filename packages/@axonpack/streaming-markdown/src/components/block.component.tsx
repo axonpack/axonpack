@@ -11,6 +11,7 @@ import { texText } from '../utils/tex-text.util';
 import { Details } from './details.component';
 import { Inline } from './inline.component';
 import { Paragraph } from './paragraph.component';
+import { Placeholder } from './placeholder.component';
 import { Table } from './table.component';
 import { TaskCheckbox } from './task-checkbox.component';
 
@@ -75,6 +76,14 @@ export const Block = memo(function Block({
         );
 
       case 'codeBlock':
+        if (node.open && env.holdUntilDone?.includes('code'))
+          return (
+            <Placeholder
+              label="Writing code"
+              env={env}
+              style={[inItem && s.tight, atEnd && s.flush]}
+            />
+          );
         return (
           <CodeBlock
             lang={node.lang}
@@ -209,6 +218,9 @@ export const Block = memo(function Block({
         );
 
       case 'table':
+        // A table grows while it is the last block, and only `streaming` says whether more is coming.
+        if (isLast && env.streaming && env.holdUntilDone?.includes('table'))
+          return <Placeholder label="Writing a table" env={env} style={atEnd && s.flush} />;
         return <Table node={node} env={env} />;
     }
   };

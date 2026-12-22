@@ -122,6 +122,11 @@ export interface MarkdownProps {
    * Arabic or similar, and left to right otherwise. Without it, blocks follow the app's layout.
    */
   direction?: 'auto' | 'ltr' | 'rtl';
+  /**
+   * Block kinds to show as a placeholder until they are complete, instead of growing line by line:
+   * `code` until its closing fence, `table` until the text ends or another block follows it.
+   */
+  holdUntilDone?: ('code' | 'table')[];
   /** Fades each new block in as it arrives, over 250 ms or the given milliseconds. */
   fadeIn?: boolean | number;
   /** Draws only the first this many blocks, for a preview. The parse still covers the whole text. */
@@ -162,6 +167,7 @@ export function Markdown({
   maxBlocks,
   direction,
   fadeIn,
+  holdUntilDone,
 }: MarkdownProps) {
   const device = useColorScheme();
   const scheme = colorScheme ?? (device === 'dark' ? 'dark' : 'light');
@@ -204,6 +210,10 @@ export function Markdown({
   const urlRules = useMemo(() => ({ baseUrl, allowUrl }), [baseUrl, allowUrl]);
   // Stable between updates, so the memoised blocks skip rendering when only the tail changed.
   const showCursor = cursor && streaming;
+  // Compared by value, so an inline array doesn't draw every block again on each update.
+  const holdKey = holdUntilDone?.join(',');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const hold = useMemo(() => holdUntilDone, [holdKey]);
   const textProps = useMemo(
     () => ({ allowFontScaling, maxFontSizeMultiplier, numberOfLines }),
     [allowFontScaling, maxFontSizeMultiplier, numberOfLines]
@@ -211,6 +221,8 @@ export function Markdown({
   const env = useMemo(
     () => ({
       textProps,
+      streaming,
+      holdUntilDone: hold,
       s,
       palette: colors,
       selectable,
@@ -237,6 +249,8 @@ export function Markdown({
     }),
     [
       textProps,
+      streaming,
+      hold,
       s,
       colors,
       selectable,
@@ -299,7 +313,10 @@ export function Markdown({
         </Fragment>
       ))}
       {/* The caret can't sit inline after a code block. */}
-      {showCursor && pending === 'codeBlock' && shown.length === blocks.length ? (
+      {showCursor &&
+      pending === 'codeBlock' &&
+      !hold?.includes('code') &&
+      shown.length === blocks.length ? (
         <Text
           {...env.textProps}
           accessibilityElementsHidden

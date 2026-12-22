@@ -51,7 +51,7 @@ export default function App() {
   const [streaming, setStreaming] = useState(false);
   const [copied, setCopied] = useState('');
   const [doc, setDoc] = useState(`${FEATURES}\n\n${RICH}`);
-  const [shot, setShot] = useState<{ key: string; cut?: number }>();
+  const [shot, setShot] = useState<{ key: string; cut?: number; hold?: boolean }>();
 
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const dark = scheme === 'dark';
@@ -88,7 +88,11 @@ export default function App() {
     if (q.tab === 'features' || q.tab === 'stream') setTab(q.tab);
     if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
     if (typeof q.shot === 'string' && SHOTS[q.shot])
-      setShot({ key: q.shot, cut: typeof q.cut === 'string' ? Number(q.cut) : undefined });
+      setShot({
+        key: q.shot,
+        cut: typeof q.cut === 'string' ? Number(q.cut) : undefined,
+        hold: q.hold === '1',
+      });
     else setShot(undefined);
     if (q.demo === 'reply') stream(REPLY);
     else if (q.demo === 'rich') stream(RICH);
@@ -102,7 +106,7 @@ export default function App() {
     return (
       <>
         <StatusBar style={dark ? 'light' : 'dark'} />
-        <ChatShot shot={shot.key} dark={dark} cut={shot.cut} />
+        <ChatShot shot={shot.key} dark={dark} cut={shot.cut} hold={shot.hold} />
       </>
     );
 

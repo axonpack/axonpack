@@ -34,6 +34,20 @@ An unclosed code fence renders as code right away, and the closing fence only en
 `streaming` is `true` by default. Set it to `false` for text you already hold in full, such as a
 message loaded from storage.
 
+## Hold code and tables until they are done
+
+Code and tables can look jumpy while they grow line by line. `holdUntilDone` shows a placeholder
+instead: a code block until its closing fence arrives, and a table until another block follows it or
+`streaming` turns false.
+
+```tsx
+<Markdown holdUntilDone={['code', 'table']}>{text}</Markdown>
+```
+
+![A "Writing code" placeholder in place of a code block that is still streaming](/streaming-markdown/screenshots/hold-until-done.png)
+
+The placeholder uses the `placeholder` and `placeholderText` style keys.
+
 ## Fade blocks in
 
 `fadeIn` fades each new block in as it arrives, over 250 ms, or over the number of milliseconds you
