@@ -29,7 +29,7 @@ export interface MarkdownProps {
   streaming?: boolean;
   /**
    * Syntax that is off by default: `underline` (`++u++`), `highlight` (`==mark==`), `spoiler`
-   * (`||hidden||`), `superscript` (`x^2^`) and `subscript` (`H~2~O`).
+   * (`||hidden||`), `superscript` (`x^2^`), `subscript` (`H~2~O`) and `emoji` (`:rocket:`).
    */
   extensions?: Extension[];
   /** Show a caret at the end while text is still arriving. Default false. */

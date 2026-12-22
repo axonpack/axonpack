@@ -19,7 +19,8 @@ export type Callout = 'note' | 'tip' | 'important' | 'warning' | 'caution';
 export type Span = 'strong' | 'em' | 'strike' | 'underline' | 'mark' | 'spoiler' | 'sup' | 'sub';
 
 /** Syntax that is off unless asked for, because it reads differently in plain text. */
-export type Extension = 'underline' | 'highlight' | 'spoiler' | 'superscript' | 'subscript';
+export type Extension =
+  'underline' | 'highlight' | 'spoiler' | 'superscript' | 'subscript' | 'emoji';
 
 export type InlineNode =
   | { type: 'text'; key: string; value: string }

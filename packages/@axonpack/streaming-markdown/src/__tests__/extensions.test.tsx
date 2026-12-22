@@ -50,7 +50,7 @@ test('render: Unicode scripts, a smaller run when there is none, and a spoiler t
   act(() => {
     r = create(
       <Markdown colorScheme="light" extensions={ALL}>
-        {'x^2^ H~2~O y^ab^ ||secret||'}
+        x^2^ H~2~O y^ab^ ||secret||
       </Markdown>
     );
   });
@@ -63,4 +63,14 @@ test('render: Unicode scripts, a smaller run when there is none, and a spoiler t
   const spoiler = r.root.findByProps({ accessibilityLabel: 'Spoiler, tap to show' });
   act(() => spoiler.props.onPress());
   expect(r.root.findAllByProps({ accessibilityLabel: 'Spoiler, tap to show' })).toHaveLength(0);
+});
+
+test('emoji shortcodes, only when on, and not inside code', () => {
+  const text = (src: string, extensions: Extension[]) =>
+    parseInline(src, 'k', false, { extensions })
+      .map((n: any) => n.value)
+      .join('|');
+  expect(text('Ship it :rocket: :+1: :nope:', ['emoji'])).toBe('Ship it 🚀 👍 :nope:');
+  expect(text(':rocket:', [])).toBe(':rocket:');
+  expect(text('`:rocket:`', ['emoji'])).toBe(':rocket:');
 });

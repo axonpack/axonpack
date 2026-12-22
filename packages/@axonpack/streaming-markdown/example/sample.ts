@@ -132,6 +132,8 @@ Markdown Extra[^extra].
 ## Extensions
 
 ++Underlined++, ==highlighted==, a spoiler: ||tap to read||, x^2^, H~2~O and e^iπ^.
+
+Emoji shortcodes: :rocket: :tada: :+1: :white_check_mark:
 `;
 
 // Every extension, so the example shows all of them.
