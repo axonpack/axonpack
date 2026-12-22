@@ -1125,18 +1125,18 @@ With one client an id is the query hash, as before. With several, an id is `<cli
 `<client>/mutation-<n>`), because hashes repeat across clients. `get` also takes the bare hash when
 only one client holds it, and otherwise says which ids to use.
 
-| Field           | Value                                                    |
-| --------------- | -------------------------------------------------------- |
-| **`id`**        | The query hash, or `mutation-<n>`; `<client>/<id>` with several clients |
+| Field           | Value                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| **`id`**        | The query hash, or `mutation-<n>`; `<client>/<id>` with several clients                  |
 | `client`        | The client's name (`default` for a single `client`); filter with `--where client=<name>` |
-| `t`             | When it last updated, or when the mutation was submitted |
-| **`type`**      | `query` or `mutation`                                    |
-| `key`           | A mutation's key                                         |
-| **`status`**    | Its status                                               |
-| **`observers`** | How many observers a query has                           |
-| `variables`     | A mutation's variables                                   |
-| `data`          | Its data                                                 |
-| **`error`**     | Its error                                                |
+| `t`             | When it last updated, or when the mutation was submitted                                 |
+| **`type`**      | `query` or `mutation`                                                                    |
+| `key`           | A mutation's key                                                                         |
+| **`status`**    | Its status                                                                               |
+| **`observers`** | How many observers a query has                                                           |
+| `variables`     | A mutation's variables                                                                   |
+| `data`          | Its data                                                                                 |
+| **`error`**     | Its error                                                                                |
 
 #### navigation
 
@@ -1575,7 +1575,7 @@ a key of `config.themes`.
 | `storage.readOnly`                   | `boolean`                     | `false`     | Blanket read-only default; an individual adapter can still set its own.                                                                                                                                                                                                                                        |
 | `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case.                                                                                                                                                                                                                           |
 | `storage.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactKeys` on each value read. Change `text`, or return `null` to hide.                                                                                                                                                                                                                           |
-| `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Several clients as `{ name, client }`, with unique names. Adds a client picker to the Query tab. Wins over `query.client`.                                                                                                                                                                                      |
+| `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Several clients as `{ name, client }`, with unique names. Adds a client dropdown to the Query tab. Wins over `query.client`.                                                                                                                                                                                   |
 | `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |
 | `navigation.disabledByDefault`       | `boolean`                     | `false`     | Open the Navigation tab paused. The route on screen is still shown.                                                                                                                                                                                                                                            |
 | `navigation.redact`                  | `(move) => move \| null`      | `undefined` | Runs on every move before it is stored. `null` drops the move, and so does a throw.                                                                                                                                                                                                                            |

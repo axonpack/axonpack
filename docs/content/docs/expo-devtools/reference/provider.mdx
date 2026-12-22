@@ -184,7 +184,7 @@ error state.
 query: { client: queryClient },
 ```
 
-An app with more than one client names each. The Query tab then shows a picker above the list, and
+An app with more than one client names each. The Query tab then shows a client dropdown in its toolbar, like the store dropdown in the Storage tab, and
 `devtools query` gets a `client` column:
 
 ```ts
@@ -197,6 +197,8 @@ query: {
 ```
 
 A single `client` is the same as one client named `default`.
+
+![Query tab with a dropdown for the app and auth clients](/expo-devtools/screenshots/query-clients-auth.png)
 
 ## Navigation
 
