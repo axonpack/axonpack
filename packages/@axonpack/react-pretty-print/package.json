@@ -63,7 +63,7 @@
     "@types/bun": "^1.4.2",
     "@types/react": "~19.2.2",
     "@types/react-dom": "^19.2.0",
-    "linter": "*",
+    "linter": "workspace:*",
     "oxlint": "^1.80.0",
     "prettier": "^3.0.0",
     "react": "19.2.3",
