@@ -42,7 +42,8 @@ Pass the whole text received so far on every render. In the last block, an unclo
 
 | Prop                           | Default        | What it does                                                                                                                                                 |
 | ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `children`                     | required       | The markdown source                                                                                                                                          |
+| `children`                     | none           | The markdown source                                                                                                                                          |
+| `blocks`                       | none           | Blocks from `parse`, drawn instead of `children`                                                                                                             |
 | `highlight`                    | `true`         | Colour code when `@axonpack/react-pretty-print` is installed                                                                                                 |
 | `allowWrap`                    | `false`        | Adds a Wrap button to code blocks, for long lines                                                                                                            |
 | `allowCopy`                    | `false`        | Adds a Copy button to code blocks. Copies with `expo-clipboard` if installed                                                                                 |
