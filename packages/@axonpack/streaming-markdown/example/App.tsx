@@ -149,6 +149,7 @@ function Button({
 const styles = StyleSheet.create({
   root: { flex: 1, paddingTop: 56 },
   bar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+  flush: { paddingHorizontal: 0 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
   body: { padding: 16, paddingBottom: 64 },
   raw: { marginTop: 16, fontFamily: 'Menlo', fontSize: 12 },
