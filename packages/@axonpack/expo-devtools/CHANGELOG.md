@@ -1,5 +1,13 @@
 # @axonpack/expo-devtools
 
+## 3.15.1
+
+### Patch Changes
+
+- e75a631: - Performance tab: on the iOS Simulator, which reports 0 bytes available, the Device memory meter now says `Free memory not reported on this device` instead of showing 0 B available and 100% used
+- Updated dependencies [1da9e57]
+  - @axonpack/preview@0.8.2
+
 ## 3.15.0
 
 ### Minor Changes

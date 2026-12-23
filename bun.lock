@@ -17,7 +17,7 @@
     },
     "packages/@axonpack/expo-devtools": {
       "name": "@axonpack/expo-devtools",
-      "version": "3.15.0",
+      "version": "3.15.1",
       "bin": {
         "devtools": "bin/devtools.js",
       },
@@ -152,7 +152,7 @@
     },
     "packages/@axonpack/preview": {
       "name": "@axonpack/preview",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "bin": {
         "preview": "bin/preview.js",
       },

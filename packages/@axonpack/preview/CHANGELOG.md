@@ -1,5 +1,11 @@
 # @axonpack/preview
 
+## 0.8.2
+
+### Patch Changes
+
+- 1da9e57: - `preview start` no longer announces another Metro of the same app, such as a plain `expo start` that answers first, under its own title and port. It looks on other ports only while something else holds the one it gave Expo
+
 ## 0.8.1
 
 ### Patch Changes
