@@ -53,11 +53,11 @@ for whichever form you use.
 | Command                     | What it prints                                                                                     |
 | --------------------------- | -------------------------------------------------------------------------------------------------- |
 | `devtools apps`             | One row per app and device on Metro: `app`, `name`, `device`, `devtools`, `metro`, `note`.         |
-| `devtools topics`           | One row per topic in the picked app: `topic`, `rows` (`off` when the app turned it off), `actions` (comma-separated, `-` for none), `about`. |
+| `devtools topics`           | One row per topic in the picked app: `topic`, `rows` (`off` when the app turned it off), `actions` (comma-separated, `-` for none). `--full` adds `about`, what a row is. |
 | `devtools <topic> [flags]`  | The topic's rows, newest first, with the [query flags](#query-flags).                              |
-| `devtools get <topic> <id>` | One row as indented JSON.                                                                          |
+| `devtools get <topic> <id>` | One row as one line of JSON, or with `--where` or `--grep` and no id, the newest row they match. `--pretty` indents it.                                                                          |
 | `devtools <topic> <action> [args] [flags]` | Changes something in the app. See [Actions](#actions).                              |
-| `devtools <command> --help` | The help for that command, the same as `devtools help <command>`. `devtools`, `devtools help` and `devtools --help` print the main help. `devtools network --help` adds the network actions, and `devtools network <action> --help` prints only them. The same for `context` and its `call`, and for `preview` and its actions. Any other topic prints the query help. |
+| `devtools <command> --help` | The help for that command, the same as `devtools help <command>`. `devtools`, `devtools help` and `devtools --help` print the main help, and `--brief` prints a one-screen version of it. `devtools network --help` adds the network actions, and `devtools network <action> --help` prints only them. The same for `context` and its `call`, and for `preview` and its actions. Any other topic prints the query help. |
 
 `apps` and `topics` are probes: the [CLI tab](/docs/expo-devtools/reference/cli-tab)
 doesn't list them. In `apps`, the `devtools` column is the package version in the app, `-` when the
@@ -90,11 +90,11 @@ devtools apps --port 8082 --json
 ### Listing topics
 
 ```sh
-devtools topics [app flags] [--json]
+devtools topics [app flags] [--full] [--json]
 ```
 
 Lists what you can read in the picked app: one row per topic with `topic`, `rows` (`off` when the
-app turned the topic off), `actions` and `about`. Use it to find a topic's name and whether it
+app turned the topic off) and `actions`. `--full` adds `about`, what a row is. Use it to find a topic's name and whether it
 takes actions. See [Topics](#topics) for each one's fields.
 
 ```sh
@@ -122,16 +122,21 @@ devtools navigation --after <id from "# next:">
 ### get
 
 ```sh
-devtools get <topic> <id> [--pick <paths>] [--shape] [--max-chars <n>] [--max-bytes <n>] [--full] [--json] [--out <file>] [app flags]
+devtools get <topic> <id> [--pick <paths>] [--shape] [--max-chars <n>] [--max-bytes <n>] [--full] [--pretty] [--json] [--out <file>] [app flags]
+devtools get <topic> (--where <clause> | --grep <text>) [same flags]
 ```
 
-Prints one row whole, as indented JSON: a request with its headers and bodies, a crash with its
-stack. Take the id from a list's `id` column. Strings over 2 KB are cut unless `--full`. It exits
+Prints one row as one line of JSON: a request with its headers and bodies, a crash with its
+stack. `--pretty` indents it. A network row shows its nearest 3 frames, and no `conditions` while they
+are the defaults; `--full` gives every frame and the conditions. Take the id from a list's `id` column,
+or leave the id out and pass `--where` or `--grep`: the newest row that matches is printed, so finding a
+row and reading it is one call. Strings over 2 KB are cut unless `--full`. It exits
 with code 1 when the row is gone, since each topic keeps only its newest rows.
 
 ```sh
 devtools get network <id>
 devtools get network <id> --shape
+devtools get network --where state=error --pick url,responseBody
 devtools get network <id> --pick statusCode,responseHeaders.content-type
 devtools get network <id> --out response.json
 devtools get crash <id> --full
@@ -155,7 +160,7 @@ runs, `devtools apps` lists them, and the app flags pick one. They work alone or
 | `--port <n>`      | Only the Metro on this port                                     | `--port 8082`     |
 
 - The same app on two devices needs `--device`.
-- Two apps on one device need `--app`.
+- Two apps on one device need `--app`. Set `DEVTOOLS_APP` and `DEVTOOLS_DEVICE` once to give those two flags to every call; a flag still wins.
 - Two Metros, such as two worktrees of one app, need `--port`.
 
 Without `--port`, the tool looks on the port in `RCT_METRO_PORT` if it is set, ports 8081 to 8090,
@@ -195,7 +200,7 @@ is the only short flag.
 
 ### Query flags
 
-The same on every topic. `get` takes `--pick`, `--shape`, `--max-chars`, `--max-bytes`, `--full`, `--json` and `--out`.
+The same on every topic. `get` takes `--pick`, `--shape`, `--max-chars`, `--max-bytes`, `--full`, `--pretty`, `--json` and `--out`.
 
 | Flag                 | Value                        | Default                | What it does                                                                           | Example                          |
 | -------------------- | ---------------------------- | ---------------------- | -------------------------------------------------------------------------------------- | -------------------------------- |
@@ -203,7 +208,7 @@ The same on every topic. `get` takes `--pick`, `--shape`, `--max-chars`, `--max-
 | `--where`            | a [clause](#where-clauses), repeatable | none         | Rows where the clause holds. Every `--where` must hold.                                | `--where 'code>=400'`            |
 | `--since`            | a [time](#times)             | none                   | Rows at or after it.                                                                   | `--since 10m`                    |
 | `--until`            | a [time](#times)             | none                   | Rows at or before it.                                                                  | `--until 2026-11-03T10:00:00Z`   |
-| `--limit`            | whole number from 1          | `50`                   | Rows to print, or groups with `--group-by`.                                            | `--limit 20`                     |
+| `--limit`            | whole number from 1          | `20`                   | Rows to print, or groups with `--group-by`.                                            | `--limit 20`                     |
 | `--after`            | a row id                     | none                   | Only rows newer than it, oldest first.                                                 | `--after fetch-1762172310455-212` |
 | `--before`           | a row id                     | none                   | Only rows older than it.                                                               | `--before console-1762172290871-80` |
 | `--sort`             | field, or `-field`           | newest first           | Sorts by that field, `-` for descending. Rows without a value go last. No cursors.    | `--sort -ms`                     |
@@ -216,9 +221,10 @@ The same on every topic. `get` takes `--pick`, `--shape`, `--max-chars`, `--max-
 | `--exists` | none | off | Prints nothing. Exits 0 when a row matches and 1 when none does, so a script can ask without reading. | `--where state=error --exists` |
 | `--context` | whole number from 1 | none | With `--grep`: a `match` column with the field that matched and this many characters each side of the first hit, in place of the row's columns. `--fields` adds columns beside it. | `--grep token --context 40` |
 | `--max-chars` | whole number from 1 | `2048` | Cuts every string at this many characters and ends it with `...[+<n> chars]`, the length left. Works on lists and `get`. | `--max 200` |
-| `--max-bytes` | whole number from 1 | none | Stops the reply at this many bytes, on a whole line, and ends it with a `# truncated:` line. | `--max-bytes 4000` |
+| `--max-bytes` | whole number from 1 | `8192` | Stops the reply at this many bytes, on a whole line, and ends it with a `# truncated:` line. `--full` lifts the default. | `--max-bytes 4000` |
 | `--pick` | comma list of paths | none | `get` only. Prints only these parts of the row, as one JSON object keyed by path. Dot and bracket paths (`responseHeaders.content-type`, `items[0].id`), or a list column's name. A wrong path answers with the paths the row has. | `--pick statusCode,responseHeaders.content-type` |
 | `--shape` | none | off | `get` only. Prints every path with its type and size and no values (`responseBody: string, 31 KB`), three levels deep, so you can choose what to `--pick`. | `--shape` |
+| `--pretty` | none | off | `get` only. Indents the JSON. Without it `get` prints one line. | `--pretty` |
 
 `--fields`, `--where` and `--sort` also take `row-bytes`, the row's size in bytes as JSON, on every
 topic, and dot paths into a row (`--fields id,requestHeaders.accept`). `row-bytes` is separate from a
@@ -678,7 +684,7 @@ Tab-separated, with a header row. In a cell, `-` is an empty value, a tab or lin
 | `# next: --after <id>`                                      | Last lines of an unsorted list: the cursor for the next poll. A row still in flight holds it back. |
 | `# more: --before <id>`                                     | When the limit cut older rows off: the cursor for the next page.     |
 | `# <topic> is off: <reason>`                                | The whole reply for a topic the app turned off. Exit code 0.         |
-| `# <topic> <id>`                                            | First line of `get`, above the indented JSON.                        |
+| `# <topic> <id>`                                            | First line of `get`, above the JSON.                        |
 | `# <topic>: wrote <n> chars to <file>`                      | The whole reply with `--out`. With `get` it starts `# <topic> <id>`, and the file holds the JSON alone. |
 | `# paused: the Performance tab records only after record is pressed` | Last line of an empty `performance` list while the tab is paused. |
 | `# topics · <app> · <device>`                               | First line of `topics`.                                              |
@@ -763,7 +769,9 @@ The app's own errors are one `error: ...` line on stdout. The tool's own errors 
 | `unknown flag <flag>. See devtools --help`                                                                  | 1    |
 | `--<flag> needs a value`                                                                                    | 1    |
 | `bad --limit <value>: use a whole number from 1` (and `--port`)                                             | 1    |
-| `usage: devtools get <topic> <id>. See devtools get --help`                                                 | 1    |
+| `usage: devtools get <topic> [<id>]. See devtools get --help`                                                 | 1    |
+| `get without an id needs --where or --grep` | 1    |
+| `no <topic> row matches, try the list first` | 1    |
 | `usage: devtools apps. See devtools apps --help` (and `topics`)                                             | 1    |
 | `--status, --body, --body-file, --content-type, --header, --yes and --all go with an action, such as devtools network override <url>. See devtools network --help` | 1 |
 | `query flags such as --where, --json and --out don't go with an action, and <topic> <action> is one. See devtools <topic> --help` | 1 |
