@@ -15,7 +15,7 @@ const QUERY_FLAGS = `Query flags (the same for every topic)
                       it has a value. Repeat --where to AND them
   --since <time>      30s, 10m, 2h, 1d or an ISO time, on the device's clock
   --until <time>
-  --limit <n>         rows to print (default 50)
+  --limit <n>         rows to print (default 20)
   --after <id>        only rows newer than this one, oldest first. Poll with the "# next:" line
   --before <id>       only rows older than this one. Page with the "# more:" line
   --sort <field>      -<field> for descending (default: newest first, no cursors when sorted)
@@ -51,7 +51,7 @@ Run as npx @axonpack/expo-devtools <command> (or npx devtools <command> in the a
   devtools apps                       the apps on Metro. Pass --app <name> when several run
   devtools topics                     what can be queried, with row counts (--full: what a row is)
   devtools <topic> --count            how many rows, then narrow with --where, --grep, --since
-  devtools <topic> --fields a,b       a list, newest first, 50 rows (--limit). "# more:" pages on
+  devtools <topic> --fields a,b       a list, newest first, 20 rows (--limit). "# more:" pages on
   devtools get <topic> <id>           one row. --pick a,b or --shape to read less
   devtools get <topic> --where x=y    the newest row that matches, with no id
   devtools <topic> <action> ...       act: network override|block|send|replay, context call

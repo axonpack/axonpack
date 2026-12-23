@@ -244,6 +244,23 @@ describe('runQuery output', () => {
     );
   });
 
+  it('lists 20 rows by default and says how to page on', () => {
+    const many: AgentTopic<Row> = {
+      ...NET,
+      rows: () =>
+        Array.from({ length: 30 }, (_, i) => ({
+          id: `m${i}`,
+          t: NOW - i,
+          method: 'GET',
+          url: 'u',
+        })),
+    };
+    const text = runQuery([many], { topic: 'net' }).text;
+    expect(text.split('\n').filter((line) => line.startsWith('m'))).toHaveLength(20);
+    expect(text).toContain('showing 20');
+    expect(text).toContain('# more: --before m19');
+  });
+
   it('stops a reply at 8 KB unless --max-bytes or --full says otherwise', () => {
     const bulky: AgentTopic<Row> = {
       ...NET,

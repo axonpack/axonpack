@@ -54,7 +54,7 @@ type Getter = (row: unknown) => unknown;
 type Test = (row: unknown) => boolean;
 
 const CUT_AT = 2048;
-const DEFAULT_LIMIT = 50;
+const DEFAULT_LIMIT = 20;
 /** What a reply is stopped at without `--max-bytes`, so a big row or store can't flood an agent. */
 export const DEFAULT_MAX_BYTES = 8192;
 /** The row's size in bytes as JSON, a field on every topic. */
