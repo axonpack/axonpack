@@ -7,6 +7,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { ConsoleDemo } from './components/ConsoleDemo';
 import { CrashDemo } from './components/CrashDemo';
+import { FileSystemDemo } from './components/FileSystemDemo';
 import { NavigationDemo } from './components/NavigationDemo';
 import { PerformanceDemo } from './components/PerformanceDemo';
 import { QueryDemo } from './components/QueryDemo';
@@ -23,6 +24,7 @@ const TABS = [
   { key: 'performance' as const, label: 'Performance' },
   { key: 'storage' as const, label: 'Storage' },
   { key: 'query' as const, label: 'Query' },
+  { key: 'files' as const, label: 'Files' },
   { key: 'navigation' as const, label: 'Navigation' },
   { key: 'redux' as const, label: 'Redux' },
   { key: 'zustand' as const, label: 'Zustand' },
@@ -36,6 +38,7 @@ export default function App() {
     | 'performance'
     | 'storage'
     | 'query'
+    | 'files'
     | 'navigation'
     | 'redux'
     | 'zustand'
@@ -61,6 +64,7 @@ export default function App() {
             {tab === 'performance' ? <PerformanceDemo /> : null}
             {tab === 'storage' ? <StorageDemo /> : null}
             {tab === 'query' ? <QueryDemo /> : null}
+            {tab === 'files' ? <FileSystemDemo /> : null}
             {tab === 'navigation' ? <NavigationDemo /> : null}
             {tab === 'redux' ? <ReduxDemo /> : null}
             {tab === 'zustand' ? <ZustandDemo /> : null}

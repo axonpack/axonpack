@@ -10,6 +10,7 @@ import PreviewSupport, { type PreviewConfig } from '@axonpack/expo-devtools/supp
 import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
 import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 import { QueryClient } from '@tanstack/react-query';
+import * as FileSystem from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
 import { createMMKV } from 'react-native-mmkv';
@@ -211,6 +212,8 @@ export const devtoolsConfig = {
       ...(settingsDatabase ? [{ name: 'devtools-settings.db' }] : []),
     ],
   },
+  // Delete is on so the example can try it; an app leaves `allowDelete` out unless it wants it.
+  fileSystem: { module: FileSystem, allowDelete: true },
   query: {
     clients: [
       { name: 'app', client: queryClient },
