@@ -13,6 +13,7 @@ import { useFilePreview } from '../services/use-file-preview.service';
 import { fileSystemStore, useFileSystemStore } from '../stores/file-system.store';
 import { fileStatLabel, type FileSystemEntry } from '../utils/file-entries.util';
 import { fileSharer } from '../utils/share-file.util';
+import { TextPreview } from './text-preview.component';
 
 /** A tapped file, or a long-pressed folder: its path and details, a preview, Share and Delete. */
 export function FileSheet({
@@ -103,9 +104,7 @@ export function FileSheet({
             {preview.kind === 'image' ? (
               <Image source={{ uri: shown.uri }} style={ownStyles.image} resizeMode="contain" />
             ) : preview.text !== undefined ? (
-              <Text style={styles.monospace} selectable>
-                {preview.text}
-              </Text>
+              <TextPreview name={shown.name} text={preview.text} />
             ) : (
               <>
                 {preview.kind === 'text' && (

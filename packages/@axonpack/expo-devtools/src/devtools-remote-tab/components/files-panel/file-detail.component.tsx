@@ -11,6 +11,7 @@ import {
   fileStatLabel,
   type FileSystemEntry,
 } from '../../../features/file-system/utils/file-entries.util';
+import { TextPreview } from './text-preview.component';
 
 /**
  * The app's file sheet as a pane beside the list: the path, the details and a preview. An image
@@ -106,7 +107,7 @@ export function FileDetail({
                 <p className="axonpack-net-none">Too large to show here. Open it in the app.</p>
               )
             ) : preview.text !== undefined ? (
-              <pre className="axonpack-net-code">{preview.text}</pre>
+              <TextPreview name={entry.name} text={preview.text} />
             ) : (
               <>
                 {preview.kind === 'text' && (
