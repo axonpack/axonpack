@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { JsonTree } from '../../../core/components/json-tree';
-import { BottomSheet } from '../../../core/components/ui/bottom-sheet.ui';
-import { CopyIconButton } from '../../../core/components/ui/copy-icon-button.ui';
-import { InsetPadding } from '../../../core/components/ui/inset-padding.ui';
-import { MONOSPACE } from '../../../core/constants/typography.const';
-import { makeThemedStyles } from '../../../core/utils/themed-styles.util';
-import { toJsonValue } from '../utils/format-query.util';
+import { JsonTree } from '../../../../../core/components/json-tree';
+import { BottomSheet } from '../../../../../core/components/ui/bottom-sheet.ui';
+import { CopyIconButton } from '../../../../../core/components/ui/copy-icon-button.ui';
+import { InsetPadding } from '../../../../../core/components/ui/inset-padding.ui';
+import { MONOSPACE } from '../../../../../core/constants/typography.const';
+import { makeThemedStyles } from '../../../../../core/utils/themed-styles.util';
+import { toJsonValue } from '../../utils/format-query.util';
 
 export type CacheDetail = {
   title: string;

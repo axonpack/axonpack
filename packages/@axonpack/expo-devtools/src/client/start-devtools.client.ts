@@ -61,7 +61,7 @@ import {
   queryStore,
   type NamedQueryClient,
   type QueryClientLike,
-} from '../features/query/stores/query.store';
+} from '../support/tanstack-query/v5/stores/query.store';
 import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,

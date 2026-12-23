@@ -1,5 +1,5 @@
-import type { Palette } from '../../../core/constants/theme.const';
-import type { JsonValue } from '../../../core/utils/json-tree.util';
+import type { Palette } from '../../../../core/constants/theme.const';
+import type { JsonValue } from '../../../../core/utils/json-tree.util';
 import type { QueryRow } from '../stores/query.store';
 
 /**

@@ -8,7 +8,7 @@ import {
   navigationStore,
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
-import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
+import { queryStore, useQueryStore } from '../../../support/tanstack-query/v5/stores/query.store';
 import {
   fileSystemStore,
   useFileSystemStore,

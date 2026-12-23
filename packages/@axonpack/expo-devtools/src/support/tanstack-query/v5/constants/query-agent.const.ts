@@ -1,5 +1,5 @@
-import type { AgentAction, AgentTopic } from '../../../agent/constants/agent-topics.const';
-import { runQuery } from '../../../agent/utils/run-query.util';
+import type { AgentAction, AgentTopic } from '../../../../agent/constants/agent-topics.const';
+import { runQuery } from '../../../../agent/utils/run-query.util';
 import {
   invalidateQuery,
   refetchQuery,

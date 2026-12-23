@@ -21,7 +21,7 @@ import { NetworkView } from '../../../features/network/components/network-view.c
 import { PerformanceView } from '../../../features/performance/components/performance-view.component';
 import { FileSystemView } from '../../../features/file-system/components/file-system-view.component';
 import { SQLiteView } from '../../../features/sqlite/components/sqlite-view.component';
-import { QueryView } from '../../../features/query/components/query-view.component';
+import { QueryView } from '../../../support/tanstack-query/v5/components/app/query-view.component';
 import { StorageView } from '../../../features/storage/components/storage-view.component';
 import { HIT_SLOP } from '../../constants/metrics.const';
 import { devtoolsTabStore, useDevtoolsTabStore } from '../../stores/devtools-tab.store';

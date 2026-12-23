@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { MONOSPACE } from '../../../core/constants/typography.const';
-import { makeThemedStyles } from '../../../core/utils/themed-styles.util';
+import { MONOSPACE } from '../../../../../core/constants/typography.const';
+import { makeThemedStyles } from '../../../../../core/utils/themed-styles.util';
 
 /** One row for a query or a mutation: the key, a status word, and a line of detail under it. */
 function CacheRowBase({

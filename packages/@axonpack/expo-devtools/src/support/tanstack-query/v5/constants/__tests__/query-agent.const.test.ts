@@ -1,6 +1,6 @@
 import { notifyManager, QueryClient } from '@tanstack/query-core';
 
-import { runQuery, type AgentQuery } from '../../../../agent/utils/run-query.util';
+import { runQuery, type AgentQuery } from '../../../../../agent/utils/run-query.util';
 import { queryStore, type QueryClientLike } from '../../stores/query.store';
 import { QUERY_AGENT } from '../query-agent.const';
 

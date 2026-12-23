@@ -1,4 +1,4 @@
-import { createAxonStore } from '../../../core/stores/axon.store';
+import { createAxonStore } from '../../../../core/stores/axon.store';
 
 /**
  * The parts of TanStack Query's `QueryClient` the tab uses, typed by shape so this package never

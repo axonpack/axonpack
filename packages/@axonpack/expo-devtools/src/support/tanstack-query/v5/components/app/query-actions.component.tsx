@@ -1,15 +1,15 @@
 import { View } from 'react-native';
 
-import { Chip } from '../../../core/components/ui/chip.ui';
-import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
+import { Chip } from '../../../../../core/components/ui/chip.ui';
+import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
 import {
   invalidateQuery,
   refetchQuery,
   removeQuery,
   resetQuery,
   toggleForcedState,
-} from '../services/query-actions.service';
-import type { QueryRow } from '../stores/query.store';
+} from '../../services/query-actions.service';
+import type { QueryRow } from '../../stores/query.store';
 
 export function QueryActions({ row }: { row: QueryRow }) {
   const styles = useStyles();

@@ -27,7 +27,10 @@ export type {
   DevtoolsAiUsageConfig,
 } from './client/start-devtools.client';
 export type { DevtoolsSupport } from './core/types/devtools-support.type';
-export type { NamedQueryClient, QueryClientLike } from './features/query/stores/query.store';
+export type {
+  NamedQueryClient,
+  QueryClientLike,
+} from './support/tanstack-query/v5/stores/query.store';
 export { DevtoolsProvider } from './core/components/devtools-provider.component';
 export type { DevtoolsProviderProps } from './core/components/devtools-provider.component';
 export { useDevtoolsPanel } from './core/services/use-devtools-panel.service';
