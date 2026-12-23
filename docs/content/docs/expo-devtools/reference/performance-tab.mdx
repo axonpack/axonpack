@@ -60,6 +60,12 @@ captured it reads `Slowest event to next paint`.
 The plots are sampled on `performance.sampleIntervalMs` (default 1 s) and span `historySize` samples,
 two minutes at the defaults. Each carries its own peak marker.
 
+Where the CPU readings come from: on iOS, Total is `getrusage` and each thread is `thread_info`, both
+in microseconds. On Android, Total is the process CPU clock in milliseconds, the JS thread is
+`Debug.threadCpuTimeNanos()` and the UI thread is its `schedstat`, both in nanoseconds; a dev build
+that can't read those falls back to `/proc` `stat` in 10 ms ticks. Each window is timed by a monotonic
+clock read in the same native call as the counters, so changing the phone's clock doesn't affect it.
+
 ### Storage
 
 Disk space, not the [Storage tab](/docs/expo-devtools/reference/storage-tab)'s contents: a Used meter against the

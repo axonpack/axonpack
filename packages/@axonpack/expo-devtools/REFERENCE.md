@@ -364,6 +364,12 @@ hint. Before anything is captured it reads `Slowest event to next paint`.
 The plots are sampled on `performance.sampleIntervalMs` (default 1 s) and span `historySize`
 samples, two minutes at the defaults. Each carries its own peak marker.
 
+Where the CPU readings come from: on iOS, Total is `getrusage` and each thread is `thread_info`, both
+in microseconds. On Android, Total is the process CPU clock in milliseconds, the JS thread is
+`Debug.threadCpuTimeNanos()` and the UI thread is its `schedstat`, both in nanoseconds; a dev build
+that can't read those falls back to `/proc` `stat` in 10 ms ticks. Each window is timed by a monotonic
+clock read in the same native call as the counters, so changing the phone's clock doesn't affect it.
+
 **Storage**: disk space, not the [Storage tab](#storage-tab)'s contents — a Used meter against the data
 partition's total, captioned with the free space. Android only, and needs a dev build; the card says
 which of the two is missing. iOS is absent on purpose:
