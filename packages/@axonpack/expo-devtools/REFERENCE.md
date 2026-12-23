@@ -644,7 +644,9 @@ list would be.
   its first 8 KB. A NUL in those bytes makes a file binary. Only the first 8 KB is read to decide.
   Text is drawn by extension: `.json` and `.xml` as trees (highlighted text if they don't parse);
   `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts`, `.jsx`, `.tsx`, `.html`, `.htm`, `.svg`, `.plist`,
-  `.css`, `.md`, `.sh`, `.bash`, `.zsh`, `.yaml`, `.yml` and `.sql` highlighted; anything else plain.
+  `.css`, `.md`, `.sh`, `.bash`, `.zsh`, `.yaml`, `.yml` and `.sql` highlighted. A name with no dot
+  whose text starts with `{` or `[` and parses is a JSON tree; anything else is plain, and an
+  extension always wins.
 - **Open in SQLite tab** shows on a database file: one named `.db`, `.sqlite`, `.sqlite3` or `.db3`,
   or one starting with SQLite's header. It adds the file to the SQLite tab as `{ name, path }` (its
   folder), opened with `sqlite.client`, picks it and switches tabs. The same file, or a `db` the app

@@ -64,18 +64,21 @@ describe('textPreviewFor', () => {
     });
   });
 
-  it('shows anything else as plain text, by extension and not by content', () => {
-    expect(textPreviewFor('hello.txt', 'hi')).toEqual({
-      kind: 'code',
-      language: 'plain',
+  it('draws JSON in a file with no extension as a tree', () => {
+    expect(textPreviewFor('session', '  {"token":1}')).toEqual({
+      kind: 'json',
+      value: { token: 1 },
     });
-    expect(textPreviewFor('session', '{"token":1}')).toEqual({
-      kind: 'code',
-      language: 'plain',
-    });
-    expect(textPreviewFor('.env', 'A=1')).toEqual({
-      kind: 'code',
-      language: 'plain',
-    });
+    expect(textPreviewFor('cache', '[1,2]')).toEqual({ kind: 'json', value: [1, 2] });
+  });
+
+  it('keeps a file with no extension plain when its JSON will not parse', () => {
+    expect(textPreviewFor('session', '{"token":')).toEqual({ kind: 'code', language: 'plain' });
+    expect(textPreviewFor('notes', 'hello')).toEqual({ kind: 'code', language: 'plain' });
+  });
+
+  it('lets an extension win over the content', () => {
+    expect(textPreviewFor('hello.txt', '{"a":1}')).toEqual({ kind: 'code', language: 'plain' });
+    expect(textPreviewFor('.env', '{"a":1}')).toEqual({ kind: 'code', language: 'plain' });
   });
 });

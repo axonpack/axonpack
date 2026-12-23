@@ -40,8 +40,9 @@ passes, with a preview of each file. The same tab is in React Native DevTools.
   holding megabytes stalls the panel.
 - **Text is drawn by `@axonpack/react-pretty-print`, picked by extension.** Already a dependency, and
   the DevTools Network panel draws bodies with it, so the Files pane reuses that panel's tree and
-  primitives. The extension decides, never the content: a file called `session` holding JSON stays
-  plain. JSON or XML that won't parse falls back to highlighted text, since a broken file is often
+  primitives. The extension decides. Only a name with no dot at all is sniffed: text that starts
+  with `{` or `[` and parses is a JSON tree, since apps often write JSON under a bare name. A `.txt`
+  or a dotfile such as `.env` holding JSON stays text. JSON or XML that won't parse falls back to highlighted text, since a broken file is often
   the one being looked for. `prettyPrintTheme` moved to `core/utils` once the app's sheet needed it
   too; the sheet swaps its browser font stack for `MONOSPACE`.
 - **Open in SQLite tab registers a file name, not a connection.** It adds `{ name, path }` to the

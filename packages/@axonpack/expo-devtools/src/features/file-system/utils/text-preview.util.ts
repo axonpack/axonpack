@@ -39,12 +39,16 @@ function extensionOf(name: string): string {
 }
 
 /**
- * Picked by the file's extension. A JSON or XML file that will not parse is still shown, as
- * highlighted text, since a broken file is often the one being looked for.
+ * Picked by the file's extension. A file with none is a JSON tree when its text is a JSON object or
+ * array, since apps often write JSON under a bare name. An extension always wins, so a `.txt` holding
+ * JSON stays text. A JSON or XML file that will not parse is still shown, as highlighted text, since
+ * a broken file is often the one being looked for.
  */
 export function textPreviewFor(name: string, text: string): TextPreview {
   const language = EXTENSION_LANGUAGES[extensionOf(name)] ?? 'plain';
-  if (language === 'json') {
+  // A dotfile such as `.env` has a dot, so it counts as named by type and is never sniffed.
+  const sniffJson = !name.includes('.') && /^[{[]/.test(text.trimStart());
+  if (language === 'json' || sniffJson) {
     const value = parseJsonValue(text);
     if (value !== undefined && typeof value === 'object' && value !== null) {
       return { kind: 'json', value };

@@ -48,8 +48,9 @@ preview:
 - An image, such as a PNG or JPEG, is drawn. SVG is shown as text, since React Native's `Image` can't draw it.
 - Text up to 256 KB is shown in full, drawn by the file's extension. A `.json` or `.xml` file is a
   tree you can fold. JavaScript, TypeScript, HTML, SVG, CSS, Markdown, shell, YAML and SQL files are
-  highlighted. Any other text is shown plain. A JSON or XML file that will not parse is shown as
-  highlighted text. A larger text file shows the hex of its first bytes.
+  highlighted. A file with no extension whose text is a JSON object or array is a tree too. Any other
+  text is shown plain, and an extension always wins, so a `.txt` holding JSON stays text. A JSON or
+  XML file that will not parse is shown as highlighted text. A larger text file shows the hex of its first bytes.
 - Anything else shows the hex of its first 8 KB. A file counts as binary when those bytes hold a NUL.
 
 Only the first 8 KB is read to decide, so opening a large file stays quick.
