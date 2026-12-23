@@ -221,8 +221,8 @@ class AxonpackDevtoolsModule : Module() {
      * from JSI, so no thread name has to be matched, and those names differ between architectures
      * (`mqt_js`, `mqt_v_js`). The main thread's tid is the pid. Per-thread times come back as the raw
      * `/proc` line because a thread name can hold spaces and brackets, and parsing that belongs where
-     * it can be tested. All of it has 10 ms clock-tick resolution. The core count is what JS divides the
-     * whole-app figure by, so 100% means every core busy.
+     * it can be tested. All of it has 10 ms clock-tick resolution. The core count is shown beside the CPU
+     * title.
      */
     Function("getCpuMetrics") {
       val jsThreadId = Process.myTid()

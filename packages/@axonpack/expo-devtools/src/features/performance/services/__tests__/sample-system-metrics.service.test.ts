@@ -46,7 +46,7 @@ describe('cpu sampling', () => {
     jest.useRealTimers();
   });
 
-  it('reports the whole app as a share of all cores and each thread as a share of one', () => {
+  it('reports the whole app and each thread as a share of one core', () => {
     android(0, 0, 0);
     const stop = startSystemMetricsSampling(1000);
     expect(performanceStore.getSnapshot().support.cpu).toBe(true);
@@ -59,9 +59,10 @@ describe('cpu sampling', () => {
     stop();
 
     expect(lines()).toEqual([
-      { total: 37.5, js: 100, main: 20 },
-      { total: 6.25, js: 25, main: 5 },
+      { total: 150, js: 100, main: 20 },
+      { total: 25, js: 25, main: 5 },
     ]);
+    for (const s of lines()) expect(s.total).toBeGreaterThanOrEqual(s.js ?? 0);
     expect(performanceStore.getSnapshot().cpu[0].cores).toBe(4);
   });
 
@@ -79,7 +80,7 @@ describe('cpu sampling', () => {
     jest.advanceTimersByTime(1000);
     stop();
 
-    expect(lines()).toEqual([{ total: 20, js: 30, main: 5 }]);
+    expect(lines()).toEqual([{ total: 120, js: 30, main: 5 }]);
   });
 
   it('caps a thread at 100 when tick rounding puts it just over', () => {
@@ -89,10 +90,10 @@ describe('cpu sampling', () => {
     jest.advanceTimersByTime(1000);
     stop();
 
-    expect(lines()).toEqual([{ total: 25.5, js: 100, main: 0 }]);
+    expect(lines()).toEqual([{ total: 102, js: 100, main: 0 }]);
   });
 
-  it('leaves the whole app unmeasured when the core count is unknown', () => {
+  it('still measures the whole app when the core count is unknown', () => {
     android(0, 0, 0);
     native.reading.coreCount = null;
     const stop = startSystemMetricsSampling(1000);
@@ -101,7 +102,7 @@ describe('cpu sampling', () => {
     jest.advanceTimersByTime(1000);
     stop();
 
-    expect(lines()).toEqual([{ total: undefined, js: 50, main: 0 }]);
+    expect(lines()).toEqual([{ total: 50, js: 50, main: 0 }]);
   });
 
   it('starts the JS line again after a reload brings a new JS thread', () => {
@@ -114,8 +115,8 @@ describe('cpu sampling', () => {
     stop();
 
     expect(lines()).toEqual([
-      { total: 2.5, js: undefined, main: 0 },
-      { total: 2.5, js: 10, main: 0 },
+      { total: 10, js: undefined, main: 0 },
+      { total: 10, js: 10, main: 0 },
     ]);
   });
 
@@ -126,7 +127,7 @@ describe('cpu sampling', () => {
     jest.advanceTimersByTime(1000);
     stop();
 
-    expect(lines()).toEqual([{ total: 2.5, js: 10, main: undefined }]);
+    expect(lines()).toEqual([{ total: 10, js: 10, main: undefined }]);
   });
 
   it('folds the burst of catch-up callbacks after a JS block into one sample', () => {
@@ -153,9 +154,9 @@ describe('cpu sampling', () => {
     // Only two samples: the block itself, and one window of 1015 ms (the three 5 ms steps plus 1 s)
     // holding 200 ms of CPU, 200 ms of it on the JS thread.
     expect(lines()).toEqual([
-      { total: 25, js: 100, main: 0 },
+      { total: 100, js: 100, main: 0 },
       {
-        total: expect.closeTo((200 / 1015 / 4) * 100),
+        total: expect.closeTo((200 / 1015) * 100),
         js: expect.closeTo((200 / 1015) * 100),
         main: 0,
       },
@@ -174,6 +175,6 @@ describe('cpu sampling', () => {
     jest.advanceTimersByTime(1000);
     stop();
 
-    expect(lines()).toEqual([{ total: 2.5, js: 10, main: 0 }]);
+    expect(lines()).toEqual([{ total: 10, js: 10, main: 0 }]);
   });
 });

@@ -102,8 +102,16 @@ export function performancePanelCss(palette: Palette): string {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 11px;
+  cursor: pointer;
 }
+.axonpack-perf-reading:disabled { cursor: default; }
+.axonpack-perf-reading[aria-pressed='false'] { opacity: .4; }
 .axonpack-perf-reading strong { font-size: 15px; color: var(--muted); }
 .axonpack-perf-dot {
   width: 8px;

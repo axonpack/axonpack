@@ -22,8 +22,8 @@ export function parseTaskStatCpuMs(
 
 /**
  * CPU time used between two readings as a percent of one core. One thread can only run on one core, so
- * for a thread this is 0 to 100 (see `capAtFull`); for the whole app it is the input to
- * `percentOfAllCores`.
+ * for a thread this is 0 to 100 (see `capAtFull`). The whole app can pass 100 when it keeps more than
+ * one core busy.
  */
 export function percentOfOneCore(
   previous: { cpuMs: number; at: number } | undefined,
@@ -42,13 +42,4 @@ export function percentOfOneCore(
  */
 export function capAtFull(percent: number | undefined): number | undefined {
   return percent === undefined ? undefined : Math.min(100, percent);
-}
-
-/** The whole app as a share of every core the phone has, so 100% means all of them busy. */
-export function percentOfAllCores(
-  percentOfOneCore: number,
-  cores: number | undefined
-): number | undefined {
-  if (!cores || cores < 1) return undefined;
-  return capAtFull(percentOfOneCore / cores);
 }

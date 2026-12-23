@@ -1,9 +1,11 @@
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 
+import { hiddenLinesStore, useHiddenLinesStore } from '../stores/hidden-lines.store';
 import { performanceStore, usePerformanceStore } from '../stores/performance.store';
 import { ageAxisLabels } from '../utils/age-labels.util';
-import { CPU_DOMAIN_MAX, coreCountLabel, cpuLines } from '../utils/cpu-lines.util';
+import { coreCountLabel, cpuDomainMax, cpuLines } from '../utils/cpu-lines.util';
 import { formatCpuReading, formatPercent } from '../utils/format-metrics.util';
+import { HIT_SLOP } from '../../../core/constants/metrics.const';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
 import { LineChart } from '../../../core/components/ui/line-chart.ui';
 
@@ -19,7 +21,9 @@ export function CpuPlot() {
   const lines = cpuLines(cpu, COLORS);
   const cores = coreCountLabel(cpu);
   const sampled = cpu.length > 0;
-  const plotted = support.cpu && lines.some((line) => line.values.length > 1);
+  const drawn = lines.filter((line) => line.values.length > 1).map((line) => line.label);
+  const plotted = support.cpu && drawn.length > 0;
+  const hidden = useHiddenLinesStore(hiddenLinesStore.getHidden);
 
   return (
     <View style={styles.block}>
@@ -31,7 +35,17 @@ export function CpuPlot() {
       {support.cpu && (
         <View style={styles.readings}>
           {lines.map((line) => (
-            <View key={line.label} style={styles.reading}>
+            <TouchableOpacity
+              key={line.label}
+              onPress={() => hiddenLinesStore.toggle(line.label, drawn)}
+              disabled={!drawn.includes(line.label)}
+              hitSlop={HIT_SLOP.default}
+              accessibilityRole="button"
+              accessibilityState={{
+                selected: !hidden.includes(line.label),
+                disabled: !drawn.includes(line.label),
+              }}
+              style={[styles.reading, hidden.includes(line.label) && styles.readingHidden]}>
               <View style={[styles.dot, { backgroundColor: line.color }]} />
               <Text style={styles.readingLabel}>{line.label}:</Text>
               <Text
@@ -41,15 +55,17 @@ export function CpuPlot() {
                 ]}>
                 {formatCpuReading(sampled, line.latest)}
               </Text>
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
       )}
 
       {plotted ? (
         <LineChart
-          series={lines.filter((line) => line.values.length > 1)}
-          domainMax={CPU_DOMAIN_MAX}
+          series={lines.filter(
+            (line) => drawn.includes(line.label) && !hidden.includes(line.label)
+          )}
+          domainMax={cpuDomainMax(lines)}
           height={PLOT_HEIGHT}
           pointCapacity={capacity}
           xLabels={ageAxisLabels(capacity, intervalMs)}
@@ -91,6 +107,9 @@ const useStyles = makeThemedStyles((COLORS) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+  },
+  readingHidden: {
+    opacity: 0.4,
   },
   dot: {
     width: 8,

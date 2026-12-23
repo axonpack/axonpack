@@ -1,4 +1,4 @@
-import { coreCountLabel, cpuLines } from '../cpu-lines.util';
+import { coreCountLabel, cpuDomainMax, cpuLines } from '../cpu-lines.util';
 
 const colors = { cpuApp: 'grey', cpuJs: 'amber', cpuUi: 'blue' };
 
@@ -34,5 +34,16 @@ describe('cpuLines', () => {
     expect(coreCountLabel([{ timestamp: 1, cores: 1, total: 5 }])).toBe('1 core');
     expect(coreCountLabel([{ timestamp: 1, total: 5 }])).toBeUndefined();
     expect(coreCountLabel([])).toBeUndefined();
+  });
+});
+
+describe('cpuDomainMax', () => {
+  const at = (...values: number[]) => [{ label: 'Total', color: 'grey', values }];
+
+  it('stays at 100 until a line passes it, then grows a whole core at a time', () => {
+    expect(cpuDomainMax(at())).toBe(100);
+    expect(cpuDomainMax(at(5, 40))).toBe(100);
+    expect(cpuDomainMax(at(100))).toBe(100);
+    expect(cpuDomainMax(at(20, 150))).toBe(200);
   });
 });

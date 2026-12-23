@@ -26,8 +26,11 @@ export function cpuLines(
   ];
 }
 
-/** Every line is a percent that tops out at 100, so the axis never moves. */
-export const CPU_DOMAIN_MAX = 100;
+/** 0 to 100% until a line passes 100, then a whole core at a time. */
+export function cpuDomainMax(lines: CpuLine[]): number {
+  const peak = Math.max(0, ...lines.flatMap((line) => line.values));
+  return Math.max(100, Math.ceil(peak / 100) * 100);
+}
 
 /** Shown beside the title; nothing when the phone did not say. */
 export function coreCountLabel(samples: CpuSample[]): string | undefined {

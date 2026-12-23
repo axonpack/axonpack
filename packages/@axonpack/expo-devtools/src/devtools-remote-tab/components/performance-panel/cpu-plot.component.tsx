@@ -4,10 +4,14 @@ import {
   performanceStore,
   usePerformanceStore,
 } from '../../../features/performance/stores/performance.store';
+import {
+  hiddenLinesStore,
+  useHiddenLinesStore,
+} from '../../../features/performance/stores/hidden-lines.store';
 import { ageAxisLabels } from '../../../features/performance/utils/age-labels.util';
 import {
-  CPU_DOMAIN_MAX,
   coreCountLabel,
+  cpuDomainMax,
   cpuLines,
 } from '../../../features/performance/utils/cpu-lines.util';
 import {
@@ -24,7 +28,9 @@ export function CpuPlot() {
   const lines = cpuLines(cpu, palette);
   const cores = coreCountLabel(cpu);
   const sampled = cpu.length > 0;
-  const plotted = support.cpu && lines.some((line) => line.values.length > 1);
+  const drawn = lines.filter((line) => line.values.length > 1).map((line) => line.label);
+  const plotted = support.cpu && drawn.length > 0;
+  const hidden = useHiddenLinesStore(hiddenLinesStore.getHidden);
 
   return (
     <div className="axonpack-perf-plot-block">
@@ -36,21 +42,28 @@ export function CpuPlot() {
       {support.cpu && (
         <div className="axonpack-perf-readings">
           {lines.map((line) => (
-            <span key={line.label} className="axonpack-perf-reading">
+            <button
+              key={line.label}
+              className="axonpack-perf-reading"
+              aria-pressed={!hidden.includes(line.label)}
+              disabled={!drawn.includes(line.label)}
+              onClick={() => hiddenLinesStore.toggle(line.label, drawn)}>
               <span className="axonpack-perf-dot" style={{ background: line.color }} />
               <span className="axonpack-perf-muted">{line.label}:</span>
               <strong style={line.latest !== undefined ? { color: line.color } : undefined}>
                 {formatCpuReading(sampled, line.latest)}
               </strong>
-            </span>
+            </button>
           ))}
         </div>
       )}
 
       {plotted ? (
         <LineChart
-          series={lines.filter((line) => line.values.length > 1)}
-          domainMax={CPU_DOMAIN_MAX}
+          series={lines.filter(
+            (line) => drawn.includes(line.label) && !hidden.includes(line.label)
+          )}
+          domainMax={cpuDomainMax(lines)}
           capacity={capacity}
           gridColor={palette.border}
           xLabels={ageAxisLabels(capacity, intervalMs)}
