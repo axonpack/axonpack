@@ -206,3 +206,23 @@ export const DEMOS: Record<string, string> = {
   unsafe:
     'Safe <b onclick="window.__pwned=1">bold</b><script>window.__pwned=2</script> and <a href="javascript:window.__pwned=3">a link</a> <img src="x" onerror="window.__pwned=4" alt="img"><style>*{color:red}</style> end',
 };
+
+// The scripted answer for the Chat screen: a heading, bold text, a list, code and a table.
+export const CHAT_REPLY = `## Pick by what you store
+
+**Settings** and flags are small, so \`AsyncStorage\` is enough. For anything read often, use:
+
+- **MMKV** for hot paths
+- **SecureStore** for tokens
+- **SQLite** for lists you query
+
+\`\`\`ts
+import { MMKV } from 'react-native-mmkv';
+const store = new MMKV();
+store.set('theme', 'light');
+\`\`\`
+
+| Store | Sync | Good for |
+| :-- | :-: | :-- |
+| MMKV | **Yes** | Hot paths |
+| SecureStore | No | Secrets |`;
