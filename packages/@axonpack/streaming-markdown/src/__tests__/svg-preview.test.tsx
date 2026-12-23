@@ -75,3 +75,13 @@ test('stays code while streaming, when off, or without react-native-svg', () => 
   const r = render(FENCE, { streaming: false });
   expect(r.root.findAllByProps({ accessibilityLabel: 'Show the code' })).toHaveLength(0);
 });
+
+test('a missing viewBox is added from a plain width and height; an existing one is kept', () => {
+  const rules = {};
+  expect(sanitizeSvg('<svg width="200" height="150px"><g/></svg>', rules)).toContain(
+    '<svg viewBox="0 0 200 150" width="200" height="150px">'
+  );
+  const boxed = '<svg width="200" height="200" viewBox="0 0 10 10"><g/></svg>';
+  expect(sanitizeSvg(boxed, rules)).toBe(boxed);
+  expect(sanitizeSvg('<svg width="50%" height="50%"/>', rules)).not.toContain('viewBox');
+});
