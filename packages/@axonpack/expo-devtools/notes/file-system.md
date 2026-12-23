@@ -25,9 +25,9 @@ passes, with a preview of each file. The same tab is in React Native DevTools.
   passes the module itself, the way SQLite takes the open database. `ExpoFileSystemLike` is the part
   of the `File` / `Directory` / `Paths` API the tab calls; the example app typechecks the real module
   against it, which keeps the type honest. The legacy API is not supported.
-- **Reads go through the Blob API.** The first bytes come from `file.slice(0, n).arrayBuffer()`. SDK 58
-  made `FileHandle.readBytes` async and added `readBytesSync`, so the handle API reads differently
-  across versions, while `slice` reads the same in 57 and 58.
+- **The first bytes come from a file handle.** `file.open().readBytes(n)`, awaited, then the handle is
+  closed. `readBytes` is sync in SDK 57 and async in 58, and `await` covers both. `file.slice()` is not
+  used: it builds a Blob from bytes, which React Native's BlobManager refuses on the device.
 - **`listAsRecords` when it is there.** `Directory.list()` builds on it but makes a native object per
   entry. It is in the native type only, not the public one, so the tab calls it when it exists and
   falls back to `list()`.
