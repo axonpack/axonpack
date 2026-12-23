@@ -31,6 +31,7 @@ import { navigationStore, ROOT_CONTAINER } from '../features/navigation/stores/n
 import type { NavigationMove } from '../features/navigation/stores/navigation.store';
 import { installNativeTimingReporter } from '../features/network/services/native-timing.service';
 import { observeNitroFetch } from '../features/network/services/nitro-fetch.service';
+import { settleBootCapture } from '../features/network/services/boot-capture.service';
 import { patchFetch } from '../features/network/services/patch-fetch.service';
 import { patchWebSocket } from '../features/network/services/patch-websocket.service';
 import { patchXHR } from '../features/network/services/patch-xhr.service';
@@ -839,6 +840,7 @@ export function startDevtools<TThemeName extends string = never>(
   if (config?.defaultTheme) themeStore.setDefaultId(config.defaultTheme);
 
   if (!enabled) {
+    settleBootCapture(false);
     // The one subsystem allowed to run with the devtools off, and the flag is the opt-in for it.
     if (crashSurvivesDisabled) initCrashCapture(false);
     return;
@@ -848,6 +850,7 @@ export function startDevtools<TThemeName extends string = never>(
   initCrashCapture(true);
 
   configureNetworkRedaction({ headers: redactHeaders, redact: redactNetwork });
+  settleBootCapture(true);
   networkLogStore.setEnabled(true);
   if (networkStartsPaused) networkLogStore.setPaused(true);
   if (persistNetworkTo) {
