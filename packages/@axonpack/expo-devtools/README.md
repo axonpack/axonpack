@@ -73,6 +73,9 @@ const { withDevtools } = require('@axonpack/expo-devtools/metro');
 module.exports = withDevtools(getDefaultConfig(__dirname));
 ```
 
+To also record requests made while your modules load, before the provider renders, make this the first
+import of your entry file: `import '@axonpack/expo-devtools/boot';`. It does nothing outside `__DEV__`.
+
 Two things need a little more than that: an in-app browser takes the `useDevtoolsWebView` hook, and
 the Storage tab shows nothing until you register your stores in `config.storage.adapters`, because
 this package depends on no storage library and cannot discover one. The SQLite tab works the same

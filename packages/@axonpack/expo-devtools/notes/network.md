@@ -61,6 +61,7 @@ transfers.
 - [x] Server-sent event streams, with every event, whichever client opened them
 - [x] Queued, DNS, TCP and TLS time, measured by the platform's own HTTP stack
 - [x] What a compressed response cost on the wire, beside what the app was handed
+- [x] Requests made while the app's modules load, before the provider renders, with one import (`@axonpack/expo-devtools/boot`)
 
 ## Next
 
@@ -79,9 +80,7 @@ The open list above is a menu, not an order. What is worth doing next, and why, 
 3. **Requests from a native HTTP client that never touches JavaScript.** Now the largest hole in
    capture rather than in display: a JSI client answers no patch, and the only way in is whatever
    observer API it publishes for itself.
-4. **Capture requests made before the panel is set up.** Everything before the provider's first
-   render is invisible, which is most of a cold start.
-5. **The row's own size figure.** The two sizes are separated in the detail panel, but the size on the
+4. **The row's own size figure.** The two sizes are separated in the detail panel, but the size on the
    row is still the single `size` field, which is the declared length when there is one and the body's
    length otherwise. Deciding what one column should say — and it should probably say what crossed the
    wire, the way a browser's does — is the rest of this job.
@@ -107,6 +106,16 @@ Three paths, because no one of them can see the others' traffic:
 
 ## Decisions worth knowing
 
+- **Boot capture is an import, not a config key.** The provider reads its config during render, after
+  every module the app imports has run, so nothing in the config can reach a request made while those
+  modules load. `@axonpack/expo-devtools/boot` is a side-effect import that goes first in the entry
+  file and installs the fetch, XHR and WebSocket patches (the same idempotent calls the start makes)
+  and turns the store on. It runs only when `__DEV__` is true, since the `enabled` gate has not been
+  read yet. When the provider starts, `settleBootCapture` finishes the job: with `enabled: false` the
+  rows are thrown away, otherwise they pass through the redaction the config set up, because rows
+  recorded earlier were stored before `redactHeaders` and `redact` existed. Nitro is left out of the
+  early install since its library keeps its own early entries and the start already replays them.
+  Rows from before the start are kept even with `network.http` off or `disabledByDefault`.
 - **The panels scroll with the rows, as the list's own header.** Pinned above a bounded list, an open
   filter panel — chips for type, status, method and source, then a search box, then six more controls
   under More filters — leaves a phone almost no list to look at, and the list is the point of the tab.

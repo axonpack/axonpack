@@ -19,6 +19,21 @@ configuring: the tab records from launch.
 
 ![Network tab listing captured requests](/expo-devtools/screenshots/network-log.png)
 
+## Requests made while the app loads
+
+The provider starts recording when it first renders, which is after every module your app imports has
+run. A request fired at the top level of one of those modules, such as a config fetch, is missed. To
+catch it, make this the first import of your entry file:
+
+```ts
+import '@axonpack/expo-devtools/boot';
+```
+
+It installs the `fetch`, `XMLHttpRequest` and WebSocket capture early, in development builds only. When
+the provider starts it applies your `network.redactHeaders` and `network.redact` to what was recorded,
+and drops it all if `enabled` is false. Requests recorded this way stay in the list even when
+`network.http` is off or the tab starts paused.
+
 ## Finding one request among hundreds
 
 ![Filter panel with type, method and source chips](/expo-devtools/screenshots/network-filters.png)
