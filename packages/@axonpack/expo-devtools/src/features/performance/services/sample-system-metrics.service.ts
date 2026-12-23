@@ -119,7 +119,8 @@ export function startSystemMetricsSampling(intervalMs: number) {
         timestamp: Date.now(),
         appBytes: appBytes ?? undefined,
         totalBytes: totalBytes ?? undefined,
-        availableToAppBytes: availableToAppBytes ?? undefined,
+        // The iOS Simulator reports 0 here, which would read as all memory used, so 0 counts as unreported.
+        availableToAppBytes: availableToAppBytes || undefined,
       });
     } catch {
       clearInterval(timer);
