@@ -1,4 +1,4 @@
-import { coreCountLabel, cpuDomainMax, cpuLines } from '../cpu-lines.util';
+import { coreCountLabel, cpuChartSeries, cpuDomainMax, cpuLines } from '../cpu-lines.util';
 
 const colors = { cpuApp: 'grey', cpuJs: 'amber', cpuUi: 'blue', cpuOther: 'violet' };
 
@@ -64,5 +64,35 @@ describe('cpuDomainMax', () => {
     expect(cpuDomainMax(at(5, 40))).toBe(100);
     expect(cpuDomainMax(at(100))).toBe(100);
     expect(cpuDomainMax(at(20, 150))).toBe(200);
+  });
+});
+
+describe('cpuChartSeries', () => {
+  const samples = [
+    { timestamp: 1, total: 100, js: 50, main: 20 },
+    { timestamp: 2, total: 60, js: 30, main: undefined },
+  ];
+  const all = ['Total', 'JavaScript', 'UI thread', 'Other threads'];
+  const tops = (shown: string[]) =>
+    cpuChartSeries(samples, colors, shown).map(({ label, values, fill }) => ({
+      label,
+      values,
+      fill,
+    }));
+
+  it('stacks JavaScript, then UI thread, then Other threads, with Total as a line on top', () => {
+    expect(tops(all)).toEqual([
+      { label: 'JavaScript', values: [50, 30], fill: true },
+      { label: 'UI thread', values: [70, 30], fill: true },
+      { label: 'Other threads', values: [100, 30], fill: true },
+      { label: 'Total', values: [100, 60], fill: undefined },
+    ]);
+  });
+
+  it('restacks the rest when a band is hidden', () => {
+    expect(tops(['Total', 'UI thread', 'Other threads']).slice(0, 2)).toEqual([
+      { label: 'UI thread', values: [20, 0], fill: true },
+      { label: 'Other threads', values: [50, 0], fill: true },
+    ]);
   });
 });

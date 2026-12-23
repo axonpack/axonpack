@@ -1,4 +1,10 @@
-export type ChartSeries = { label: string; values: number[]; color: string };
+export type ChartSeries = {
+  label: string;
+  values: number[];
+  color: string;
+  /** Filled down to the filled series before it (or 0), so filled series stack as bands. */
+  fill?: boolean;
+};
 
 /** The plot's own coordinates. CSS stretches the image to the card, so these never need a width. */
 const VIEW = 100;
@@ -29,12 +35,23 @@ function chartSvg(series: ChartSeries[], domainMax: number, capacity: number, gr
         `<line x1='0' x2='${VIEW}' y1='${y}' y2='${y}' stroke='${grid}' stroke-width='1' vector-effect='non-scaling-stroke'/>`
     )
     .join('');
+  let below: number[] | undefined;
   const lines = series
     .filter((line) => line.values.length > 1)
-    .map(
-      (line) =>
-        `<polyline fill='none' stroke='${line.color}' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke' points='${chartPoints(line.values, domainMax, capacity)}'/>`
-    )
+    .map((line) => {
+      const points = chartPoints(line.values, domainMax, capacity);
+      let band = '';
+      if (line.fill) {
+        // Both series end at the right edge, so they line up counted from the end.
+        const floor = line.values.map(
+          (_, index) => below?.[below.length - line.values.length + index] ?? 0
+        );
+        const under = chartPoints(floor, domainMax, capacity).split(' ').reverse().join(' ');
+        band = `<polygon fill='${line.color}' fill-opacity='.35' stroke='none' points='${points} ${under}'/>`;
+        below = line.values;
+      }
+      return `${band}<polyline fill='none' stroke='${line.color}' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke' points='${points}'/>`;
+    })
     .join('');
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${VIEW} ${VIEW}' preserveAspectRatio='none'>${gridlines}${lines}</svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;

@@ -44,6 +44,10 @@ Two companion notes cover the ground underneath this one:
 - **Other threads is derived, not measured.** It is Total less the JS and UI threads, floored at 0
   because rounding can put the parts a hair over the whole, and drawn only when all three were read.
   It has its own theme token, `cpuOther`, for the same reason the other three do.
+- **The CPU plot stacks, the frame-rate chart doesn't.** The threads add up to Total, so they are
+  bands stacked JavaScript, UI thread, Other threads, and Total is a line on top. Frame rates don't
+  add, so that chart keeps plain lines. The in-app chart fills each band with one view per sample, so
+  it still needs no drawing library; the DevTools tab draws an SVG polygon.
 - **The CPU window is timed by the native call.** Both platforms return a monotonic clock read beside
   the counters, and the percent is CPU time over that window. `Date.now()` in JS was read after the
   bridge returned and moves when the user changes the clock; it is only the fallback for older dev
