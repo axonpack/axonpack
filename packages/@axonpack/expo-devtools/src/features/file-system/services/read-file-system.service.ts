@@ -20,8 +20,11 @@ export type ExpoFileSystemLike = {
     modificationTime: number | null;
     type: string | null;
     text(): Promise<string>;
-    /** The Blob API, the same in SDK 57 and 58, where `FileHandle.readBytes` turned async. */
-    slice(start?: number, end?: number): { arrayBuffer(): Promise<ArrayBuffer> };
+    /**
+     * `readBytes` is synchronous up to SDK 57 and returns a promise from 58, so both are accepted.
+     * `slice()` looks like the simpler route, but React Native can't build a Blob from bytes.
+     */
+    open(): { readBytes(length: number): Uint8Array | Promise<Uint8Array>; close(): void };
     delete(): void;
   };
 };
@@ -106,7 +109,12 @@ export async function readBytes(
   uri: string,
   length: number
 ): Promise<Uint8Array> {
-  return new Uint8Array(await new fs.File(uri).slice(0, length).arrayBuffer());
+  const handle = new fs.File(uri).open();
+  try {
+    return await handle.readBytes(length);
+  } finally {
+    handle.close();
+  }
 }
 
 export function readText(fs: ExpoFileSystemLike, uri: string): Promise<string> {

@@ -11,6 +11,7 @@ export function fakeFileSystem(
   options: { records?: boolean; bundle?: string } = {}
 ) {
   const files = new Map(Object.entries(tree));
+  const handles = { open: 0 };
   const children = (uri: string) =>
     [...files.keys()].filter(
       (key) =>
@@ -45,9 +46,14 @@ export function fakeFileSystem(
     text() {
       return Promise.resolve(files.get(this.uri) ?? '');
     }
-    slice(start = 0, end?: number) {
-      const bytes = new TextEncoder().encode(files.get(this.uri) ?? '').slice(start, end);
-      return { arrayBuffer: () => Promise.resolve(bytes.buffer) };
+    open() {
+      const bytes = new TextEncoder().encode(files.get(this.uri) ?? '');
+      handles.open++;
+      return {
+        // Async, as in SDK 58.
+        readBytes: (length: number) => Promise.resolve(bytes.slice(0, length)),
+        close: () => handles.open--,
+      };
     }
     delete() {
       files.delete(this.uri);
@@ -63,5 +69,5 @@ export function fakeFileSystem(
     Directory,
     File,
   };
-  return { fs, files };
+  return { fs, files, handles };
 }

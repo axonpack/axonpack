@@ -55,7 +55,7 @@ describe('listFolder', () => {
 });
 
 describe('reading a file', () => {
-  const { fs } = fakeFileSystem(TREE);
+  const { fs, handles } = fakeFileSystem(TREE);
 
   it('reads size, date and type', () => {
     expect(statFile(fs, `${DOCS}b.txt`)).toEqual({
@@ -67,6 +67,7 @@ describe('reading a file', () => {
 
   it('reads only the first bytes asked for', async () => {
     expect(Array.from(await readBytes(fs, `${DOCS}b.txt`, 2))).toEqual([0x68, 0x65]);
+    expect(handles.open).toBe(0);
   });
 
   it('reads the whole text', async () => {
