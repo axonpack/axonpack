@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { type ImageStyle, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
 import type { Palette, StatusBarStyle } from '../constants/theme.const';
 import { themeStore, useThemeStore } from '../stores/theme.store';
@@ -12,7 +12,7 @@ export function useStatusBarStyle(): StatusBarStyle {
   return useThemeStore(themeStore.getStatusBarStyle);
 }
 
-export function makeThemedStyles<T extends StyleSheet.NamedStyles<T>>(
+export function makeThemedStyles<T extends Record<keyof T, ViewStyle | TextStyle | ImageStyle>>(
   factory: (COLORS: Palette) => T
 ): () => T {
   const cache = new WeakMap<Palette, T>();

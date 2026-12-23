@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, SectionList, Text, View, type ViewToken } from 'react-native';
+import { FlatList, SectionList, Text, View, type ListViewToken } from 'react-native';
 
 import { AddKeySheet } from './add-key-sheet.component';
 import { DetailPanel } from './detail-panel';
@@ -44,7 +44,7 @@ function keyExtractor(entry: StorageEntry): string {
  * Module level because a list throws if this prop changes after mount. A section header comes
  * through as its section, which has no `kind`.
  */
-function reportRowsOnScreen({ viewableItems }: { viewableItems: ViewToken<StorageEntry>[] }) {
+function reportRowsOnScreen({ viewableItems }: { viewableItems: ListViewToken[] }) {
   showStorageRows(viewableItems.flatMap((token) => (token.item?.kind ? [token.item] : [])));
 }
 

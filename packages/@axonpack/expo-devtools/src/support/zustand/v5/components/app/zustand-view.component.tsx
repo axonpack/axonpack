@@ -130,7 +130,7 @@ export function ZustandView() {
             <Text style={styles.empty}>
               {entries.length === 0 ? 'No changes recorded yet' : 'No changes match your filter'}
             </Text>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent=<InsetPadding edge="bottom" />
       />

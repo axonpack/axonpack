@@ -173,7 +173,7 @@ export function ReduxView() {
             <Text style={styles.empty}>
               {entries.length === 0 ? 'No actions recorded yet' : 'No actions match your filter'}
             </Text>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent=<InsetPadding edge="bottom" />
       />

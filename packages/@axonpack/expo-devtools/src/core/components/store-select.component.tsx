@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { type HostInstance, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 import { ContextMenu, type ContextMenuItem } from './ui/context-menu.ui';
 import { HIT_SLOP, TOUCH_TARGET } from '../constants/metrics.const';
@@ -28,7 +28,7 @@ export function StoreSelect({
   const styles = useStyles();
   const COLORS = useThemeColors();
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
-  const buttonRef = useRef<View>(null);
+  const buttonRef = useRef<HostInstance>(null);
 
   if (names.length < 2) return null;
 
