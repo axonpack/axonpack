@@ -230,8 +230,8 @@ describe('a query', () => {
 
   it('exits 1 on a bad flag or a missing id without looking for apps', async () => {
     expect(await main(['network', '--limit', 'x'])).toBe(1);
-    expect(await main(['get', 'network'])).toBe(1);
-    expect(stderr).toContain('usage: devtools get <topic> <id>');
+    expect(await main(['get'])).toBe(1);
+    expect(stderr).toContain('usage: devtools get <topic> [<id>]');
     expect(fetch).not.toHaveBeenCalled();
   });
 

@@ -57,7 +57,8 @@ Usage
                                  Run it first. It also says how to pick one when several run
   devtools topics                what you can query in the app, with row counts
   devtools <topic> [flags]       a topic's rows, newest first
-  devtools get <topic> <id>      one row, whole
+  devtools get <topic> <id>      one row, whole. With --where or --grep in place of the id: the
+                                 newest row they match, so a list and a get are one call
   devtools <topic> <action> ...  change something in the app: mock or block a request, send
                                  one from the app. See devtools network --help
   devtools context call <name>   call a function the app exposed to the Console tab's > prompt.
@@ -181,6 +182,7 @@ Examples
   devtools navigation --after <id from "# next:">`;
 
 const GET = `devtools get <topic> <id>: one row, as one line of JSON
+devtools get <topic> --where <clause> | --grep <text>: the newest row they match, in one call
 
 Strings over 2 KB are cut unless you pass --full. Take the id from a list's id column. A network row
 shows its nearest 3 frames and no conditions unless they differ from the defaults; --full gives

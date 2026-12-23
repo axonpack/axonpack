@@ -34,6 +34,8 @@ export type AgentQuery = {
   json?: boolean;
   /** `get` only: indented JSON in place of one line. */
   pretty?: boolean;
+  /** `get` without an id: the newest row that `where`, `grep` and `since` match. */
+  first?: boolean;
   /** `get` only: a comma list of dot or bracket paths, printed in place of the whole row. */
   pick?: string;
   /** `get` only: the row's paths with their types and sizes, and no values. */
@@ -126,8 +128,36 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
     return index;
   };
 
-  if (query.get !== undefined) {
-    const row = topic.find ? topic.find(query.get) : rows[indexOf(query.get)];
+  // The filters of a list, built once so `get --where` finds its row the way a list would.
+  const filters = (): Test[] => {
+    const found: Test[] = (query.where ?? []).map((clause) => whereTest(clause, field));
+    if (query.grep) {
+      const find = textFinder(query.grep);
+      found.push((row) => findFirstMatch(row, find, 0) !== undefined);
+    }
+    if (query.since) {
+      const from = toTime(query.since, 'since');
+      found.push((row) => (topic.fields.t(row) ?? -Infinity) >= from);
+    }
+    if (query.until) {
+      const to = toTime(query.until, 'until');
+      found.push((row) => (topic.fields.t(row) ?? Infinity) <= to);
+    }
+    return found;
+  };
+
+  if (query.get !== undefined || query.first) {
+    let row;
+    let shownId = query.get;
+    if (query.get !== undefined) {
+      row = topic.find ? topic.find(query.get) : rows[indexOf(query.get)];
+    } else {
+      const tests = filters();
+      if (tests.length === 0) throw new Error('get without an id needs --where or --grep');
+      row = rows.find((each) => tests.every((test) => test(each)));
+      if (row === undefined) throw new Error(`no ${topic.name} row matches, try the list first`);
+      shownId = String(id(row));
+    }
     const shown = topic.detail ? topic.detail(row, full) : row;
     const text = query.shape
       ? shapeValue(shown)
@@ -137,7 +167,7 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
           query.pretty && !query.json ? 2 : undefined
         );
     return {
-      text: query.json ? text : `# ${title} ${query.get}\n${text}`,
+      text: query.json ? text : `# ${title} ${shownId}\n${text}`,
       matched: 1,
       total: rows.length,
     };
@@ -157,23 +187,15 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
     name === 'match' && query.context !== undefined ? () => undefined : field(name)
   );
 
-  const tests: Test[] = (query.where ?? []).map((clause) => whereTest(clause, field));
+  const tests = filters();
   if (query.grep) {
-    const find = textFinder(query.grep);
-    tests.push((row) => findFirstMatch(row, find, 0) !== undefined);
     const context = query.context;
-    if (context !== undefined)
+    if (context !== undefined) {
+      const find = textFinder(query.grep);
       getters[getters.length - 1] = (row) => findFirstMatch(row, find, context);
+    }
   } else if (query.context !== undefined) {
     throw new Error('--context goes with --grep');
-  }
-  if (query.since) {
-    const from = toTime(query.since, 'since');
-    tests.push((row) => (topic.fields.t(row) ?? -Infinity) >= from);
-  }
-  if (query.until) {
-    const to = toTime(query.until, 'until');
-    tests.push((row) => (topic.fields.t(row) ?? Infinity) <= to);
   }
 
   // Rows are newest first, so a larger index is older.

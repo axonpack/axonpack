@@ -231,6 +231,19 @@ describe('runQuery output', () => {
     );
   });
 
+  it('gets the newest row a filter matches, when no id is given', () => {
+    expect(query({ first: true, where: ['code=401'] })).toBe(
+      `# net r4\n${JSON.stringify(ROWS[2])}`
+    );
+    expect(query({ first: true, where: ['code=401'], pick: 'url', json: true })).toBe(
+      '{"url":"https://api.test/v1/session/refresh"}'
+    );
+    expect(query({ first: true })).toBe('error: get without an id needs --where or --grep');
+    expect(query({ first: true, where: ['code=999'] })).toBe(
+      'error: no net row matches, try the list first'
+    );
+  });
+
   it('gets one row whole, cut unless full', () => {
     expect(query({ get: 'r4' })).toBe(`# net r4\n${JSON.stringify(ROWS[2])}`);
     expect(query({ get: 'r4', pretty: true })).toBe(

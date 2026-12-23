@@ -45,7 +45,7 @@ async function command(args: CliArgs): Promise<number> {
   const fixed = name === 'apps' || name === 'topics' || name === 'get';
   const usage =
     name === 'get'
-      ? rest.length !== 2 && 'devtools get <topic> <id>'
+      ? (rest.length < 1 || rest.length > 2) && 'devtools get <topic> [<id>]'
       : fixed && rest.length > 0 && `devtools ${name}`;
   if (usage) return fail(1, `usage: ${usage}. See devtools ${name} --help`);
   // `devtools <topic> <action> <args...>`: a word after the topic names an action.
@@ -100,7 +100,7 @@ async function command(args: CliArgs): Promise<number> {
   }
   const query: AgentQuery =
     name === 'get'
-      ? { ...args.query, topic: rest[0], get: rest[1] }
+      ? { ...args.query, topic: rest[0], get: rest[1], ...(rest.length === 1 && { first: true }) }
       : { ...args.query, topic: name };
   // A file gets the reply whole.
   if (args.out) query.full = true;
