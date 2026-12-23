@@ -1,9 +1,4 @@
-import {
-  capAtFull,
-  parseTaskStatCpuMs,
-  percentOfAllCores,
-  percentOfOneCore,
-} from '../cpu-usage.util';
+import { capAtFull, parseTaskStatCpuMs, percentOfOneCore } from '../cpu-usage.util';
 
 // A real line from an Android 15 emulator, with utime 150 and stime 50 swapped in.
 const statLine = (name: string, utime = 150, stime = 50) =>
@@ -38,19 +33,6 @@ describe('percentOfOneCore', () => {
     expect(percentOfOneCore(undefined, { cpuMs: 10, at: 1 })).toBeUndefined();
     expect(percentOfOneCore({ cpuMs: 0, at: 5 }, { cpuMs: 10, at: 5 })).toBeUndefined();
     expect(percentOfOneCore({ cpuMs: 500, at: 0 }, { cpuMs: 10, at: 1000 })).toBeUndefined();
-  });
-});
-
-describe('percentOfAllCores', () => {
-  it('divides by the core count, so 100 means every core busy', () => {
-    expect(percentOfAllCores(150, 4)).toBe(37.5);
-    expect(percentOfAllCores(800, 8)).toBe(100);
-  });
-
-  it('has no value without a core count, and never passes 100', () => {
-    expect(percentOfAllCores(150, undefined)).toBeUndefined();
-    expect(percentOfAllCores(150, 0)).toBeUndefined();
-    expect(percentOfAllCores(420, 4)).toBe(100);
   });
 });
 

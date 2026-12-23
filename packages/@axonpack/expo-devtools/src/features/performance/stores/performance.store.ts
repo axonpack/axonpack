@@ -126,9 +126,12 @@ export type SystemMemorySample = {
 export type CpuSample = {
   /** When the reading was taken, as `Date.now()` milliseconds. */
   timestamp: number;
-  /** How many cores the phone has, which `total` is a share of. */
+  /** How many cores the phone has, shown beside the title. */
   cores?: number;
-  /** The whole app, as a percent of all cores: 100 means every core busy. Absent without `cores`. */
+  /**
+   * The whole app as a percent of one core, like `js` and `main`, so it passes 100 when more than one
+   * core is busy.
+   */
   total?: number;
   /** The JS thread, as a percent of one core: 100 means that thread never stopped. */
   js?: number;

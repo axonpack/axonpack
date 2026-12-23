@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { performanceStore, usePerformanceStore } from '../stores/performance.store';
 import { ageAxisLabels } from '../utils/age-labels.util';
-import { CPU_DOMAIN_MAX, coreCountLabel, cpuLines } from '../utils/cpu-lines.util';
+import { coreCountLabel, cpuDomainMax, cpuLines } from '../utils/cpu-lines.util';
 import { formatCpuReading, formatPercent } from '../utils/format-metrics.util';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
 import { LineChart } from '../../../core/components/ui/line-chart.ui';
@@ -49,7 +49,7 @@ export function CpuPlot() {
       {plotted ? (
         <LineChart
           series={lines.filter((line) => line.values.length > 1)}
-          domainMax={CPU_DOMAIN_MAX}
+          domainMax={cpuDomainMax(lines)}
           height={PLOT_HEIGHT}
           pointCapacity={capacity}
           xLabels={ageAxisLabels(capacity, intervalMs)}

@@ -33,6 +33,9 @@ Two companion notes cover the ground underneath this one:
   a fast interval would make the profiler the slowdown it is measuring. On engines with no
   implementation the property is a _throwing_ getter, so even the capability probe sits inside a
   `try`.
+- **Every CPU line is a share of one core.** Total used to be divided by the core count, so on a
+  six-core phone it read 5% while the JS thread alone read 12%. Now Total can pass 100%, and the axis
+  grows a whole core at a time.
 - **Long tasks are observed with buffering on**, because the interesting ones happen during startup
   and are long gone by the time the panel opens.
 - **The frame-rate loop is started by the view, not the collector service.** It keeps the JS thread

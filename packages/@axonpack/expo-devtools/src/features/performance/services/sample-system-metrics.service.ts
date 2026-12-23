@@ -1,12 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 
 import { performanceStore } from '../stores/performance.store';
-import {
-  capAtFull,
-  parseTaskStatCpuMs,
-  percentOfAllCores,
-  percentOfOneCore,
-} from '../utils/cpu-usage.util';
+import { capAtFull, parseTaskStatCpuMs, percentOfOneCore } from '../utils/cpu-usage.util';
 
 type SystemNativeModule = {
   getMemoryMetrics: () => {
@@ -96,7 +91,7 @@ export function startSystemMetricsSampling(intervalMs: number) {
         performanceStore.addCpuSample({
           timestamp: at,
           cores,
-          total: percentOfAllCores(oneCore, cores),
+          total: oneCore,
           js: nextJs && capAtFull(percentOfOneCore(lastJs, nextJs)),
           main: nextMain && capAtFull(percentOfOneCore(lastMain, nextMain)),
         });
