@@ -56,6 +56,24 @@ describe('applyNitroEntry', () => {
     expect(startedAt).toBeLessThan(Date.now() + 60_000);
   });
 
+  // On some iOS runtimes `timeOrigin` is on another clock from `now()`. Trusting it moved rows by hours.
+  it('lines the stamp up with Date.now, not with a skewed timeOrigin', () => {
+    const real = globalThis.performance;
+    const dateNow = jest.spyOn(Date, 'now').mockReturnValue(1_700_000_010_000);
+    Object.defineProperty(globalThis, 'performance', {
+      configurable: true,
+      value: { now: () => 10_000, timeOrigin: 1_700_000_000_000 - 3_600_000 },
+    });
+    try {
+      applyNitroEntry(entry({ startTime: 9_000 }));
+    } finally {
+      Object.defineProperty(globalThis, 'performance', { configurable: true, value: real });
+      dateNow.mockRestore();
+    }
+
+    expect(networkLogStore.getSnapshot()[0]?.startedAt).toBe(1_700_000_009_000);
+  });
+
   // React Native's jest setup (and any runtime like it) gives `performance` an epoch `now()` and no
   // `timeOrigin`, so the fallback origin comes out as 0 or -1 depending on whether the millisecond
   // ticked between the two reads. -1 once turned 1,000 into 999 on CI.

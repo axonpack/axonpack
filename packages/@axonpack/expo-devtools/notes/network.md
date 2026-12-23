@@ -336,6 +336,9 @@ Three paths, because no one of them can see the others' traffic:
   because it publishes a `NetworkInspector` of its own. Its entries arrive complete rather than as a
   request and then a response, which is why such a row never shows progress, and why the throttle and
   offline switches do not reach that traffic: nothing here stands in front of it to delay.
+  Its stamps count from process start, so the origin is measured as `Date.now() - performance.now()`
+  when the row is made. `performance.timeOrigin` is not used: on some iOS runtimes it is on another
+  clock from `now()`, and rows landed at the wrong time.
 - **A `Request` carries its own body.** `fetch(new Request(url, { body }))` passes no `init`, so the
   body is read as text from a clone of the request, and the app's own request can still be sent.
 - **An export says what it is.** The file carries a schema version, the tool that wrote it, and a

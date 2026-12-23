@@ -88,12 +88,12 @@ let capturing = { http: true, websocket: true };
  * up: without this a nitro row claimed to have started in 1970, which sorted it to the bottom of the
  * list for ever and stretched the overview strip's range back fifty-six years.
  *
- * `timeOrigin` is the epoch instant that clock counts from, and the subtraction is the fallback where
- * a runtime does not publish it.
+ * The origin is measured from the two clocks now rather than read from `performance.timeOrigin`: on
+ * some iOS runtimes `timeOrigin` is on a different clock from `now()`, which put nitro rows at the
+ * wrong time.
  */
 function timestampOrigin(): number {
   if (typeof performance === 'undefined') return 0;
-  if (typeof performance.timeOrigin === 'number') return performance.timeOrigin;
   return Date.now() - performance.now();
 }
 
