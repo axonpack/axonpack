@@ -78,6 +78,20 @@ describe('patchFetch', () => {
       status: 'success',
     });
   });
+
+  it('logs the body of a Request passed on its own, and leaves it readable for the app', async () => {
+    const request = new Request('https://example.test/request', {
+      method: 'POST',
+      body: '{"a":1}',
+    });
+    await globalThis.fetch(request);
+
+    expect(networkLogStore.getSnapshot()[0]).toMatchObject({
+      method: 'POST',
+      requestBody: '{"a":1}',
+    });
+    expect(await request.text()).toBe('{"a":1}');
+  });
 });
 
 describe('patchFetch with a rule in the way', () => {

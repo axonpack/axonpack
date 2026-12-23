@@ -248,6 +248,19 @@ function extractSize(
 }
 
 /**
+ * `fetch(new Request(url, { body }))` carries the body on the request, not in `init`. It is read from a
+ * copy, so the app's own request can still be sent. Read as text: a binary body shows as its text form.
+ */
+async function requestInputBody(input: RequestInfo | URL): Promise<string | undefined> {
+  if (typeof Request === 'undefined' || !(input instanceof Request)) return undefined;
+  try {
+    return (await input.clone().text()) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Every wrapper is handed the *raw* function it is standing in front of, never another wrapper. Two
  * of these can be live at once — one on the global, one on Expo's module — and if either called
  * through the other, a single request would be logged twice.
@@ -270,7 +283,7 @@ function instrument(rawFetch: typeof globalThis.fetch, source: string): typeof g
       ? withUserAgentHeader(requestHeaders, conditions.userAgent)
       : requestHeaders;
     const effectiveInit = conditions.userAgent ? { ...init, headers: effectiveHeaders } : init;
-    const describedBody = describeRequestBody(init?.body);
+    const describedBody = describeRequestBody(init?.body ?? (await requestInputBody(input)));
 
     networkLogStore.add({
       id,

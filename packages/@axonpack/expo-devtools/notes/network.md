@@ -336,6 +336,8 @@ Three paths, because no one of them can see the others' traffic:
   because it publishes a `NetworkInspector` of its own. Its entries arrive complete rather than as a
   request and then a response, which is why such a row never shows progress, and why the throttle and
   offline switches do not reach that traffic: nothing here stands in front of it to delay.
+- **A `Request` carries its own body.** `fetch(new Request(url, { body }))` passes no `init`, so the
+  body is read as text from a clone of the request, and the app's own request can still be sent.
 - **An export says what it is.** The file carries a schema version, the tool that wrote it, and a
   summary, so one read years later is not a guess. Every kind of entry is in it now — a socket with the
   messages that belong to it, a stream with its events — which used to be dropped: the export filtered
