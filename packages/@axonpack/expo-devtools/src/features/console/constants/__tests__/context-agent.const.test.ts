@@ -75,13 +75,7 @@ describe('the context topic', () => {
 
   it('gets a value, a dot path into one, and a function as the prompt prints it', () => {
     expect(ask({ get: 'preview.status' })).toBe(
-      [
-        '# context preview.status',
-        '{',
-        '  "title": "Default",',
-        '  "refresh": "ƒ refresh()"',
-        '}',
-      ].join('\n')
+      '# context preview.status\n{"title":"Default","refresh":"ƒ refresh()"}'
     );
     expect(ask({ get: 'preview.status.title', json: true })).toBe('"Default"');
     expect(ask({ get: 'store.bump', json: true })).toBe('"ƒ bump()"');

@@ -32,6 +32,8 @@ export type AgentQuery = {
   full?: boolean;
   /** JSON lines instead of TSV, with no `#` lines. */
   json?: boolean;
+  /** `get` only: indented JSON in place of one line. */
+  pretty?: boolean;
   /** `get` only: a comma list of dot or bracket paths, printed in place of the whole row. */
   pick?: string;
   /** `get` only: the row's paths with their types and sizes, and no values. */
@@ -132,7 +134,7 @@ function answer(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
       : JSON.stringify(
           query.pick === undefined ? shown : pick(shown, row, query.pick),
           cutStrings(at),
-          query.json ? undefined : 2
+          query.pretty && !query.json ? 2 : undefined
         );
     return {
       text: query.json ? text : `# ${title} ${query.get}\n${text}`,

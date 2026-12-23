@@ -19,7 +19,7 @@ export type CliArgs = {
 };
 
 const QUERY_TEXT = ['grep', 'since', 'until', 'after', 'before', 'sort', 'fields', 'pick'] as const;
-const QUERY_SWITCHES = ['count', 'full', 'json', 'shape', 'exists'] as const;
+const QUERY_SWITCHES = ['count', 'full', 'json', 'shape', 'exists', 'pretty'] as const;
 const QUERY_NUMBERS = {
   limit: 'limit',
   'max-chars': 'maxChars',

@@ -8,6 +8,7 @@ import {
   type ServerSentEvent,
   type WebSocketMessage,
 } from '../stores/network-log.store';
+import type { ResolvedNetworkConditions } from '../stores/network-conditions.store';
 import { networkOverridesStore } from '../stores/network-overrides.store';
 import { isErrorStatus } from '../utils/formatters.util';
 import { buildSandboxRequest, sandboxDraftFor, sendSandboxRequest } from '../utils/sandbox.util';
@@ -17,6 +18,13 @@ type NetworkAgentRow = NetworkEntry & {
   messages?: readonly WebSocketMessage[];
   events?: readonly ServerSentEvent[];
 };
+
+/** How many of a request's nearest frames `get` shows before `--full`. */
+const INITIATOR_FRAMES = 3;
+
+function isDefaultConditions(c: ResolvedNetworkConditions) {
+  return !c.offline && !c.throttle && !c.userAgent;
+}
 
 function toAgentRow(entry: NetworkEntry): NetworkAgentRow {
   const row = maskNetworkEntryForAgent(entry);
@@ -60,16 +68,23 @@ export const NETWORK_AGENT: AgentTopic<NetworkAgentRow> = {
   // `state` too, as the panels show a socket's state where a request's code goes.
   show: ['id', 'method', 'code', 'state', 'ms', 'url'],
   // Each frame's location is the whole bundle URL with Metro's query, so `get` keeps the file and
-  // position as the panel shows them, and the vendor frames only with `--full`.
-  detail: (e, full) =>
-    e.kind === 'http' && e.initiator
-      ? {
-          ...e,
-          initiator: e.initiator
-            .filter((frame) => full || !frame.vendor)
-            .map((frame) => ({ ...frame, location: formatFrameLocation(frame.location) })),
-        }
-      : e,
+  // position as the panel shows them. Only the nearest few frames and no vendor ones, and no
+  // `conditions` while they are the defaults: both are most of a row's bytes and rarely the question.
+  // `--full` gives them all.
+  detail: (e, full) => {
+    if (e.kind !== 'http') return e;
+    const { conditions, ...rest } = e;
+    const kept = full || (conditions && !isDefaultConditions(conditions)) ? e : rest;
+    if (!e.initiator) return kept;
+    const frames = e.initiator.filter((frame) => full || !frame.vendor);
+    return {
+      ...kept,
+      initiator: (full ? frames : frames.slice(0, INITIATOR_FRAMES)).map((frame) => ({
+        ...frame,
+        location: formatFrameLocation(frame.location),
+      })),
+    };
+  },
   // Pending only while the code or the outcome can still change. A stream already has its code,
   // and an open socket can stay open all session, so neither may hold the `next` cursor back.
   pending: (e) =>

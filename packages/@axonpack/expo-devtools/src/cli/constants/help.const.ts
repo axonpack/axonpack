@@ -180,17 +180,20 @@ Examples
   devtools console --grep '/timed? ?out/i' --json
   devtools navigation --after <id from "# next:">`;
 
-const GET = `devtools get <topic> <id>: one row, whole, as indented JSON
+const GET = `devtools get <topic> <id>: one row, as one line of JSON
 
-Strings over 2 KB are cut unless you pass --full. Take the id from a list's id column.
+Strings over 2 KB are cut unless you pass --full. Take the id from a list's id column. A network row
+shows its nearest 3 frames and no conditions unless they differ from the defaults; --full gives
+the lot.
 
   --pick <a,b>    only these paths of the row: response.status,request.headers.accept or
                   items[0].id. A list column name works too. A wrong path lists the paths
   --shape         every path with its type and size, and no values. Read it, then --pick
   --max-chars <n> cut every string at n characters, marked ...[+<rest> chars]
   --max-bytes <n> stop at n bytes and end with a "# truncated:" line
-  --full          strings whole
-  --json          one line of JSON
+  --full          strings whole, and a network row's every frame and its conditions
+  --pretty        indented JSON
+  --json          no "# " header line
   --out <file>    write it whole to a file instead of printing it
 
 ${APP_FLAGS}

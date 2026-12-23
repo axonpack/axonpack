@@ -232,7 +232,10 @@ describe('runQuery output', () => {
   });
 
   it('gets one row whole, cut unless full', () => {
-    expect(query({ get: 'r4' })).toBe(`# net r4\n${JSON.stringify(ROWS[2], null, 2)}`);
+    expect(query({ get: 'r4' })).toBe(`# net r4\n${JSON.stringify(ROWS[2])}`);
+    expect(query({ get: 'r4', pretty: true })).toBe(
+      `# net r4\n${JSON.stringify(ROWS[2], null, 2)}`
+    );
     expect(query({ get: 'r4', json: true })).toBe(JSON.stringify(ROWS[2]));
     expect(query({ get: 'r3', json: true })).toContain('[cut at 2048 of 5000 chars');
     expect(query({ get: 'r3', json: true, full: true })).toBe(JSON.stringify(ROWS[3]));
