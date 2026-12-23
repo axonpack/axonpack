@@ -4,6 +4,42 @@ icon: ArrowUpCircle
 description: What moved where in 3.0, and the two lines most apps have to change.
 ---
 
+## Query and SQLite move to supports
+
+The Query tab now comes from `@axonpack/expo-devtools/support/tanstack-query/v5`, and the SQLite
+tab from `@axonpack/expo-devtools/support/sqlite/v3`. The `query` and `sqlite` config keys still
+work, but they are deprecated, and the next major release removes them. To move, put the same
+options in each support's `configure()`:
+
+```ts
+// before
+const devtoolsConfig = {
+  query: { client: queryClient },
+  sqlite: { client: SQLite, databases: [{ name: 'app.db' }] },
+};
+```
+
+```ts
+// after
+import SQLiteSupport from '@axonpack/expo-devtools/support/sqlite/v3';
+import TanstackQuerySupport from '@axonpack/expo-devtools/support/tanstack-query/v5';
+
+const devtoolsConfig = {
+  supports: [
+    TanstackQuerySupport.configure({ client: queryClient }),
+    SQLiteSupport.configure({ client: SQLite, databases: [{ name: 'app.db' }] }),
+  ],
+};
+```
+
+Both tabs now sit with the other supports' tabs, before Crashes. The SQLite tab shows as soon as the
+support is in `supports`. The main entry's `QueryClientLike`, `NamedQueryClient`,
+`SQLiteDatabaseLike`, `SQLiteClientLike` and `SQLiteDatabaseRegistration` types are deprecated too;
+import them from the support entries. If you set a key and the support of the same kind, the
+support wins, and the start logs once with `console.error` that it ignores the key. See
+[TanStack Query](/docs/expo-devtools/supports/tanstack-query) and
+[SQLite](/docs/expo-devtools/supports/sqlite).
+
 ## Redux moves to a support
 
 The Redux tab now comes from a support, `@axonpack/expo-devtools/support/redux/v5`. The old setup

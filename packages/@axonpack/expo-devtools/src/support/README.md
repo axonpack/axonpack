@@ -2,8 +2,9 @@
 
 A support connects expo-devtools to another package. This folder holds one folder per supported
 package, and inside it one folder per major version of that package. The supports so far are
-`preview/v0`, for `@axonpack/preview` 0.x, `redux/v5`, for Redux 5 and Redux Toolkit 2, and
-`zustand/v5`, for Zustand stores.
+`preview/v0`, for `@axonpack/preview` 0.x, `redux/v5`, for Redux 5 and Redux Toolkit 2,
+`zustand/v5`, for Zustand stores, `tanstack-query/v5`, for TanStack Query 5, and `sqlite/v3`, for
+`expo-sqlite` and `react-native-nitro-sqlite` databases.
 
 ## Background
 
@@ -47,7 +48,7 @@ src/support/
 
 The tab and the DevTools panel have different layouts, so each has its own folder under
 `components/`. Both read the same `stores/` and the topic in `constants/`, so a change on one side
-shows on the other. `components/panel/` exists once a support has a `Panel`. All three supports have one. The panel is DOM, like the built-in panels, and reuses their pieces from `devtools-remote-tab/`
+shows on the other. `components/panel/` exists once a support has a `Panel`. Every support but Query has one. The panel is DOM, like the built-in panels, and reuses their pieces from `devtools-remote-tab/`
 (the Network panel's CSS, `JsonTree`, `SyncedInput`, `PanelSplit`, `PanelPane`,
 `PanelSearchField`). A piece both surfaces render, such as a row
 or a diff view, goes in `components/shared/`, created only when there is one; preview's store feed
@@ -55,9 +56,10 @@ lives there, since it belongs to the `Provider` and not to either surface. `shar
 from `app/` or `panel/`, and those two never import each other. A piece that other supports use too
 goes in `core/`.
 
-`redux/v5` and `zustand/v5` also keep the `services/` and `utils/` layer folders, for Redux's
-enhancer, Zustand's `withDevtools` and their helpers. Both load no package (a store is structural),
-so they have no version check and no error case.
+`redux/v5`, `zustand/v5`, `tanstack-query/v5` and `sqlite/v3` also keep the `services/` and
+`utils/` layer folders, for Redux's enhancer, Zustand's `withDevtools`, the Query and SQLite actions
+and their helpers. All four load no package (what they read is structural), so they have no version
+check and no error case.
 
 `configure.client.tsx` is the only file that loads the supported package. It does that with a
 `require` inside a `try` at module scope, so Metro treats the package as optional, and it checks the

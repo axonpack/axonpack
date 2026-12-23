@@ -41,7 +41,7 @@ full-screen modal; the button itself never appears inside the modal. With
 | Logo          | Your app's logo from `config.logo`, or the axonpack logo when it isn't set.                                                                                                                                                                                                                                                                                                                                                                                       |
 | Tool button   | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble.                                                                                                                                                                                                                                                                                                               |
 | Previous tool | After you switch tools, a plain button after the tool button shows **<** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put.                                                                                                                      |
-| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **SQLite**, **Files**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. SQLite, Files, Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
+| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **Files**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Query**, **SQLite**, **Crashes**, **CLI**, **Debug**. SQLite, Files, Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
 | Error badge   | A red count on Console in the bubble, showing captured `console.error`s. Crashes carries the same badge for unread reports.                                                                                                                                                                                                                                                                                                                                       |
 | Palette (🎨)  | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                                                                                                                                                                                              |
 | Close (✕)     | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -562,20 +562,23 @@ anywhere in the tab, and no way to add a key that isn't already there.
 
 ## SQLite tab
 
-The tables in each database you registered, their rows, and a box to run SQL in. Like Storage it
-**finds nothing by itself**: databases arrive through `sqlite.databases`, each an open `expo-sqlite`
-database or `react-native-nitro-sqlite` connection under a name, or a file name the tab opens with
-`sqlite.client` (or the entry's own `client`) the first time it is picked. With none registered the
-tab is not shown until the Files tab opens a database file in it (**Open in SQLite tab**, with
-`sqlite.client`), which lasts until the app restarts. Guide: [SQLite](https://axonpack.dev/docs/expo-devtools/sqlite).
+From the SQLite support. The tables in each database you registered, their rows, and a box to run
+SQL in. Like Storage it **finds nothing by itself**: databases arrive through the support's
+`databases`, each an open `expo-sqlite` database or `react-native-nitro-sqlite` connection under a
+name, or a file name the tab opens with the support's `client` (or the entry's own `client`) the
+first time it is picked. The Files tab can open a database file in it too (**Open in SQLite tab**,
+with the support's `client`), which lasts until the app restarts. Guide:
+[SQLite](https://axonpack.dev/docs/expo-devtools/supports/sqlite).
 
 ```ts
+import SQLiteSupport from '@axonpack/expo-devtools/support/sqlite/v3';
+
 const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) from react-native-nitro-sqlite
 
-<DevtoolsProvider config={{ sqlite: { databases: [{ name: 'app.db', db }] } }}>
+supports: [SQLiteSupport.configure({ databases: [{ name: 'app.db', db }] })],
 
 // or by file name, opened by the tab
-<DevtoolsProvider config={{ sqlite: { client: SQLite, databases: [{ name: 'app.db' }, { name: 'cache.db', path: Paths.cache.uri }] } }}>
+supports: [SQLiteSupport.configure({ client: SQLite, databases: [{ name: 'app.db' }, { name: 'cache.db', path: Paths.cache.uri }] })],
 ```
 
 `path` is the folder: `directory` for expo-sqlite, `location` for nitro-sqlite. A file that can't be
@@ -589,7 +592,7 @@ app already opened throws.
 | Table dropdown    | Every table and view. Pick one to page through its rows; its `SELECT` goes in the query box. After a typed query it reads **Query result**. |
 | Refresh (⟳)       | At the right end. Re-reads the table list and the page on screen. Nothing polls.                                                            |
 | Eye button        | Shows SQLite's own `sqlite_` tables, such as `sqlite_sequence`. Hidden until you turn it on.                                                |
-| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when `sqlite.allowClear` is set. Shown while a table is open.                    |
+| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when the support's `allowClear` is set. Shown while a table is open.             |
 | Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table on screen.                                |
 | Clear query (✕)   | Empties the query box.                                                                                                                      |
 | Pager (‹ ›)       | 50 rows a page, with the table's row count.                                                                                                 |
@@ -609,12 +612,12 @@ holds several.
 - **Export** reads every row of the open table, 500 at a time, and shares it as CSV or JSON. A BLOB is
   written as its size and NULL as an empty CSV field.
 - **Clear table** runs `DELETE FROM` on the open table after a confirm. It is refused unless the app
-  sets `sqlite.allowClear: true`.
+  passes `allowClear: true` to the support.
 
 The Axonpack tab in React Native DevTools has a SQLite panel over the same databases. The database,
 the table, the page and the typed query are shared with the device; each side keeps its own open row.
 Its toolbar has the pickers first, **Internal tables**, then **Refresh**, **CSV** and **JSON**
-downloads of the open table, and **Clear table** when `sqlite.allowClear` is on, which asks first.
+downloads of the open table, and **Clear table** when the support's `allowClear` is on, which asks first.
 The header names each column's declared type and `NOT NULL` and marks the primary key. Click a row to open every
 column in full beside the grid, with a copy-as-JSON button. **Run** is a button only: a key press
 reaches the app without Cmd or Ctrl.
@@ -654,9 +657,9 @@ list would be.
   extension always wins.
 - **Open in SQLite tab** shows on a database file: one named `.db`, `.sqlite`, `.sqlite3` or `.db3`,
   or one starting with SQLite's header. It adds the file to the SQLite tab as `{ name, path }` (its
-  folder), opened with `sqlite.client`, picks it and switches tabs. The same file, or a `db` the app
-  registered under the same name, is picked rather than added twice. Without `sqlite.client` it is
-  greyed out and the sheet says to set it.
+  folder), opened with the SQLite support's `client`, picks it and switches tabs. The same file, or
+  a `db` the app registered under the same name, is picked rather than added twice. Without the
+  SQLite support or its `client` it is greyed out and the sheet says to add it.
 - **Share** uses React Native's share sheet on iOS. On Android it shows only when the app passes
   `fileSystem.share`, such as `(uri) => Sharing.shareAsync(uri)` from `expo-sharing`.
 - **Redaction**: a file whose name `storage.redactKeys` matches is listed, but the sheet shows
@@ -1248,8 +1251,9 @@ then reads the values on its page, and `--grep` or a `--where`, `--sort` or `--g
 
 #### query
 
-The TanStack Query cache: queries and mutations, the one updated last first. `off` with no
-`QueryClient` in `config.query.client` or `config.query.clients`.
+From the [Query support](https://axonpack.dev/docs/expo-devtools/supports/tanstack-query), listed only while it is in `supports`.
+The TanStack Query cache: queries and mutations, the one updated last first. `off` when the support
+was given no `QueryClient`.
 
 With one client an id is the query hash, as before. With several, an id is `<client>/<hash>` (or
 `<client>/mutation-<n>`), because hashes repeat across clients. `get` also takes the bare hash when
@@ -1731,14 +1735,14 @@ a key of `config.themes`.
 | `storage.readOnly`                   | `boolean`                     | `false`     | Blanket read-only default; an individual adapter can still set its own.                                                                                                                                                                                                                                        |
 | `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case. The SQLite tab uses the same list for column names and the `key` column, and the Files tab for file names.                                                                                                                |
 | `storage.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactKeys` on each value read. Change `text`, or return `null` to hide.                                                                                                                                                                                                                           |
-| `sqlite.client`                      | `SQLiteClientLike`            | `undefined` | Opens databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins. The Files tab's Open in SQLite tab needs it.                                                                                                                                            |
-| `sqlite.databases`                   | `{ name, … }[]`               | `undefined` | The databases the SQLite tab can see: `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens on first pick. Unset leaves the tab out.                                                                               |
-| `sqlite.allowClear`                  | `boolean`                     | `false`     | Offer **Clear table**, which deletes every row of the open table after a confirm.                                                                                                                                                                                                                              |
+| `sqlite.client`                      | `SQLiteClientLike`            | `undefined` | Deprecated. The same option of the SQLite support's `configure()`.                                                                                                                                                                                                                                             |
+| `sqlite.databases`                   | `{ name, … }[]`               | `undefined` | Deprecated. The same option of the SQLite support's `configure()`.                                                                                                                                                                                                                                             |
+| `sqlite.allowClear`                  | `boolean`                     | `false`     | Deprecated. The same option of the SQLite support's `configure()`.                                                                                                                                                                                                                                             |
 | `fileSystem.module`                  | `ExpoFileSystemLike`          | `undefined` | The `expo-file-system` module the Files tab browses. Unset leaves the tab out.                                                                                                                                                                                                                                 |
 | `fileSystem.allowDelete`             | `boolean`                     | `false`     | Offer **Delete** on a file or folder, after a confirm. Never in the bundle folder.                                                                                                                                                                                                                             |
 | `fileSystem.share`                   | `(uri) => Promise<unknown>`   | `undefined` | Shares a file. Without it, iOS uses React Native's share sheet and Android shows no Share.                                                                                                                                                                                                                     |
-| `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Several clients as `{ name, client }`, with unique names. Adds a client dropdown to the Query tab. Wins over `query.client`.                                                                                                                                                                                   |
-| `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |
+| `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Deprecated. The same option of the Query support's `configure()`.                                                                                                                                                                                                                                              |
+| `query.client`                       | `QueryClientLike`             | `undefined` | Deprecated. The same option of the Query support's `configure()`.                                                                                                                                                                                                                                              |
 | `navigation.disabledByDefault`       | `boolean`                     | `false`     | Open the Navigation tab paused. The route on screen is still shown.                                                                                                                                                                                                                                            |
 | `navigation.redact`                  | `(move) => move \| null`      | `undefined` | Runs on every move before it is stored. `null` drops the move, and so does a throw.                                                                                                                                                                                                                            |
 | `redux.disabledByDefault`            | `boolean`                     | `false`     | Deprecated. Open the Redux tab paused. The current state is still shown.                                                                                                                                                                                                                                       |
@@ -1747,6 +1751,11 @@ a key of `config.themes`.
 | `cli.disabledByDefault`              | `boolean`                     | `false`     | Open the CLI tab paused. Agents can still query the app.                                                                                                                                                                                                                                                       |
 | `aiUsage.disabledByDefault`          | `boolean`                     | `false`     | Deprecated. The old name of `cli.disabledByDefault`, which wins when both are set.                                                                                                                                                                                                                             |
 | `supports`                           | `DevtoolsSupport[]`           | `undefined` | Tabs, command line topics and `>` prompt names for other packages, each from a support's `configure()`. Its provider wraps the app, with `enabled: false` too.                                                                                                                                                 |
+
+The `query.*` and `sqlite.*` options are deprecated the same way: pass them to the Query or SQLite
+support's `configure()` instead. Until then a `query` key with a client, or a `sqlite` key with a
+database or a `client`, adds that support for you, a support of the same kind in `supports` wins,
+and the start logs once with `console.error` that the key is ignored.
 
 The `redux.*` options are deprecated, and the next major release removes them. Pass them to the Redux support's
 `configure()` instead (see [Supports](#supports)). Until then the `redux` key adds that support for
@@ -1773,14 +1782,14 @@ supports: [PreviewSupport.configure(previewConfig)],
 
 Every support module exports the same shape:
 
-| Export              | Kind     | What it is                                                                                                                                                                                                  |
-| ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws.                                                                                                                |
-| `useSupport()`      | hook     | The support's data, from the support's own store. The same name in every support.                                                                                                                           |
-| default export      | object   | The same functions, so a default import and a namespace import read the same. Always has `configure` and `useSupport`, type-checked against that shape: `PreviewSupport`, `ReduxSupport`, `ZustandSupport`. |
-| config types        | types    | The package's config types, re-exported. Named exports only; `any` without the package.                                                                                                                     |
-| data type           | type     | What `useSupport()` returns.                                                                                                                                                                                |
-| `DevtoolsSupport`   | type     | What `configure` returns. From the main entry; the preview entry still exports it, deprecated.                                                                                                              |
+| Export              | Kind     | What it is                                                                                                                                                                                                                                           |
+| ------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws.                                                                                                                                                         |
+| `useSupport()`      | hook     | The support's data, from the support's own store. The same name in every support.                                                                                                                                                                    |
+| default export      | object   | The same functions, so a default import and a namespace import read the same. Always has `configure` and `useSupport`, type-checked against that shape: `PreviewSupport`, `ReduxSupport`, `ZustandSupport`, `TanstackQuerySupport`, `SQLiteSupport`. |
+| config types        | types    | The package's config types, re-exported. Named exports only; `any` without the package.                                                                                                                                                              |
+| data type           | type     | What `useSupport()` returns.                                                                                                                                                                                                                         |
+| `DevtoolsSupport`   | type     | What `configure` returns. From the main entry; the preview entry still exports it, deprecated.                                                                                                                                                       |
 
 Each support keeps its package's data in a store of its own. Preview fills it inside its provider;
 Redux and Zustand have no provider, and their store follows the store you hand them. Besides its tab, its DevTools panel and `useSupport()`, it adds a topic to the
@@ -1793,14 +1802,16 @@ With the devtools on, a support whose package isn't installed, or is on another 
 reason logged with `console.error` at start and shown in bold in its tab. Nothing throws, and with
 `enabled: false` nothing is logged. With two supports of one id in `supports`, such as two versions
 of one support, the first is used and the start logs the other with `console.error`. Installed but
-not in `supports`, the package is never loaded. Each package is an optional peer dependency. Redux
-and Zustand load no package.
+not in `supports`, the package is never loaded. Each package is an optional peer dependency. Redux,
+Zustand, Query and SQLite load no package.
 
-| Support | Version | Entry point                                  | For                                            | Types                                                                                                         |
-| ------- | ------- | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | `@axonpack/preview` 0.x, 0.2.0 or later        | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport`       |
-| Redux   | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2, no package loaded | `ReduxSupportConfig`, `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher`              |
-| Zustand | `v5`    | `@axonpack/expo-devtools/support/zustand/v5` | Zustand stores, no package loaded              | `ZustandSupportConfig`, `ZustandStoreOptions`, `ZustandStoreLike`, `ZustandChangeEntry`, `ZustandSupportData` |
+| Support | Version | Entry point                                         | For                                                              | Types                                                                                                              |
+| ------- | ------- | --------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Preview | `v0`    | `@axonpack/expo-devtools/support/preview/v0`        | `@axonpack/preview` 0.x, 0.2.0 or later                          | `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions`, `PreviewSupportData`, `DevtoolsSupport`            |
+| Redux   | `v5`    | `@axonpack/expo-devtools/support/redux/v5`          | Redux 5 and Redux Toolkit 2, no package loaded                   | `ReduxSupportConfig`, `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher`                   |
+| Zustand | `v5`    | `@axonpack/expo-devtools/support/zustand/v5`        | Zustand stores, no package loaded                                | `ZustandSupportConfig`, `ZustandStoreOptions`, `ZustandStoreLike`, `ZustandChangeEntry`, `ZustandSupportData`      |
+| Query   | `v5`    | `@axonpack/expo-devtools/support/tanstack-query/v5` | TanStack Query 5, no package loaded                              | `TanstackQuerySupportConfig`, `TanstackQuerySupportData`, `QueryClientLike`, `NamedQueryClient`                    |
+| SQLite  | `v3`    | `@axonpack/expo-devtools/support/sqlite/v3`         | `expo-sqlite` and `react-native-nitro-sqlite`, no package loaded | `SQLiteSupportConfig`, `SQLiteSupportData`, `SQLiteDatabaseLike`, `SQLiteClientLike`, `SQLiteDatabaseRegistration` |
 
 The preview support mounts preview's provider and adds the [Preview tab](#preview-tab), the
 [`preview` topic](#preview) with its [actions](#preview-actions), and `preview` in the `>` prompt.
@@ -1845,6 +1856,26 @@ up at the start. With the devtools off, or without the support in `supports`, no
 adds the Zustand tab, the [`zustand` topic](#zustand) and `zustand` in the `>` prompt, with
 `stores`, `state(name)` and `set(name, path, value)`, which returns an error message or `null`. The
 guide is [Zustand](https://axonpack.dev/docs/expo-devtools/supports/zustand).
+
+The Query support, `@axonpack/expo-devtools/support/tanstack-query/v5`, is for TanStack Query 5. It
+loads no package and checks no version, since the tab only calls the `QueryClient` it is handed. It
+exports `configure(config?)` (`client`, or `clients` as `{ name, client }` with unique names; a
+repeat is ignored with a console error), `useSupport()` (`{ clients, queries, mutations }`, the last
+two filled while the Query tab is open), the default export `{ configure, useSupport }`, and the
+types `TanstackQuerySupportConfig`, `TanstackQuerySupportData`, `QueryClientLike` and
+`NamedQueryClient`. It adds the Query tab and the [`query` topic](#query). The guide is
+[TanStack Query](https://axonpack.dev/docs/expo-devtools/supports/tanstack-query).
+
+The SQLite support, `@axonpack/expo-devtools/support/sqlite/v3`, is for `expo-sqlite` and
+`react-native-nitro-sqlite`. It loads no package and checks no version, since it only calls the
+databases and the client it is handed; `v3` is SQLite 3, which both drivers open. It exports
+`configure(config?)` (`databases`, `client`, `allowClear`: see the [SQLite tab](#sqlite-tab)),
+`useSupport()` (the tab's state: `databases`, `client`, the open `table`, `page`, `total`, the typed
+`query`, its `result` and `loading`), the default export `{ configure, useSupport }`, and the types
+`SQLiteSupportConfig`, `SQLiteSupportData`, `SQLiteDatabaseLike`, `SQLiteClientLike` and
+`SQLiteDatabaseRegistration`. It adds the [SQLite tab](#sqlite-tab) and its panel in React Native
+DevTools, and the Files tab's **Open in SQLite tab** when it has a `client`. The guide is
+[SQLite](https://axonpack.dev/docs/expo-devtools/supports/sqlite).
 
 #### `crash`
 
@@ -2124,7 +2155,14 @@ property if you override it.
 `DevtoolsSupport` (deprecated there). From `@axonpack/expo-devtools/support/redux/v5`: `ReduxSupportConfig`,
 `ReduxSupportData`, `ReduxAction`, `ReduxActionEntry` and `ActionTypeMatcher`. From
 `@axonpack/expo-devtools/support/zustand/v5`: `ZustandSupportConfig`, `ZustandStoreOptions`,
-`ZustandStoreLike`, `ZustandChangeEntry` and `ZustandSupportData`.
+`ZustandStoreLike`, `ZustandChangeEntry` and `ZustandSupportData`. From
+`@axonpack/expo-devtools/support/tanstack-query/v5`: `TanstackQuerySupportConfig`,
+`TanstackQuerySupportData`, `QueryClientLike` and `NamedQueryClient`. From
+`@axonpack/expo-devtools/support/sqlite/v3`: `SQLiteSupportConfig`, `SQLiteSupportData`,
+`SQLiteDatabaseLike`, `SQLiteClientLike` and `SQLiteDatabaseRegistration`. The main entry's
+`QueryClientLike`, `NamedQueryClient`, `DevtoolsQueryConfig`, `SQLiteDatabaseLike`,
+`SQLiteClientLike`, `SQLiteDatabaseRegistration` and `DevtoolsSQLiteConfig` are deprecated; import
+them from the support entries.
 
 ---
 

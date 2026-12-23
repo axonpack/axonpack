@@ -1,23 +1,42 @@
 # Query
 
 The app's TanStack Query cache: every query and mutation, live, with buttons to push a query into
-each state a screen has to handle.
+each state a screen has to handle. Since the move to a support it lives in
+`src/support/tanstack-query/v5/`, published as `./support/tanstack-query/v5`.
 
 ## Features
 
-- [x] Hand the app's own query client over in the config, with no new dependency
+- [x] A support, `support/tanstack-query/v5`: its tab and `query` topic come through `supports`
+- [x] The old `query` key still works, deprecated until the next major, by adding the support
+- [x] `useSupport()` with the clients, and the queries and mutations while the tab is open
+- [x] Hand the app's own query client over, with no new dependency
 - [x] Lists queries with their key, status, observer count and when they last updated
 - [x] Lists mutations with their key, status and when they were submitted
 - [x] Updates live while the tab is open
 - [x] Open a query to see its data or its error, and a mutation to see its variables too
 - [x] Refetch, invalidate, reset or remove a query
 - [x] Hold a query in loading or in error, and press again to put it back
-- [x] The tab is left out of the panel when no client was handed over
+- [x] The tab and the topic are there only while the support is in `supports`
 - [ ] Search and filter the list
 - [ ] Edit a query's data in place
 - [ ] The same tab in React Native DevTools
 - [x] `devtools query refetch|invalidate|reset|remove <id>` or `--where <clause>` from the CLI, through the tab's own action functions
-- [x] More than one client: `query.clients` takes named clients, the tab shows a client dropdown (the Storage tab's `DropdownSelect`), and the CLI adds a `client` field and `<client>/<hash>` ids
+- [x] More than one client: `clients` takes named clients, the tab shows a client dropdown (the Storage tab's `DropdownSelect`), and the CLI adds a `client` field and `<client>/<hash>` ids
+
+## The move to a support
+
+- **`v5` only.** v4 calls the loading status `loading` where v5 says `pending`, and a forced state
+  writes the status by name, so one entry for v5 is all the "one entry per supported major" rule
+  allows. A v4 entry would need its own forcing code.
+- **Structural, like Redux and Zustand.** The tab only calls the client it is handed, so the support
+  loads no package, checks no version and has no install error.
+- **`configure()` sets the clients**, with the same unique-name check the start used to do. The
+  topic left `TOPICS` and comes with the support, so `devtools topics` lists it only while the
+  support is configured. The CLI's help for its actions stays in `cli/`, which runs in Node.
+- **The old `query` key is a bridge**, in `client/legacy-query-sqlite-config.service.ts`: a key with
+  a client adds this support through its own `configure()`. An explicit support wins, and the start
+  logs that once.
+- **The tab moved to the support order**, before Crashes.
 
 ## How it works
 

@@ -68,19 +68,21 @@ fileSystem: { module: FileSystem, share: (uri) => Sharing.shareAsync(uri) },
 
 A SQLite database file gets **Open in SQLite tab**. The file counts as a database when its name ends
 in `.db`, `.sqlite`, `.sqlite3` or `.db3`, or when its first bytes are SQLite's own header. The button
-adds the file to the [SQLite tab](/docs/expo-devtools/sqlite)'s database list, picks it and switches
-to that tab. The file is opened with
-[`sqlite.client`](/docs/expo-devtools/reference/provider#sqlite), the same way as a database you
+adds the file to the [SQLite tab](/docs/expo-devtools/supports/sqlite)'s database list, picks it and switches
+to that tab. The file is opened with the
+[SQLite support](/docs/expo-devtools/supports/sqlite)'s `client`, the same way as a database you
 register by file name:
 
 ```ts title="devtools.ts"
+import SQLiteSupport from '@axonpack/expo-devtools/support/sqlite/v3';
 import * as SQLite from 'expo-sqlite';
 
-sqlite: { client: SQLite },
 fileSystem: { module: FileSystem },
+supports: [SQLiteSupport.configure({ client: SQLite })],
 ```
 
-Without `sqlite.client` the button is greyed out, and the sheet says to set it. A file opened this way
+Without the SQLite support, or without its `client`, the button is greyed out, and the sheet says
+to add it. A file opened this way
 stays on the list until the app restarts. Opening the same file again picks the entry already there,
 and so does a file the app registered with its open `db` under the same name. If the file can't be
 opened, the SQLite tab shows the error. `react-native-nitro-sqlite` opens files relative to its own
@@ -125,7 +127,7 @@ open on the other. Each side keeps its own open file.
 | Pager               | 50 entries a page, above the list.                                                            |
 | A row               | Name, size and last change. Click a folder to open it, or a file to open it in a pane beside the list. |
 | The pane            | The path with a copy button, the details and the preview. JSON and XML are trees, other text is highlighted as in the app. An image up to 2 MB is drawn; a larger one is named. |
-| **Open in SQLite tab** | Shown for a database file. Adds it to the SQLite panel and switches there. Greyed out without `sqlite.client`. |
+| **Open in SQLite tab** | Shown for a database file. Adds it to the SQLite panel and switches there. Greyed out without the SQLite support's `client`. |
 | **Delete**          | Deletes the open file after you confirm in the pane. Shown only with `fileSystem.allowDelete`. |
 
 The pane has no Share, since the file is on the device. Copy the path instead.

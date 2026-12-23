@@ -151,7 +151,7 @@ console: {
 | `storage.adapters`   | `StorageAdapterDefinition[]` | `undefined` | The stores the Storage tab can see. Nothing is discovered automatically. |
 | `storage.maxKeys`    | `number`                     | `undefined` | Deprecated and ignored. Every key is listed, and a value is read when its row is on screen. |
 | `storage.readOnly`   | `boolean`                    | `false`     | Blanket read-only default; an individual adapter can still set its own. |
-| `storage.redactKeys` | `readonly (string \| RegExp)[]` | `[]`     | Keys whose values are shown as `[redacted]`, in every store. A string matches a whole key without regard to case; a `RegExp` is tested as written. The [SQLite tab](/docs/expo-devtools/sqlite#redacted-values) uses the same list for column names and for the `key` column of a key-value table, and the [Files tab](/docs/expo-devtools/files#redacted-files) for file names. |
+| `storage.redactKeys` | `readonly (string \| RegExp)[]` | `[]`     | Keys whose values are shown as `[redacted]`, in every store. A string matches a whole key without regard to case; a `RegExp` is tested as written. The [SQLite tab](/docs/expo-devtools/supports/sqlite#redacted-values) uses the same list for column names and for the `key` column of a key-value table, and the [Files tab](/docs/expo-devtools/files#redacted-files) for file names. |
 | `storage.redact`     | `(entry: StorageEntry) => StorageEntry \| null` | `undefined` | Runs after `redactKeys`, each time a value is read, before the tab keeps it. Return the entry with its `text` changed, the entry as it is, or `null` to hide the key. If it throws, the key is hidden. Only `text` is taken from what it returns. |
 
 See [Storage adapters](/docs/expo-devtools/reference/storage-adapters) for how to build one.
@@ -174,15 +174,19 @@ storage: {
 }
 ```
 
-## SQLite
+## SQLite (deprecated)
 
-| Option             | Type                                | Default | What it does                                                                                                                  |
-| ------------------ | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite.client` | `SQLiteClientLike` | `undefined` | Opens the databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins. The Files tab's **Open in SQLite tab** needs it. |
-| `sqlite.databases` | `SQLiteDatabaseRegistration[]` | `[]`    | Databases to inspect. Each is `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens the first time you pick it. Empty leaves the SQLite tab out until the Files tab opens a database in it. |
-| `sqlite.allowClear` | `boolean` | `false` | Offer **Clear table**, which deletes every row of the open table after a confirm. Off, the tab never deletes rows. |
+Deprecated, and removed in the next major release. Use the
+[SQLite support](/docs/expo-devtools/supports/sqlite) instead: its `configure()` takes the same
+options. Until then a `sqlite` key with a database or a `client` adds that support for you. A SQLite
+support in `supports` wins over the key, and the start logs once with `console.error` that the key is
+ignored.
 
-The SQL you type runs as written, writes included, on the app's own connection. Values that `storage.redactKeys` names show as `[redacted]`. See [SQLite](/docs/expo-devtools/sqlite).
+| Option              | Type                           | Default     | What it does |
+| ------------------- | ------------------------------ | ----------- | ------------ |
+| `sqlite.client`     | `SQLiteClientLike`             | `undefined` | Same as the support's `client` |
+| `sqlite.databases`  | `SQLiteDatabaseRegistration[]` | `[]`        | Same as the support's `databases` |
+| `sqlite.allowClear` | `boolean`                      | `false`     | Same as the support's `allowClear` |
 
 ## Files
 
@@ -192,38 +196,19 @@ The SQL you type runs as written, writes included, on the app's own connection. 
 | `fileSystem.allowDelete` | `boolean`                         | `false`     | Offer **Delete** on a file or folder, after a confirm. Never in the bundle folder. Off, the tab never deletes.         |
 | `fileSystem.share`       | `(uri: string) => Promise<unknown>` | `undefined` | Shares a file. Without it, iOS uses React Native's share sheet and Android shows no Share.                         |
 
-A file whose name `storage.redactKeys` matches is listed, but its contents are not read or shared. A database file can be opened in the SQLite tab when `sqlite.client` is set. See [Files](/docs/expo-devtools/files).
+A file whose name `storage.redactKeys` matches is listed, but its contents are not read or shared. A database file can be opened in the SQLite tab when the [SQLite support](/docs/expo-devtools/supports/sqlite) has a `client`. See [Files](/docs/expo-devtools/files).
 
-## Query
+## Query (deprecated)
 
-| Option         | Type              | Default     | What it does                                                                                                   |
-| -------------- | ----------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| `query.client` | `QueryClientLike` | `undefined` | Your app's TanStack Query v5 `QueryClient`, the same one passed to `QueryClientProvider`. Unset leaves the Query tab out of the panel. |
-| `query.clients` | `NamedQueryClient[]` | `undefined` | Several clients, each as `{ name, client }`. Names must be unique; a repeat is ignored with a console error. Wins over `query.client` when both are set. |
+Deprecated, and removed in the next major release. Use the
+[Query support](/docs/expo-devtools/supports/tanstack-query) instead: its `configure()` takes the
+same options. Until then a `query` key with a client adds that support for you. A Query support in
+`supports` wins over the key, and the start logs once with `console.error` that the key is ignored.
 
-TanStack Query is not a dependency of this package, so the Query tab sees only the client handed to it
-here. From the tab you can refetch, invalidate, reset or remove a query, or hold it in a loading or
-error state.
-
-```ts
-query: { client: queryClient },
-```
-
-An app with more than one client names each. The Query tab then shows a client dropdown in its toolbar, like the store dropdown in the Storage tab, and
-`devtools query` gets a `client` column:
-
-```ts
-query: {
-  clients: [
-    { name: 'app', client: appQueryClient },
-    { name: 'auth', client: authQueryClient },
-  ],
-},
-```
-
-A single `client` is the same as one client named `default`.
-
-![Query tab with a dropdown for the app and auth clients](/expo-devtools/screenshots/query-clients-auth.png)
+| Option          | Type                 | Default     | What it does |
+| --------------- | -------------------- | ----------- | ------------ |
+| `query.client`  | `QueryClientLike`    | `undefined` | Same as the support's `client` |
+| `query.clients` | `NamedQueryClient[]` | `undefined` | Same as the support's `clients` |
 
 ## Navigation
 
@@ -287,7 +272,7 @@ Every support module exports the same shape:
 | ------------------- | -------- | ---------- |
 | `configure(config)` | function | Takes the package's own config and returns a `DevtoolsSupport` for `supports`. Never throws |
 | `useSupport()`      | hook     | The support's data, from the support's own store. The same name in every support |
-| default export      | object   | The same functions, so a default import and a namespace import read alike (`X.configure`). Always has `configure` and `useSupport`, type-checked against that shape. The docs name it `PreviewSupport`, `ReduxSupport` and `ZustandSupport` |
+| default export      | object   | The same functions, so a default import and a namespace import read alike (`X.configure`). Always has `configure` and `useSupport`, type-checked against that shape. The docs name it `PreviewSupport`, `ReduxSupport`, `ZustandSupport`, `TanstackQuerySupport` and `SQLiteSupport` |
 | config types        | types    | The package's config types, re-exported, so the setup needs no import from the package. Named exports only; `any` in an app without the package |
 | data type           | type     | What `useSupport()` returns |
 | `DevtoolsSupport`   | type     | What `configure` returns. Import it from `@axonpack/expo-devtools`. The preview entry still exports it, deprecated |
@@ -368,6 +353,38 @@ prompt. See [Redux support](/docs/expo-devtools/supports/redux).
 | `ReduxSupportConfig`      | type     | What `configure` takes |
 | `ReduxSupportData`        | type     | What `useSupport()` returns |
 | `ReduxAction`, `ReduxActionEntry`, `ActionTypeMatcher` | types | An action, one recorded row, and a type matcher for `allow` and `deny` |
+
+### Query support
+
+`@axonpack/expo-devtools/support/tanstack-query/v5`, for TanStack Query 5. It loads no package and
+checks no version, since the tab only calls the `QueryClient` you hand it. It adds the Query tab and
+the [`query`](/docs/expo-devtools/reference/cli#query) topic. See
+[Query support](/docs/expo-devtools/supports/tanstack-query).
+
+| Export                         | Kind     | What it is |
+| ------------------------------ | -------- | ---------- |
+| `configure(config?)`           | function | Takes a `TanstackQuerySupportConfig` (`client`, `clients`) and returns a `DevtoolsSupport`. A client name used twice is ignored, with a console error |
+| `useSupport()`                 | hook     | `{ clients, queries, mutations }`. Queries and mutations fill in while the Query tab is open |
+| default export                 | object   | `{ configure, useSupport }` |
+| `TanstackQuerySupportConfig`   | type     | What `configure` takes |
+| `TanstackQuerySupportData`     | type     | What `useSupport()` returns |
+| `QueryClientLike`, `NamedQueryClient` | types | The part of a `QueryClient` the tab calls, and `{ name, client }` |
+
+### SQLite support
+
+`@axonpack/expo-devtools/support/sqlite/v3`, for `expo-sqlite` and `react-native-nitro-sqlite`. It
+loads no package and checks no version, since it only calls the databases and the client you hand
+it. It adds the SQLite tab and its panel in React Native DevTools, and lets the Files tab open a
+database file in it when it has a `client`. See [SQLite support](/docs/expo-devtools/supports/sqlite).
+
+| Export                  | Kind     | What it is |
+| ----------------------- | -------- | ---------- |
+| `configure(config?)`    | function | Takes a `SQLiteSupportConfig` (`databases`, `client`, `allowClear`) and returns a `DevtoolsSupport` |
+| `useSupport()`          | hook     | The tab's state: `databases`, `client`, the open `table`, `page`, `total`, the typed `query`, its `result` and `loading` |
+| default export          | object   | `{ configure, useSupport }` |
+| `SQLiteSupportConfig`   | type     | What `configure` takes |
+| `SQLiteSupportData`     | type     | What `useSupport()` returns |
+| `SQLiteDatabaseLike`, `SQLiteClientLike`, `SQLiteDatabaseRegistration` | types | An open database, a driver that opens one by name, and one entry of `databases` |
 
 In the `>` prompt, `preview` has `status`, `previews` and `servers`, the same as `useSupport()`, and
 `switch(id)` and `default()`, the topic's actions with no `--yes`. Each returns the line the

@@ -321,8 +321,8 @@ written it counts what would be new, overwritten, already the same, and skipped.
 
 ## SQLite
 
-There once a database is registered in `sqlite.databases`. It reads the same `sqliteStore` as the
-[SQLite tab](/docs/expo-devtools/sqlite) on the device. The database, the table, the page and the
+There once the app adds the [SQLite support](/docs/expo-devtools/supports/sqlite). It reads the
+same store as the SQLite tab on the device. The database, the table, the page and the
 typed query are shared; each side keeps its own open row.
 
 | Control             | What it does                                                                                       |
@@ -333,7 +333,7 @@ typed query are shared; each side keeps its own open row.
 | Loading…            | Shown while a read is running.                                                                     |
 | **Refresh**         | Reads the table list and the page on screen again.                                                 |
 | **CSV**, **JSON**   | Download every row of the open table. The file is read when you point at the button.               |
-| **Clear table**     | Deletes every row of the open table. Asks first, in the panel. Shown only with `sqlite.allowClear`. |
+| **Clear table**     | Deletes every row of the open table. Asks first, in the panel. Shown only with the support's `allowClear`. |
 | SQL box             | The query. Picking a table puts its `SELECT` here. ✕ empties it, **Run** runs it.                  |
 | Pager               | 50 rows a page, with the table's row count. For a typed query, the row count instead.              |
 
@@ -363,7 +363,7 @@ Click a folder to open it. Click a file to open it beside the list: the path wit
 size, type and last change, and a preview. An image up to 2 MB is drawn, text up to 256 KB is shown in
 full, and anything else shows the hex of its first 8 KB. Text is drawn by extension, as in the app:
 JSON and XML as trees, code highlighted. A database file gets **Open in SQLite tab**, which adds it to
-the SQLite panel and switches there; it is greyed out without `sqlite.client`. A file whose name `storage.redactKeys`
+the SQLite panel and switches there; it is greyed out without the SQLite support's `client`. A file whose name `storage.redactKeys`
 matches shows `[redacted]`. **Delete** deletes the open file after you confirm in the pane, and shows
 only with `fileSystem.allowDelete` outside the bundle folder. Drag the line between the list and the
 pane to resize.

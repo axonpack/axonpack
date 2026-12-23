@@ -8,8 +8,8 @@
 
 Tap a floating button for fourteen tabs on the device itself: **Network** (every request, resendable,
 with throttling), **Console** (every log, plus a prompt that answers), **Performance** (frame rate,
-memory, the moments the app froze), **Storage** (every key you've saved), **SQLite** (the tables of your databases), **Files** (the app's folders), **Query**, **Navigation**,
-**Preview**, **Redux** and **Zustand** (all three from supports), **Crashes**, **CLI** and **Debug**. No desktop
+memory, the moments the app froze), **Storage** (every key you've saved), **Files** (the app's folders), **Navigation**,
+**Preview**, **Redux**, **Zustand**, **Query** and **SQLite** (the tables of your databases) (these five from supports), **Crashes**, **CLI** and **Debug**. No desktop
 debugger, no cable, and nothing captured unless you switch it on.
 
 **[Documentation](https://axonpack.dev/docs/expo-devtools)** · [Quick start](https://axonpack.dev/docs/expo-devtools/quick-start) · [Reference](https://axonpack.dev/docs/expo-devtools/reference) · [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading) · [Changelog](https://axonpack.dev/docs/expo-devtools/changelog)
@@ -78,36 +78,39 @@ import of your entry file: `import '@axonpack/expo-devtools/boot';`. It does not
 
 Two things need a little more than that: an in-app browser takes the `useDevtoolsWebView` hook, and
 the Storage tab shows nothing until you register your stores in `config.storage.adapters`, because
-this package depends on no storage library and cannot discover one. The SQLite tab works the same
-way: hand your `expo-sqlite` or `react-native-nitro-sqlite` database to `config.sqlite.databases`,
-or its file name along with `config.sqlite.client`, and it appears. Files appears once you pass
+this package depends on no storage library and cannot discover one. Files appears once you pass
 `expo-file-system` to `config.fileSystem.module`.
 
 Supports connect the devtools to other packages. Each has its own entry point,
 `@axonpack/expo-devtools/support/<name>/v<major>`, never the main entry. Once you pass one in
 `supports`, it adds a tab, a topic in the `devtools` command line tool, and a `useSupport()` hook
 that returns the package's state. `<major>` is the major version of the package it supports. There
-are three supports. Preview is for [`@axonpack/preview`](https://axonpack.dev/docs/preview) 0.x.
-Redux (`support/redux/v5`) and Zustand (`support/zustand/v5`) load no package, so you install
-nothing extra for them:
+are five supports. Preview is for [`@axonpack/preview`](https://axonpack.dev/docs/preview) 0.x.
+Redux (`support/redux/v5`), Zustand (`support/zustand/v5`), TanStack Query
+(`support/tanstack-query/v5`) and SQLite (`support/sqlite/v3`, for `expo-sqlite` and
+`react-native-nitro-sqlite`) load no package, so you install nothing extra for them:
 
 ```tsx
 import PreviewSupport from '@axonpack/expo-devtools/support/preview/v0';
 import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
 import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
+import TanstackQuerySupport from '@axonpack/expo-devtools/support/tanstack-query/v5';
+import SQLiteSupport from '@axonpack/expo-devtools/support/sqlite/v3';
 
 const supports = [
   PreviewSupport.configure(previewConfig),
   ReduxSupport.configure({ deny: ['timer/tick'] }),
   ZustandSupport.configure(),
+  TanstackQuerySupport.configure({ client: queryClient }),
+  SQLiteSupport.configure({ databases: [{ name: 'app.db', db }] }),
 ];
 
 <DevtoolsProvider config={{ enabled: __DEV__, supports }}>
 ```
 
 Redux's store enhancer and Zustand's `withDevtools` come from the same entries. The main entry's
-`devtoolsReduxEnhancer` and the `redux` config key still work, but they are deprecated. Use the
-Redux support instead.
+`devtoolsReduxEnhancer` and the `redux`, `query` and `sqlite` config keys still work, but they are
+deprecated. Use the Redux, Query and SQLite supports instead.
 
 If a support's package isn't installed, or is on another major, the support logs what to do and
 shows the same text in its tab. It never crashes the app. See [Supports](https://axonpack.dev/docs/expo-devtools/supports).
@@ -148,7 +151,7 @@ Everything else is on the docs site.
 | [React Native DevTools](https://axonpack.dev/docs/expo-devtools/react-native-devtools) | The Network tab on your computer, with the sandbox and code snippets   |
 | [Leaving it in production](https://axonpack.dev/docs/expo-devtools/production)         | What `enabled: false` does, and what still runs                        |
 | [Reference](https://axonpack.dev/docs/expo-devtools/reference)                         | Every control, every config option, every exported type                |
-| [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading)                         | Moving to the Redux support, and what moved where in 3.0               |
+| [Upgrading](https://axonpack.dev/docs/expo-devtools/upgrading)                         | Moving to the Redux, Query and SQLite supports, and what moved in 3.0  |
 | [Changelog](https://axonpack.dev/docs/expo-devtools/changelog)                         | Every published release, also in [`CHANGELOG.md`](./CHANGELOG.md)      |
 
 The same reference ships inside this package as [`REFERENCE.md`](./REFERENCE.md), for reading offline.

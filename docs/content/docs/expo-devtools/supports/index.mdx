@@ -19,6 +19,8 @@ topic in the `devtools` command line tool, and a hook for your own screens.
 | [Preview](/docs/expo-devtools/supports/preview) | `v0`    | `@axonpack/expo-devtools/support/preview/v0` | [`@axonpack/preview`](/docs/preview) 0.x, 0.2.0 or later |
 | [Redux](/docs/expo-devtools/supports/redux)     | `v5`    | `@axonpack/expo-devtools/support/redux/v5`   | Redux 5 and Redux Toolkit 2. Loads no package             |
 | [Zustand](/docs/expo-devtools/supports/zustand) | `v5`    | `@axonpack/expo-devtools/support/zustand/v5` | Zustand stores. Loads no package                          |
+| [TanStack Query](/docs/expo-devtools/supports/tanstack-query) | `v5` | `@axonpack/expo-devtools/support/tanstack-query/v5` | TanStack Query 5 clients. Loads no package |
+| [SQLite](/docs/expo-devtools/supports/sqlite) | `v3` | `@axonpack/expo-devtools/support/sqlite/v3` | `expo-sqlite` and `react-native-nitro-sqlite` databases, SQLite 3. Loads no package |
 
 ## What a support provides
 
@@ -35,8 +37,9 @@ they all show the same state.
 | Panel                             | A panel in the Axonpack tab of React Native DevTools.                                                                                                         | The Preview panel                                        |
 | Provider, when the package has one | The package's provider around your app, so you don't mount it yourself.                                                                                     | Preview's `PreviewProvider`                              |
 
-The Redux and Zustand supports have no provider. Redux's store enhancer fills its store, and
-Zustand's store follows the stores you show it. Each support's page lists what it adds.
+The Redux, Zustand, Query and SQLite supports have no provider. Redux's store enhancer fills its
+store, and Zustand's store follows the stores you show it. The Query and SQLite supports read the
+client and the databases you pass to `configure()`. Each support's page lists what it adds.
 
 A support's topic works like any other topic. It takes the same query flags and `get`, and its
 actions need `--yes` before they change anything. `devtools topics` lists it only while the support
@@ -72,7 +75,8 @@ you list two, the devtools use the first and log the other with `console.error` 
 ## Turn one on
 
 1. Install the package the support is for, as its own docs say. Each support's page links them.
-   The Redux and Zustand supports need nothing beyond the library your app already uses.
+   The Redux, Zustand, Query and SQLite supports need nothing beyond the library your app already
+   uses.
 
 2. Import the support for the major you installed (see [Versions](#versions)) and pass
    `configure(config)` in `supports`. `configure` takes the package's own config:
@@ -118,6 +122,8 @@ default import and with a namespace import. Every default export has at least `c
 | Preview | `PreviewSupport` | `configure`, `useSupport`                                |
 | Redux   | `ReduxSupport`   | `configure`, `useSupport`, `devtoolsReduxEnhancer`       |
 | Zustand | `ZustandSupport` | `configure`, `useSupport`, `withDevtools`, `attachStore` |
+| TanStack Query | `TanstackQuerySupport` | `configure`, `useSupport` |
+| SQLite  | `SQLiteSupport`  | `configure`, `useSupport`                                |
 
 The docs use the names in the table, but a default import can take any name. Preview's entry still
 has a named export `PreviewV0Support`, the old name of its default export. It still works, but it is
@@ -148,7 +154,7 @@ With `enabled: false` nothing is logged, and there is no tab.
 Installing a package doesn't turn its support on. Without the support in `supports`, the devtools
 never load the package. You get no tab and no provider, and the package works on its own as its docs
 describe. Every package a support is for is an optional peer dependency, so an app that uses no
-support installs none of them. The Redux and Zustand supports load no package at all.
+support installs none of them. The Redux, Zustand, Query and SQLite supports load no package at all.
 
 ## With the devtools off
 
