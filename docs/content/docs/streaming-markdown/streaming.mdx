@@ -51,13 +51,44 @@ The placeholder uses the `placeholder` and `placeholderText` style keys.
 ## Fade blocks in
 
 `fadeIn` fades each new block in as it arrives, over 250 ms, or over the number of milliseconds you
-pass. Blocks already there on the first render show at once, and a block fades only once, not on
+pass (not while Reduce Motion is on). Blocks already there on the first render show at once, and a block fades only once, not on
 every update while it grows.
 
 ```tsx
 <Markdown fadeIn>{text}</Markdown>
 <Markdown fadeIn={400}>{text}</Markdown>
 ```
+
+## Show words at a steady pace
+
+A model sends text in bursts: nothing for a moment, then a whole sentence. `smooth` shows it a few
+words at a time instead. A word appears once the space after it has arrived, so a half-typed word
+never shows. The default pace is 30 words a second, and `{ rate }` changes it. When more than a
+second of text is waiting, the pace goes up until the text has caught up, so a long reply doesn't
+finish long after the model did.
+
+```tsx
+<Markdown smooth>{text}</Markdown>
+<Markdown smooth={{ rate: 20, fade: 400 }}>{text}</Markdown>
+```
+
+Each new word fades in over 600 ms. `fade` sets the time in milliseconds, and `fade: false` turns it
+off. The fade covers the last paragraph, heading, list item or quote that is still arriving. Words
+inside bold or italic fade too, and the fade stops at a link or inline code, which keep their own
+colour. While the system's Reduce Motion setting is on, the words don't fade (`fadeIn` is skipped
+as well) but still arrive at the same pace.
+
+Paced text is still treated as streaming until its last word is out, so an unfinished `**` never
+shows its markers when `streaming` turns false in the middle of it. `onStreamingEnd` is called once
+at that moment:
+
+```tsx
+<Markdown smooth streaming={!done} onStreamingEnd={() => setCopyEnabled(true)}>
+  {text}
+</Markdown>
+```
+
+`onStreamingEnd` also works without `smooth`: it is called when `streaming` turns false.
 
 ## Very long texts
 
