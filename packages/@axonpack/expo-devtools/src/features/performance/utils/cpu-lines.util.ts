@@ -8,10 +8,10 @@ export type CpuLine = {
   latest?: number;
 };
 
-/** The three lines both CPU plots draw, in one place so the in-app card and the DevTools tab agree. */
+/** The lines both CPU plots draw, in one place so the in-app card and the DevTools tab agree. */
 export function cpuLines(
   samples: CpuSample[],
-  colors: { cpuApp: string; cpuJs: string; cpuUi: string }
+  colors: { cpuApp: string; cpuJs: string; cpuUi: string; cpuOther: string }
 ): CpuLine[] {
   const line = (label: string, color: string, pick: (sample: CpuSample) => number | undefined) => ({
     label,
@@ -23,6 +23,12 @@ export function cpuLines(
     line('Total', colors.cpuApp, (sample) => sample.total),
     line('JavaScript', colors.cpuJs, (sample) => sample.js),
     line('UI thread', colors.cpuUi, (sample) => sample.main),
+    // Native modules, the renderer, GC and the network stack. Only where all three are measured.
+    line('Other threads', colors.cpuOther, ({ total, js, main }) =>
+      total === undefined || js === undefined || main === undefined
+        ? undefined
+        : Math.max(0, total - js - main)
+    ),
   ];
 }
 

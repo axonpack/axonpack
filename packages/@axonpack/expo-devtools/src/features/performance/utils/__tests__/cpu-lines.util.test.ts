@@ -1,6 +1,6 @@
 import { coreCountLabel, cpuDomainMax, cpuLines } from '../cpu-lines.util';
 
-const colors = { cpuApp: 'grey', cpuJs: 'amber', cpuUi: 'blue' };
+const colors = { cpuApp: 'grey', cpuJs: 'amber', cpuUi: 'blue', cpuOther: 'violet' };
 
 describe('cpuLines', () => {
   it('drops unread samples from a line instead of drawing them as 0', () => {
@@ -17,16 +17,35 @@ describe('cpuLines', () => {
     expect(main.latest).toBe(6);
   });
 
+  it('gives the threads outside JS and UI as what Total leaves, only when all three were read', () => {
+    const other = cpuLines(
+      [
+        { timestamp: 1, total: 150, js: 60, main: 20 },
+        { timestamp: 2, total: 50, js: 40, main: 15 }, // rounding can put the parts over the whole
+        { timestamp: 3, total: 50, js: 40, main: undefined },
+      ],
+      colors
+    )[3];
+    expect(other.values).toEqual([70, 0]);
+    expect(other.latest).toBeUndefined();
+  });
+
   it('names the lines in plain words', () => {
     expect(cpuLines([], colors).map((line) => line.label)).toEqual([
       'Total',
       'JavaScript',
       'UI thread',
+      'Other threads',
     ]);
   });
 
   it('gives each line its own colour token', () => {
-    expect(cpuLines([], colors).map((line) => line.color)).toEqual(['grey', 'amber', 'blue']);
+    expect(cpuLines([], colors).map((line) => line.color)).toEqual([
+      'grey',
+      'amber',
+      'blue',
+      'violet',
+    ]);
   });
 
   it('labels the core count, and says nothing when it is unknown', () => {

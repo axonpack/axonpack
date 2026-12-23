@@ -41,6 +41,9 @@ Two companion notes cover the ground underneath this one:
   `Debug.threadCpuTimeNanos()` (the native call runs on that thread) and the main thread reads the
   nanosecond run time in its `schedstat`. Both used to come from `stat`, in 10 ms clock ticks, which at
   a 1 s sample is a step of 1% per tick. `stat` is still the fallback.
+- **Other threads is derived, not measured.** It is Total less the JS and UI threads, floored at 0
+  because rounding can put the parts a hair over the whole, and drawn only when all three were read.
+  It has its own theme token, `cpuOther`, for the same reason the other three do.
 - **The CPU window is timed by the native call.** Both platforms return a monotonic clock read beside
   the counters, and the percent is CPU time over that window. `Date.now()` in JS was read after the
   bridge returned and moves when the user changes the clock; it is only the fallback for older dev
