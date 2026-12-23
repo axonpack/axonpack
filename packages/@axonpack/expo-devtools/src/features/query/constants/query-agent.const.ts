@@ -64,7 +64,10 @@ function find(id: string): QueryAgentRow {
   if (bare.length === 1) return bare[0];
   if (bare.length > 1) {
     throw new Error(
-      `"${id}" is in ${bare.length} clients, use ${bare.map((r) => r.id).join(' or ')}`
+      `"${id}" is in ${bare.length} clients, use ${bare
+        .map((r) => r.id)
+        .sort()
+        .join(' or ')}`
     );
   }
   throw new Error(`no query row "${id}", it may have aged out of the buffer`);
