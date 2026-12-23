@@ -1,0 +1,6 @@
+{
+  "plugins": ["typescript", "react", "import"],
+  "categories": { "correctness": "error" },
+  "env": { "es2024": true, "node": true },
+  "ignorePatterns": ["node_modules", "dist", ".expo", "ios", "android"]
+}

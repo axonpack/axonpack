@@ -224,6 +224,15 @@
           "code": "import { Markdown } from '@axonpack/streaming-markdown';\n\nexport const Message = ({ text, done }: { text: string; done: boolean }) => (\n  <Markdown streaming={!done} cursor={!done}>\n    {text}\n  </Markdown>\n);"
         }
       },
+      "expo-template": {
+        "scene": "A new Expo app takes an afternoon before the first screen: the router, the devtools, update prompts, EAS profiles, lint. You do the same setup every time, and the devtools are the part people forget to switch off for release.",
+        "fix": "Expo Template is a starter app for `create-expo-app`. It comes with Expo Router, the devtools mounted once at the root, the update prompt and previews wired in, and `enabled: __DEV__` so a release build has none of it switched on. The major version is the Expo SDK it is made for.",
+        "sample": {
+          "lang": "sh",
+          "title": "Terminal",
+          "code": "npx create-expo-app my-app --template @axonpack/expo-template"
+        }
+      },
       "axonpdf": {
         "scene": "A customer asks for a year of orders as a PDF. The report is 3,000 pages, and the server runs out of memory halfway through, or the browser tab freezes until it finishes.",
         "fix": "axonpdf renders React components to PDF and writes each page as soon as it is laid out, so a 5,000-page report renders in under 500 MB. It lays out with flexbox and embeds only the characters each font uses. In the browser it can render in a Web Worker.",

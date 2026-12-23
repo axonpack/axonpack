@@ -18,6 +18,7 @@ Live at [axonpack.github.io](https://axonpack.github.io). Docs at
 | [`@axonpack/in-app-updates`](https://axonpack.github.io/docs/in-app-updates) | ![npm](https://img.shields.io/npm/v/@axonpack/in-app-updates?label=) | Store version checks, force updates and a ready-made update modal |
 | [`@axonpack/preview`](https://axonpack.github.io/docs/preview) | ![npm](https://img.shields.io/npm/v/@axonpack/preview?label=) | Over-the-air PR previews from your own bucket, switched in the app with no native rebuild |
 | [`@axonpack/streaming-markdown`](https://axonpack.github.io/docs/streaming-markdown) | ![npm](https://img.shields.io/npm/v/@axonpack/streaming-markdown?label=) | Markdown for React Native and Expo, built for text that is still streaming in |
+| [`@axonpack/expo-template`](https://axonpack.github.io/docs/expo-template) | ![npm](https://img.shields.io/npm/v/@axonpack/expo-template?label=) | A starter app for `create-expo-app --template`, with the devtools set up |
 | [`@axonpdf/react`](https://axonpack.github.io/docs/axonpdf) | ![npm](https://img.shields.io/npm/v/@axonpdf/react?label=) | PDF files from React components, in Node, the browser and Web Workers |
 
 ```sh

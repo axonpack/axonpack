@@ -71,6 +71,14 @@ _Core built; streaming healing, code highlighting, tables and math planned._
 Markdown for React Native and Expo, made for text that is still streaming in. Its docs:
 [docs/content/docs/streaming-markdown](../docs/content/docs/streaming-markdown/index.mdx).
 
+## @axonpack/expo-template
+
+_Shipped for Expo SDK 58._
+
+A starter app for `create-expo-app --template`: Expo Router, the devtools, in-app updates and previews
+already wired, with the devtools off in release builds. One npm major per Expo SDK. Its docs:
+[docs/content/docs/expo-template](../docs/content/docs/expo-template/index.mdx).
+
 ## @axonpack/api-kit
 
 _Planned — no package yet._

@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "HelloWorld",
+    "slug": "expo-template",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "helloworld",
+    "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "plugins": ["expo-router", "expo-secure-store", "@axonpack/preview"]
+  }
+}

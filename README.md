@@ -43,6 +43,7 @@ links to its own README, which has the install steps and a quick start.
 | [`@axonpack/in-app-updates`](./packages/@axonpack/in-app-updates)                       | Store version checks, force updates and a ready-made update modal                                                      | Expo Go and development builds              | [![npm](https://img.shields.io/npm/v/@axonpack/in-app-updates.svg)](https://www.npmjs.com/package/@axonpack/in-app-updates)                       |
 | [`@axonpack/preview`](./packages/@axonpack/preview)                                     | Over-the-air PR previews: a JS bundle per branch in your own bucket, switched in the installed app                     | Development and release builds, not Expo Go | [![npm](https://img.shields.io/npm/v/@axonpack/preview.svg)](https://www.npmjs.com/package/@axonpack/preview)                                     |
 | [`@axonpack/streaming-markdown`](./packages/@axonpack/streaming-markdown)               | Markdown for React Native and Expo, built for text that is still streaming in                                          | Expo Go, development builds and the web     | [![npm](https://img.shields.io/npm/v/@axonpack/streaming-markdown.svg)](https://www.npmjs.com/package/@axonpack/streaming-markdown)               |
+| [`@axonpack/expo-template`](./packages/@axonpack/expo-template)                         | A starter app for `create-expo-app --template`, with the devtools, in-app updates and previews set up                  |
 
 ## Related
 
@@ -59,6 +60,7 @@ npm install @axonpack/react-pretty-print
 npx expo install @axonpack/in-app-updates expo-application expo-localization
 npx expo install @axonpack/preview expo-file-system
 npm install @axonpack/streaming-markdown
+npx create-expo-app my-app --template @axonpack/expo-template
 ```
 
 Each package README has its quick start, and the [documentation](https://axonpack.dev/docs) has the

@@ -25,6 +25,7 @@ const PACKAGES = [
   { name: '@axonpack/in-app-updates', slug: 'in-app-updates' },
   { name: '@axonpack/preview', slug: 'preview' },
   { name: '@axonpack/streaming-markdown', slug: 'streaming-markdown' },
+  { name: '@axonpack/expo-template', slug: 'expo-template' },
   { name: '@axonpdf/react', slug: 'axonpdf' },
 ];
 

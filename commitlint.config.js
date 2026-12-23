@@ -26,6 +26,7 @@ module.exports = {
       "always",
       [
         "@axonpack/expo-devtools",
+        "@axonpack/expo-template",
         "@axonpack/in-app-updates",
         "@axonpack/preview",
         "@axonpack/react-native-devtools-tab",

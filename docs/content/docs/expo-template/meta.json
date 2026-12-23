@@ -1,0 +1,17 @@
+{
+  "title": "Expo Template",
+  "description": "A starter app for create-expo-app with the devtools already set up",
+  "root": true,
+  "icon": "LayoutTemplate",
+  "pages": [
+    "---Get it working---",
+    "index",
+    "installation",
+    "---The app---",
+    "whats-included",
+    "production",
+    "---Releases---",
+    "changelog"
+  ],
+  "defaultOpen": true
+}
