@@ -151,6 +151,18 @@ Thanks @ada for the review. Tracked in #release and #docs.
 <svg viewBox="0 0 120 60"><rect width="120" height="60" rx="12" fill="#1F6FEB"/><circle cx="30" cy="30" r="14" fill="#fff"/></svg>
 \`\`\`
 
+Without a viewBox, a plain width and height scale to the block:
+
+\`\`\`svg
+<svg width="120" height="60"><rect width="120" height="60" rx="12" fill="#2DA44E"/><circle cx="30" cy="30" r="14" fill="#fff"/></svg>
+\`\`\`
+
+One that does not parse stays code:
+
+\`\`\`svg
+<svg view box="0 0 120 60"><rect width="120" height="60"/></svg>
+\`\`\`
+
 ## Math
 
 Euler's identity $e^{i\\pi} + 1 = 0$, and a price of $5 stays a price.
