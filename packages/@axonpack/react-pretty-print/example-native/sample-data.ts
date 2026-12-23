@@ -35,6 +35,7 @@ export const CODE_SAMPLES: Record<Language, string> = {
   typescript:
     'export interface Cart{items:Item[];total:number}' +
     'export const empty=(c:Cart):boolean=>c.items.length===0;',
+  jsx: 'const Row=({label})=><View style={styles.row}><Text>{label}</Text></View>;',
   tsx: 'const Row=({label}:Props)=><View style={styles.row}><Text>{label}</Text></View>;',
   java:
     '@Override public String describe(){if(items.isEmpty()){return "empty";}' +

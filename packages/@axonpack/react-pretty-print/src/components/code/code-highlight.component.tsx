@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import {
   formatCode,
   MAX_HIGHLIGHT_LENGTH,
+  resolveLanguage,
   tokenize,
   type Language,
   type TokenType,
@@ -21,7 +22,8 @@ import { DARK_THEME, type PrettyPrintTheme } from '../../themes';
 export type CodeHighlightProps = {
   primitives: Primitives;
   code: string;
-  language: Language;
+  /** A `Language`, or a fence alias such as `js`, `py` or `sh`; unknown names render as plain text. */
+  language: Language | (string & {});
   theme?: PrettyPrintTheme;
   /**
    * Re-indents minified javascript/css before highlighting. On by default, since minified input is
@@ -47,13 +49,14 @@ export type CodeHighlightProps = {
 export function CodeHighlight({
   primitives,
   code,
-  language,
+  language: name,
   theme = DARK_THEME,
   format = true,
   maxHighlightLength = MAX_HIGHLIGHT_LENGTH,
   matcher = null,
 }: CodeHighlightProps) {
   const { Text } = primitives;
+  const language = resolveLanguage(name);
   const styles = useMemo(() => buildCodeStyles(theme), [theme]);
 
   if (language === 'plain' || code.length > maxHighlightLength) {

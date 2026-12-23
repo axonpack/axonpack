@@ -1,6 +1,6 @@
 ---
 title: CodeHighlight
-description: Highlighted source, one node per token, in 38 languages.
+description: Highlighted source, one node per token, in 39 languages.
 icon: Code
 ---
 
@@ -14,7 +14,7 @@ icon: Code
 | -------------------- | ------------------ | ------------------------ | ------------------------------------------------ |
 | `primitives`         | `Primitives`       | required                 | See [Primitives](/docs/react-pretty-print/primitives) |
 | `code`               | `string`           | required                 | The source                                       |
-| `language`           | `Language`         | required                 | One of the 38 below                              |
+| `language`           | `Language` or alias | required                 | One of the 39 below                              |
 | `theme`              | `PrettyPrintTheme` | `DARK_THEME`             | See [Themes](/docs/react-pretty-print/themes)    |
 | `format`             | `boolean`          | `true`                   | Re-indent minified source first                  |
 | `maxHighlightLength` | `number`           | `50_000`                 | Above this, render unstyled rather than block    |
@@ -43,11 +43,11 @@ trade you are making when you raise it.
 
 ## Languages
 
-38 of them, exported as `SUPPORTED_LANGUAGES`.
+39 of them, exported as `SUPPORTED_LANGUAGES`.
 
 | Group                     | Languages                                                                                                             | `format` re-indents |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Braces, `//`, `/* */`     | `javascript` `typescript` `tsx` `java` `kotlin` `swift` `go` `rust` `c` `cpp` `csharp` `php` `dart` `scala` `protobuf` | yes                 |
+| Braces, `//`, `/* */`     | `javascript` `jsx` `typescript` `tsx` `java` `kotlin` `swift` `go` `rust` `c` `cpp` `csharp` `php` `dart` `scala` `protobuf` | yes                 |
 | `#` comments              | `python` `ruby` `bash` `dockerfile` `makefile` `graphql`                                                               | `graphql` only      |
 | Key and value             | `json` `json5` `yaml` `toml` `ini` `properties`                                                                        | `json` and `json5`  |
 | Angle brackets            | `html` `xml` `svg` `markdown`                                                                                          | no                  |
@@ -58,6 +58,10 @@ trade you are making when you raise it.
 Indentation-sensitive and line-oriented formats are left out of `format` on purpose. `python` and
 `yaml` carry meaning in the whitespace they already have, markup and markdown have their own shape,
 and a diff or a log is already one record per line.
+
+### Fence aliases
+
+`language` also takes the name written after a code fence's backticks, in any case. These map to a language above: `js` `mjs` `cjs` `ts` `py` `sh` `shell` `zsh` `console` `yml` `rb` `kt` `rs` `golang` `cs` `c#` `c++` `cc` `hpp` `md` `htm` `patch` `docker` `text` `txt` `plaintext` `gql` `proto` `make` `mk` `kts` `jsonc` `conf` `cfg` `env` `vue` `svelte` `sass` `objc` `objective-c`. Unknown names render as `plain`. `resolveLanguage(name)` does the same lookup and returns a `Language`.
 
 ## Won't do
 

@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import {
   detectLanguage,
   formatCode,
+  resolveLanguage,
   SUPPORTED_LANGUAGES,
   tokenize,
   type Language,
@@ -76,6 +77,7 @@ test('plain is one token, never a per-character walk', () => {
 const SAMPLES: Record<Language, string> = {
   javascript: 'const total = items.reduce((a, b) => a + b, 0); // sum',
   typescript: 'export interface User { id: number; name?: string }',
+  jsx: 'const App = () => <View style={styles.row}>{label}</View>;',
   tsx: 'const App = () => <View style={styles.row}>{label}</View>;',
   java: '@Override public String getName() { return this.name; }',
   kotlin: 'data class User(val id: Int, val name: String? = null)',
@@ -115,7 +117,7 @@ const SAMPLES: Record<Language, string> = {
 };
 
 test('every supported language has a sample and a rule table that fires', () => {
-  expect(SUPPORTED_LANGUAGES).toHaveLength(38);
+  expect(SUPPORTED_LANGUAGES).toHaveLength(39);
 
   for (const language of SUPPORTED_LANGUAGES) {
     const source = SAMPLES[language];
@@ -158,4 +160,19 @@ test('formatCode leaves alone every language whose whitespace or shape is its ow
   for (const [language, source] of untouched) {
     expect(formatCode(source, language), language).toBe(source);
   }
+});
+
+test('resolveLanguage maps fence aliases, keeps jsx, and falls back to plain', () => {
+  expect(resolveLanguage('JS')).toBe('javascript');
+  expect(resolveLanguage('py')).toBe('python');
+  expect(resolveLanguage('c++')).toBe('cpp');
+  expect(resolveLanguage('jsx')).toBe('jsx');
+  expect(resolveLanguage('gql')).toBe('graphql');
+  expect(resolveLanguage('jsonc')).toBe('json5');
+  expect(resolveLanguage('vue')).toBe('html');
+  expect(resolveLanguage('txt')).toBe('plain');
+  expect(resolveLanguage('klingon')).toBe('plain');
+  expect(resolveLanguage('constructor')).toBe('plain');
+  expect(resolveLanguage(undefined)).toBe('plain');
+  expect(tokenize('const a = <A />;', 'jsx').some((t) => t.type === 'keyword')).toBe(true);
 });

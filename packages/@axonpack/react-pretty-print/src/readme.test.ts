@@ -22,7 +22,7 @@ test('every palette the README names is exported', () => {
 
 /** Same risk in the language table: a renamed language would still read fine. */
 test('every language the README lists in its table is supported', () => {
-  const table = README.slice(README.indexOf('## Languages'), README.indexOf('## Utilities'));
+  const table = README.slice(README.indexOf('## Languages'), README.indexOf('### Fence aliases'));
   const named = [...new Set(table.match(/`([a-z][a-z0-9]*)`/g) ?? [])].map((m) => m.slice(1, -1));
   const listed = named.filter((name) => name !== 'format');
 

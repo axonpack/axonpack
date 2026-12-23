@@ -2,6 +2,7 @@ export {
   detectLanguage,
   formatCode,
   MAX_HIGHLIGHT_LENGTH,
+  resolveLanguage,
   SUPPORTED_LANGUAGES,
   tokenize,
   type Language,
