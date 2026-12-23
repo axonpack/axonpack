@@ -1,5 +1,40 @@
 # @axonpack/expo-devtools
 
+## 3.15.0
+
+### Minor Changes
+
+- c4be851: - Tap a label above the frame rate or CPU chart to hide its line, in the panel and the React Native DevTools tab. The last line showing stays, and the axis does not move
+- 61ab85b: - The CPU plot has an Other threads line: Total less the JavaScript and UI threads, so native modules, rendering, garbage collection and networking show on their own. It can be hidden like the others, and takes the new `cpuOther` theme colour
+- 1da050e: - The CPU plot is a stacked area chart: JavaScript at the bottom, UI thread on it, Other threads on top, with Total as the line along the top. Hiding a band from the legend stacks the rest on the one below it
+- 9096081: - **Files previews**: a `.json` or `.xml` file shows as a tree you can fold, and code files (`.ts`, `.js`, `.css`, `.md`, `.sql` and more) are highlighted, in the app and in React Native DevTools. A file with no extension that holds a JSON object or array is a tree too
+  - **Open in SQLite tab**: a database file in the Files tab opens in the SQLite tab with `sqlite.client`, for the rest of the session
+  - **`sqlite.client` alone** is now enough for the SQLite tab to show once the Files tab opens a database, with nothing in `sqlite.databases`
+- 2eae0ed: - **Files tab**: pass your `expo-file-system` module in `config.fileSystem.module` and the panel browses the document, cache and bundle folders, 50 entries a page
+  - **Preview a file**: its path, size, type and last change, with an image drawn, text up to 256 KB shown, or the hex of the first 8 KB
+  - **Share a file** through the share sheet on iOS, or on Android with `fileSystem.share`
+  - **Delete a file or folder** after a confirm, only with `fileSystem.allowDelete`, and never in the bundle folder
+  - **Redaction**: a file whose name `storage.redactKeys` matches is listed, but its contents are not shown or shared
+  - **The same tab in React Native DevTools**, sharing the folder and page with the device
+- 9b8e6cb: - **Open a SQLite database by name**: set `sqlite.client` to `expo-sqlite` or `NitroSQLite` and register `{ name }`, with an optional `path` for its folder. The tab opens it the first time you pick it and keeps the connection
+  - **Per-database client**: an entry's own `client` wins over `sqlite.client`, and an entry with `db` is used as it is
+  - **Open errors show in the tab**, like a query error, and Refresh tries again
+
+### Patch Changes
+
+- 2ad2ad3: - On Android the CPU plot's JavaScript and UI thread lines are read to the nanosecond instead of in 10 ms clock ticks. Needs a native rebuild
+- 257ac38: - The CPU plot's axis tops out at the highest Total in view, rounded up to the next 10%, instead of a fixed 100%, so a quiet app's usage is readable
+- 2c0afef: - The CPU plot's bands are filled more strongly, so each thread's share is easier to tell apart
+- 313282a: - CPU readings are timed by a monotonic clock read in the same native call as the counters, so changing the phone's clock no longer skews them. Needs a native rebuild
+- 16eacbb: - The CPU plot's Total line counts every thread in the app, native ones included, as a share of one core, like the JavaScript and UI thread lines. So it never reads below them. It can pass 100% when the app keeps more than one core busy, and the axis grows to fit
+- 8ee33f5: - Built and tested on Expo SDK 58 (React Native 0.88, React 19.3). The peer ranges are unchanged, and older SDKs are no longer tested
+  - Typechecks against React Native 0.88's stricter types
+- 280062f: - The Network tab shows the body of `fetch(new Request(url, { body }))`, which it used to leave empty
+- b68bf84: - `react-native-nitro-fetch` rows no longer land at the wrong time on iOS runtimes whose `performance.timeOrigin` is on another clock from `performance.now()`
+- Updated dependencies [8ee33f5]
+  - @axonpack/preview@0.8.1
+  - @axonpack/react-native-devtools-tab@0.2.3
+
 ## 3.14.0
 
 ### Minor Changes
