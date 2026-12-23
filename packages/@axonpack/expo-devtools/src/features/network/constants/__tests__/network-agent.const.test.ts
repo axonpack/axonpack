@@ -153,6 +153,34 @@ describe('the network topic', () => {
     ]);
   });
 
+  it('gets a lean row: the nearest frames and no default conditions, all of it with full', () => {
+    const frames = ['a', 'b', 'c', 'd', 'e'].map((fn) => ({
+      fn,
+      location: `app.ts:${fn.charCodeAt(0)}:1`,
+      vendor: false,
+    }));
+    const conditions = { offline: false, throttle: null, userAgent: null } as never;
+    networkLogStore.add({
+      id: 'h4',
+      method: 'GET',
+      url: 'https://api.test/lean',
+      status: 'success',
+      startedAt: NOW,
+      initiator: frames,
+      conditions,
+    });
+    const lean = JSON.parse(ask({ get: 'h4', json: true }));
+    expect(lean.conditions).toBeUndefined();
+    expect(lean.initiator.map((f: { fn: string }) => f.fn)).toEqual(['a', 'b', 'c']);
+    const whole = JSON.parse(ask({ get: 'h4', json: true, full: true }));
+    expect(whole.conditions).toEqual(conditions);
+    expect(whole.initiator).toHaveLength(5);
+    networkLogStore.update('h4', {
+      conditions: { ...(conditions as object), offline: true } as never,
+    });
+    expect(JSON.parse(ask({ get: 'h4', json: true })).conditions.offline).toBe(true);
+  });
+
   it('masks authorization and cookies in get, lists and filters', () => {
     const row = JSON.parse(ask({ get: 'h1', json: true, full: true }));
     expect(row.requestHeaders).toEqual({ authorization: '[redacted]', accept: 'json' });
@@ -374,7 +402,7 @@ describe('network actions', () => {
       expect(sentHeaders()).toEqual({ Authorization: 'Bearer SECRET-3' });
       expect(ask({ grep: 'SECRET-3', count: true })).toBe('0');
       const [row] = networkLogStore.getSnapshot();
-      expect(ask({ get: row.id, full: true })).toContain('"Authorization": "[redacted]"');
+      expect(ask({ get: row.id, full: true })).toContain('"Authorization":"[redacted]"');
     });
 
     it("goes through the overrides, as the app's own requests do", async () => {

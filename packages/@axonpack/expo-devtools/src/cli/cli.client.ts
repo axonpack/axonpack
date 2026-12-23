@@ -39,13 +39,17 @@ async function command(args: CliArgs): Promise<number> {
   const [name, ...rest] = args.words;
   if (args.help || name === undefined || name === 'help') {
     // `devtools help network send` reads as `devtools network send --help`.
+    if (args.brief && (name === undefined || (name === 'help' && rest.length === 0))) {
+      print(HELP.brief);
+      return 0;
+    }
     print(name === 'help' ? helpFor(rest[0], rest.length > 1) : helpFor(name, rest.length > 0));
     return 0;
   }
   const fixed = name === 'apps' || name === 'topics' || name === 'get';
   const usage =
     name === 'get'
-      ? rest.length !== 2 && 'devtools get <topic> <id>'
+      ? (rest.length < 1 || rest.length > 2) && 'devtools get <topic> [<id>]'
       : fixed && rest.length > 0 && `devtools ${name}`;
   if (usage) return fail(1, `usage: ${usage}. See devtools ${name} --help`);
   // `devtools <topic> <action> <args...>`: a word after the topic names an action.
@@ -75,7 +79,11 @@ async function command(args: CliArgs): Promise<number> {
   }
   if (name === 'apps') return listApps(apps, args);
 
-  const app = pickApp(apps, { app: args.app, device: args.device });
+  // The flags win. The variables spare an agent from repeating them on every call.
+  const app = pickApp(apps, {
+    app: args.app ?? (process.env.DEVTOOLS_APP || undefined),
+    device: args.device ?? (process.env.DEVTOOLS_DEVICE || undefined),
+  });
   if (typeof app === 'string') return fail(2, app);
   const way = wayIn(app, args.force);
   if (!way) {
@@ -100,7 +108,7 @@ async function command(args: CliArgs): Promise<number> {
   }
   const query: AgentQuery =
     name === 'get'
-      ? { ...args.query, topic: rest[0], get: rest[1] }
+      ? { ...args.query, topic: rest[0], get: rest[1], ...(rest.length === 1 && { first: true }) }
       : { ...args.query, topic: name };
   // A file gets the reply whole.
   if (args.out) query.full = true;
@@ -253,7 +261,7 @@ async function listTopics(app: App, way: Way, args: CliArgs): Promise<number> {
       rows: topic.rows ?? 'off',
       // An app on an older version sends no actions.
       actions: topic.actions?.length ? topic.actions : null,
-      about: topic.about,
+      ...(args.query.full && { about: topic.about }),
     })),
     args.query.json
   );

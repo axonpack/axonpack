@@ -16,10 +16,12 @@ export type CliArgs = {
   out?: string;
   force: boolean;
   help: boolean;
+  /** `--brief`: the short help. */
+  brief?: boolean;
 };
 
 const QUERY_TEXT = ['grep', 'since', 'until', 'after', 'before', 'sort', 'fields', 'pick'] as const;
-const QUERY_SWITCHES = ['count', 'full', 'json', 'shape', 'exists'] as const;
+const QUERY_SWITCHES = ['count', 'full', 'json', 'shape', 'exists', 'pretty'] as const;
 const QUERY_NUMBERS = {
   limit: 'limit',
   'max-chars': 'maxChars',
@@ -70,6 +72,8 @@ export function parseArgv(argv: readonly string[]): CliArgs {
       parsed[name] = value();
     } else if (name === 'force') {
       parsed.force = true;
+    } else if (name === 'brief') {
+      parsed.brief = true;
     } else if (Object.prototype.hasOwnProperty.call(ACTION_TEXT, name)) {
       parsed.options[ACTION_TEXT[name as keyof typeof ACTION_TEXT]] = value();
     } else if (name === 'header') {

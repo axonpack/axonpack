@@ -1,8 +1,4 @@
-import {
-  captureInitiatorFrames,
-  dropOwnFrames,
-  primaryInitiatorFrame,
-} from '../capture-initiator.service';
+import { captureInitiatorFrames, primaryInitiatorFrame } from '../capture-initiator.service';
 import type { StackFrame } from '../../../../core/utils/parse-stack.util';
 
 const frame = (fn: string, location: string, vendor = false): StackFrame => ({
@@ -11,37 +7,20 @@ const frame = (fn: string, location: string, vendor = false): StackFrame => ({
   vendor,
 });
 
-describe('dropOwnFrames', () => {
-  it('drops this package instrumentation from the top of the stack', () => {
-    const frames = [
-      frame('captureInitiatorFrames', '/pkg/services/capture-initiator.service.js:5:1'),
-      frame('fetch', '/pkg/services/patch-fetch.service.js:82:9'),
-      frame('loadUser', '/src/screens/user.ts:12:4'),
-    ];
-
-    expect(dropOwnFrames(frames).map((f) => f.fn)).toEqual(['loadUser']);
-  });
-
-  it('stops at the first frame that is not ours, and keeps the rest', () => {
-    const frames = [
-      frame('fetch', '/pkg/services/patch-fetch.service.js:82:9'),
-      frame('loadUser', '/src/screens/user.ts:12:4'),
-      // Ours again, deeper down — a devtools frame below the caller stays, since trimming past the
-      // caller would throw away the trace this tab exists to show.
-      frame('replay', '/pkg/services/patch-xhr.service.js:9:1'),
-    ];
-
-    expect(dropOwnFrames(frames).map((f) => f.fn)).toEqual(['loadUser', 'replay']);
-  });
-
-  it('returns nothing for a stack that is entirely ours', () => {
-    expect(dropOwnFrames([frame('x', '/pkg/services/patch-fetch.service.js:1:1')])).toEqual([]);
-  });
-});
+/** The line number of the line after the one this is called from. */
+const nextLine = () =>
+  Number([...(new Error().stack ?? '').matchAll(/\.test\.ts:(\d+)/g)][1][1]) + 1;
 
 describe('captureInitiatorFrames', () => {
-  it('captures a non-empty stack', () => {
-    expect(captureInitiatorFrames().length).toBeGreaterThan(0);
+  it('starts at the app call, whatever the file names are', () => {
+    // Stands in for a patched fetch or XHR send: called by the app, calls the capture directly.
+    function patchedFetch() {
+      return captureInitiatorFrames();
+    }
+    const line = nextLine();
+    const frames = patchedFetch();
+
+    expect(frames[0].location).toContain(`capture-initiator.service.test.ts:${line}:`);
   });
 });
 

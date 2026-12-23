@@ -231,8 +231,60 @@ describe('runQuery output', () => {
     );
   });
 
+  it('gets the newest row a filter matches, when no id is given', () => {
+    expect(query({ first: true, where: ['code=401'] })).toBe(
+      `# net r4\n${JSON.stringify(ROWS[2])}`
+    );
+    expect(query({ first: true, where: ['code=401'], pick: 'url', json: true })).toBe(
+      '{"url":"https://api.test/v1/session/refresh"}'
+    );
+    expect(query({ first: true })).toBe('error: get without an id needs --where or --grep');
+    expect(query({ first: true, where: ['code=999'] })).toBe(
+      'error: no net row matches, try the list first'
+    );
+  });
+
+  it('lists 20 rows by default and says how to page on', () => {
+    const many: AgentTopic<Row> = {
+      ...NET,
+      rows: () =>
+        Array.from({ length: 30 }, (_, i) => ({
+          id: `m${i}`,
+          t: NOW - i,
+          method: 'GET',
+          url: 'u',
+        })),
+    };
+    const text = runQuery([many], { topic: 'net' }).text;
+    expect(text.split('\n').filter((line) => line.startsWith('m'))).toHaveLength(20);
+    expect(text).toContain('showing 20');
+    expect(text).toContain('# more: --before m19');
+  });
+
+  it('stops a reply at 8 KB unless --max-bytes or --full says otherwise', () => {
+    const bulky: AgentTopic<Row> = {
+      ...NET,
+      rows: () =>
+        Array.from({ length: 400 }, (_, i) => ({
+          id: `b${i}`,
+          t: NOW - i,
+          method: 'GET',
+          url: 'x'.repeat(40),
+        })),
+    };
+    const text = (rest: Partial<AgentQuery>) => runQuery([bulky], { topic: 'net', ...rest }).text;
+    const capped = text({ limit: 400 });
+    expect(capped.length).toBeLessThan(8300);
+    expect(capped).toMatch(/# truncated: \d+ of 400 rows, use --before b\d+$/);
+    expect(text({ limit: 400, maxBytes: 100_000 })).not.toContain('# truncated:');
+    expect(text({ limit: 400, full: true })).not.toContain('# truncated:');
+  });
+
   it('gets one row whole, cut unless full', () => {
-    expect(query({ get: 'r4' })).toBe(`# net r4\n${JSON.stringify(ROWS[2], null, 2)}`);
+    expect(query({ get: 'r4' })).toBe(`# net r4\n${JSON.stringify(ROWS[2])}`);
+    expect(query({ get: 'r4', pretty: true })).toBe(
+      `# net r4\n${JSON.stringify(ROWS[2], null, 2)}`
+    );
     expect(query({ get: 'r4', json: true })).toBe(JSON.stringify(ROWS[2]));
     expect(query({ get: 'r3', json: true })).toContain('[cut at 2048 of 5000 chars');
     expect(query({ get: 'r3', json: true, full: true })).toBe(JSON.stringify(ROWS[3]));

@@ -35,9 +35,10 @@ Ask for less, in this order, and stop once you have the answer:
 | Check whether anything matches | `devtools network --where state=error --count`, or `--exists` for an exit code |
 | List only the columns you need | `devtools network --where state=error --fields id,url,code --limit 5` |
 | Find text and see where it is | `devtools network --grep token --context 40` |
+| Find a row and read one part of it in one call | `devtools get network --where state=error --pick url,responseBody` |
 | See a row's structure and sizes | `devtools get network <id> --shape` |
 | Read one part of it | `devtools get network <id> --pick statusCode,responseHeaders.content-type` |
-| Cap what comes back | `--max-chars 200` on any string, `--max-bytes 4000` on the whole reply |
+| Cap what comes back | `--max-chars 200` on any string, `--max-bytes 4000` on the whole reply. Without `--max-bytes` a reply stops at 8 KB, and `--full` lifts that |
 
 Ask for the field you need, never the whole row. [Spending fewer tokens](#spending-fewer-tokens) has
 more on each flag.
@@ -89,9 +90,9 @@ Every flag, field, output line and error message is listed in the
 | Command                     | What it prints                                             |
 | --------------------------- | ---------------------------------------------------------- |
 | `devtools apps`             | The apps running on Metro, and whether they have devtools  |
-| `devtools topics`           | What you can query in the app, with how many rows each has |
+| `devtools topics`           | What you can query in the app, with how many rows each has. `--full` says what a row is |
 | `devtools <topic> [flags]`  | A topic's rows, newest first                               |
-| `devtools get <topic> <id>` | One row, whole                                             |
+| `devtools get <topic> <id>` | One row as one line of JSON, or the newest row `--where` or `--grep` matches, with no id |
 | `devtools network <action>` | Mock, block or send a request. See [below](#mocking-and-sending-requests) |
 | `devtools query <action>`   | Refetch, invalidate, reset or remove queries. See [below](#acting-on-queries) |
 | `devtools context call <name>` | Call a function the app exposed. See [below](#calling-what-the-app-exposes) |
@@ -116,14 +117,14 @@ command exits with 2 when no app is running.
 ```
 $ devtools topics
 # topics · my-app · iPhone 16 Pro
-topic     rows  actions                                          about
-network   214   override,block,unoverride,overrides,send,replay  HTTP, WebSocket and SSE since launch, newest first. state=error is every failed request; get shows frames and events
-console   87    -                                                console lines since launch (last 500), newest first; repeats fold into one row
-query     off   refetch,invalidate,reset,remove                                             TanStack Query cache: queries (id is the query hash, or `<client>/<hash>` with several clients) and mutations, last updated first
+topic     rows  actions
+network   214   override,block,unoverride,overrides,send,replay
+console   87    -
+query     off   refetch,invalidate,reset,remove
 ...
 ```
 
-`actions` lists what a topic can change in the app. `off` means the app turned that feature off, or
+`actions` lists what a topic can change in the app. `--full` adds an `about` column that says what each topic's row is. `off` means the app turned that feature off, or
 never set it up. Asking an off topic answers with
 one line that says why, such as `# query is off: no QueryClient in config.query.client or config.query.clients`.
 
@@ -148,7 +149,7 @@ Every topic takes the same flags:
 | `--where <clause>`    | `<field><op><value>`. Ops: `=` `!=` `>` `>=` `<` `<=` `~` `!~`. `~` means contains, or takes a `/regex/`. Text matches ignore case, except a `/regex/` without `i`. `a,b,c` means any of them. `<field>?` means the field has a value. Repeat `--where` and every clause must hold. |
 | `--since <time>`      | `30s`, `10m`, `2h`, `1d` or an ISO time, on the device's clock.                                                                                                                                              |
 | `--until <time>`      | The same, for the other end.                                                                                                                                                                                 |
-| `--limit <n>`         | How many rows to print. Default 50.                                                                                                                                                                          |
+| `--limit <n>`         | How many rows to print. Default 20.                                                                                                                                                                          |
 | `--after <id>`        | Only rows newer than this one, oldest first. Poll with the `# next:` line.                                                                                                                                   |
 | `--before <id>`       | Only rows older than this one. Page with the `# more:` line.                                                                                                                                                 |
 | `--sort <field>`      | `-<field>` for descending. Without it, newest first. A sorted list has no cursors.                                                                                                                          |
@@ -156,7 +157,7 @@ Every topic takes the same flags:
 | `--exists`            | Prints nothing. Exits 0 when a row matches, 1 when none does. |
 | `--context <n>`       | With `--grep`: a `match` column with the field that matched and `n` characters each side, instead of the row. |
 | `--max-chars <n>`     | Cut every string at `n` characters, marked with the length left. Works on `get` too. |
-| `--max-bytes <n>`     | Stop the reply at `n` bytes and end it with a `# truncated:` line that says how to go on. |
+| `--max-bytes <n>`     | Stop the reply at `n` bytes and end it with a `# truncated:` line that says how to go on. Default 8192; `--full` lifts it. |
 | `--count`             | Only how many rows match.                                                                                                                                                                                    |
 | `--group-by <field>`  | How many rows have each value of a field, most first.                                                                                                                                                        |
 | `--full`              | Strings whole. Without it, a string over 2 KB is cut and says so.                                                                                                                                            |
@@ -183,14 +184,15 @@ devtools get network <id> --out response.json
 devtools get crash <id> --full
 ```
 
-One row as indented JSON, everything the tab has on it. Take the id from a list's `id` column. A
+One row as one line of JSON (`--pretty` indents it). Take the id from a list's `id` column, or leave the id out and pass `--where` or `--grep` to get the newest row that matches. A
 request comes with its headers, bodies and timing, a socket with its frames, a stream with its
 events, a crash with its stack and breadcrumbs. A request's initiator lists each frame as a file
-with its line and column, and leaves out frames from libraries unless you pass `--full`.
+with its line and column, and shows only the nearest three and none from libraries. A request's
+`conditions` are left out while they are the defaults. `--full` gives every frame and the conditions.
 
 Strings over 2 KB are cut unless you pass `--full`. `--out <file>` writes the row's JSON whole to a
 file, with nothing else in it, and prints `# network <id>: wrote <n> chars to <file>`. `--json`
-prints it on one line. A row that has aged out of the buffer answers with an error.
+leaves off the `# network <id>` line. A row that has aged out of the buffer answers with an error.
 
 `--shape` prints the row's paths with their types and sizes and no values. `--pick <a,b>` prints only
 those paths, such as `--pick statusCode,responseHeaders.content-type`. A wrong path answers with the
@@ -202,11 +204,17 @@ paths the row has. `--fields`, `--where` and `--sort` take dot paths and `row-by
 Everything the tool prints goes into your context, and a 30 KB body costs about 7,500 tokens. Ask in
 this order and stop as soon as you have the answer:
 
+0. `devtools --brief`: a one-screen help, instead of the full page.
 1. `devtools topics`: what holds rows, and how many.
 2. `devtools network --where state=error --count`: whether there is anything to look at. Use
    `--exists` in a script, which answers with its exit code.
 3. `devtools get network <id> --shape`: what the row holds and how big each part is.
 4. `devtools get network <id> --pick statusCode,responseHeaders.content-type`: only the part you need.
+   Or skip the id: `devtools get network --where state=error --pick url,responseBody` finds the
+   newest failed request and prints just those parts, in one call.
+
+With several apps running, `export DEVTOOLS_APP=<slug>` (and `DEVTOOLS_DEVICE`) once, so no call
+needs `--app`.
 
 To find text, `--grep <text> --context 40` shows the field and the text around the match, so you
 don't fetch the row to see why it matched.
@@ -533,7 +541,8 @@ Paste this into your project's `AGENTS.md` or `CLAUDE.md`, or whatever file your
 This app uses @axonpack/expo-devtools. With the app open in a dev build or Expo Go and
 `expo start` running, read what it recorded from the terminal (Node 22+):
 
-- `npx @axonpack/expo-devtools topics` lists what you can query, with row counts.
+- `npx @axonpack/expo-devtools --brief` is a one-screen help. `topics` lists what you can query, with row counts.
+- `npx @axonpack/expo-devtools get network --where state=error --pick url,responseBody` reads the newest failed request in one call.
 - `npx @axonpack/expo-devtools network --where state=error --since 10m` lists failed requests.
 - `npx @axonpack/expo-devtools console --where 'level=error,warn' --limit 20` lists recent errors.
 - `npx @axonpack/expo-devtools get network <id> --shape` shows a request's parts and their sizes, and

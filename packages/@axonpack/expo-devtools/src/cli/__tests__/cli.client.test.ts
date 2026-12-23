@@ -230,8 +230,8 @@ describe('a query', () => {
 
   it('exits 1 on a bad flag or a missing id without looking for apps', async () => {
     expect(await main(['network', '--limit', 'x'])).toBe(1);
-    expect(await main(['get', 'network'])).toBe(1);
-    expect(stderr).toContain('usage: devtools get <topic> <id>');
+    expect(await main(['get'])).toBe(1);
+    expect(stderr).toContain('usage: devtools get <topic> [<id>]');
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -591,8 +591,22 @@ describe('apps', () => {
 });
 
 describe('topics', () => {
-  it('lists name, row count and description, and says when a topic is off', async () => {
+  it('lists name, row count and actions, and says when a topic is off', async () => {
     expect(await main(['topics'])).toBe(0);
+    expect(stdout).toBe(
+      [
+        '# topics · my-app · iPhone 16',
+        'topic\trows\tactions',
+        'network\t214\tblock,send',
+        'query\toff\t-',
+        '',
+      ].join('\n')
+    );
+    expect(agent.run).not.toHaveBeenCalled();
+  });
+
+  it('adds what a row is with --full', async () => {
+    expect(await main(['topics', '--full'])).toBe(0);
     expect(stdout).toBe(
       [
         '# topics · my-app · iPhone 16',
@@ -603,6 +617,17 @@ describe('topics', () => {
       ].join('\n')
     );
     expect(agent.run).not.toHaveBeenCalled();
+  });
+});
+
+describe('the short help', () => {
+  it('prints with --brief, much shorter than the main page', async () => {
+    expect(await main(['--brief'])).toBe(0);
+    expect(stdout).toBe(`${HELP.brief}\n`);
+    expect(HELP.brief.length).toBeLessThan(HELP.main.length / 3);
+    stdout = '';
+    expect(await main(['help', '--brief'])).toBe(0);
+    expect(stdout).toBe(`${HELP.brief}\n`);
   });
 });
 
@@ -647,6 +672,20 @@ describe('choosing the app', () => {
 
     expect(await main(['network', '--device', 'pixel'])).toBe(0);
     expect(stdout).toContain('# network · my-app · Pixel 8 ·');
+  });
+
+  it('reads DEVTOOLS_DEVICE when no flag is given, and lets the flag win', async () => {
+    metro[8081].pages.push(page('Pixel 8', 8081));
+    process.env.DEVTOOLS_DEVICE = 'pixel';
+    try {
+      expect(await main(['network'])).toBe(0);
+      expect(stdout).toContain('# network · my-app · Pixel 8 ·');
+      stdout = '';
+      expect(await main(['network', '--device', 'iphone'])).toBe(0);
+      expect(stdout).toContain('# network · my-app · iPhone 16 ·');
+    } finally {
+      delete process.env.DEVTOOLS_DEVICE;
+    }
   });
 });
 

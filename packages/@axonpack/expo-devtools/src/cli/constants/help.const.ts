@@ -1,6 +1,7 @@
 const APP_FLAGS = `App flags (only needed when more than one app runs. See devtools apps --help)
   --app <slug>        the app's Expo slug, as \`devtools apps\` shows it
   --device <text>     part of the device name, any case
+                      DEVTOOLS_APP and DEVTOOLS_DEVICE set these two for every call
   --port <n>          look on this Metro port only (default: RCT_METRO_PORT, 8081 to 8090
                       and every port a node process listens on)
   --force             attach to an app that can't share its debugger (React Native below
@@ -14,7 +15,7 @@ const QUERY_FLAGS = `Query flags (the same for every topic)
                       it has a value. Repeat --where to AND them
   --since <time>      30s, 10m, 2h, 1d or an ISO time, on the device's clock
   --until <time>
-  --limit <n>         rows to print (default 50)
+  --limit <n>         rows to print (default 20)
   --after <id>        only rows newer than this one, oldest first. Poll with the "# next:" line
   --before <id>       only rows older than this one. Page with the "# more:" line
   --sort <field>      -<field> for descending (default: newest first, no cursors when sorted)
@@ -27,7 +28,7 @@ const QUERY_FLAGS = `Query flags (the same for every topic)
   --context <n>       with --grep: a match column with the field and n characters each side
                       of the first hit, in place of the row's columns
   --max-chars <n>     cut every string at n characters, marked ...[+<rest> chars]
-  --max-bytes <n>     stop the reply at n bytes and end it with a "# truncated:" line
+  --max-bytes <n>     stop the reply at n bytes (8192 unless --full), ending in "# truncated:"
   --group-by <field>  how many rows have each value, most first
   --full              strings whole, not cut at 2 KB
   --json              JSON lines, with no # lines
@@ -44,6 +45,24 @@ Exit codes
      or no row matches --exists
   2  no app found, several apps match, the app has no devtools agent, or it needs --force`;
 
+const BRIEF = `devtools: read and change what @axonpack/expo-devtools recorded in a running app.
+Run as npx @axonpack/expo-devtools <command> (or npx devtools <command> in the app's folder).
+
+  devtools apps                       the apps on Metro. Pass --app <name> when several run
+  devtools topics                     what can be queried, with row counts (--full: what a row is)
+  devtools <topic> --count            how many rows, then narrow with --where, --grep, --since
+  devtools <topic> --fields a,b       a list, newest first, 20 rows (--limit). "# more:" pages on
+  devtools get <topic> <id>           one row. --pick a,b or --shape to read less
+  devtools get <topic> --where x=y    the newest row that matches, with no id
+  devtools <topic> <action> ...       act: network override|block|send|replay, context call
+
+Replies stop at 8 KB (--max-bytes <n>, or --full). Exit 0 ok, 1 error, 2 no app.
+More: devtools --help, devtools help <topic>.
+
+Examples
+  devtools network --where state=error --fields id,url,code
+  devtools get network --where state=error --pick url,response`;
+
 const MAIN = `devtools: read what @axonpack/expo-devtools recorded in a running app
 
 Run it as \`npx devtools <command>\` in the app's project folder. In a monorepo, or outside the
@@ -57,7 +76,8 @@ Usage
                                  Run it first. It also says how to pick one when several run
   devtools topics                what you can query in the app, with row counts
   devtools <topic> [flags]       a topic's rows, newest first
-  devtools get <topic> <id>      one row, whole
+  devtools get <topic> <id>      one row, whole. With --where or --grep in place of the id: the
+                                 newest row they match, so a list and a get are one call
   devtools <topic> <action> ...  change something in the app: mock or block a request, send
                                  one from the app. See devtools network --help
   devtools context call <name>   call a function the app exposed to the Console tab's > prompt.
@@ -148,16 +168,18 @@ Examples
 
 const TOPICS = `devtools topics: what you can query in the app
 
-One row per topic: its name, how many rows it holds now ("off" when the app turned it off), the
-actions it takes, and what a row is. Query one with \`devtools <topic>\`, and see a topic's
+One row per topic: its name, how many rows it holds now ("off" when the app turned it off) and the
+actions it takes. --full adds what a row is. Query one with \`devtools <topic>\`, and see a topic's
 actions with \`devtools <topic> --help\`.
 
 ${APP_FLAGS}
 
+  --full              add the "about" column, what each topic's row is
   --json              JSON lines
 
 Examples
   devtools topics
+  devtools topics --full
   devtools topics --app my-app`;
 
 const QUERY = `devtools <topic> [flags]: a topic's rows, newest first
@@ -180,17 +202,21 @@ Examples
   devtools console --grep '/timed? ?out/i' --json
   devtools navigation --after <id from "# next:">`;
 
-const GET = `devtools get <topic> <id>: one row, whole, as indented JSON
+const GET = `devtools get <topic> <id>: one row, as one line of JSON
+devtools get <topic> --where <clause> | --grep <text>: the newest row they match, in one call
 
-Strings over 2 KB are cut unless you pass --full. Take the id from a list's id column.
+Strings over 2 KB are cut unless you pass --full. Take the id from a list's id column. A network row
+shows its nearest 3 frames and no conditions unless they differ from the defaults; --full gives
+the lot.
 
   --pick <a,b>    only these paths of the row: response.status,request.headers.accept or
                   items[0].id. A list column name works too. A wrong path lists the paths
   --shape         every path with its type and size, and no values. Read it, then --pick
   --max-chars <n> cut every string at n characters, marked ...[+<rest> chars]
-  --max-bytes <n> stop at n bytes and end with a "# truncated:" line
-  --full          strings whole
-  --json          one line of JSON
+  --max-bytes <n> stop at n bytes (8192 unless --full) and end with a "# truncated:" line
+  --full          strings whole, and a network row's every frame and its conditions
+  --pretty        indented JSON
+  --json          no "# " header line
   --out <file>    write it whole to a file instead of printing it
 
 ${APP_FLAGS}
@@ -339,6 +365,7 @@ Examples
 export const HELP = {
   queryActions: QUERY_ACTIONS,
   main: MAIN,
+  brief: BRIEF,
   apps: APPS,
   topics: TOPICS,
   query: QUERY,

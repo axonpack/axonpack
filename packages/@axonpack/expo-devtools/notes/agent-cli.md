@@ -22,6 +22,10 @@ mocking, blocking or sending a request in it, and calling what the app exposed t
 - [x] Read part of a row to spend fewer tokens: `get --pick` and `--shape`, `--max-chars`,
       `--grep --context`, `--exists` with its exit code, a `row-bytes` field and dot paths in `--fields`
       and `--where`, and `--max-bytes` with a `# truncated:` line, the same on every topic
+- [x] Cheaper for an agent: `get` prints one line with a lean network row (nearest 3 frames, no default
+      `conditions`), `get <topic> --where` finds the row and prints it in one call, a reply stops at 8 KB,
+      `topics` is short and `--brief` is a one-screen help, `DEVTOOLS_APP` and `DEVTOOLS_DEVICE` pick the
+      app for every call, and a list shows 20 rows
 - [ ] Walked end to end on iOS, Android and a phone on the local network
 - [x] Act on the network from the terminal: mock or block an exact URL, list and remove those
       overrides, send a request from the app, replay a logged one with edits
@@ -47,6 +51,24 @@ checks (unknown action, word count, a flag it doesn't take) and the CLI tab reco
 once. `network` and `context` have actions, and so does a support's topic, such as `preview`.
 
 ## Decisions worth knowing
+
+- **Measured on the example app before and after (iOS simulator).** A plain `get` of a GET request
+  went from 3.3 KB to 1.2 KB, `topics` from 1.8 KB to 0.3 KB, the one-screen help is 1.1 KB against the
+  5.9 KB main page, and "find the failing request and read its body" went from three calls to one
+  (`get network --where state=error --pick url,responseBody`, 91 bytes). What an agent pays for is
+  rows it didn't need and calls it had to make, so the defaults are the lean ones and `--full` is the
+  way back to everything.
+- **`get` prints one line.** Indentation was a third of a row's bytes and nobody reading it is a
+  person. `--pretty` is there for one.
+- **A network row's `initiator` and `conditions` are trimmed in `get`,** since they were most of a
+  row's size and rarely the question. The initiator keeps the nearest 3 app frames and `conditions`
+  stays when they aren't the defaults. The capture frames themselves are dropped by position
+  (`captureInitiatorFrames` is read straight from the patched function, before any `await`), because
+  a bundle has no file names to match them by.
+- **The 8 KB cap is on the reply, not the row.** `--full` lifts it, since that flag already means
+  "everything, whole", and `--out` implies `--full`.
+- **The environment variables only fill in `--app` and `--device`.** `RCT_METRO_PORT` already names the
+  Metro port, and a flag always wins.
 
 - **One evaluate and nothing else.** No `Runtime.enable` and no `Log.enable`, so LogBox is not
   cleared and the socket receives no events. A fresh socket gets its reply in a few milliseconds.
