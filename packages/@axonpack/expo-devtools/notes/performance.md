@@ -11,6 +11,7 @@ Two companion notes cover the ground underneath this one:
 
 - [x] Startup timing, including where the platform reports nothing
 - [x] JS frame rate, and the main thread's frame rate on a dev build
+- [x] Hide a chart line by tapping its label
 - [x] JS heap over time
 - [x] App and device memory
 - [x] Disk space used and free
@@ -36,6 +37,9 @@ Two companion notes cover the ground underneath this one:
 - **Every CPU line is a share of one core.** Total used to be divided by the core count, so on a
   six-core phone it read 5% while the JS thread alone read 12%. Now Total can pass 100%, and the axis
   grows a whole core at a time.
+- **Hidden chart lines live in a store** (`hidden-lines.store.ts`), not in each card's state, so the
+  panel and the DevTools tab agree and a section switch keeps them. The CPU axis is sized from every
+  line, hidden or not, so hiding Total never rescales it.
 - **Long tasks are observed with buffering on**, because the interesting ones happen during startup
   and are long gone by the time the panel opens.
 - **The frame-rate loop is started by the view, not the collector service.** It keeps the JS thread

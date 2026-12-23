@@ -26,7 +26,8 @@ the desktop.
 - **Frame rate**: the JS thread from a frame-delta loop, and the main thread from a native
   display-link counter, on one chart. The gap between them is the reading that matters: a healthy JS
   line above a collapsed main-thread line is an app that feels frozen while every JS metric says it is
-  fine. The main-thread figure needs a development build.
+  fine. The main-thread figure needs a development build. Tap a label above the chart to hide its
+  line; the CPU chart works the same way.
 - **JS heap**: how much the JavaScript engine has allocated, with a sparkline of the last two minutes,
   so you can watch it climb while you use the app.
 - **App memory**: the whole process footprint, which is what the OS holds against you and what a user

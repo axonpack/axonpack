@@ -1,5 +1,9 @@
 import { LineChart, type ChartSeries } from './line-chart.component';
 import { themeStore, useThemeStore } from '../../../core/stores/theme.store';
+import {
+  hiddenLinesStore,
+  useHiddenLinesStore,
+} from '../../../features/performance/stores/hidden-lines.store';
 import { isUiFpsAvailable } from '../../../features/performance/services/fps-monitor.service';
 import {
   performanceStore,
@@ -26,6 +30,8 @@ export function FpsCard() {
       ? [{ label: 'Main thread', values: uiSeries, color: palette.keyAccent }]
       : []),
   ];
+  const hidden = useHiddenLinesStore(hiddenLinesStore.getHidden);
+  const plotted = series.filter((line) => line.values.length > 1).map((line) => line.label);
   const readings = [
     { label: 'JS thread', value: fps, color: palette.accent, available: true },
     { label: 'Main thread', value: uiFps, color: palette.keyAccent, available: nativeAvailable },
@@ -40,19 +46,24 @@ export function FpsCard() {
 
       <div className="axonpack-perf-readings">
         {readings.map(({ label, value, color, available }) => (
-          <span key={label} className="axonpack-perf-reading">
+          <button
+            key={label}
+            className="axonpack-perf-reading"
+            aria-pressed={!hidden.includes(label)}
+            disabled={!plotted.includes(label)}
+            onClick={() => hiddenLinesStore.toggle(label, plotted)}>
             <span className="axonpack-perf-dot" style={{ background: color }} />
             <span className="axonpack-perf-muted">{label}</span>
             <strong style={available && value !== undefined ? { color } : undefined}>
               {available ? (value ?? '–') : 'dev build'}
             </strong>
-          </span>
+          </button>
         ))}
       </div>
 
       {series.some((line) => line.values.length > 1) ? (
         <LineChart
-          series={series}
+          series={series.filter((line) => !hidden.includes(line.label))}
           domainMax={Math.max(MIN_DOMAIN_MAX, peak) + HEADROOM}
           capacity={performanceStore.getFpsBucketCount()}
           gridColor={palette.border}

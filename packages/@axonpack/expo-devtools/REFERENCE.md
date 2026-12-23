@@ -343,6 +343,11 @@ Four cards plus the startup breakdown.
 The gap between the two lines is the reading that matters: a healthy JS line above a collapsed main
 line is an app that feels frozen while every JS metric says it's fine.
 
+Tap a label above the frame rate or CPU chart to hide its line, and tap it again to bring it back.
+A hidden label is dimmed and its value keeps updating. The last line showing can't be hidden, and a
+label whose line isn't drawn yet can't be tapped. The axis stays where it was. Hidden lines stay
+hidden while the app runs, in the panel and the React Native DevTools tab alike.
+
 **Interactions** (card): the slowest event-to-next-paint seen, with the average and the count as the
 hint. Before anything is captured it reads `Slowest event to next paint`.
 

@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { isUiFpsAvailable } from '../services/fps-monitor.service';
+import { hiddenLinesStore, useHiddenLinesStore } from '../stores/hidden-lines.store';
 import { performanceStore, usePerformanceStore } from '../stores/performance.store';
 import { ageAxisLabels } from '../utils/age-labels.util';
+import { HIT_SLOP } from '../../../core/constants/metrics.const';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
 import { LineChart, type LineSeries } from '../../../core/components/ui/line-chart.ui';
 
@@ -32,6 +34,10 @@ export function FpsChartCard() {
   ];
 
   const hasPlot = series.some((line) => line.values.length > 1);
+  const hidden = useHiddenLinesStore(hiddenLinesStore.getHidden);
+  const plotted = series.filter((line) => line.values.length > 1).map((line) => line.label);
+  const toggle = (label: string) =>
+    plotted.includes(label) ? () => hiddenLinesStore.toggle(label, plotted) : undefined;
 
   return (
     <View style={styles.card}>
@@ -41,18 +47,27 @@ export function FpsChartCard() {
       </View>
 
       <View style={styles.readings}>
-        <Reading label="JS thread" value={fps} color={COLORS.accent} available />
+        <Reading
+          label="JS thread"
+          value={fps}
+          color={COLORS.accent}
+          available
+          hidden={hidden.includes('JS thread')}
+          onPress={toggle('JS thread')}
+        />
         <Reading
           label="Main thread"
           value={uiFps}
           color={COLORS.keyAccent}
           available={nativeAvailable}
+          hidden={hidden.includes('Main thread')}
+          onPress={toggle('Main thread')}
         />
       </View>
 
       {hasPlot ? (
         <LineChart
-          series={series}
+          series={series.filter((line) => !hidden.includes(line.label))}
           domainMax={domainMax}
           pointCapacity={performanceStore.getFpsBucketCount()}
 
@@ -73,25 +88,36 @@ function Reading({
   value,
   color,
   available,
+  hidden,
+  onPress,
 }: {
   label: string;
   value?: number;
   color: string;
   available: boolean;
+  hidden: boolean;
+  /** Absent while the line is not drawn, so there is nothing to hide. */
+  onPress?: () => void;
 }) {
   const styles = useStyles();
   const COLORS = useThemeColors();
   const hasReading = available && value !== undefined;
 
   return (
-    <View style={styles.reading}>
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={!onPress}
+      hitSlop={HIT_SLOP.default}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !hidden, disabled: !onPress }}
+      style={[styles.reading, hidden && styles.readingHidden]}>
       <View style={[styles.dot, { backgroundColor: color }]} />
       <Text style={styles.readingLabel}>{label}</Text>
       {}
       <Text style={[styles.readingValue, { color: hasReading ? color : COLORS.textSecondary }]}>
         {available ? (value !== undefined ? value : '–') : 'dev build'}
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -131,6 +157,9 @@ const useStyles = makeThemedStyles((COLORS) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+  },
+  readingHidden: {
+    opacity: 0.4,
   },
   dot: {
     width: 8,
