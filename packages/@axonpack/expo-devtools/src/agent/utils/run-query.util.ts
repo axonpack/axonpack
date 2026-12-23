@@ -46,7 +46,7 @@ export type AgentQuery = {
   context?: number;
   /** Like `count`, and the CLI turns the number into its exit code and prints nothing. */
   exists?: boolean;
-  /** Stop the reply at this many bytes, with a `# truncated:` line saying where to go on. */
+  /** Stop the reply at this many bytes (8192 unless `full`), with a `# truncated:` line saying where to go on. */
   maxBytes?: number;
 };
 
@@ -55,6 +55,8 @@ type Test = (row: unknown) => boolean;
 
 const CUT_AT = 2048;
 const DEFAULT_LIMIT = 50;
+/** What a reply is stopped at without `--max-bytes`, so a big row or store can't flood an agent. */
+export const DEFAULT_MAX_BYTES = 8192;
 /** The row's size in bytes as JSON, a field on every topic. */
 const ROW_BYTES = 'row-bytes';
 const UNIT_MS: Record<string, number> = { ms: 1, s: 1e3, m: 60e3, h: 3600e3, d: 86400e3 };
@@ -73,7 +75,8 @@ export type AgentReply = { text: string; matched?: number; total?: number };
 export function runQuery(topics: readonly AgentTopic[], query: AgentQuery): AgentReply {
   try {
     const reply = answer(topics, query);
-    return query.maxBytes === undefined ? reply : truncateReply(reply, query, query.maxBytes);
+    const cap = query.maxBytes ?? (query.full ? undefined : DEFAULT_MAX_BYTES);
+    return cap === undefined ? reply : truncateReply(reply, query, cap);
   } catch (error) {
     return { text: errorLine(error) };
   }

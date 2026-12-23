@@ -244,6 +244,25 @@ describe('runQuery output', () => {
     );
   });
 
+  it('stops a reply at 8 KB unless --max-bytes or --full says otherwise', () => {
+    const bulky: AgentTopic<Row> = {
+      ...NET,
+      rows: () =>
+        Array.from({ length: 400 }, (_, i) => ({
+          id: `b${i}`,
+          t: NOW - i,
+          method: 'GET',
+          url: 'x'.repeat(40),
+        })),
+    };
+    const text = (rest: Partial<AgentQuery>) => runQuery([bulky], { topic: 'net', ...rest }).text;
+    const capped = text({ limit: 400 });
+    expect(capped.length).toBeLessThan(8300);
+    expect(capped).toMatch(/# truncated: \d+ of 400 rows, use --before b\d+$/);
+    expect(text({ limit: 400, maxBytes: 100_000 })).not.toContain('# truncated:');
+    expect(text({ limit: 400, full: true })).not.toContain('# truncated:');
+  });
+
   it('gets one row whole, cut unless full', () => {
     expect(query({ get: 'r4' })).toBe(`# net r4\n${JSON.stringify(ROWS[2])}`);
     expect(query({ get: 'r4', pretty: true })).toBe(

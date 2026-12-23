@@ -27,7 +27,7 @@ const QUERY_FLAGS = `Query flags (the same for every topic)
   --context <n>       with --grep: a match column with the field and n characters each side
                       of the first hit, in place of the row's columns
   --max-chars <n>     cut every string at n characters, marked ...[+<rest> chars]
-  --max-bytes <n>     stop the reply at n bytes and end it with a "# truncated:" line
+  --max-bytes <n>     stop the reply at n bytes (8192 unless --full), ending in "# truncated:"
   --group-by <field>  how many rows have each value, most first
   --full              strings whole, not cut at 2 KB
   --json              JSON lines, with no # lines
@@ -192,7 +192,7 @@ the lot.
                   items[0].id. A list column name works too. A wrong path lists the paths
   --shape         every path with its type and size, and no values. Read it, then --pick
   --max-chars <n> cut every string at n characters, marked ...[+<rest> chars]
-  --max-bytes <n> stop at n bytes and end with a "# truncated:" line
+  --max-bytes <n> stop at n bytes (8192 unless --full) and end with a "# truncated:" line
   --full          strings whole, and a network row's every frame and its conditions
   --pretty        indented JSON
   --json          no "# " header line
