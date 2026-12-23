@@ -228,7 +228,7 @@ Four sources, merged by computer and port:
   registry on your computer, on port 19150, with the branch, the worktree and the native key
   `publish` would use. It announces once Metro answers, on the port Metro really took: Expo moves
   to another port when it finds the first one taken. A Metro of the same project that was running
-  before, such as one left from an earlier run, is never taken for it. The first `start` starts the
+  before, such as one left from an earlier run, is never taken for it. Neither is one that starts while `start`'s own Metro is still coming up, such as a plain `expo start` run next to it. The first `start` starts the
   registry, and it exits once no server is left.
   A `start` replaces an [older registry](#an-older-registry).
   A heartbeat every 5 seconds keeps a server listed; it drops out 15 seconds after the last, so a

@@ -79,7 +79,9 @@ export function MemoryCard() {
             caption={
               availableDeviceMemory !== undefined
                 ? `${formatSize(availableDeviceMemory)} available to this app`
-                : undefined
+                : totalDeviceMemory !== undefined
+                  ? 'Free memory not reported on this device'
+                  : undefined
             }
           />
         </>

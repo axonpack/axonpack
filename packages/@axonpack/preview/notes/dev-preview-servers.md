@@ -56,7 +56,7 @@ the port whose `/status` names its project root (`X-React-Native-Project-Root`),
 to another port when it finds the given one taken, and the app gives an announcement's title and
 kind to whatever answers on its port. Before it spawns Expo, `start` notes the ports where this
 project's Metro answers already (`projectMetros`), and never takes one of those: a leftover Metro of
-the same project on 8081 was once registered for a start whose own Metro ran on 8083. It unannounces after Metro has exited, so the app's last look
+the same project on 8081 was once registered for a start whose own Metro ran on 8083. Other ports are searched only while something holds the given one: while it is free, `start`'s own Metro is still starting, and a plain `expo start` of the same project that answered first was once announced with `start`'s title (`metroPort`). It unannounces after Metro has exited, so the app's last look
 never sees it answering unannounced. Heartbeats every 5 s keep it listed; it
 drops out 15 s after the last, so a killed process goes too. Plain `expo start` servers are found
 by probing the port range for Metro's `/status`; each one's Expo manifest then gives its slug,

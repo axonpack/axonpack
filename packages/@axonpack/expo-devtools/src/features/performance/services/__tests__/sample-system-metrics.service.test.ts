@@ -7,14 +7,15 @@ const stat = (tid: number, ticks: number) =>
 // Android shape by default: raw /proc lines and a tick rate.
 const native: {
   reading: Record<string, unknown>;
-} = { reading: {} };
+  memory: Record<string, unknown>;
+} = { reading: {}, memory: { appBytes: 1 } };
 
 jest.mock('expo', () => {
   const actual = jest.requireActual('expo');
   return {
     ...actual,
     requireOptionalNativeModule: () => ({
-      getMemoryMetrics: () => ({ appBytes: 1 }),
+      getMemoryMetrics: () => native.memory,
       getCpuMetrics: () => native.reading,
     }),
   };
@@ -207,5 +208,23 @@ describe('cpu sampling', () => {
     stop();
 
     expect(lines()).toEqual([{ total: 10, js: 10, main: 0 }]);
+  });
+});
+
+describe('memory sampling', () => {
+  beforeEach(() => {
+    performanceStore.setEnabled(true);
+    performanceStore.setPaused(false);
+    performanceStore.clear();
+  });
+
+  it('treats 0 bytes available as unreported, as the iOS Simulator gives', () => {
+    native.memory = { appBytes: 1, totalBytes: 8e9, availableToAppBytes: 0 };
+    startSystemMetricsSampling(1000)();
+    expect(performanceStore.getSnapshot().systemMemory.at(-1)?.availableToAppBytes).toBeUndefined();
+
+    native.memory = { appBytes: 1, totalBytes: 8e9, availableToAppBytes: 3e9 };
+    startSystemMetricsSampling(1000)();
+    expect(performanceStore.getSnapshot().systemMemory.at(-1)?.availableToAppBytes).toBe(3e9);
   });
 });

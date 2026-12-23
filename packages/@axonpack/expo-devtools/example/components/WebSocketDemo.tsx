@@ -29,15 +29,25 @@ export function WebSocketDemo() {
     note('connecting…');
   }
 
+  // `send` throws INVALID_STATE_ERR until the socket is open, so a tap while connecting only notes it.
+  function openSocket() {
+    const socket = socketRef.current;
+    if (!socket) return note('connect first');
+    if (socket.readyState !== WebSocket.OPEN) return note('not open yet');
+    return socket;
+  }
+
   function sendText() {
-    if (!socketRef.current) return note('connect first');
-    socketRef.current.send(`hello at ${new Date().toLocaleTimeString()}`);
+    const socket = openSocket();
+    if (!socket) return;
+    socket.send(`hello at ${new Date().toLocaleTimeString()}`);
     note('sent text');
   }
 
   function sendBinary() {
-    if (!socketRef.current) return note('connect first');
-    socketRef.current.send(new Uint8Array([1, 2, 3, 4]).buffer);
+    const socket = openSocket();
+    if (!socket) return;
+    socket.send(new Uint8Array([1, 2, 3, 4]).buffer);
     note('sent binary');
   }
 
