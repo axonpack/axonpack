@@ -85,3 +85,40 @@ test('a missing viewBox is added from a plain width and height; an existing one 
   expect(sanitizeSvg(boxed, rules)).toBe(boxed);
   expect(sanitizeSvg('<svg width="50%" height="50%"/>', rules)).not.toContain('viewBox');
 });
+
+test('an svg that does not parse falls back to the code without logging', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  svg.SvgXml = ({ onError }: { onError?: () => void }) => {
+    onError?.();
+    return null;
+  };
+  const r = render('```svg\n<svg view box="0 0 200 100"></svg>\n```', { streaming: false });
+  await act(async () => {});
+  expect(JSON.stringify(r.toJSON())).toContain('view box');
+  // The renderer's own deprecation notice is not ours.
+  expect(log.mock.calls.filter((c) => !String(c[0]).includes('deprecated'))).toEqual([]);
+  log.mockRestore();
+});
+
+test('a partial svg stays code while the fence is open, then the finished one previews', async () => {
+  svg.SvgXml = ({ xml, onError }: { xml: string; onError?: () => void }) => {
+    if (!xml.includes('</svg>')) onError?.();
+    return <View testID="svg" />;
+  };
+  let r!: ReturnType<typeof create>;
+  const md = (text: string) => (
+    <Markdown allowSvgPreview streaming>
+      {text}
+    </Markdown>
+  );
+  act(() => {
+    r = create(md('```svg\n<svg viewBox="0 0 2 2"><rect wid'));
+  });
+  await act(async () => {});
+  expect(r.root.findAllByProps({ testID: 'svg' })).toHaveLength(0);
+  act(() => r.update(md(FENCE)));
+  const box = r.root.findAll((n) => typeof n.props.onLayout === 'function' && n.type === View)[0];
+  act(() => box.props.onLayout({ nativeEvent: { layout: { width: 300 } } }));
+  await act(async () => {});
+  expect(r.root.findAllByProps({ testID: 'svg' })).toHaveLength(1);
+});

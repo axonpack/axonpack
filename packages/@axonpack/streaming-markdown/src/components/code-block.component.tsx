@@ -121,7 +121,8 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
         </View>
       ) : null}
       {svg && preview ? (
-        <SvgPreview xml={value} env={env} />
+        // `SvgXml` reports a parse error while rendering, so the switch to code waits a tick.
+        <SvgPreview xml={value} env={env} onError={() => queueMicrotask(() => setPreview(false))} />
       ) : wrap ? (
         code
       ) : (

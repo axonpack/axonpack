@@ -6,7 +6,9 @@ import { safeUrl, type UrlRules } from './safe-url.util';
  * `react-native-svg` is an optional peer, loaded like the highlighter: without it an SVG image
  * shows as a link to the file.
  */
-let svg: { SvgXml: ComponentType<{ xml: string; width: number; height: number }> } | undefined;
+let svg:
+  | { SvgXml: ComponentType<{ xml: string; width: number; height: number; onError?: () => void }> }
+  | undefined;
 try {
   svg = require('react-native-svg');
 } catch {}
