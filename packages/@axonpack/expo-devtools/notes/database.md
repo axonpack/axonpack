@@ -6,6 +6,7 @@ in. This note also says why it is not part of the Storage tab.
 ## Features
 
 - [x] Register the databases you use, each under a name
+- [x] Or register a file name and let the tab open it with `sqlite.client` (or the entry's own client) on first pick
 - [x] Lists every table and view with its columns
 - [x] Pages through a table's rows
 - [x] Runs a typed query and shows its rows, or the error SQLite gave back
@@ -29,6 +30,11 @@ in. This note also says why it is not part of the Storage tab.
   code, so a database comes in through the config the way the storage adapters do, and this package
   still depends on nothing. The handle is held only once the devtools start, and the tab is hidden
   while nothing is registered: an app without SQLite has nothing it could show.
+- **A file name is opened late, and once.** An entry without `db` is opened with its own `client`, or
+  `sqlite.client`, the first time it is picked, and the connection is kept for the session. A failed
+  open is not kept, so Refresh tries again, and its error shows like a query's. With nitro-sqlite the
+  tab asks for `connection: 'independent'`: its default `open()` throws "already open" on a name the
+  app has open (checked in 10.5.1's `HybridNitroSQLite::open` and `openDatabaseQueue`).
 - **It asks for one method.** Everything goes through `getAllAsync` (expo-sqlite) or `executeAsync`
   (nitro-sqlite, rows in `rows._array`), which run any statement and return rows. The tables and their columns come from one query on `sqlite_master` joined to
   `pragma_table_info`, not one per table.

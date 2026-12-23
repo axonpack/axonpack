@@ -75,7 +75,8 @@ module.exports = withDevtools(getDefaultConfig(__dirname));
 Two things need a little more than that: an in-app browser takes the `useDevtoolsWebView` hook, and
 the Storage tab shows nothing until you register your stores in `config.storage.adapters`, because
 this package depends on no storage library and cannot discover one. The SQLite tab works the same
-way: hand your `expo-sqlite` or `react-native-nitro-sqlite` database to `config.sqlite.databases` and it appears.
+way: hand your `expo-sqlite` or `react-native-nitro-sqlite` database to `config.sqlite.databases`,
+or its file name along with `config.sqlite.client`, and it appears.
 
 Supports connect the devtools to other packages. Each has its own entry point,
 `@axonpack/expo-devtools/support/<name>/v<major>`, never the main entry. Once you pass one in

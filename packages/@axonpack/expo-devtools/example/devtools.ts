@@ -202,11 +202,13 @@ export const devtoolsConfig = {
   },
   // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing. The
   // `session` row in settings shows redacted, since `storage.redactKeys` lists it.
+  // The first is handed over open; the second by file name, which the tab opens with `client`.
   sqlite: {
     allowClear: true,
+    client: SQLite,
     databases: [
       ...(database ? [{ name: 'devtools-example.db', db: database }] : []),
-      ...(settingsDatabase ? [{ name: 'devtools-settings.db', db: settingsDatabase }] : []),
+      ...(settingsDatabase ? [{ name: 'devtools-settings.db' }] : []),
     ],
   },
   query: {

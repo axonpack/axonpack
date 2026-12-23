@@ -28,14 +28,15 @@ export function SqliteToolbar({
   'databases' | 'activeIndex' | 'showInternal' | 'tables' | 'table' | 'loading'
 > & { onClear: () => void }) {
   const [exportFile, setExportFile] = useState<{ href: string; name: string } | null>(null);
-  const db = databases[activeIndex]?.db;
   const openTable = tables.find((it) => it.name === table);
 
   // A download has to be a link the page follows itself, since a click cannot wait on the app, so
   // the file is read on hover, as Storage's export is.
   // ponytail: a row written between hover and click is left out of the file.
   async function buildExport(format: SQLiteExportFormat) {
-    if (!db || !openTable) return;
+    if (!openTable) return;
+    const { db } = await sqliteStore.openActive();
+    if (!db) return;
     const { text, error } = await exportSQLiteTable(db, openTable, format);
     if (error) return;
     const type = format === 'csv' ? 'text/csv' : 'application/json';

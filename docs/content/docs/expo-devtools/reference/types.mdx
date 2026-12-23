@@ -56,8 +56,10 @@ Preview's: `PreviewConfig`, `PreviewS3Config`, `DevPreviewServersOptions` (re-ex
 ## SQLite
 
 `SQLiteDatabaseLike`: an `expo-sqlite` database (`getAllAsync`) or a `react-native-nitro-sqlite`
-connection (`executeAsync`). `SQLiteDatabaseRegistration` is `{ name: string; db: SQLiteDatabaseLike }`,
-one entry of `sqlite.databases`. `DevtoolsSQLiteConfig` is the `sqlite` option: `databases` and `allowClear`.
+connection (`executeAsync`). `SQLiteClientLike`: the `expo-sqlite` namespace (`openDatabaseAsync`) or
+`NitroSQLite` (`open`). `SQLiteDatabaseRegistration` is one entry of `sqlite.databases`, either
+`{ name: string; db: SQLiteDatabaseLike }` or `{ name: string; path?: string; client?: SQLiteClientLike }`.
+`DevtoolsSQLiteConfig` is the `sqlite` option: `client`, `databases` and `allowClear`.
 
 ## Query
 
