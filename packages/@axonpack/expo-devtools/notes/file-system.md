@@ -10,6 +10,8 @@ passes, with a preview of each file. The same tab is in React Native DevTools.
 - [x] Browse the document, cache and bundle folders and the folders inside them, 50 entries a page
 - [x] Size and last change for each file
 - [x] Preview an image, text up to 256 KB, or the hex of the first 8 KB of anything else
+- [x] JSON and XML text as trees, and code highlighted by the file's extension
+- [x] Open a SQLite database file in the SQLite tab, with `sqlite.client`
 - [x] Copy a file's path
 - [x] Share a file through the share sheet (iOS by itself, Android with a share function passed in)
 - [x] Hide the contents of a file whose name the Storage redaction list matches
@@ -36,6 +38,20 @@ passes, with a preview of each file. The same tab is in React Native DevTools.
 - **Previews read the head, not the file.** The first 8 KB decide text or binary (a NUL byte means
   binary) and are what the hex view shows. Text is read whole only up to 256 KB, since one `Text`
   holding megabytes stalls the panel.
+- **Text is drawn by `@axonpack/react-pretty-print`, picked by extension.** Already a dependency, and
+  the DevTools Network panel draws bodies with it, so the Files pane reuses that panel's tree and
+  primitives. The extension decides, never the content: a file called `session` holding JSON stays
+  plain. JSON or XML that won't parse falls back to highlighted text, since a broken file is often
+  the one being looked for. `prettyPrintTheme` moved to `core/utils` once the app's sheet needed it
+  too; the sheet swaps its browser font stack for `MONOSPACE`.
+- **Open in SQLite tab registers a file name, not a connection.** It adds `{ name, path }` to the
+  SQLite store for the session and lets `sqlite.client` open it, the same path as a database
+  registered by file name, so opening errors show in the SQLite tab as they do there. A file counts
+  as a database by extension or by the 16-byte `SQLite format 3\0` header the preview already read.
+  A name already registered with `db`, or the same name and folder, is reused. `sqlite.client` is now
+  kept even with no databases, which is what lets an app with none registered use the button. The
+  in-app tab choice became `devtoolsTabStore` (a store, not panel state) so the sheet can switch
+  tabs, and the tab bar now follows the shown tab to name the tool you came from.
 - **Redaction reuses Storage's list.** `storage.redactKeys` already names the app's secrets, so a file
   called `session` is listed with its size and date, but nothing of it is read or shared.
 - **Deleting is refused below the button.** The delete call checks `fileSystem.allowDelete` and the
