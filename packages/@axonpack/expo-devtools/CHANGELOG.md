@@ -1,5 +1,26 @@
 # @axonpack/expo-devtools
 
+## 3.16.0
+
+### Minor Changes
+
+- cae013c: - `devtools` is cheaper for an agent to use. The defaults changed: `get` now prints one line of JSON (pass `--pretty` for the indented form), a network row in `get` shows its nearest 3 frames and leaves out `conditions` unless they differ from the defaults (pass `--full` for all of it), a list shows 20 rows instead of 50, and a reply stops at 8 KB (pass `--max-bytes` or `--full` to change that).
+  - `devtools get <topic> --where <clause>` or `--grep <text>` prints the newest matching row, so finding a row and reading it is one call.
+  - `devtools topics` lists only the topic, rows and actions; `--full` adds what a row is. `devtools --brief` prints a one-screen help.
+  - `DEVTOOLS_APP` and `DEVTOOLS_DEVICE` pick the app for every call when several run.
+  - A request's initiator no longer starts with the devtools' own capture frames in a bundled app.
+- 63b8944: - Network: import `@axonpack/expo-devtools/boot` first in the entry file to record requests made while the app's modules load, before the provider renders. Development builds only. The provider then applies `network.redactHeaders` and `network.redact` to those rows, or drops them when `enabled` is false.
+- b1f54ed: - Query: the tab now comes from a support, `@axonpack/expo-devtools/support/tanstack-query/v5`. Pass `TanstackQuerySupport.configure({ client })` in `supports`. It exports `useSupport()` and the `QueryClientLike` and `NamedQueryClient` types.
+  - SQLite: the tab and its React Native DevTools panel now come from a support, `@axonpack/expo-devtools/support/sqlite/v3`, for `expo-sqlite` and `react-native-nitro-sqlite`. Pass `SQLiteSupport.configure({ databases, client, allowClear })` in `supports`. It exports `useSupport()` and the database types.
+  - The `query` and `sqlite` config keys and the main entry's Query and SQLite types still work but are deprecated, and the next major removes them. A key adds its support for you, and a support of the same kind in `supports` wins.
+  - Both tabs now sit with the other supports' tabs, before Crashes. The SQLite tab shows as soon as its support is in `supports`.
+  - Files: **Open in SQLite tab** needs the SQLite support with a `client`.
+
+### Patch Changes
+
+- Updated dependencies [25783b7]
+  - @axonpack/react-pretty-print@0.2.0
+
 ## 3.15.1
 
 ### Patch Changes

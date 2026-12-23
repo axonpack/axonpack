@@ -1,5 +1,20 @@
 # @axonpack/streaming-markdown
 
+## 0.2.0
+
+### Minor Changes
+
+- 3737281: - **Smooth streaming**: `smooth` shows the text a few words at a time at a steady pace (30 words a second, or `{ rate }`) instead of in bursts, and fades each new word in (`{ fade }` sets the milliseconds, `false` turns it off). A backlog of more than a second is cleared in about a second.
+  - `onStreamingEnd` is called once when `streaming` has turned false and every word is shown.
+  - The word fade and `fadeIn` stay off while the system Reduce Motion setting is on.
+
+### Patch Changes
+
+- 1c817e1: - An SVG with a `width` and `height` but no `viewBox` now scales to the preview box instead of staying its own size in the corner
+  - An SVG that does not parse shows its code instead of an empty box, with no console error
+- Updated dependencies [25783b7]
+  - @axonpack/react-pretty-print@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes

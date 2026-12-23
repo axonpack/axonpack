@@ -1,5 +1,13 @@
 # @axonpack/react-pretty-print
 
+## 0.2.0
+
+### Minor Changes
+
+- 25783b7: - `CodeHighlight` accepts fence names such as `js`, `ts`, `py`, `sh` and `yml` as `language`
+  - New `resolveLanguage()` export turns a name or alias into a supported language, `plain` if unknown
+  - New `jsx` language
+
 ## 0.1.3
 
 ### Patch Changes
