@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, create } from 'react-test-renderer';
 
-import { Markdown } from '../index';
+import { Markdown, parse } from '../index';
+import type { BlockNode } from '../types/markdown.type';
+import { fadeLast } from '../utils/fade-tail.util';
 import { newSmoothState, smoothStep } from '../utils/smooth-text.util';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -85,4 +87,52 @@ test('without smooth the text shows at once and onStreamingEnd still fires', () 
     );
   });
   expect(end).toHaveBeenCalledTimes(1);
+});
+
+test('the newest words fade in and the rest of the text is solid', () => {
+  const alphas = [0.2, 0.6];
+  const out = fadeLast(
+    {
+      type: 'paragraph',
+      key: 'b0',
+      children: [{ type: 'text', key: 't', value: 'one two three ' }],
+    },
+    alphas,
+    { text: '#102030', heading: '#000000' }
+  );
+  const kids = (out as Extract<BlockNode, { type: 'paragraph' }>).children;
+  expect(kids.map((k) => ('value' in k ? k.value : ''))).toEqual(['one ', 'two ', 'three ']);
+  expect(kids.map((k) => k.type)).toEqual(['text', 'fade', 'fade']);
+  expect((kids[2] as { color: string }).color).toBe('rgba(16,32,48,0.20)');
+  expect((kids[1] as { color: string }).color).toBe('rgba(16,32,48,0.60)');
+});
+
+test('the fade reaches words inside bold and stops at a link', () => {
+  const [b] = parse('see [docs](https://a.dev) and **bold words**').blocks;
+  const kids = (
+    fadeLast(b, [0.5, 0.5, 0.5, 0.5, 0.5], { text: '#111111', heading: '#111111' }) as Extract<
+      BlockNode,
+      { type: 'paragraph' }
+    >
+  ).children;
+  const strong = kids.find((k) => k.type === 'strong') as { children: { type: string }[] };
+  expect(strong.children.map((c) => c.type)).toEqual(['fade', 'fade']);
+  // The link is not faded and nothing before it is.
+  expect(kids.some((k) => k.type === 'link')).toBe(true);
+  expect(kids.filter((k) => k.type === 'fade').length).toBe(1);
+});
+
+test('smooth draws the newest words with a lighter colour, then settles', () => {
+  let r!: ReturnType<typeof create>;
+  act(() => {
+    r = create(<Markdown smooth={{ rate: 10, fade: 400 }}>{'alpha beta gamma '}</Markdown>);
+  });
+  act(() => {
+    vi.advanceTimersByTime(120);
+  });
+  expect(text(r)).toContain('rgba(');
+  act(() => {
+    vi.advanceTimersByTime(3000);
+  });
+  expect(text(r)).not.toContain('rgba(');
 });

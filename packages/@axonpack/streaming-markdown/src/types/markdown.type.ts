@@ -66,6 +66,8 @@ export type InlineNode =
   | { type: 'math'; key: string; value: string }
   | { type: 'link'; key: string; href: string; children: InlineNode[] }
   | { type: 'break'; key: string }
+  /** A word that is still fading in, with `smooth`. Never made by `parse`. */
+  | { type: 'fade'; key: string; value: string; color: string }
   | { type: 'footnoteRef'; key: string; label: string }
   | {
       type: 'image';

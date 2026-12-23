@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { newSmoothState, smoothStep, wordFades, type SmoothState } from '../utils/smooth-text.util';
 
 const TICK = 40;
+const NONE: number[] = [];
 
 /**
  * Hands `text` back a few words at a time. `fadeMs` keeps a tick running after the last word so
@@ -21,7 +22,7 @@ export function useSmoothText(
   // Text that is already complete when the component mounts is shown whole.
   st.current ??= newSmoothState(Date.now(), ended ? text : '');
   const [, redraw] = useState(0);
-  const fades = useRef<number[]>([]);
+  const fades = useRef(NONE);
   const latest = useRef({ text, ended, rate, fadeMs });
   latest.current = { text, ended, rate, fadeMs };
 
@@ -41,7 +42,7 @@ export function useSmoothText(
     // A new text restarts the clock, so a pause between replies leaves no stale interval behind.
   }, [enabled, text, ended]);
 
-  if (!enabled) return { text, fades: [] as number[], done: true };
+  if (!enabled) return { text, fades: NONE, done: true };
   // Settled after the effect: the shown text is read, not changed, while rendering.
   const s = st.current;
   return {

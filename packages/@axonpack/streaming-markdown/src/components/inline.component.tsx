@@ -93,6 +93,12 @@ function draw(n: InlineNode, env: RenderEnv) {
           <Inline nodes={n.children} env={env} />
         </Text>
       );
+    case 'fade':
+      return (
+        <Text key={n.key} style={{ color: n.color }}>
+          {n.value}
+        </Text>
+      );
     case 'break':
       return '\n';
     // Only an image inside a link or a styled run gets here: it can't size itself in a line

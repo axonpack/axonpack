@@ -21,6 +21,7 @@ import { blockDirection, flipStyles } from '../utils/direction.util';
 import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
+import { fadeLast } from '../utils/fade-tail.util';
 import { useSmoothText } from '../hooks/use-smooth-text';
 import { Block } from './block.component';
 import { FadeIn } from './fade-in.component';
@@ -137,11 +138,12 @@ export interface MarkdownProps {
   fadeIn?: boolean | number;
   /**
    * Shows the text a few words at a time at a steady pace, instead of in the bursts it arrives in.
-   * `true` is 30 words a second, or give `{ rate }`. A backlog longer than a second is cleared in
+   * `true` is 30 words a second, or give `{ rate }`. Each new word fades in over 600 ms, or give
+   * `{ fade }` in milliseconds, or `false` for none. A backlog longer than a second is cleared in
    * about a second, so the text never falls far behind. Needs `children`; ignored with `blocks`.
    * Default off.
    */
-  smooth?: boolean | { rate?: number };
+  smooth?: boolean | { rate?: number; fade?: number | false };
   /**
    * Called once when `streaming` has turned false and everything is shown. With `smooth`, that is
    * after the last words have been paced out, which can be a moment after `streaming` changed.
@@ -198,11 +200,12 @@ export function Markdown({
   );
   const s = useMemo(() => mergeStyles(createStyles(colors), custom), [colors, custom]);
   // Paced text is parsed as still streaming until its last words are out, so no raw `**` shows.
+  const fadeMs = typeof smooth === 'object' && smooth.fade !== undefined ? smooth.fade || 0 : 600;
   const pace = useSmoothText(children ?? '', {
     enabled: !!smooth && !parsed,
     ended: !streaming,
     rate: (typeof smooth === 'object' && smooth.rate) || 30,
-    fadeMs: 0,
+    fadeMs,
   });
   const live = streaming || !pace.done;
   const wasLive = useRef(false);
@@ -235,7 +238,14 @@ export function Markdown({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [parsed, pace.text, config]
   );
-  const { blocks } = result;
+  // Only the last block changes with the fade, so finished blocks stay the same objects.
+  const { blocks } = useMemo(() => {
+    const all = result.blocks;
+    if (!pace.fades.length || !all.length) return { blocks: all };
+    const faded = all.slice();
+    faded[faded.length - 1] = fadeLast(all[all.length - 1], pace.fades, colors);
+    return { blocks: faded };
+  }, [result, pace.fades, colors]);
   const pending = 'pending' in result ? result.pending : undefined;
 
   const head = blocks[0]?.type === 'frontmatter' && !blocks[0].open ? blocks[0].value : undefined;
