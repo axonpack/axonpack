@@ -459,13 +459,13 @@ export type DevtoolsStorageConfig = {
 
 /**
  * The SQLite tab. This package does not depend on `expo-sqlite`, so it sees only the databases you
- * hand it here, and the tab is hidden until there is at least one.
+ * hand it here, plus any the Files tab opens, and the tab is hidden until there is at least one.
  */
 export type DevtoolsSQLiteConfig = {
   /**
    * What opens a database registered by file name: the `expo-sqlite` namespace (`import * as SQLite
    * from 'expo-sqlite'`) or `NitroSQLite` from `react-native-nitro-sqlite`. A database's own
-   * `client` wins over this one. Unset by default.
+   * `client` wins over this one. The Files tab's "Open in SQLite tab" uses it too. Unset by default.
    */
   client?: SQLiteClientLike;
   /**
@@ -916,8 +916,8 @@ export function startDevtools<TThemeName extends string = never>(
   if (uniqueClients.length > 0) queryStore.setClients(uniqueClients);
 
   // Only when enabled, so a release build never holds the handle, and the tab stays hidden there.
-  if (config?.sqlite?.databases?.length)
-    sqliteStore.setDatabases([...config.sqlite.databases], config.sqlite.client);
+  if (config?.sqlite?.databases?.length || config?.sqlite?.client)
+    sqliteStore.setDatabases([...(config.sqlite.databases ?? [])], config.sqlite.client);
   configureSQLiteClear(config?.sqlite?.allowClear === true);
   if (config?.fileSystem?.module)
     fileSystemStore.setFileSystem(config.fileSystem.module, config.fileSystem.share);

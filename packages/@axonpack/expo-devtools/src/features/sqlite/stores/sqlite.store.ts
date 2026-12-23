@@ -16,11 +16,20 @@ import {
 type OpenResult = { db?: SQLiteDatabaseLike; error?: string };
 
 /** A registered database under its label, opened the first time it is asked for. */
-export type SQLiteDatabaseEntry = { name: string; open(): Promise<OpenResult> };
+export type SQLiteDatabaseEntry = {
+  name: string;
+  registration: SQLiteDatabaseRegistration;
+  open(): Promise<OpenResult>;
+};
 
 export type SQLiteState = {
-  /** Set once, at start, and only when the devtools are enabled. Empty hides the tab. */
+  /**
+   * Set at start, and only when the devtools are enabled. The Files tab can add more for the
+   * session. Empty hides the tab.
+   */
   databases: SQLiteDatabaseEntry[];
+  /** `sqlite.client`, which opens a database registered by file name. */
+  client: SQLiteClientLike | undefined;
   activeIndex: number;
   /** Whether SQLite's own `sqlite_%` tables are listed. Off by default. */
   showInternal: boolean;
@@ -37,6 +46,7 @@ export type SQLiteState = {
 
 const initial: SQLiteState = {
   databases: [],
+  client: undefined,
   activeIndex: 0,
   showInternal: false,
   tables: [],
@@ -55,6 +65,30 @@ const selectAll = (table?: string) => (table ? `SELECT * FROM ${quoteIdentifier(
  * `COUNT(*)` on a big table would land on top of the table picked after it.
  */
 let latestRead = 0;
+
+function toEntry(
+  registration: SQLiteDatabaseRegistration,
+  name: string,
+  client: SQLiteClientLike | undefined
+): SQLiteDatabaseEntry {
+  // Kept for the session once open. A failed open is not, so Refresh tries again.
+  let opening: Promise<OpenResult> | undefined;
+  return {
+    name,
+    registration,
+    open: () =>
+      (opening ??= openSQLiteDatabase(registration, client).then((result) => {
+        if (result.error) opening = undefined;
+        return result;
+      })),
+  };
+}
+
+// Same name twice would be two identical dropdown rows, so a repeat gets a number, the way Storage
+// numbers a repeated store.
+function labelFor(name: string, count: number): string {
+  return count === 1 ? name : `${name} (${count})`;
+}
 
 /**
  * A store rather than view state so the typed query, the open table and the page survive switching
@@ -102,28 +136,34 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
   }
 
   return {
-    // Same name twice would be two identical dropdown rows, so a repeat gets a number, the way
-    // Storage numbers a repeated store.
     setDatabases: (registered: SQLiteDatabaseRegistration[], client?: SQLiteClientLike) => {
       const seen = new Map<string, number>();
-      const databases = registered.map((entry): SQLiteDatabaseEntry => {
+      const databases = registered.map((entry) => {
         const count = (seen.get(entry.name) ?? 0) + 1;
         seen.set(entry.name, count);
-        // Kept for the session once open. A failed open is not, so Refresh tries again.
-        let opening: Promise<OpenResult> | undefined;
-        return {
-          name: count === 1 ? entry.name : `${entry.name} (${count})`,
-          open: () =>
-            (opening ??= openSQLiteDatabase(entry, client).then((result) => {
-              if (result.error) opening = undefined;
-              return result;
-            })),
-        };
+        return toEntry(entry, labelFor(entry.name, count), client);
       });
       // A read still running against the old list must not land on the new one.
       latestRead++;
-      set({ ...initial, databases });
+      set({ ...initial, databases, client });
     },
+    /**
+     * Adds a database file for the session, opened with `sqlite.client`, and returns its index. A
+     * file already on the list, by its open `db` or by the same name and folder, is not added twice.
+     */
+    addDatabase: (name: string, path: string) => {
+      const { databases, client } = get();
+      const known = databases.findIndex(
+        ({ registration }) =>
+          registration.name === name && ('db' in registration || registration.path === path)
+      );
+      if (known >= 0) return known;
+      const count = databases.filter((it) => it.registration.name === name).length + 1;
+      set({ databases: [...databases, toEntry({ name, path }, labelFor(name, count), client)] });
+      return databases.length;
+    },
+    /** Whether a database can be opened by file name, which the Files tab's Open needs. */
+    hasClient: () => get().client !== undefined,
     selectDatabase: (activeIndex: number) => {
       set({ activeIndex, tables: [], table: null, page: 0, total: 0, query: '', result: null });
       return loadTables();
