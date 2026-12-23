@@ -41,6 +41,10 @@ Two companion notes cover the ground underneath this one:
   `Debug.threadCpuTimeNanos()` (the native call runs on that thread) and the main thread reads the
   nanosecond run time in its `schedstat`. Both used to come from `stat`, in 10 ms clock ticks, which at
   a 1 s sample is a step of 1% per tick. `stat` is still the fallback.
+- **The CPU window is timed by the native call.** Both platforms return a monotonic clock read beside
+  the counters, and the percent is CPU time over that window. `Date.now()` in JS was read after the
+  bridge returned and moves when the user changes the clock; it is only the fallback for older dev
+  builds.
 - **Hidden chart lines live in a store** (`hidden-lines.store.ts`), not in each card's state, so the
   panel and the DevTools tab agree and a section switch keeps them. The CPU axis is sized from every
   line, hidden or not, so hiding Total never rescales it.

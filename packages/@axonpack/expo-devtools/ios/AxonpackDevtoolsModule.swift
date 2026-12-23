@@ -435,6 +435,8 @@ public class AxonpackDevtoolsModule: Module {
 
       return [
         "cpuTimeMs": totalSeconds * 1000,
+        // Read with the counters, so the window JS divides by is the one they cover.
+        "monotonicMs": Double(clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) / 1_000_000,
         "coreCount": Double(ProcessInfo.processInfo.activeProcessorCount),
         "jsThreadId": Double(jsThreadId),
         "jsThreadCpuMs": jsThreadCpuMs,

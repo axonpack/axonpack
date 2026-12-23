@@ -222,13 +222,15 @@ class AxonpackDevtoolsModule : Module() {
      * architectures (`mqt_js`, `mqt_v_js`). That is also why `threadCpuTimeNanos` reads it, to the
      * nanosecond. The main thread's tid is the pid; its `schedstat` holds its run time in nanoseconds.
      * The `stat` lines (10 ms clock ticks) are the fallback where either is missing. The core count is
-     * shown beside the CPU title.
+     * shown beside the CPU title. `monotonicMs` is read in the same call, so the window JS divides by is
+     * the one the counters cover, and a wall-clock change can't stretch it.
      */
     Function("getCpuMetrics") {
       val jsThreadId = Process.myTid()
       val jsThreadNanos = Debug.threadCpuTimeNanos()
       mapOf(
         "cpuTimeMs" to Process.getElapsedCpuTime().toDouble(),
+        "monotonicMs" to SystemClock.elapsedRealtimeNanos() / 1_000_000.0,
         "coreCount" to Runtime.getRuntime().availableProcessors().toDouble(),
         "clockTicksPerSecond" to Os.sysconf(OsConstants._SC_CLK_TCK).toDouble(),
         "jsThreadId" to jsThreadId.toDouble(),

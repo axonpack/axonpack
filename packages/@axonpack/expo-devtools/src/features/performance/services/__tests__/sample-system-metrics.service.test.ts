@@ -84,6 +84,19 @@ describe('cpu sampling', () => {
     expect(sample.main).toBeCloseTo(5.67);
   });
 
+  it('times the window with the clock read beside the counters, so a wall-clock jump changes nothing', () => {
+    android(0, 0, 0);
+    native.reading = { ...native.reading, monotonicMs: 50_000 };
+    const stop = startSystemMetricsSampling(1000);
+    jest.setSystemTime(Date.now() + 3_600_000); // the user moves the clock an hour on
+    android(500, 25, 5);
+    native.reading = { ...native.reading, monotonicMs: 51_000 };
+    jest.advanceTimersByTime(1000);
+    stop();
+
+    expect(lines()).toEqual([{ total: 50, js: 25, main: 5 }]);
+  });
+
   it('reads iOS per-thread times as given', () => {
     const ios = (cpuTimeMs: number, js: number, main: number) => ({
       cpuTimeMs,

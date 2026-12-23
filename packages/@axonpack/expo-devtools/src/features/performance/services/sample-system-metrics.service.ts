@@ -23,6 +23,8 @@ type SystemNativeModule = {
 
 type CpuReading = {
   cpuTimeMs: number;
+  /** A monotonic clock read in the same call. Absent from dev builds made before it existed. */
+  monotonicMs?: number | null;
   coreCount?: number | null;
   /** Identifies the thread the call ran on, which is the JS thread. A change means a new runtime. */
   jsThreadId?: number | null;
@@ -69,13 +71,13 @@ export function startSystemMetricsSampling(intervalMs: number) {
   let lastJsThreadId: number | null | undefined;
   const readCpu = () => {
     if (!native.getCpuMetrics) return;
-    // After the JS thread was blocked, React Native fires every missed interval back to back, a few ms
-    // apart. A window that short is all clock-tick rounding (0% or 100%), so it stays open and the
-    // burst becomes one sample over the whole block.
-    if (lastTotal && Date.now() - lastTotal.at < intervalMs / 2) return;
     try {
       const reading = native.getCpuMetrics();
-      const at = Date.now();
+      const at = reading.monotonicMs ?? Date.now();
+      // After the JS thread was blocked, React Native fires every missed interval back to back, a few
+      // ms apart. A window that short is all rounding (0% or 100%), so it stays open and the burst
+      // becomes one sample over the whole block.
+      if (lastTotal && at - lastTotal.at < intervalMs / 2) return;
       const jsMs =
         reading.jsThreadCpuMs ??
         parseTaskStatCpuMs(reading.jsThreadStat, reading.clockTicksPerSecond);
@@ -96,7 +98,7 @@ export function startSystemMetricsSampling(intervalMs: number) {
       if (oneCore !== undefined) {
         const cores = reading.coreCount ?? undefined;
         performanceStore.addCpuSample({
-          timestamp: at,
+          timestamp: Date.now(),
           cores,
           total: oneCore,
           js: nextJs && capAtFull(percentOfOneCore(lastJs, nextJs)),
