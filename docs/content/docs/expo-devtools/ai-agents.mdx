@@ -126,7 +126,7 @@ query     off   refetch,invalidate,reset,remove
 
 `actions` lists what a topic can change in the app. `--full` adds an `about` column that says what each topic's row is. `off` means the app turned that feature off, or
 never set it up. Asking an off topic answers with
-one line that says why, such as `# query is off: no QueryClient in config.query.client or config.query.clients`.
+one line that says why, such as `# query is off: no QueryClient given to the Query support`.
 
 ### A topic's rows
 
@@ -249,7 +249,7 @@ topic. `devtools <topic> --fields x` lists a topic's fields too, through the err
   as they do in the tab.
 - `redux` keeps the action and what it changed, never the whole state. `zustand` does the same for
   a store's change.
-- A tab the app has no setup for (no router, no `QueryClient`, no store with
+- A tab the app has no setup for (no router, a Query support with no `QueryClient`, no store with
   `devtoolsReduxEnhancer()`, no Zustand store shown, no storage adapters) is an `off` topic.
 - A [support](/docs/expo-devtools/supports) adds a topic of its own, such as `preview`, and
   `devtools topics` lists it only while the support is in the devtools config's `supports`. It

@@ -78,6 +78,22 @@
       "expo-source": "./src/support/zustand/v5/index.ts",
       "default": "./build/support/zustand/v5/index.js"
     },
+    "./support/sqlite/v3": {
+      "types": {
+        "expo-source": "./src/support/sqlite/v3/index.ts",
+        "default": "./build/support/sqlite/v3/index.d.ts"
+      },
+      "expo-source": "./src/support/sqlite/v3/index.ts",
+      "default": "./build/support/sqlite/v3/index.js"
+    },
+    "./support/tanstack-query/v5": {
+      "types": {
+        "expo-source": "./src/support/tanstack-query/v5/index.ts",
+        "default": "./build/support/tanstack-query/v5/index.d.ts"
+      },
+      "expo-source": "./src/support/tanstack-query/v5/index.ts",
+      "default": "./build/support/tanstack-query/v5/index.js"
+    },
     "./metro": {
       "types": "./metro.d.ts",
       "default": "./metro.js"

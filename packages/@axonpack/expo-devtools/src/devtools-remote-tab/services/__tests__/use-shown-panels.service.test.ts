@@ -18,17 +18,11 @@ describe('shownPanels', () => {
       'console',
       'performance',
       'storage',
-      'sqlite',
       'files',
       'crashes',
       'ai-usage',
       'debug',
     ]);
-  });
-
-  it('leaves out SQLite until a database is registered', () => {
-    expect(ids({ sqlite: false })).not.toContain('sqlite');
-    expect(ids({ sqlite: true })).toContain('sqlite');
   });
 
   it('leaves out Files until a file system is registered', () => {

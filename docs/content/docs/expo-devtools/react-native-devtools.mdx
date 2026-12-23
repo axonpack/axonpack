@@ -107,12 +107,12 @@ Editing, adding, deleting and importing are there only for a store registered wi
 
 ## SQLite
 
-There when the app registers a database in `sqlite.databases`. It is the device's
-[SQLite tab](/docs/expo-devtools/sqlite): the open database, table, page and typed query are shared,
+There when the app adds the [SQLite support](/docs/expo-devtools/supports/sqlite). It is the
+device's SQLite tab: the open database, table, page and typed query are shared,
 so a table picked on one side is open on the other.
 
 - The database and table pickers come first in the toolbar. **Refresh**, the **CSV** and **JSON**
-  downloads and **Clear table** (only with `sqlite.allowClear`, and it asks first) sit at the right end.
+  downloads and **Clear table** (only with the support's `allowClear`, and it asks first) sit at the right end.
 - **Internal tables** lists SQLite's own `sqlite_` tables too.
 - The header gives each column's declared type and `NOT NULL`, and marks the primary key. The pager pages 50 rows at a time.
 - Click a row to see every column in full beside the grid, and copy the row as JSON from there.

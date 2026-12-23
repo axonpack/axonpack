@@ -1,0 +1,119 @@
+---
+title: TanStack Query
+icon: RefreshCw
+description: Every query and mutation in your TanStack Query cache, live, with buttons to refetch a query or hold it loading.
+---
+
+The Query support adds the Query tab. The tab lists every query and mutation in your app's
+TanStack Query cache and follows them as they change. Open a query to see its data or its error,
+and a mutation to see its variables too. From a query you can refetch, invalidate, reset or remove
+it, or hold it in a loading or error state to see how a screen handles that.
+
+TanStack Query is not a dependency of this package. The tab sees only the client you hand it, so an
+app without TanStack Query installs nothing. The support loads no package, so it has no version
+check and no install error. Its entry is `v5` because the tab reads v5's `pending` status, which v4
+calls `loading`.
+
+## Set it up
+
+Import the support and pass `configure()` in `supports`, with the same `QueryClient` you pass to
+`QueryClientProvider`. A support is an add-on you list in the devtools config. See the
+[Overview](/docs/expo-devtools/supports) for how they work.
+
+```ts title="devtools.ts"
+import type { DevtoolsConfig } from '@axonpack/expo-devtools';
+import TanstackQuerySupport from '@axonpack/expo-devtools/support/tanstack-query/v5';
+import { QueryClient } from '@tanstack/react-query';
+
+export const queryClient = new QueryClient();
+
+export const devtoolsConfig = {
+  supports: [TanstackQuerySupport.configure({ client: queryClient })],
+} satisfies DevtoolsConfig;
+```
+
+The Query tab is in the panel once the support is in `supports`, before Crashes.
+
+| Option    | Type                 | Default     | What it does                                                                                     |
+| --------- | -------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| `client`  | `QueryClientLike`    | `undefined` | Your app's TanStack Query v5 `QueryClient`, the same one passed to `QueryClientProvider`.        |
+| `clients` | `NamedQueryClient[]` | `undefined` | Several clients, each as `{ name, client }`. Wins over `client` when both are set.               |
+
+## More than one client
+
+An app with more than one client names each. The Query tab then shows a client dropdown in its
+toolbar, like the store dropdown in the Storage tab, and `devtools query` gets a `client` column.
+Ids become `<name>/<queryHash>`.
+
+```ts
+TanstackQuerySupport.configure({
+  clients: [
+    { name: 'app', client: appQueryClient },
+    { name: 'auth', client: authQueryClient },
+  ],
+});
+```
+
+Names must be unique. A name used twice keeps the first client, and the devtools log the repeat with
+`console.error`. A single `client` is the same as one client named `default`.
+
+![Query tab with a dropdown for the app and auth clients](/expo-devtools/screenshots/query-clients-auth.png)
+
+## What the tab gives you
+
+| Control                  | What it does                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| Client dropdown          | Picks the client whose cache is listed. Shown with two clients or more.                         |
+| **Queries**, **Mutations** | Switch between the two lists. A query shows its key, status, observer count and last update. A mutation shows its key, status and when it was submitted. |
+| A row                    | Opens it in a sheet with its data or its error. A mutation shows its variables too.             |
+| **Refetch**              | Fetches the query again.                                                                        |
+| **Invalidate**           | Marks the query stale, which refetches it if a screen uses it.                                  |
+| **Reset**                | Puts the query back to its initial state.                                                       |
+| **Remove**               | Takes the query out of the cache.                                                               |
+| **Loading**, **Error**   | Hold the query in that state. Press again to put back the state it replaced.                    |
+
+The tab watches the caches only while it is open, so a closed panel costs nothing. There is no clear
+button, since in this tab it would empty your app's cache.
+
+## From the command line
+
+The support adds the `query` topic to the [`devtools` command line tool](/docs/expo-devtools/ai-agents).
+`devtools topics` lists it only while the support is in `supports`. It lists queries and mutations,
+and `devtools query refetch|invalidate|reset|remove` runs the tab's buttons. See
+[query](/docs/expo-devtools/reference/cli#query) and its
+[actions](/docs/expo-devtools/reference/cli#query-actions).
+
+## useSupport()
+
+`useSupport()` returns `{ clients, queries, mutations }` for your own screens. Queries and mutations
+fill in while the Query tab is open, since only the open tab watches the caches.
+
+```ts
+import { useSupport } from '@axonpack/expo-devtools/support/tanstack-query/v5';
+
+const { clients } = useSupport();
+```
+
+## Types
+
+The entry exports `TanstackQuerySupportConfig` (what `configure()` takes),
+`TanstackQuerySupportData` (what `useSupport()` returns), `QueryClientLike` and `NamedQueryClient`.
+
+## The old `query` key
+
+Before this support, the tab was set up with `query` in the devtools config. That key still works
+and takes the same options, but it is deprecated, and the next major release removes it. The
+devtools add the Query support for you when the key has a client. If `supports` also has a Query
+support, the support is used, the key is ignored, and the devtools say so once with
+`console.error`. Move the options into `configure()`:
+
+```ts
+// Before
+query: { client: queryClient },
+
+// After
+supports: [TanstackQuerySupport.configure({ client: queryClient })],
+```
+
+The main entry's `DevtoolsQueryConfig`, `QueryClientLike` and `NamedQueryClient` types are
+deprecated the same way. Import them from the support's entry.

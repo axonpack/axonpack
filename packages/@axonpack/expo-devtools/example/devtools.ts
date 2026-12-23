@@ -8,6 +8,8 @@ import {
 } from '@axonpack/expo-devtools';
 import PreviewSupport, { type PreviewConfig } from '@axonpack/expo-devtools/support/preview/v0';
 import ReduxSupport from '@axonpack/expo-devtools/support/redux/v5';
+import SQLiteSupport from '@axonpack/expo-devtools/support/sqlite/v3';
+import TanstackQuerySupport from '@axonpack/expo-devtools/support/tanstack-query/v5';
 import ZustandSupport from '@axonpack/expo-devtools/support/zustand/v5';
 import { QueryClient } from '@tanstack/react-query';
 import * as FileSystem from 'expo-file-system';
@@ -201,29 +203,29 @@ export const devtoolsConfig = {
         : entry;
     },
   },
-  // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing. The
-  // `session` row in settings shows redacted, since `storage.redactKeys` lists it.
-  // The first is handed over open; the second by file name, which the tab opens with `client`.
-  sqlite: {
-    allowClear: true,
-    client: SQLite,
-    databases: [
-      ...(database ? [{ name: 'devtools-example.db', db: database }] : []),
-      ...(settingsDatabase ? [{ name: 'devtools-settings.db' }] : []),
-    ],
-  },
   // Delete is on so the example can try it; an app leaves `allowDelete` out unless it wants it.
   fileSystem: { module: FileSystem, allowDelete: true },
-  query: {
-    clients: [
-      { name: 'app', client: queryClient },
-      { name: 'auth', client: authQueryClient },
-    ],
-  },
   // Preview through the devtools: no PreviewProvider of the app's own, and a Preview tab in the
   // panel. Without EXPO_PUBLIC_PREVIEW_S3_URL in .env (see the preview example's .env.example) the
   // tab says previews aren't set up, and the dev preview servers still show.
   supports: [
+    TanstackQuerySupport.configure({
+      clients: [
+        { name: 'app', client: queryClient },
+        { name: 'auth', client: authQueryClient },
+      ],
+    }),
+    // Try `SELECT * FROM nope` in the tab: the error comes back from SQLite instead of throwing. The
+    // `session` row in settings shows redacted, since `storage.redactKeys` lists it.
+    // The first is handed over open; the second by file name, which the tab opens with `client`.
+    SQLiteSupport.configure({
+      allowClear: true,
+      client: SQLite,
+      databases: [
+        ...(database ? [{ name: 'devtools-example.db', db: database }] : []),
+        ...(settingsDatabase ? [{ name: 'devtools-settings.db' }] : []),
+      ],
+    }),
     PreviewSupport.configure(previewConfig),
     // `analytics/*` never reaches the Redux tab; the Redux demo dispatches one to show it.
     ReduxSupport.configure({ deny: [/^analytics\//] }),

@@ -15,6 +15,8 @@ export const MATERIAL_ICONS = {
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M85 235V277H128V235ZM43 299V213H469V299ZM128 149V107H85V149ZM43 85H469V171H43ZM85 363V405H128V363ZM43 427V341H469V427Z'/></svg>",
   'table-chart':
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 10.02h5V21h-5zM17 21h3c1.1 0 2-.9 2-2v-9h-5zm3-18H5c-1.1 0-2 .9-2 2v3h19V5c0-1.1-.9-2-2-2zM3 19c0 1.1.9 2 2 2h3V10H3z'/></svg>",
+  cached:
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z'/></svg>",
   folder:
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/></svg>",
   'insert-drive-file':

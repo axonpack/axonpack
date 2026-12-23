@@ -8,12 +8,10 @@ import {
   navigationStore,
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
-import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
 import {
   fileSystemStore,
   useFileSystemStore,
 } from '../../../features/file-system/stores/file-system.store';
-import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
 import { supportsStore, useSupportsStore } from '../../stores/supports.store';
@@ -28,8 +26,6 @@ export type DevtoolsTab =
   | 'console'
   | 'performance'
   | 'storage'
-  | 'query'
-  | 'sqlite'
   | 'files'
   | 'navigation'
   | 'crashes'
@@ -43,8 +39,6 @@ const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'console', label: 'Console', icon: 'terminal' },
   { key: 'performance', label: 'Performance', icon: 'speed' },
   { key: 'storage', label: 'Storage', icon: 'storage' },
-  { key: 'query', label: 'Query', icon: 'cached' },
-  { key: 'sqlite', label: 'SQLite', icon: 'table-chart' },
   { key: 'files', label: 'Files', icon: 'folder' },
   { key: 'navigation', label: 'Navigation', icon: 'alt-route' },
   { key: 'crashes', label: 'Crashes', icon: 'bug-report' },
@@ -97,19 +91,14 @@ export function DevtoolsTabBar({
 }) {
   const styles = useStyles();
   const COLORS = useThemeColors();
-  // Tabs that are not always there: an app with no router, or one that handed over no TanStack
-  // Query client.
+  // Tabs that are not always there: an app with no router, or one that handed over no file system.
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
-  const hasQueryClient = useQueryStore(queryStore.hasClient);
-  const hasDatabases = useSQLiteStore(sqliteStore.hasDatabases);
   const hasFileSystem = useFileSystemStore(fileSystemStore.hasFileSystem);
   const supports = useSupportsStore(supportsStore.getSupports);
   const logo = useAppLogoStore(appLogoStore.getLogo);
   const tabs = shownTabs(
     {
       navigation: routerKind !== null,
-      query: hasQueryClient,
-      sqlite: hasDatabases,
       files: hasFileSystem,
     },
     supports

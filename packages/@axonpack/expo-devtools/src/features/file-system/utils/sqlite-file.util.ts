@@ -2,7 +2,7 @@ import { decodeBase64ToBytes } from '../../../core/utils/base64.util';
 
 const SQLITE_EXTENSION = /\.(db|sqlite|sqlite3|db3)$/i;
 
-export const SQLITE_CLIENT_HINT = 'Set sqlite.client to open this in the SQLite tab.';
+export const SQLITE_CLIENT_HINT = 'Add the SQLite support with a client to open this in its tab.';
 
 /** The 16 bytes every SQLite database file starts with. */
 const SQLITE_HEADER = 'SQLite format 3\0';

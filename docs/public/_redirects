@@ -2,3 +2,6 @@
 /docs/expo-devtools/reference/ai-usage-tab /docs/expo-devtools/reference/cli-tab/ 301
 /docs/expo-devtools/reference/ai-usage-tab/ /docs/expo-devtools/reference/cli-tab/ 301
 /llms.mdx/docs/expo-devtools/reference/ai-usage-tab/content.md /llms.mdx/docs/expo-devtools/reference/cli-tab/content.md 301
+/docs/expo-devtools/sqlite /docs/expo-devtools/supports/sqlite/ 301
+/docs/expo-devtools/sqlite/ /docs/expo-devtools/supports/sqlite/ 301
+/llms.mdx/docs/expo-devtools/sqlite/content.md /llms.mdx/docs/expo-devtools/supports/sqlite/content.md 301

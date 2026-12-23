@@ -1,3 +1,5 @@
+import type * as SQLiteTypes from './support/sqlite/v3/services/query-sqlite.service';
+import type * as QueryTypes from './support/tanstack-query/v5/types/query.type';
 import { devtoolsReduxEnhancer as reduxSupportEnhancer } from './support/redux/v5/services/redux-enhancer.service';
 
 // Side-effect import: registers this package's tabs in React Native DevTools as early as possible.
@@ -27,7 +29,10 @@ export type {
   DevtoolsAiUsageConfig,
 } from './client/start-devtools.client';
 export type { DevtoolsSupport } from './core/types/devtools-support.type';
-export type { NamedQueryClient, QueryClientLike } from './features/query/stores/query.store';
+/** @deprecated Import it from `@axonpack/expo-devtools/support/tanstack-query/v5`. Removed in the next major. */
+export type NamedQueryClient = QueryTypes.NamedQueryClient;
+/** @deprecated Import it from `@axonpack/expo-devtools/support/tanstack-query/v5`. Removed in the next major. */
+export type QueryClientLike = QueryTypes.QueryClientLike;
 export { DevtoolsProvider } from './core/components/devtools-provider.component';
 export type { DevtoolsProviderProps } from './core/components/devtools-provider.component';
 export { useDevtoolsPanel } from './core/services/use-devtools-panel.service';
@@ -111,9 +116,10 @@ export type {
 } from './features/storage/services/define-adapter.service';
 export type { StorageEntry, StorageAdapterState } from './features/storage/stores/storage.store';
 export type { StoredValueKind } from './features/storage/utils/classify-value.util';
-export type {
-  SQLiteClientLike,
-  SQLiteDatabaseLike,
-  SQLiteDatabaseRegistration,
-} from './features/sqlite/services/query-sqlite.service';
+/** @deprecated Import it from `@axonpack/expo-devtools/support/sqlite/v3`. Removed in the next major. */
+export type SQLiteClientLike = SQLiteTypes.SQLiteClientLike;
+/** @deprecated Import it from `@axonpack/expo-devtools/support/sqlite/v3`. Removed in the next major. */
+export type SQLiteDatabaseLike = SQLiteTypes.SQLiteDatabaseLike;
+/** @deprecated Import it from `@axonpack/expo-devtools/support/sqlite/v3`. Removed in the next major. */
+export type SQLiteDatabaseRegistration = SQLiteTypes.SQLiteDatabaseRegistration;
 export type { ExpoFileSystemLike } from './features/file-system/services/read-file-system.service';

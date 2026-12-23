@@ -6,7 +6,9 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
 `useSupport()` hook over a store of its own. The first is preview, `support/preview/v0`, for
 `@axonpack/preview` 0.x. The second is Redux, `support/redux/v5`, moved out of the main entry
 (see [redux.md](./redux.md)). The third is Zustand, `support/zustand/v5` (see
-[zustand.md](./zustand.md)).
+[zustand.md](./zustand.md)). TanStack Query, `support/tanstack-query/v5`, and SQLite,
+`support/sqlite/v3`, moved out of the main entry the way Redux did (see [query.md](./query.md) and
+[database.md](./database.md)).
 
 ## Features
 
@@ -50,6 +52,10 @@ tab, a DevTools panel, a `devtools` command line topic, optional names in the `>
       package, with the old main-entry setup kept as a deprecated bridge
 - [x] Zustand: the tab, the `zustand` topic and `zustand` in the `>` prompt as a support that loads
       no package
+- [x] Query and SQLite: their tabs, the `query` topic and SQLite's DevTools panel as supports that
+      load no package, with the old `query` and `sqlite` keys kept as deprecated bridges
+- [x] `openDatabaseFile` on a support, which the Files tab's **Open in SQLite tab** calls, so Files
+      imports no support
 - [ ] Preview: the config plugin added for the app
 
 ## How it works
@@ -109,6 +115,16 @@ version.
 and there is no optional peer. It has no `Provider`, since the enhancer feeds its store directly, so
 its `useSupport()` reads the stream store (`createStoreHook`) rather than an AxonStore filled by a
 provider. The details, and the bridge for the deprecated setup, are in [redux.md](./redux.md).
+
+## Query and SQLite
+
+`src/support/tanstack-query/v5/` and `src/support/sqlite/v3/`. Both load no package, check no
+version and have no `Provider`: `configure()` writes the client or the databases to the support's
+AxonStore, and `useSupport()` reads it. Query keeps its topic. SQLite has a DevTools panel and no
+topic, as before the move, and sets `openDatabaseFile` when it has a `client`, which the Files tab
+finds in `supports`. The deprecated `query` and `sqlite` keys go through
+`client/legacy-query-sqlite-config.service.ts`, the same kind of bridge as Redux's. The details are
+in [query.md](./query.md) and [database.md](./database.md).
 
 ## Zustand
 

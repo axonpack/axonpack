@@ -11,7 +11,7 @@ passes, with a preview of each file. The same tab is in React Native DevTools.
 - [x] Size and last change for each file
 - [x] Preview an image, text up to 256 KB, or the hex of the first 8 KB of anything else
 - [x] JSON and XML text as trees, and code highlighted by the file's extension
-- [x] Open a SQLite database file in the SQLite tab, with `sqlite.client`
+- [x] Open a SQLite database file in the SQLite tab, with the SQLite support's `client`
 - [x] Copy a file's path
 - [x] Share a file through the share sheet (iOS by itself, Android with a share function passed in)
 - [x] Hide the contents of a file whose name the Storage redaction list matches
@@ -46,11 +46,13 @@ passes, with a preview of each file. The same tab is in React Native DevTools.
   the one being looked for. `prettyPrintTheme` moved to `core/utils` once the app's sheet needed it
   too; the sheet swaps its browser font stack for `MONOSPACE`.
 - **Open in SQLite tab registers a file name, not a connection.** It adds `{ name, path }` to the
-  SQLite store for the session and lets `sqlite.client` open it, the same path as a database
+  SQLite store for the session and lets the SQLite support's `client` open it, the same path as a database
   registered by file name, so opening errors show in the SQLite tab as they do there. A file counts
   as a database by extension or by the 16-byte `SQLite format 3\0` header the preview already read.
-  A name already registered with `db`, or the same name and folder, is reused. `sqlite.client` is now
-  kept even with no databases, which is what lets an app with none registered use the button. The
+  A name already registered with `db`, or the same name and folder, is reused. The client is
+  kept even with no databases, which is what lets an app with none registered use the button. Since
+  SQLite became a support, the Files tab asks `supports` for one with `openDatabaseFile` and never
+  imports the support, so the button names that support's tab. The
   in-app tab choice became `devtoolsTabStore` (a store, not panel state) so the sheet can switch
   tabs, and the tab bar now follows the shown tab to name the tool you came from.
 - **Redaction reuses Storage's list.** `storage.redactKeys` already names the app's secrets, so a file

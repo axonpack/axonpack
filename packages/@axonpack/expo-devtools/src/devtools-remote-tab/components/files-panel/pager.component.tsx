@@ -1,5 +1,5 @@
 import { fileSystemStore } from '../../../features/file-system/stores/file-system.store';
-import { lastPageOf, pageLabel } from '../../../features/sqlite/utils/table-summary.util';
+import { lastPageOf, pageLabel } from '../../../core/utils/page.util';
 
 /** The folder's page controls, at the right end as in the app. */
 export function FilesPager({ page, total }: { page: number; total: number }) {

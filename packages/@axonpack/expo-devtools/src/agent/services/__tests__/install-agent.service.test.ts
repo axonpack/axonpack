@@ -44,7 +44,6 @@ it('lists one topic per feature', () => {
     'context',
     'performance',
     'storage',
-    'query',
     'navigation',
     'crash',
     'cli',

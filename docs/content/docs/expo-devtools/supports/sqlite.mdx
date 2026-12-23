@@ -1,0 +1,222 @@
+---
+title: SQLite
+icon: Table
+description: The tables of the databases you hand over, their rows, and a box to run SQL in.
+---
+
+The SQLite support adds the SQLite tab. The tab lists the tables and views of each database you
+registered, pages through their rows, and runs the SQL you type.
+
+Like Storage, it finds nothing by itself. This package depends on neither `expo-sqlite` nor
+`react-native-nitro-sqlite`, so you pass it each database, either one your app already opened or a
+file name for the tab to open with your driver. The support loads no package, so it has no version
+check and no install error. Its entry is `v3` because both drivers open SQLite 3 files.
+
+## Set it up
+
+Import the support and pass `configure()` in `supports`. A support is an add-on you list in the
+devtools config. See the [Overview](/docs/expo-devtools/supports) for how they work.
+
+```ts title="devtools.ts"
+import type { DevtoolsConfig } from '@axonpack/expo-devtools';
+import SQLiteSupport from '@axonpack/expo-devtools/support/sqlite/v3';
+import * as SQLite from 'expo-sqlite';
+
+const db = SQLite.openDatabaseSync('app.db');
+
+export const devtoolsConfig = {
+  supports: [SQLiteSupport.configure({ databases: [{ name: 'app.db', db }] })],
+} satisfies DevtoolsConfig;
+```
+
+The tab is in the panel once the support is in `supports`, before Crashes. The
+[Files tab](/docs/expo-devtools/files#opening-a-database-in-the-sqlite-tab) can open a database file
+in it too, which needs only the support's `client`.
+
+| Option       | Type                           | Default     | What it does                                                                                       |
+| ------------ | ------------------------------ | ----------- | -------------------------------------------------------------------------------------------------- |
+| `databases`  | `SQLiteDatabaseRegistration[]` | `[]`        | The databases to inspect: `{ name, db }` with an open database, or `{ name, path?, client? }` by file name. |
+| `client`     | `SQLiteClientLike`             | `undefined` | Opens a database registered by file name: the `expo-sqlite` namespace or `NitroSQLite`.            |
+| `allowClear` | `boolean`                      | `false`     | Offer **Clear table**, which deletes every row of the open table after a confirm.                 |
+
+## Registering a database
+
+Pass the open database under a name, as in the setup above. An `expo-sqlite` database and a
+`react-native-nitro-sqlite` connection both work as they are.
+
+```ts title="devtools.ts"
+import { open } from 'react-native-nitro-sqlite';
+
+const db = open({ name: 'app.db' });
+
+export const devtoolsConfig = {
+  supports: [SQLiteSupport.configure({ databases: [{ name: 'app.db', db }] })],
+} satisfies DevtoolsConfig;
+```
+
+Register as many as the app has, of either kind. With more than one, the toolbar gets a database dropdown, and a name used twice gets a number after it. Only `getAllAsync` (expo-sqlite) or `executeAsync` (nitro-sqlite) is called, and the handle is held only
+when the devtools are enabled.
+
+## Opening a database by name
+
+You don't have to open a database first. Set `client` to your driver and register the file
+name. The tab opens the file the first time you pick it in the dropdown, then keeps the connection
+until the app restarts.
+
+```ts title="devtools.ts"
+import { Paths } from 'expo-file-system';
+import * as SQLite from 'expo-sqlite';
+
+export const devtoolsConfig = {
+  supports: [
+    SQLiteSupport.configure({
+      client: SQLite,
+      databases: [
+        { name: 'app.db' },
+        { name: 'cache.db', path: Paths.cache.uri },
+        { name: 'legacy.db', db: legacyDb },
+      ],
+    }),
+  ],
+} satisfies DevtoolsConfig;
+```
+
+- `client` is the `expo-sqlite` namespace (`import * as SQLite from 'expo-sqlite'`) or `NitroSQLite`
+  from `react-native-nitro-sqlite`.
+- `path` is the folder the file is in. expo-sqlite gets it as `directory` and nitro-sqlite as
+  `location`, so write it the way your driver expects. Leave it out for the driver's default folder.
+- A database can set its own `client`, which wins over the support's `client`. One with `db` is used as it
+  is, and no client is involved.
+- If the file can't be opened, or there is no client for it, the tab shows the error where the rows
+  would be. Nothing throws, and **Refresh** tries again.
+- The Files tab's **Open in SQLite tab** adds a file the same way, with the support's `client` and the file's
+  folder as `path`. It stays on the list until the app restarts.
+
+nitro-sqlite allows one default connection per file name, and a second `open()` throws
+`Database ... is already open`. So the tab opens its own connection to the file
+(`connection: 'independent'`), and the app's connection keeps working. A nitro-sqlite version
+without independent connections shows that error in the tab when the app has the file open. In that
+case, register the app's connection as `db` instead.
+
+## What the tab gives you
+
+| Control           | What it does                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| Database dropdown | Switch database. It appears once a second one is registered. Switching starts again from the first table.      |
+| Table dropdown    | Every table and view. Pick one to page through its rows; its `SELECT` goes in the query box. After a typed query it reads **Query result**. |
+| Refresh           | Reads the table list and the page on screen again. Nothing polls.                                              |
+| Eye button        | Shows SQLite's own `sqlite_` tables, such as `sqlite_sequence`. They are hidden until you turn it on.          |
+| More (⋮)          | **Export as CSV**, **Export as JSON**, and **Clear table** when the app allows it. Shown while a table is open. |
+| Query box and Run | Runs the SQL as typed, on the app's own connection. Writes run too. The result replaces the table.             |
+| Clear query (✕)   | Empties the query box.                                                                                         |
+| Pager             | 50 rows a page, with the table's row count.                                                                    |
+
+Each column header shows the column's name, its declared type and `NOT NULL`, and a key icon on the
+primary key. Number columns are narrow and text columns wider; together they fill the panel's width and scroll sideways once they don't fit.
+
+A bad query shows the error SQLite gave back, in red, where the rows would be. Nothing throws, and the
+next query works. A result of more than 500 rows draws the first 500 and says so. `NULL` is shown in
+italics and a BLOB as a badge with its size, such as `<blob 16 bytes>`.
+
+`expo-sqlite`'s `getAllAsync` runs only the first statement of SQL that holds several, so type one
+statement at a time.
+
+## A row in full
+
+Tap a row to see every column with its whole value. A value that holds JSON is drawn as a tree, the
+same one Storage uses, including JSON that was saved as a JSON string. The sheet's header copies the
+row as JSON or hands it to the share sheet. BLOBs appear as their size, and redacted values stay
+redacted.
+
+## Redacted values
+
+The tab hides values by the same list as Storage, [`storage.redactKeys`](/docs/expo-devtools/reference/provider#storage).
+Two things are redacted, and both show `[redacted]`:
+
+- a column whose name matches, such as `password` with `redactKeys: ['password']`
+- the other columns of a row whose `key` column holds a matching key, which is how a key-value table
+  stores a token
+
+```ts title="devtools.ts"
+export const devtoolsConfig = {
+  storage: { redactKeys: ['authToken', /^password$/i] },
+  supports: [SQLiteSupport.configure({ databases: [{ name: 'app.db', db }] })],
+} satisfies DevtoolsConfig;
+```
+
+The grid, the row sheet, copy, share and export all get the redacted value. NULL stays NULL. A query
+that selects neither the matching column nor the `key` column can't be told apart from any other, so
+its rows come back as they are.
+
+## Exporting a table
+
+**Export as CSV** and **Export as JSON** read every row of the open table, 500 at a time, and hand the
+file to the share sheet. Redaction applies, a BLOB is written as its size, and NULL is an empty CSV
+field. An empty table still exports its header row.
+
+## Clearing a table
+
+**Clear table** deletes every row of the open table, after a confirm. It is off unless the app turns it
+on:
+
+```ts title="devtools.ts"
+SQLiteSupport.configure({ databases: [{ name: 'app.db', db }], allowClear: true });
+```
+
+Without `allowClear` the menu leaves it out, and the call is refused even if something asks for it.
+
+## In React Native DevTools
+
+The [Axonpack tab](/docs/expo-devtools/react-native-devtools) in React Native DevTools has the same
+SQLite panel, over the same databases. The database, the table, the page and the typed query are
+shared with the device, so a table picked on one side is open on the other. Each side keeps its own
+open row.
+
+| Control                  | What it does                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| Database and table       | The pickers, first in the toolbar. A single database or table is named instead.                 |
+| **Internal tables**      | Lists SQLite's own `sqlite_` tables too.                                                        |
+| **Refresh**              | Reads the table list and the page on screen again.                                              |
+| **CSV**, **JSON**        | Download every row of the open table as a file.                                                 |
+| **Clear table**          | Deletes every row of the open table after you confirm. Shown only when `allowClear` is on. |
+| SQL box, ✕ and **Run**   | The typed query, a button to empty it, and Run. Picking a table puts its `SELECT` in the box.   |
+| Header                   | Each column's name, its declared type and `NOT NULL` under it, and a key on the primary key.    |
+| Pager                    | 50 rows a page, at the right end above the grid.                                                |
+| A row                    | Click it to open every column in full in a pane beside the grid. The pane copies the row as JSON. |
+
+Run is a button only. A key press reaches the app without Cmd or Ctrl, so there is no Cmd+Enter.
+
+## useSupport()
+
+`useSupport()` returns the tab's state for your own screens: `databases`, `client`, the open
+`table`, its `page` and `total`, the typed `query`, its `result` and whether it is `loading`.
+
+```ts
+import { useSupport } from '@axonpack/expo-devtools/support/sqlite/v3';
+
+const { databases, table } = useSupport();
+```
+
+## Types
+
+The entry exports `SQLiteSupportConfig` (what `configure()` takes), `SQLiteSupportData` (what
+`useSupport()` returns), `SQLiteDatabaseLike`, `SQLiteClientLike` and `SQLiteDatabaseRegistration`.
+
+## The old `sqlite` key
+
+Before this support, the tab was set up with `sqlite` in the devtools config. That key still works
+and takes the same options, but it is deprecated, and the next major release removes it. The
+devtools add the SQLite support for you when the key has a database or a `client`. If `supports`
+also has a SQLite support, the support is used, the key is ignored, and the devtools say so once
+with `console.error`. Move the options into `configure()`:
+
+```ts
+// Before
+sqlite: { client: SQLite, databases: [{ name: 'app.db' }] },
+
+// After
+supports: [SQLiteSupport.configure({ client: SQLite, databases: [{ name: 'app.db' }] })],
+```
+
+The main entry's `DevtoolsSQLiteConfig`, `SQLiteDatabaseLike`, `SQLiteClientLike` and
+`SQLiteDatabaseRegistration` types are deprecated the same way. Import them from the support's entry.

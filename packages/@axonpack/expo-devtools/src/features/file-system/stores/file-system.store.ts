@@ -6,7 +6,7 @@ import {
   type ExpoFileSystemLike,
   type FileSystemRoot,
 } from '../services/read-file-system.service';
-import { lastPageOf } from '../../sqlite/utils/table-summary.util';
+import { lastPageOf } from '../../../core/utils/page.util';
 import { parentUri, type FileSystemEntry } from '../utils/file-entries.util';
 import type { ShareFile } from '../utils/share-file.util';
 

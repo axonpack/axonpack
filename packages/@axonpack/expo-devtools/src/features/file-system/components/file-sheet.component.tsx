@@ -8,10 +8,10 @@ import { HexView } from '../../../core/components/ui/hex-view.ui';
 import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
 import { devtoolsTabStore } from '../../../core/stores/devtools-tab.store';
+import { supportsStore, useSupportsStore } from '../../../core/stores/supports.store';
 import { REDACTED } from '../../network/services/redact-network.service';
-import { sqliteStore, useSQLiteStore } from '../../sqlite/stores/sqlite.store';
 import { isFileDeleteAllowed } from '../services/delete-file.service';
-import { openFileInSQLite } from '../services/open-in-sqlite.service';
+import { findDatabaseOpener, openFileInSQLite } from '../services/open-in-sqlite.service';
 import { useFilePreview } from '../services/use-file-preview.service';
 import { fileSystemStore, useFileSystemStore } from '../stores/file-system.store';
 import { fileStatLabel, type FileSystemEntry } from '../utils/file-entries.util';
@@ -39,14 +39,14 @@ export function FileSheet({
 
   const shareFile = preview?.state === 'ready' ? fileSharer(share) : undefined;
   const canDelete = isFileDeleteAllowed() && root !== undefined && !root.readOnly;
-  const hasSQLiteClient = useSQLiteStore(sqliteStore.hasClient);
+  const opener = findDatabaseOpener(useSupportsStore(supportsStore.getSupports));
   const isDatabase =
     preview?.state === 'ready' && shown !== null && isSQLiteFile(shown.name, preview.headBase64);
 
   const openInSQLite = () => {
-    if (!shown) return;
-    openFileInSQLite(shown).catch(() => {});
-    devtoolsTabStore.select('sqlite');
+    if (!shown || !opener) return;
+    openFileInSQLite(opener, shown).catch(() => {});
+    devtoolsTabStore.select(opener.id);
     onClose();
   };
 
@@ -82,9 +82,9 @@ export function FileSheet({
               name="table-chart"
               color={COLORS.textSecondary}
               onPress={openInSQLite}
-              label="Open in SQLite tab"
-              disabled={!hasSQLiteClient}
-              hint={hasSQLiteClient ? undefined : SQLITE_CLIENT_HINT}
+              label={`Open in ${opener?.title ?? 'SQLite'} tab`}
+              disabled={!opener}
+              hint={opener ? undefined : SQLITE_CLIENT_HINT}
             />
           )}
           {shareFile && shown && (
@@ -125,9 +125,7 @@ export function FileSheet({
         {preview?.state === 'ready' && shown && (
           <>
             <Text style={ownStyles.meta}>{fileStatLabel(preview.stat)}</Text>
-            {isDatabase && !hasSQLiteClient && (
-              <Text style={ownStyles.meta}>{SQLITE_CLIENT_HINT}</Text>
-            )}
+            {isDatabase && !opener && <Text style={ownStyles.meta}>{SQLITE_CLIENT_HINT}</Text>}
             {preview.kind === 'image' ? (
               <Image source={{ uri: shown.uri }} style={ownStyles.image} resizeMode="contain" />
             ) : preview.text !== undefined ? (
