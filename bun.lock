@@ -17,12 +17,12 @@
     },
     "packages/@axonpack/expo-devtools": {
       "name": "@axonpack/expo-devtools",
-      "version": "3.14.0",
+      "version": "3.15.0",
       "bin": {
         "devtools": "bin/devtools.js",
       },
       "dependencies": {
-        "@axonpack/react-native-devtools-tab": "^0.2.2",
+        "@axonpack/react-native-devtools-tab": "^0.2.3",
         "@axonpack/react-pretty-print": "^0.1.3",
         "@changesets/changelog-git": "^0.2.1",
         "@expo/vector-icons": "^15.1.1",
@@ -101,7 +101,7 @@
     },
     "packages/@axonpack/in-app-updates": {
       "name": "@axonpack/in-app-updates",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "devDependencies": {
         "@babel/runtime": "^7.28.4",
         "@react-native/jest-preset": "^0.88.2",
@@ -152,7 +152,7 @@
     },
     "packages/@axonpack/preview": {
       "name": "@axonpack/preview",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "bin": {
         "preview": "bin/preview.js",
       },
@@ -222,7 +222,7 @@
     },
     "packages/@axonpack/react-native-devtools-tab": {
       "name": "@axonpack/react-native-devtools-tab",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "react-reconciler": "^0.33.0",
         "react-reconciler-19-3": "npm:react-reconciler@^0.34.0",
@@ -316,7 +316,7 @@
     },
     "packages/@axonpack/streaming-markdown": {
       "name": "@axonpack/streaming-markdown",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "devDependencies": {
         "@axonpack/react-pretty-print": "^0.1.3",
         "@types/node": "^24.0.0",
