@@ -37,6 +37,10 @@ Two companion notes cover the ground underneath this one:
 - **Every CPU line is a share of one core.** Total used to be divided by the core count, so on a
   six-core phone it read 5% while the JS thread alone read 12%. Now Total can pass 100%, and the axis
   grows a whole core at a time.
+- **Android thread times come from the finest counter there is.** The JS thread reads
+  `Debug.threadCpuTimeNanos()` (the native call runs on that thread) and the main thread reads the
+  nanosecond run time in its `schedstat`. Both used to come from `stat`, in 10 ms clock ticks, which at
+  a 1 s sample is a step of 1% per tick. `stat` is still the fallback.
 - **Hidden chart lines live in a store** (`hidden-lines.store.ts`), not in each card's state, so the
   panel and the DevTools tab agree and a section switch keeps them. The CPU axis is sized from every
   line, hidden or not, so hiding Total never rescales it.

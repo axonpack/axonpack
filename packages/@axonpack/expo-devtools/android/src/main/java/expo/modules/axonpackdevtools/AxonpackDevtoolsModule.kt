@@ -145,9 +145,9 @@ class AxonpackDevtoolsModule : Module() {
 
   private val uiFps = UiFpsTracker()
 
-  private fun readTaskStat(tid: Int): String? =
+  private fun readTaskFile(tid: Int, name: String): String? =
     try {
-      File("/proc/self/task/$tid/stat").readText()
+      File("/proc/self/task/$tid/$name").readText()
     } catch (_: Exception) {
       null
     }
@@ -216,23 +216,26 @@ class AxonpackDevtoolsModule : Module() {
     }
 
     /**
-     * Raw readings only; JS does the arithmetic so it can be tested. Total is utime + stime for the
-     * whole process. The JS thread is whichever thread this runs on: a sync Function is called straight
-     * from JSI, so no thread name has to be matched, and those names differ between architectures
-     * (`mqt_js`, `mqt_v_js`). The main thread's tid is the pid. Per-thread times come back as the raw
-     * `/proc` line because a thread name can hold spaces and brackets, and parsing that belongs where
-     * it can be tested. All of it has 10 ms clock-tick resolution. The core count is shown beside the CPU
-     * title.
+     * Raw readings only; JS does the arithmetic so it can be tested. Total is the process CPU clock,
+     * in whole milliseconds. The JS thread is whichever thread this runs on: a sync Function is called
+     * straight from JSI, so no thread name has to be matched, and those names differ between
+     * architectures (`mqt_js`, `mqt_v_js`). That is also why `threadCpuTimeNanos` reads it, to the
+     * nanosecond. The main thread's tid is the pid; its `schedstat` holds its run time in nanoseconds.
+     * The `stat` lines (10 ms clock ticks) are the fallback where either is missing. The core count is
+     * shown beside the CPU title.
      */
     Function("getCpuMetrics") {
       val jsThreadId = Process.myTid()
+      val jsThreadNanos = Debug.threadCpuTimeNanos()
       mapOf(
         "cpuTimeMs" to Process.getElapsedCpuTime().toDouble(),
         "coreCount" to Runtime.getRuntime().availableProcessors().toDouble(),
         "clockTicksPerSecond" to Os.sysconf(OsConstants._SC_CLK_TCK).toDouble(),
         "jsThreadId" to jsThreadId.toDouble(),
-        "jsThreadStat" to readTaskStat(jsThreadId),
-        "mainThreadStat" to readTaskStat(Process.myPid()),
+        "jsThreadCpuMs" to if (jsThreadNanos >= 0) jsThreadNanos / 1_000_000.0 else null,
+        "jsThreadStat" to readTaskFile(jsThreadId, "stat"),
+        "mainThreadSchedstat" to readTaskFile(Process.myPid(), "schedstat"),
+        "mainThreadStat" to readTaskFile(Process.myPid(), "stat"),
       )
     }
 

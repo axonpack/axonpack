@@ -1,7 +1,12 @@
 import { requireOptionalNativeModule } from 'expo';
 
 import { performanceStore } from '../stores/performance.store';
-import { capAtFull, parseTaskStatCpuMs, percentOfOneCore } from '../utils/cpu-usage.util';
+import {
+  capAtFull,
+  parseSchedstatCpuMs,
+  parseTaskStatCpuMs,
+  percentOfOneCore,
+} from '../utils/cpu-usage.util';
 
 type SystemNativeModule = {
   getMemoryMetrics: () => {
@@ -25,6 +30,7 @@ type CpuReading = {
   jsThreadCpuMs?: number | null;
   mainThreadCpuMs?: number | null;
   /** Android hands over raw `/proc` lines and the tick rate to read them with. */
+  mainThreadSchedstat?: string | null;
   jsThreadStat?: string | null;
   mainThreadStat?: string | null;
   clockTicksPerSecond?: number | null;
@@ -75,6 +81,7 @@ export function startSystemMetricsSampling(intervalMs: number) {
         parseTaskStatCpuMs(reading.jsThreadStat, reading.clockTicksPerSecond);
       const mainMs =
         reading.mainThreadCpuMs ??
+        parseSchedstatCpuMs(reading.mainThreadSchedstat) ??
         parseTaskStatCpuMs(reading.mainThreadStat, reading.clockTicksPerSecond);
 
       // A reload brings a new JS thread whose counter starts again, so its line starts again too.

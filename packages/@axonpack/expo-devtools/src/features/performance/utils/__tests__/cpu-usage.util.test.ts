@@ -1,4 +1,9 @@
-import { capAtFull, parseTaskStatCpuMs, percentOfOneCore } from '../cpu-usage.util';
+import {
+  capAtFull,
+  parseSchedstatCpuMs,
+  parseTaskStatCpuMs,
+  percentOfOneCore,
+} from '../cpu-usage.util';
 
 // A real line from an Android 15 emulator, with utime 150 and stime 50 swapped in.
 const statLine = (name: string, utime = 150, stime = 50) =>
@@ -20,6 +25,19 @@ describe('parseTaskStatCpuMs', () => {
     expect(parseTaskStatCpuMs(statLine('mqt_v_js'), null)).toBeUndefined();
     expect(parseTaskStatCpuMs('garbage', 100)).toBeUndefined();
     expect(parseTaskStatCpuMs('12 (short) S 1 2', 100)).toBeUndefined();
+  });
+});
+
+describe('parseSchedstatCpuMs', () => {
+  it('reads the first field as nanoseconds on a CPU', () => {
+    // A real line from an Android 15 emulator: run time, wait time, timeslices.
+    expect(parseSchedstatCpuMs('5123456789 812345678 4321\n')).toBeCloseTo(5123.456789);
+  });
+
+  it('has no value for a missing or unreadable line', () => {
+    expect(parseSchedstatCpuMs(null)).toBeUndefined();
+    expect(parseSchedstatCpuMs('')).toBeUndefined();
+    expect(parseSchedstatCpuMs('not a number')).toBeUndefined();
   });
 });
 

@@ -66,6 +66,24 @@ describe('cpu sampling', () => {
     expect(performanceStore.getSnapshot().cpu[0].cores).toBe(4);
   });
 
+  it('prefers the nanosecond Android readings to the tick-rounded stat lines', () => {
+    android(0, 0, 0);
+    native.reading = { ...native.reading, jsThreadCpuMs: 0, mainThreadSchedstat: '0 0 0' };
+    const stop = startSystemMetricsSampling(1000);
+    android(400, 30, 30); // the stat lines say 300 ms each; the precise readings say otherwise
+    native.reading = {
+      ...native.reading,
+      jsThreadCpuMs: 123.4,
+      mainThreadSchedstat: '56700000 0 0',
+    };
+    jest.advanceTimersByTime(1000);
+    stop();
+
+    const [sample] = lines();
+    expect(sample.js).toBeCloseTo(12.34);
+    expect(sample.main).toBeCloseTo(5.67);
+  });
+
   it('reads iOS per-thread times as given', () => {
     const ios = (cpuTimeMs: number, js: number, main: number) => ({
       cpuTimeMs,
