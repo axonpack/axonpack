@@ -68,10 +68,10 @@ const styles = StyleSheet.create({
   },
   back: { width: 24, fontSize: 28, lineHeight: 30 },
   title: { fontSize: 17, fontWeight: '600' },
-  body: { padding: 16, gap: 16 },
+  body: { padding: 16, paddingTop: 40, gap: 16 },
   bubble: { alignSelf: 'flex-end', maxWidth: '80%', padding: 12, borderRadius: 16 },
   question: { fontSize: 16 },
-  reply: { alignSelf: 'flex-start', maxWidth: '94%' },
+  reply: { alignSelf: 'stretch' },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
