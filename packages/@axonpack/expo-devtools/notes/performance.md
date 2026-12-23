@@ -35,8 +35,9 @@ Two companion notes cover the ground underneath this one:
   implementation the property is a _throwing_ getter, so even the capability probe sits inside a
   `try`.
 - **Every CPU line is a share of one core.** Total used to be divided by the core count, so on a
-  six-core phone it read 5% while the JS thread alone read 12%. Now Total can pass 100%, and the axis
-  grows a whole core at a time.
+  six-core phone it read 5% while the JS thread alone read 12%. Now Total can pass 100%. The axis top
+  is the highest Total in the window rounded up to the next 10% (at least 10%), so a quiet app's
+  CPU isn't a flat line along the bottom of a 100% chart.
 - **Android thread times come from the finest counter there is.** The JS thread reads
   `Debug.threadCpuTimeNanos()` (the native call runs on that thread) and the main thread reads the
   nanosecond run time in its `schedstat`. Both used to come from `stat`, in 10 ms clock ticks, which at

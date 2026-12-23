@@ -60,10 +60,18 @@ export function cpuChartSeries(
   return shown.includes(total.label) ? [...bands, total] : bands;
 }
 
-/** 0 to 100% until a line passes 100, then a whole core at a time. */
+/** The highest Total rounded up to the next 10%, and never under 10%. */
+export function cpuAxisTop(peak: number): number {
+  return Math.max(10, Math.ceil(peak / 10) * 10);
+}
+
+/**
+ * Sized from Total alone, the top of the stack, so hiding a band (or Total itself) never moves the
+ * axis.
+ */
 export function cpuDomainMax(lines: CpuLine[]): number {
-  const peak = Math.max(0, ...lines.flatMap((line) => line.values));
-  return Math.max(100, Math.ceil(peak / 100) * 100);
+  const total = lines.find((line) => line.label === 'Total');
+  return cpuAxisTop(Math.max(0, ...(total?.values ?? [])));
 }
 
 /** Shown beside the title; nothing when the phone did not say. */

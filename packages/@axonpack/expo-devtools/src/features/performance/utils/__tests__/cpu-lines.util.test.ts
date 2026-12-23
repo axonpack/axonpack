@@ -1,4 +1,10 @@
-import { coreCountLabel, cpuChartSeries, cpuDomainMax, cpuLines } from '../cpu-lines.util';
+import {
+  coreCountLabel,
+  cpuAxisTop,
+  cpuChartSeries,
+  cpuDomainMax,
+  cpuLines,
+} from '../cpu-lines.util';
 
 const colors = { cpuApp: 'grey', cpuJs: 'amber', cpuUi: 'blue', cpuOther: 'violet' };
 
@@ -56,14 +62,20 @@ describe('cpuLines', () => {
   });
 });
 
-describe('cpuDomainMax', () => {
-  const at = (...values: number[]) => [{ label: 'Total', color: 'grey', values }];
+describe('cpuAxisTop', () => {
+  it('rounds the peak up to the next 10%, never under 10%', () => {
+    expect([0, 9, 40, 41, 230.4].map(cpuAxisTop)).toEqual([10, 10, 40, 50, 240]);
+  });
+});
 
-  it('stays at 100 until a line passes it, then grows a whole core at a time', () => {
-    expect(cpuDomainMax(at())).toBe(100);
-    expect(cpuDomainMax(at(5, 40))).toBe(100);
-    expect(cpuDomainMax(at(100))).toBe(100);
-    expect(cpuDomainMax(at(20, 150))).toBe(200);
+describe('cpuDomainMax', () => {
+  it('reads Total only, so the bands below it never move the axis', () => {
+    const lines = [
+      { label: 'Total', color: 'grey', values: [12, 41] },
+      { label: 'JavaScript', color: 'amber', values: [90] },
+    ];
+    expect(cpuDomainMax(lines)).toBe(50);
+    expect(cpuDomainMax([])).toBe(10);
   });
 });
 

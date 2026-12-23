@@ -39,7 +39,7 @@ the desktop.
 - **CPU usage (this app)**: how busy the app kept the CPU over each sample, as stacked bands that are
   each a share of one core: JavaScript at the bottom, UI thread on it, Other threads on top, with
   Total as the line along the top. Total is the whole app, every thread in it, so it passes 100% when
-  the app keeps more than one core busy, and the axis grows to fit. Other threads is what Total leaves
+  the app keeps more than one core busy, and the axis fits the highest Total. Other threads is what Total leaves
   after the JS and UI threads: native modules, rendering, garbage collection and networking.
   JavaScript and UI thread top out at 100%, which means that thread never stopped: JavaScript there
   means your JS is the bottleneck, a busy UI thread points at native layout or rendering. Needs a
