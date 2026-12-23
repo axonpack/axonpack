@@ -23,6 +23,8 @@ npm drops a `.gitignore`; `create-expo-app` renames it.
 and an older one stays installable. Dependencies use Expo's own ranges (`~`) and the `@axonpack/*`
 packages use `^`. A new SDK is a new copy of the package, published under its own major.
 
+**The devtools range.** `src/devtools.ts` uses the Query and SQLite supports, which need `@axonpack/expo-devtools` 3.16 or later. The range stays at the workspace version until the release PR raises it.
+
 **The checks.** `checks/template.test.ts` (run with `bun test`) checks the library list, the version
 ranges against the sibling packages in this repo, and that the devtools are gated on `__DEV__`.
 `checks/e2e.sh` packs the template, makes an app from the tarball, installs it, and runs
