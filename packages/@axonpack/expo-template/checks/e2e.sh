@@ -18,11 +18,11 @@ cd "$work"
 # `--yes` takes the defaults, and npm as the package manager since the command is run through npx.
 npx --yes create-expo-app@latest app --template "$TEMPLATE" --yes --no-install >/dev/null
 cd app
-npm install --no-audit --no-fund --loglevel=error
 # For a devtools release that is not on npm yet: `DEVTOOLS_TARBALL=/path/to/axonpack-expo-devtools-x.tgz`.
 if [ -n "${DEVTOOLS_TARBALL:-}" ]; then
-  npm install --no-save --no-audit --no-fund --loglevel=error "$DEVTOOLS_TARBALL"
+  npm pkg set "dependencies.@axonpack/expo-devtools=file:$DEVTOOLS_TARBALL" >/dev/null
 fi
+npm install --no-audit --no-fund --loglevel=error
 
 echo "== expo install --check"; npx expo install --check
 echo "== tsc"; npx expo customize tsconfig.json >/dev/null 2>&1 || true; npx tsc --noEmit
