@@ -547,14 +547,23 @@ anywhere in the tab, and no way to add a key that isn't already there.
 
 The tables in each database you registered, their rows, and a box to run SQL in. Like Storage it
 **finds nothing by itself**: databases arrive through `sqlite.databases`, each an open `expo-sqlite`
-database or `react-native-nitro-sqlite` connection under a name. With none registered the tab is not
-shown. Guide: [SQLite](https://axonpack.dev/docs/expo-devtools/sqlite).
+database or `react-native-nitro-sqlite` connection under a name, or a file name the tab opens with
+`sqlite.client` (or the entry's own `client`) the first time it is picked. With none registered the
+tab is not shown. Guide: [SQLite](https://axonpack.dev/docs/expo-devtools/sqlite).
 
 ```ts
 const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) from react-native-nitro-sqlite
 
 <DevtoolsProvider config={{ sqlite: { databases: [{ name: 'app.db', db }] } }}>
+
+// or by file name, opened by the tab
+<DevtoolsProvider config={{ sqlite: { client: SQLite, databases: [{ name: 'app.db' }, { name: 'cache.db', path: Paths.cache.uri }] } }}>
 ```
+
+`path` is the folder: `directory` for expo-sqlite, `location` for nitro-sqlite. A file that can't be
+opened, or has no client, shows the error where the rows would be, and **Refresh** tries again. With
+nitro-sqlite the tab takes an independent connection, since a second default `open()` on a name the
+app already opened throws.
 
 | Control           | What it does                                                                                                                                |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1651,7 +1660,8 @@ a key of `config.themes`.
 | `storage.readOnly`                   | `boolean`                     | `false`     | Blanket read-only default; an individual adapter can still set its own.                                                                                                                                                                                                                                        |
 | `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case. The SQLite tab uses the same list for column names and the `key` column.                                                                                                                                                  |
 | `storage.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactKeys` on each value read. Change `text`, or return `null` to hide.                                                                                                                                                                                                                           |
-| `sqlite.databases`                   | `{ name, db }[]`              | `undefined` | The open `expo-sqlite` databases or `react-native-nitro-sqlite` connections the SQLite tab can see, each under a name. Unset leaves the tab out.                                                                                                                                                               |
+| `sqlite.client`                      | `SQLiteClientLike`            | `undefined` | Opens databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins.                                                                                                                                                                                         |
+| `sqlite.databases`                   | `{ name, … }[]`               | `undefined` | The databases the SQLite tab can see: `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens on first pick. Unset leaves the tab out.                                                                               |
 | `sqlite.allowClear`                  | `boolean`                     | `false`     | Offer **Clear table**, which deletes every row of the open table after a confirm.                                                                                                                                                                                                                              |
 | `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Several clients as `{ name, client }`, with unique names. Adds a client dropdown to the Query tab. Wins over `query.client`.                                                                                                                                                                                   |
 | `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |

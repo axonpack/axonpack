@@ -8,8 +8,8 @@ The SQLite tab lists the tables and views of each database you registered, pages
 and runs the SQL you type.
 
 Like Storage, it finds nothing by itself. This package depends on neither `expo-sqlite` nor
-`react-native-nitro-sqlite`, so you pass it the database your app already opened. With none
-registered the tab is not shown.
+`react-native-nitro-sqlite`, so you pass it each database, either one your app already opened or a
+file name for the tab to open with your driver. With none registered the tab is not shown.
 
 ## Registering a database
 
@@ -38,6 +38,43 @@ export const devtoolsConfig = {
 
 Register as many as the app has, of either kind. With more than one, the toolbar gets a database dropdown, and a name used twice gets a number after it. Only `getAllAsync` (expo-sqlite) or `executeAsync` (nitro-sqlite) is called, and the handle is held only
 when the devtools are enabled.
+
+## Opening a database by name
+
+You don't have to open a database first. Set `sqlite.client` to your driver and register the file
+name. The tab opens the file the first time you pick it in the dropdown, then keeps the connection
+until the app restarts.
+
+```ts title="devtools.ts"
+import { Paths } from 'expo-file-system';
+import * as SQLite from 'expo-sqlite';
+
+export const devtoolsConfig = {
+  sqlite: {
+    client: SQLite,
+    databases: [
+      { name: 'app.db' },
+      { name: 'cache.db', path: Paths.cache.uri },
+      { name: 'legacy.db', db: legacyDb },
+    ],
+  },
+} satisfies DevtoolsConfig;
+```
+
+- `client` is the `expo-sqlite` namespace (`import * as SQLite from 'expo-sqlite'`) or `NitroSQLite`
+  from `react-native-nitro-sqlite`.
+- `path` is the folder the file is in. expo-sqlite gets it as `directory` and nitro-sqlite as
+  `location`, so write it the way your driver expects. Leave it out for the driver's default folder.
+- A database can set its own `client`, which wins over `sqlite.client`. One with `db` is used as it
+  is, and no client is involved.
+- If the file can't be opened, or there is no client for it, the tab shows the error where the rows
+  would be. Nothing throws, and **Refresh** tries again.
+
+nitro-sqlite allows one default connection per file name, and a second `open()` throws
+`Database ... is already open`. So the tab opens its own connection to the file
+(`connection: 'independent'`), and the app's connection keeps working. A nitro-sqlite version
+without independent connections shows that error in the tab when the app has the file open. In that
+case, register the app's connection as `db` instead.
 
 ## What the tab gives you
 

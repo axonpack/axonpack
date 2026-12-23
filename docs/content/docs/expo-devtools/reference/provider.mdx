@@ -173,7 +173,8 @@ storage: {
 
 | Option             | Type                                | Default | What it does                                                                                                                  |
 | ------------------ | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite.databases` | `{ name: string; db: SQLiteDatabaseLike }[]` | `[]`    | Open databases to inspect, each under a name. An `expo-sqlite` database or a `react-native-nitro-sqlite` connection. Empty leaves the SQLite tab out. |
+| `sqlite.client` | `SQLiteClientLike` | `undefined` | Opens the databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins. |
+| `sqlite.databases` | `SQLiteDatabaseRegistration[]` | `[]`    | Databases to inspect. Each is `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens the first time you pick it. Empty leaves the SQLite tab out. |
 | `sqlite.allowClear` | `boolean` | `false` | Offer **Clear table**, which deletes every row of the open table after a confirm. Off, the tab never deletes rows. |
 
 The SQL you type runs as written, writes included, on the app's own connection. Values that `storage.redactKeys` names show as `[redacted]`. See [SQLite](/docs/expo-devtools/sqlite).
