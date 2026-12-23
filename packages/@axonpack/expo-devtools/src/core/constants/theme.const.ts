@@ -90,6 +90,8 @@ export type Palette = {
   cpuJs: string;
   /** CPU chart: the UI (main) thread. Blue. */
   cpuUi: string;
+  /** CPU chart: every other thread, Total less the two above. Violet. */
+  cpuOther: string;
 };
 
 /** Chrome DevTools' light Network tab */
@@ -130,6 +132,7 @@ export const LIGHT_PALETTE: Palette = {
   cpuApp: '#5f6368',
   cpuJs: '#b45309',
   cpuUi: '#1a73e8',
+  cpuOther: '#8430ce',
 };
 
 /** Chrome DevTools' dark theme */
@@ -170,6 +173,7 @@ export const DARK_PALETTE: Palette = {
   cpuApp: '#9aa0a6',
   cpuJs: '#fbbc04',
   cpuUi: '#8ab4f8',
+  cpuOther: '#c58af9',
 };
 
 /**
@@ -258,6 +262,7 @@ export const DRACULA_PALETTE: Palette = {
   cpuApp: '#b6b8c3',
   cpuJs: '#ffb86c',
   cpuUi: '#79a7ff',
+  cpuOther: '#bd93f9',
 };
 
 /** https://www.nordtheme.com */
@@ -298,6 +303,7 @@ export const NORD_PALETTE: Palette = {
   cpuApp: '#aeb3bb',
   cpuJs: '#ebcb8b',
   cpuUi: '#81a1c1',
+  cpuOther: '#b48ead',
 };
 
 /** Monokai, as shipped with TextMate and Sublime Text */
@@ -338,6 +344,7 @@ export const MONOKAI_PALETTE: Palette = {
   cpuApp: '#a8a48f',
   cpuJs: '#f4bf4f',
   cpuUi: '#66d9ef',
+  cpuOther: '#ae81ff',
 };
 
 /** One Dark, from Atom */
@@ -378,6 +385,7 @@ export const ONE_DARK_PALETTE: Palette = {
   cpuApp: '#9da5b4',
   cpuJs: '#e5c07b',
   cpuUi: '#61afef',
+  cpuOther: '#c678dd',
 };
 
 /** https://ethanschoonover.com/solarized */
@@ -418,6 +426,7 @@ export const SOLARIZED_LIGHT_PALETTE: Palette = {
   cpuApp: '#657b83',
   cpuJs: '#a07800',
   cpuUi: '#268bd2',
+  cpuOther: '#6c71c4',
 };
 
 /**

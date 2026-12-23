@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { hiddenLinesStore, useHiddenLinesStore } from '../stores/hidden-lines.store';
 import { performanceStore, usePerformanceStore } from '../stores/performance.store';
 import { ageAxisLabels } from '../utils/age-labels.util';
-import { coreCountLabel, cpuDomainMax, cpuLines } from '../utils/cpu-lines.util';
+import { coreCountLabel, cpuChartSeries, cpuDomainMax, cpuLines } from '../utils/cpu-lines.util';
 import { formatCpuReading, formatPercent } from '../utils/format-metrics.util';
 import { HIT_SLOP } from '../../../core/constants/metrics.const';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
@@ -62,8 +62,10 @@ export function CpuPlot() {
 
       {plotted ? (
         <LineChart
-          series={lines.filter(
-            (line) => drawn.includes(line.label) && !hidden.includes(line.label)
+          series={cpuChartSeries(
+            cpu,
+            COLORS,
+            drawn.filter((label) => !hidden.includes(label))
           )}
           domainMax={cpuDomainMax(lines)}
           height={PLOT_HEIGHT}

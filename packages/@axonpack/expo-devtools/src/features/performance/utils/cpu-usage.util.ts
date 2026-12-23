@@ -21,6 +21,15 @@ export function parseTaskStatCpuMs(
 }
 
 /**
+ * CPU time one thread has used, in milliseconds, from a `/proc/<pid>/task/<tid>/schedstat` line. Its
+ * first field is the time on a CPU in nanoseconds, so it is far finer than `stat`'s clock ticks.
+ */
+export function parseSchedstatCpuMs(line: string | null | undefined): number | undefined {
+  const nanos = Number(line?.trim().split(/\s+/)[0]);
+  return line && Number.isFinite(nanos) ? nanos / 1_000_000 : undefined;
+}
+
+/**
  * CPU time used between two readings as a percent of one core. One thread can only run on one core, so
  * for a thread this is 0 to 100 (see `capAtFull`). The whole app can pass 100 when it keeps more than
  * one core busy.

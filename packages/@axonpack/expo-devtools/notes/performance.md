@@ -35,8 +35,27 @@ Two companion notes cover the ground underneath this one:
   implementation the property is a _throwing_ getter, so even the capability probe sits inside a
   `try`.
 - **Every CPU line is a share of one core.** Total used to be divided by the core count, so on a
-  six-core phone it read 5% while the JS thread alone read 12%. Now Total can pass 100%, and the axis
-  grows a whole core at a time.
+  six-core phone it read 5% while the JS thread alone read 12%. Now Total can pass 100%. The axis top
+  is the highest Total in the window rounded up to the next 10% (at least 10%), so a quiet app's
+  CPU isn't a flat line along the bottom of a 100% chart.
+- **Android thread times come from the finest counter there is.** The JS thread reads
+  `Debug.threadCpuTimeNanos()` (the native call runs on that thread) and the main thread reads the
+  nanosecond run time in its `schedstat`. Both used to come from `stat`, in 10 ms clock ticks, which at
+  a 1 s sample is a step of 1% per tick. `stat` is still the fallback.
+- **Other threads is derived, not measured.** It is Total less the JS and UI threads, floored at 0
+  because rounding can put the parts a hair over the whole, and drawn only when all three were read.
+  It has its own theme token, `cpuOther`, for the same reason the other three do.
+  It counts threads that have already exited too, since `getrusage` (iOS) and the process CPU clock
+  (Android) include them. Checked on the iOS simulator: the process's `getrusage` matched the host's
+  `ps` to 10 ms, while the live threads alone summed to 5.6 s less.
+- **The CPU plot stacks, the frame-rate chart doesn't.** The threads add up to Total, so they are
+  bands stacked JavaScript, UI thread, Other threads, and Total is a line on top. Frame rates don't
+  add, so that chart keeps plain lines. The in-app chart fills each band with one view per sample, so
+  it still needs no drawing library; the DevTools tab draws an SVG polygon.
+- **The CPU window is timed by the native call.** Both platforms return a monotonic clock read beside
+  the counters, and the percent is CPU time over that window. `Date.now()` in JS was read after the
+  bridge returned and moves when the user changes the clock; it is only the fallback for older dev
+  builds.
 - **Hidden chart lines live in a store** (`hidden-lines.store.ts`), not in each card's state, so the
   panel and the DevTools tab agree and a section switch keeps them. The CPU axis is sized from every
   line, hidden or not, so hiding Total never rescales it.

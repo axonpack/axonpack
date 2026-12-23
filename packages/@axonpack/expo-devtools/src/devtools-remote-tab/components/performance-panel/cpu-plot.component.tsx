@@ -11,6 +11,7 @@ import {
 import { ageAxisLabels } from '../../../features/performance/utils/age-labels.util';
 import {
   coreCountLabel,
+  cpuChartSeries,
   cpuDomainMax,
   cpuLines,
 } from '../../../features/performance/utils/cpu-lines.util';
@@ -60,8 +61,10 @@ export function CpuPlot() {
 
       {plotted ? (
         <LineChart
-          series={lines.filter(
-            (line) => drawn.includes(line.label) && !hidden.includes(line.label)
+          series={cpuChartSeries(
+            cpu,
+            palette,
+            drawn.filter((label) => !hidden.includes(label))
           )}
           domainMax={cpuDomainMax(lines)}
           capacity={capacity}

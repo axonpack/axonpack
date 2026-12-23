@@ -8,11 +8,14 @@ const DEFAULT_HEIGHT = 64;
 
 const LABEL_GUTTER = 6;
 const LABEL_OFFSET = 6;
+const FILL_OPACITY = 0.65;
 
 export type LineSeries = {
   label: string;
   values: number[];
   color: string;
+  /** Filled down to the filled series before it (or 0), so filled series stack as bands. */
+  fill?: boolean;
 };
 
 export function LineChart({
@@ -82,17 +85,36 @@ export function LineChart({
           ))}
 
           {width > 0
-            ? series.map((line) => (
-                <Segments
-                  key={line.label}
-                  values={line.values}
-                  color={line.color}
-                  domainMax={domainMax}
-                  width={width}
-                  height={height}
-                  capacity={Math.max(2, pointCapacity ?? line.values.length)}
-                />
-              ))
+            ? series.map((line, index) => {
+                const capacity = Math.max(2, pointCapacity ?? line.values.length);
+                const below = series
+                  .slice(0, index)
+                  .filter((other) => other.fill)
+                  .at(-1)?.values;
+                return (
+                  <View key={line.label} style={StyleSheet.absoluteFill}>
+                    {line.fill ? (
+                      <Band
+                        values={line.values}
+                        below={below}
+                        color={line.color}
+                        domainMax={domainMax}
+                        width={width}
+                        height={height}
+                        capacity={capacity}
+                      />
+                    ) : null}
+                    <Segments
+                      values={line.values}
+                      color={line.color}
+                      domainMax={domainMax}
+                      width={width}
+                      height={height}
+                      capacity={capacity}
+                    />
+                  </View>
+                );
+              })
             : null}
         </View>
       </View>
@@ -119,6 +141,54 @@ function Axes({ xLabels, inset }: { xLabels: string[]; inset: number }) {
         </Text>
       ))}
     </View>
+  );
+}
+
+/**
+ * A filled band as one column per sample, from the band below up to this one. Plain views, like the
+ * line segments, so the chart needs no drawing library.
+ */
+function Band({
+  values,
+  below,
+  color,
+  domainMax,
+  width,
+  height,
+  capacity,
+}: {
+  values: number[];
+  below?: number[];
+  color: string;
+  domainMax: number;
+  width: number;
+  height: number;
+  capacity: number;
+}) {
+  const step = width / (capacity - 1);
+  const yOf = (value: number) => height - Math.min(1, Math.max(0, value / domainMax)) * height;
+  return (
+    <>
+      {values.map((value, index) => {
+        // Both series end at the right edge, so they line up counted from the end.
+        const floor = below?.[below.length - values.length + index] ?? 0;
+        const top = yOf(value);
+        return (
+          <View
+            key={index}
+            style={{
+              position: 'absolute',
+              left: width - (values.length - 1 - index) * step - step / 2,
+              width: step,
+              top,
+              height: Math.max(0, yOf(floor) - top),
+              backgroundColor: color,
+              opacity: FILL_OPACITY,
+            }}
+          />
+        );
+      })}
+    </>
   );
 }
 

@@ -66,6 +66,37 @@ describe('cpu sampling', () => {
     expect(performanceStore.getSnapshot().cpu[0].cores).toBe(4);
   });
 
+  it('prefers the nanosecond Android readings to the tick-rounded stat lines', () => {
+    android(0, 0, 0);
+    native.reading = { ...native.reading, jsThreadCpuMs: 0, mainThreadSchedstat: '0 0 0' };
+    const stop = startSystemMetricsSampling(1000);
+    android(400, 30, 30); // the stat lines say 300 ms each; the precise readings say otherwise
+    native.reading = {
+      ...native.reading,
+      jsThreadCpuMs: 123.4,
+      mainThreadSchedstat: '56700000 0 0',
+    };
+    jest.advanceTimersByTime(1000);
+    stop();
+
+    const [sample] = lines();
+    expect(sample.js).toBeCloseTo(12.34);
+    expect(sample.main).toBeCloseTo(5.67);
+  });
+
+  it('times the window with the clock read beside the counters, so a wall-clock jump changes nothing', () => {
+    android(0, 0, 0);
+    native.reading = { ...native.reading, monotonicMs: 50_000 };
+    const stop = startSystemMetricsSampling(1000);
+    jest.setSystemTime(Date.now() + 3_600_000); // the user moves the clock an hour on
+    android(500, 25, 5);
+    native.reading = { ...native.reading, monotonicMs: 51_000 };
+    jest.advanceTimersByTime(1000);
+    stop();
+
+    expect(lines()).toEqual([{ total: 50, js: 25, main: 5 }]);
+  });
+
   it('reads iOS per-thread times as given', () => {
     const ios = (cpuTimeMs: number, js: number, main: number) => ({
       cpuTimeMs,

@@ -1,7 +1,12 @@
 import { requireOptionalNativeModule } from 'expo';
 
 import { performanceStore } from '../stores/performance.store';
-import { capAtFull, parseTaskStatCpuMs, percentOfOneCore } from '../utils/cpu-usage.util';
+import {
+  capAtFull,
+  parseSchedstatCpuMs,
+  parseTaskStatCpuMs,
+  percentOfOneCore,
+} from '../utils/cpu-usage.util';
 
 type SystemNativeModule = {
   getMemoryMetrics: () => {
@@ -18,6 +23,8 @@ type SystemNativeModule = {
 
 type CpuReading = {
   cpuTimeMs: number;
+  /** A monotonic clock read in the same call. Absent from dev builds made before it existed. */
+  monotonicMs?: number | null;
   coreCount?: number | null;
   /** Identifies the thread the call ran on, which is the JS thread. A change means a new runtime. */
   jsThreadId?: number | null;
@@ -25,6 +32,7 @@ type CpuReading = {
   jsThreadCpuMs?: number | null;
   mainThreadCpuMs?: number | null;
   /** Android hands over raw `/proc` lines and the tick rate to read them with. */
+  mainThreadSchedstat?: string | null;
   jsThreadStat?: string | null;
   mainThreadStat?: string | null;
   clockTicksPerSecond?: number | null;
@@ -63,18 +71,19 @@ export function startSystemMetricsSampling(intervalMs: number) {
   let lastJsThreadId: number | null | undefined;
   const readCpu = () => {
     if (!native.getCpuMetrics) return;
-    // After the JS thread was blocked, React Native fires every missed interval back to back, a few ms
-    // apart. A window that short is all clock-tick rounding (0% or 100%), so it stays open and the
-    // burst becomes one sample over the whole block.
-    if (lastTotal && Date.now() - lastTotal.at < intervalMs / 2) return;
     try {
       const reading = native.getCpuMetrics();
-      const at = Date.now();
+      const at = reading.monotonicMs ?? Date.now();
+      // After the JS thread was blocked, React Native fires every missed interval back to back, a few
+      // ms apart. A window that short is all rounding (0% or 100%), so it stays open and the burst
+      // becomes one sample over the whole block.
+      if (lastTotal && at - lastTotal.at < intervalMs / 2) return;
       const jsMs =
         reading.jsThreadCpuMs ??
         parseTaskStatCpuMs(reading.jsThreadStat, reading.clockTicksPerSecond);
       const mainMs =
         reading.mainThreadCpuMs ??
+        parseSchedstatCpuMs(reading.mainThreadSchedstat) ??
         parseTaskStatCpuMs(reading.mainThreadStat, reading.clockTicksPerSecond);
 
       // A reload brings a new JS thread whose counter starts again, so its line starts again too.
@@ -89,7 +98,7 @@ export function startSystemMetricsSampling(intervalMs: number) {
       if (oneCore !== undefined) {
         const cores = reading.coreCount ?? undefined;
         performanceStore.addCpuSample({
-          timestamp: at,
+          timestamp: Date.now(),
           cores,
           total: oneCore,
           js: nextJs && capAtFull(percentOfOneCore(lastJs, nextJs)),
