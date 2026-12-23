@@ -71,6 +71,9 @@ import type {
 } from '../features/sqlite/services/query-sqlite.service';
 import { configureSQLiteClear } from '../features/sqlite/services/clear-sqlite-table.service';
 import { sqliteStore } from '../features/sqlite/stores/sqlite.store';
+import { configureFileDelete } from '../features/file-system/services/delete-file.service';
+import type { ExpoFileSystemLike } from '../features/file-system/services/read-file-system.service';
+import { fileSystemStore } from '../features/file-system/stores/file-system.store';
 import { configureStorageRedaction } from '../features/storage/services/redact-storage.service';
 import { storageStore, type StorageEntry } from '../features/storage/stores/storage.store';
 import { reduxStore } from '../support/redux/v5/stores/redux.store';
@@ -493,6 +496,41 @@ export type DevtoolsSQLiteConfig = {
 };
 
 /**
+ * The Files tab. This package does not depend on `expo-file-system`, so it sees only the module you
+ * hand it here, and the tab is hidden until you do.
+ */
+export type DevtoolsFileSystemConfig = {
+  /**
+   * The `expo-file-system` module, with its `File`, `Directory` and `Paths` API (not `/legacy`):
+   *
+   * ```ts
+   * import * as FileSystem from 'expo-file-system';
+   *
+   * fileSystem: { module: FileSystem }
+   * ```
+   *
+   * The tab browses the document, cache and bundle folders, and previews a file as an image, as
+   * text, or as the hex of its first 8 KB. A file whose name `storage.redactKeys` matches is listed,
+   * but its contents are not shown or shared. Unset by default.
+   */
+  module?: ExpoFileSystemLike;
+  /**
+   * Offer Delete on a file or folder, after a confirm. Never in the bundle folder. Defaults to
+   * `false`, so the tab never deletes anything unless you turn this on.
+   */
+  allowDelete?: boolean;
+  /**
+   * Shares a file. React Native's own share sheet takes a file only on iOS, so on Android the tab
+   * offers Share only when you pass this, such as `expo-sharing`'s:
+   *
+   * ```ts
+   * share: (uri) => Sharing.shareAsync(uri)
+   * ```
+   */
+  share?: (uri: string) => Promise<unknown>;
+};
+
+/**
  * The Query tab. TanStack Query is not a dependency of this package, so the tab sees only the
  * client handed to it here, the same way the Storage tab sees only the stores it was given.
  */
@@ -623,6 +661,8 @@ export type DevtoolsConfig<TThemeName extends string = never> = {
   query?: DevtoolsQueryConfig;
   /** The SQLite tab: which databases it can see. Hidden until you register one here. */
   sqlite?: DevtoolsSQLiteConfig;
+  /** The Files tab: the `expo-file-system` module it browses. Hidden until you pass one. */
+  fileSystem?: DevtoolsFileSystemConfig;
   /** The Navigation tab: whether it starts recording, and what it strips from a move. */
   navigation?: DevtoolsNavigationConfig;
   /**
@@ -879,6 +919,9 @@ export function startDevtools<TThemeName extends string = never>(
   if (config?.sqlite?.databases?.length)
     sqliteStore.setDatabases([...config.sqlite.databases], config.sqlite.client);
   configureSQLiteClear(config?.sqlite?.allowClear === true);
+  if (config?.fileSystem?.module)
+    fileSystemStore.setFileSystem(config.fileSystem.module, config.fileSystem.share);
+  configureFileDelete(config?.fileSystem?.allowDelete === true);
 
   navigationStore.setRedaction(redactNavigation);
   navigationStore.setEnabled(true);
