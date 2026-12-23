@@ -37,9 +37,11 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
   const copy = env.allowCopy ? (env.onCopy ?? copyToClipboard) : undefined;
   const [copied, setCopied] = useState(false);
   const [wrap, setWrap] = useState(false);
-  // Only a finished fence, so a half-written picture never flashes.
+  const [failed, setFailed] = useState(false);
+  // Only a finished fence, so a half-written picture never flashes. One that doesn't parse stays code.
   const svg =
     env.allowSvgPreview &&
+    !failed &&
     !open &&
     SvgXml &&
     /^(svg|xml)$/i.test(lang ?? '') &&
@@ -121,7 +123,8 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
         </View>
       ) : null}
       {svg && preview ? (
-        <SvgPreview xml={value} env={env} />
+        // `SvgXml` reports a parse error while rendering, so the switch to code waits a tick.
+        <SvgPreview xml={value} env={env} onError={() => queueMicrotask(() => setFailed(true))} />
       ) : wrap ? (
         code
       ) : (

@@ -36,3 +36,7 @@ Fenced code is coloured by `@axonpack/react-pretty-print`, an optional peer depe
 `holdUntilDone` (`components/placeholder.component.tsx`): a code block is held while `open`; a table while it is the last block and `streaming` is on, since a table has no closing marker. `env.streaming` was added for this. The array is compared by value, so an inline literal doesn't draw every block again. The caret after an open fence is hidden while code is held. Images aren't in the list: a half-typed image already shows nothing, and a finished one loads once.
 
 `virtualized` renders the same rows (footnote rule, fade, direction wrapper, block) as `FlatList` items keyed by block key, with the caret as the footer. Frozen blocks are the same objects, so only the last row draws again on an update. The example app's Long tab shows 20 copies of the rich sample this way.
+
+`sanitizeSvg` (`utils/svg.util.ts`) also adds `viewBox="0 0 w h"` to a root that has a plain numeric `width` and `height` (or `px`) and no `viewBox`. Model-written SVG usually has no `viewBox`, and without one the drawing stays at its own size in the corner of a box sized to the block. The preview and SVG images both go through it.
+
+An SVG that does not parse (`SvgXml` calls `onError` while rendering) switches the block to its code, with no Preview toggle, instead of an empty box, and `react-native-svg` logs nothing.

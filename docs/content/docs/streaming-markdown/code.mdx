@@ -71,6 +71,8 @@ so a half-written picture never shows. The SVG is cleaned before it is drawn: `<
 `<foreignObject>` are removed with their contents, so are `on*` attributes, and every `href` and
 `xlink:href` goes through the URL rules for images. Links to `#id` inside the file are kept.
 
+An `<svg>` with a plain `width` and `height` but no `viewBox` (the usual case for model-written SVG) gets `viewBox="0 0 width height"`, so the drawing scales to the block.
+
 SVG images from `![alt](file.svg)` are cleaned the same way.
 
 ## Wrap button
