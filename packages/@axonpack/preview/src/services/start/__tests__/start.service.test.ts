@@ -133,10 +133,21 @@ describe("metroPort: where this project's Metro really answers", () => {
     try {
       const before = await projectMetros(ours, ports);
       expect([...before]).toEqual([leftover.port]);
-      expect(await metroPort(ours, given, ports)).toBe(leftover.port);
       expect(await metroPort(ours, given, ports, before)).toBe(null);
     } finally {
       leftover.server.close();
+    }
+  });
+
+  test("never a Metro of the same project that comes up elsewhere while the given port is free", async () => {
+    // A plain `expo start` of this project, started after this one, answers first: it isn't in
+    // `before`, but this start's own Metro hasn't bound its port yet.
+    const given = await freePort([40000, 40100]);
+    const later = await metro(ours);
+    try {
+      expect(await metroPort(ours, given, range(given, later.port))).toBe(null);
+    } finally {
+      later.server.close();
     }
   });
 

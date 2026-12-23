@@ -2,7 +2,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { get } from "node:http";
-import { createServer } from "node:net";
+import { connect, createServer } from "node:net";
 
 import {
   PLATFORMS,
@@ -48,6 +48,17 @@ export async function freePort(
   );
 }
 
+/** Whether anything accepts a connection on `port`. Unlike `portIsFree` it never binds the port. */
+const listens = (port: number) =>
+  new Promise<boolean>((resolve) => {
+    const socket = connect(port, "127.0.0.1");
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once("error", () => resolve(false));
+  });
+
 const samePath = (a: string, b: string) => {
   try {
     return realpathSync(a) === realpathSync(b);
@@ -86,7 +97,8 @@ export async function projectMetros(
 
 /**
  * The port this project's Metro answers on, or null until it does. Usually the one it was given,
- * but Expo moves to another when it finds that one taken (it asks, and yes is the default).
+ * but Expo moves to another when it finds that one taken (it asks, and yes is the default), so
+ * other ports are searched only while something else holds the given one.
  * `before` are the ports this project's Metro answered on before this start ran its own: they
  * serve the same project, so only skipping them keeps a leftover from being taken for this one.
  */
@@ -97,6 +109,9 @@ export async function metroPort(
   before: Set<number> = new Set(),
 ): Promise<number | null> {
   if (await servesProject(given, projectRoot)) return given;
+  // Expo only moves when something took the given port. While it's free, this Metro is still
+  // starting, and a Metro of the same project elsewhere is another one, such as a plain expo start.
+  if (!(await listens(given))) return null;
   for (let port = from; port <= to; port++) {
     if (
       port !== given &&
