@@ -36,7 +36,9 @@ icon: BookOpen
 | `maxFontSizeMultiplier` | `number` | none | The most the system font size setting may scale text, such as `1.5` |
 | `numberOfLines` | `number` | none | Cuts each paragraph, heading, list item and table cell at this many lines, with an ellipsis |
 | `maxBlocks` | `number` | none | Draws only the first this many blocks (paragraphs, lists, tables and so on), for a preview. No caret shows when the end is cut off |
-| `fadeIn` | `boolean \| number` | `false` | Fades each new block in as it arrives, over 250 ms or the given milliseconds. Blocks from the first render show at once |
+| `fadeIn` | `boolean \| number` | `false` | Fades each new block in as it arrives, over 250 ms or the given milliseconds. Blocks from the first render show at once. Off while the system Reduce Motion setting is on |
+| `smooth` | `boolean \| { rate?: number; fade?: number \| false }` | `false` | Shows the text a few words at a time instead of in bursts. `rate` is words a second (default 30); a backlog of more than a second is cleared in about a second. `fade` is how long each new word takes to fade in, in milliseconds (default 600, `false` for none). Fading is off while the system Reduce Motion setting is on. Needs `children`; ignored with `blocks` |
+| `onStreamingEnd` | `() => void` | none | Called once when `streaming` has turned false and everything is shown. With `smooth` that is after the last words are paced out |
 | `holdUntilDone` | `('code' \| 'table')[]` | none | Shows a placeholder for a code block until its fence closes, and for a table until another block follows it or `streaming` is false |
 | `virtualized` | `boolean` | `false` | Draws the blocks in a `FlatList`, so only those on screen are drawn. The Markdown scrolls by itself; don't nest it in a `ScrollView` |
 | `direction` | `'auto' \| 'ltr' \| 'rtl'` | none | Text direction per block. `'auto'` reads each block's first letter, so Arabic or Hebrew goes right to left. Without it, blocks follow the app's layout |

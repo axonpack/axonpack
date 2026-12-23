@@ -4,12 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ChatDemo } from './components/ChatDemo';
 import { ChatShot } from './components/ChatShot';
 import { mathRenderers } from './components/math-renderers';
-import { DEMOS, EXTENSIONS, FEATURES, REPLY, RICH } from './sample';
+import { CHAT_REPLY, DEMOS, EXTENSIONS, FEATURES, REPLY, RICH } from './sample';
 import { SHOTS } from './shots';
 
-type Tab = 'features' | 'stream' | 'long';
+type Tab = 'features' | 'stream' | 'long' | 'chat';
 
 // A long text for the `virtualized` tab: only the rows on screen are drawn.
 const LONG = Array.from({ length: 20 }, (_, i) => `## Part ${i + 1}\n\n${RICH}`).join('\n\n');
@@ -52,6 +53,10 @@ export default function App() {
   const [scheme, setScheme] = useState<Scheme>('light');
   const [text, setText] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [smooth, setSmooth] = useState(false);
+  // True once a streamed text has all arrived; the demos that set text by hand stay unfinished.
+  const [finished, setFinished] = useState(false);
+  const [ended, setEnded] = useState(0);
   const [copied, setCopied] = useState('');
   const [doc, setDoc] = useState(`${FEATURES}\n\n${RICH}`);
   const [shot, setShot] = useState<{ key: string; cut?: number; hold?: boolean }>();
@@ -70,11 +75,15 @@ export default function App() {
       stop();
       let at = 0;
       setText('');
+      setFinished(false);
       setStreaming(true);
       timer.current = setInterval(() => {
         at += CHUNK;
         setText(source.slice(0, at));
-        if (at >= source.length) stop();
+        if (at >= source.length) {
+          setFinished(true);
+          stop();
+        }
       }, TICK_MS);
     },
     [stop]
@@ -88,7 +97,9 @@ export default function App() {
   useEffect(() => {
     if (!url) return;
     const q = ExpoLinking.parse(url).queryParams ?? {};
-    if (q.tab === 'features' || q.tab === 'stream' || q.tab === 'long') setTab(q.tab);
+    if (q.tab === 'features' || q.tab === 'stream' || q.tab === 'long' || q.tab === 'chat')
+      setTab(q.tab);
+    if (q.smooth === '1') setSmooth(true);
     if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
     if (typeof q.shot === 'string' && SHOTS[q.shot])
       setShot({
@@ -97,13 +108,31 @@ export default function App() {
         hold: q.hold === '1',
       });
     else setShot(undefined);
-    if (q.demo === 'reply') stream(REPLY);
+    if (q.demo === 'chat') stream(CHAT_REPLY);
+    else if (q.demo === 'reply') stream(REPLY);
     else if (q.demo === 'rich') stream(RICH);
     else if (typeof q.demo === 'string' && DEMOS[q.demo]) setText(DEMOS[q.demo]);
   }, [url, stream]);
 
   const ui = dark ? DARK : LIGHT;
   const renderers = useMemo(() => mathRenderers(ui.fg), [ui.fg]);
+
+  if (tab === 'chat')
+    return (
+      <>
+        <StatusBar style={dark ? 'light' : 'dark'} />
+        <ChatDemo
+          text={text}
+          streaming={!finished}
+          ui={ui}
+          dark={dark}
+          onBack={() => {
+            stop();
+            setTab('stream');
+          }}
+        />
+      </>
+    );
 
   if (shot)
     return (
@@ -127,6 +156,15 @@ export default function App() {
             onPress={() => setTab(t)}
           />
         ))}
+        <Button
+          id="chat"
+          label="Chat"
+          ui={ui}
+          onPress={() => {
+            setTab('chat');
+            stream(CHAT_REPLY);
+          }}
+        />
         <Button
           id="scheme"
           label={dark ? 'Light' : 'Dark'}
@@ -186,12 +224,20 @@ export default function App() {
                   ui={ui}
                   onPress={() => setText('Run:\n\n```ts\nconst x = 1;')}
                 />
+                <Button
+                  id="stream-smooth"
+                  label={smooth ? 'Smooth on' : 'Smooth off'}
+                  ui={ui}
+                  onPress={() => setSmooth((v) => !v)}
+                />
                 {streaming ? <Button id="stream-stop" label="Stop" ui={ui} onPress={stop} /> : null}
               </View>
               <View testID="stream-output">
                 <Markdown
                   colorScheme={scheme}
-                  streaming
+                  streaming={!finished}
+                  smooth={smooth}
+                  onStreamingEnd={() => setEnded((n) => n + 1)}
                   extensions={[...EXTENSIONS]}
                   plugins={PLUGINS}
                   components={COMPONENTS}
@@ -206,6 +252,9 @@ export default function App() {
                   {text}
                 </Markdown>
               </View>
+              <Text testID="stream-ended" style={[styles.raw, { color: ui.muted }]}>
+                Streams ended: {ended}
+              </Text>
               <Text style={[styles.raw, { color: ui.muted }]}>Raw text so far:</Text>
               <Text testID="stream-raw" style={[styles.raw, { color: ui.muted }]}>
                 {text}

@@ -21,6 +21,9 @@ import { blockDirection, flipStyles } from '../utils/direction.util';
 import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
+import { fadeLast } from '../utils/fade-tail.util';
+import { useReduceMotion } from '../hooks/use-reduce-motion';
+import { useSmoothText } from '../hooks/use-smooth-text';
 import { Block } from './block.component';
 import { FadeIn } from './fade-in.component';
 
@@ -132,8 +135,25 @@ export interface MarkdownProps {
    * then scrolls by itself, so don't put it inside a ScrollView.
    */
   virtualized?: boolean;
-  /** Fades each new block in as it arrives, over 250 ms or the given milliseconds. */
+  /**
+   * Fades each new block in as it arrives, over 250 ms or the given milliseconds. Off while the
+   * system's Reduce Motion setting is on.
+   */
   fadeIn?: boolean | number;
+  /**
+   * Shows the text a few words at a time at a steady pace, instead of in the bursts it arrives in.
+   * `true` is 30 words a second, or give `{ rate }`. Each new word fades in over 600 ms, or give
+   * `{ fade }` in milliseconds, or `false` for none. Fading is off while the system's Reduce Motion
+   * setting is on; the words still arrive at the same pace. A backlog longer than a second is cleared in
+   * about a second, so the text never falls far behind. Needs `children`; ignored with `blocks`.
+   * Default off.
+   */
+  smooth?: boolean | { rate?: number; fade?: number | false };
+  /**
+   * Called once when `streaming` has turned false and everything is shown. With `smooth`, that is
+   * after the last words have been paced out, which can be a moment after `streaming` changed.
+   */
+  onStreamingEnd?: () => void;
   /** Draws only the first this many blocks, for a preview. The parse still covers the whole text. */
   maxBlocks?: number;
   /** Cuts each paragraph, heading and cell at this many lines, with an ellipsis. */
@@ -172,6 +192,8 @@ export function Markdown({
   maxBlocks,
   direction,
   fadeIn,
+  smooth,
+  onStreamingEnd,
   holdUntilDone,
   virtualized,
 }: MarkdownProps) {
@@ -182,11 +204,35 @@ export function Markdown({
     [scheme, palette]
   );
   const s = useMemo(() => mergeStyles(createStyles(colors), custom), [colors, custom]);
+  // Paced text is parsed as still streaming until its last words are out, so no raw `**` shows.
+  // With Reduce Motion on, words and blocks appear without fading.
+  const reduceMotion = useReduceMotion();
+  const fadeMs =
+    reduceMotion || (typeof smooth === 'object' && smooth.fade === false)
+      ? 0
+      : (typeof smooth === 'object' && smooth.fade) || 600;
+  const pace = useSmoothText(children ?? '', {
+    enabled: !!smooth && !parsed,
+    ended: !streaming,
+    rate: (typeof smooth === 'object' && smooth.rate) || 30,
+    fadeMs,
+  });
+  const live = streaming || !pace.done;
+  const wasLive = useRef(false);
+  useEffect(() => {
+    if (live) wasLive.current = true;
+    else if (wasLive.current) {
+      wasLive.current = false;
+      onStreamingEnd?.();
+    }
+    // The callback is read when the stream ends, not each time the app passes a new one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
   // The parser remembers the last text, so each update re-parses only the last block.
   // A new parser only when the options change; the extensions are compared by value.
   const names = components ? Object.keys(components) : undefined;
   const config = [
-    streaming,
+    live,
     extensions?.join(','),
     plugins?.map((p) => `${p.name}:${p.pattern}`).join(','),
     names?.join(','),
@@ -195,14 +241,21 @@ export function Markdown({
   if (parser.current?.config !== config)
     parser.current = {
       config,
-      next: createParser({ streaming, extensions, plugins, components: names }),
+      next: createParser({ streaming: live, extensions, plugins, components: names }),
     };
   const result = useMemo(
-    () => (parsed ? { blocks: parsed } : parser.current!.next(children ?? '')),
+    () => (parsed ? { blocks: parsed } : parser.current!.next(pace.text)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [parsed, children, config]
+    [parsed, pace.text, config]
   );
-  const { blocks } = result;
+  // Only the last block changes with the fade, so finished blocks stay the same objects.
+  const { blocks } = useMemo(() => {
+    const all = result.blocks;
+    if (!pace.fades.length || !all.length) return { blocks: all };
+    const faded = all.slice();
+    faded[faded.length - 1] = fadeLast(all[all.length - 1], pace.fades, colors);
+    return { blocks: faded };
+  }, [result, pace.fades, colors]);
   const pending = 'pending' in result ? result.pending : undefined;
 
   const head = blocks[0]?.type === 'frontmatter' && !blocks[0].open ? blocks[0].value : undefined;
@@ -215,7 +268,7 @@ export function Markdown({
   // Images reload when this changes, so it only changes with its two inputs.
   const urlRules = useMemo(() => ({ baseUrl, allowUrl }), [baseUrl, allowUrl]);
   // Stable between updates, so the memoised blocks skip rendering when only the tail changed.
-  const showCursor = cursor && streaming;
+  const showCursor = cursor && live;
   // Compared by value, so an inline array doesn't draw every block again on each update.
   const holdKey = holdUntilDone?.join(',');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -227,7 +280,7 @@ export function Markdown({
   const env = useMemo(
     () => ({
       textProps,
-      streaming,
+      streaming: live,
       holdUntilDone: hold,
       s,
       palette: colors,
@@ -255,7 +308,7 @@ export function Markdown({
     }),
     [
       textProps,
-      streaming,
+      live,
       hold,
       s,
       colors,
@@ -307,7 +360,7 @@ export function Markdown({
       {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
         <View style={s.footnotesRule} accessible accessibilityLabel="Footnotes" />
       ) : null}
-      {fadeIn ? (
+      {fadeIn && !reduceMotion ? (
         <FadeIn ms={fadeIn === true ? 250 : fadeIn} skip={!mounted.current}>
           {drawBlock(b, i)}
         </FadeIn>

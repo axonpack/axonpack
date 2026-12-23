@@ -18,12 +18,12 @@ so it runs in Expo Go, on iOS, Android and the web.
 
 <table>
   <tr>
-    <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/streaming.png" width="260" alt="A chat reply half streamed in, with the cursor at the end" /></td>
+    <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/smooth-streaming.gif" width="260" alt="A chat reply streaming in word by word: a heading, bold text, a list, a code block and a table" /></td>
     <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/code-dark.png" width="260" alt="Highlighted TypeScript with Wrap and Copy buttons, in the dark palette" /></td>
     <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/tables.png" width="260" alt="A table with bold cells and aligned columns" /></td>
   </tr>
   <tr>
-    <td>Unfinished bold, links and code fences look right while the reply arrives.</td>
+    <td>The reply arrives word by word with `smooth`, and unfinished bold, links and code fences look right.</td>
     <td>Code colours from react-pretty-print, with Copy and Wrap.</td>
     <td>Tables, task lists, images, footnotes and callouts.</td>
   </tr>
@@ -83,6 +83,8 @@ Pass the whole text received so far on every render. In the last block, an unclo
 | `numberOfLines`                | none           | Cuts each paragraph, heading and cell at this many lines, with an ellipsis                                                                                         |
 | `maxBlocks`                    | none           | Draws only the first this many blocks, for a preview                                                                                                               |
 | `fadeIn`                       | `false`        | Fades each new block in as it arrives (250 ms, or a number of milliseconds)                                                                                        |
+| `smooth`                       | `false`        | Shows the text a few words at a time at a steady pace (30 words a second, or `{ rate }`), and fades each new word in over 600 ms (`{ fade }`, or `false`)          |
+| `onStreamingEnd`               | none           | Called once when `streaming` is false and every word is shown                                                                                                      |
 | `holdUntilDone`                | none           | `['code', 'table']` shows a placeholder until each is complete                                                                                                     |
 | `virtualized`                  | `false`        | Draws the blocks in a `FlatList`, for very long texts. It scrolls by itself                                                                                        |
 | `direction`                    | none           | `'auto'` gives each block the direction of its first letter, so Arabic and Hebrew read right to left. `'ltr'` or `'rtl'` sets one for all                          |
