@@ -21,6 +21,7 @@ const LIBRARIES = [
   'expo-linking',
   'expo-router',
   'expo-secure-store',
+  'expo-sqlite',
   'expo-status-bar',
   'expo-system-ui',
   'expo-updates',
@@ -59,16 +60,18 @@ describe('expo-template', () => {
   });
 
   test('the devtools are on only in development', () => {
-    expect(read('devtools.ts')).toContain('enabled: __DEV__,');
+    expect(read('src/devtools.ts')).toContain('enabled: __DEV__,');
   });
 
   test('the devtools, the preview plugin and the metro wrap are wired', () => {
-    expect(read('app/_layout.tsx')).toContain('AppProviders');
-    expect(read('providers/app-providers.tsx')).toContain(
-      '<DevtoolsProvider config={devtoolsConfig}>',
-    );
+    expect(read('src/app/_layout.tsx')).toContain('<DevtoolsProvider config={devtoolsConfig}>');
     expect(json('app.json').expo.plugins).toContain('@axonpack/preview');
     expect(read('metro.config.js')).toContain('withDevtools(');
+  });
+
+  test('@/ points at src, where the routes live', () => {
+    expect(json('tsconfig.json').compilerOptions.paths['@/*']).toEqual(['./src/*']);
+    read('src/app/_layout.tsx');
   });
 
   test('the config files parse and the eas profiles extend a base', () => {
@@ -80,7 +83,7 @@ describe('expo-template', () => {
   });
 
   test('nothing from a client project is in it', () => {
-    const files = ['package.json', 'app.json', 'eas.json', 'devtools.ts', 'README.md'];
+    const files = ['package.json', 'app.json', 'eas.json', 'src/devtools.ts', 'README.md'];
     for (const file of files)
       expect(read(file).toLowerCase()).not.toMatch(/empathika|careapps|tuliptech/);
   });
