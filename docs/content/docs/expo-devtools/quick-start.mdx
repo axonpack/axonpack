@@ -1,11 +1,12 @@
 ---
 title: Quick start
 icon: Rocket
-description: Wrap your app in the provider once, at the root. That is the whole setup.
+description: Wrap your app in the provider once, at the root, and wrap your Metro config.
 ---
 
-One thing has to happen: `<DevtoolsProvider>` wraps your app, **once, at the root**. It starts the
-devtools and hosts the panel. Nothing else.
+Two things have to happen. `<DevtoolsProvider>` wraps your app, **once, at the root**: it starts the
+devtools and hosts the panel. Then `withDevtools` wraps your Metro config (step 3), which serves the
+tab in React Native DevTools.
 
 ## 1. Keep the config in its own file
 
@@ -71,7 +72,7 @@ export default function App() {
 
 </Tabs>
 
-That is it. Drag the button anywhere on screen, tap it to open the panel, and the Network and Console
+The button starts a quarter of the way down the right edge. Drag it anywhere on screen, tap it to open the panel, and the Network and Console
 tabs are already recording. Navigation records too, once it has found your navigator. The Storage tab is empty until you tell it which stores you
 use. See [Storage](/docs/expo-devtools/storage). The Query and SQLite tabs come from [supports](/docs/expo-devtools/supports), see [TanStack Query](/docs/expo-devtools/supports/tanstack-query) and [SQLite](/docs/expo-devtools/supports/sqlite). The Files tab stays hidden until you pass `expo-file-system`, see [Files](/docs/expo-devtools/files). The panel reopens on whichever tab you last had open, for as long as
 the app is running.
@@ -80,10 +81,10 @@ The Navigation tab finds Expo Router on its own. With React Navigation, put the 
 `NavigationContainer` and it finds that too. A provider above the container needs the container handed
 over with `useDevtoolsNavigation`. See [Navigation](/docs/expo-devtools/navigation).
 
-## 3. Optional: the tabs on your computer
+## 3. Wrap the Metro config
 
-For the same tabs in React Native DevTools too, add one line to `metro.config.js` and restart
-Metro:
+Required for the Axonpack tab in React Native DevTools, which has the same tabs on your computer.
+Add one line to `metro.config.js` and restart Metro:
 
 ```js title="metro.config.js"
 const { getDefaultConfig } = require('expo/metro-config');
@@ -96,6 +97,9 @@ With no `metro.config.js` yet, `npx expo customize metro.config.js` writes Expo'
 wrap. If the file already wraps its config in something else, put `withDevtools(...)` around the
 outermost call. `withDevtools` is the same wrap as `withReactNativeDevtoolsTab` from
 `@axonpack/react-native-devtools-tab`, so an app that has both packages uses one of them.
+
+Without this line the in-app panel still works. A debug build logs one warning, "Add withDevtools to
+metro.config.js to get the React Native DevTools tab", when Metro isn't wrapped.
 
 Press `j` in Metro and the **Axonpack** tab is beside Console and Sources. [React Native
 DevTools](/docs/expo-devtools/react-native-devtools) has the rest. On React Native below 0.86 the

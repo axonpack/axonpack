@@ -26,6 +26,7 @@ that runs in the app.
 - [x] Stacked header values.
 - [x] A hex dump of a binary body.
 - [x] Open DevTools on the Axonpack tab from the app's own panel.
+- [x] A debug build warns once when `metro.config.js` isn't wrapped with `withDevtools`.
 - [x] The whole log as the export file, and every count as the device counts it.
 - [x] Reading on the desktop changes nothing on the device: the on-device panel still opens, still
       records, and still works with the dev server gone.

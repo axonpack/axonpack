@@ -22,7 +22,7 @@ export const AGENT_PROMPTS: Record<string, AgentPromptEntry> = {
     pkg: "@axonpack/expo-devtools",
     pages: ["installation", "quick-start", "production"],
     extra:
-      "Mount the provider once at the root. Turn it off in production with `config.enabled`, as the production page says.",
+      "Mount the provider once at the root, and wrap the Metro config with `withDevtools` from `@axonpack/expo-devtools/metro` (required, as the quick start says). Turn it off in production with `config.enabled`, as the production page says.",
   },
   preview: {
     pkg: "@axonpack/preview",
