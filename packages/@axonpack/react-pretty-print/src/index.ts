@@ -28,6 +28,7 @@ export {
   collectMatchingXmlPaths,
   DEFAULT_SEARCH_MODES,
   detectLanguage,
+  resolveLanguage,
   findMatches,
   formatCode,
   formatCopyValue,

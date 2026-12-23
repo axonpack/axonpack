@@ -12,6 +12,7 @@ take it and leave the components alone.
 | Export                   | Signature                                                      | Notes                                                          |
 | ------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------- |
 | `detectLanguage`         | `(mimeType: string \| undefined, body: string) => Language`    | Reads the content type, then sniffs the body                   |
+| `resolveLanguage`        | `(name?: string) => Language`                                  | Maps a language name or fence alias to a supported language; `plain` if unknown |
 | `tokenize`               | `(code: string, language: Language) => Token[]`                | Concatenating `text` returns the input unchanged               |
 | `formatCode`             | `(code: string, language: Language) => string`                 | Returns the input for a language it does not format            |
 | `parseXml`               | `(source: string) => { root } \| { error }`                    | Never throws                                                   |
@@ -31,7 +32,7 @@ take it and leave the components alone.
 
 | Export                  | Value    | Meaning                                                        |
 | ----------------------- | -------- | -------------------------------------------------------------- |
-| `SUPPORTED_LANGUAGES`   | 38       | Sorted                                                         |
+| `SUPPORTED_LANGUAGES`   | 39       | Sorted                                                         |
 | `MAX_HIGHLIGHT_LENGTH`  | `50_000` | Above this, `CodeHighlight` renders unhighlighted              |
 | `MAX_SEARCHABLE_LENGTH` | `50_000` | The point past which a string is not searched                  |
 | `ARRAY_CHUNK_SIZE`      | `10`     | Arrays longer than this are bucketed                           |

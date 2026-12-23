@@ -2,7 +2,7 @@ import type { Language } from '@axonpack/react-pretty-print';
 import type { PrettyPrintTheme } from '@axonpack/react-pretty-print/themes';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-/** All 38 languages as a wrapping row of chips — one panel is shown for whichever is selected. */
+/** All 39 languages as a wrapping row of chips — one panel is shown for whichever is selected. */
 export function LanguagePicker({
   languages,
   selected,

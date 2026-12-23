@@ -21,6 +21,7 @@ type Rule = { type: TokenType; pattern: RegExp };
 export type Language =
   // Braces, semicolons, `//` line comments.
   | 'javascript'
+  | 'jsx'
   | 'typescript'
   | 'tsx'
   | 'java'
@@ -70,6 +71,7 @@ export const MAX_HIGHLIGHT_LENGTH = 50_000;
 
 const MIME_LANGUAGES: [RegExp, Language][] = [
   [/typescript|tsx/, 'typescript'],
+  [/jsx/, 'jsx'],
   [/javascript|ecmascript|jscript/, 'javascript'],
   [/json5/, 'json5'],
   [/json/, 'json'],
@@ -326,6 +328,7 @@ const ATTRIBUTE = /^#\[[^\]\n]*\]/;
 
 const LANGUAGE_RULES: Record<Language, Rule[]> = {
   javascript: braceFamily(KEYWORDS.javascript, ANNOTATION),
+  jsx: braceFamily(KEYWORDS.javascript, ANNOTATION),
   typescript: braceFamily(KEYWORDS.typescript, ANNOTATION),
   tsx: braceFamily(KEYWORDS.typescript, ANNOTATION),
   java: braceFamily(KEYWORDS.java, ANNOTATION),
@@ -407,6 +410,57 @@ export function tokenize(code: string, language: Language): Token[] {
 
 // ----------------------------------------------------------------- re-indenting
 
+/** The names people write after a code fence's backticks, mapped to the language they mean. */
+const LANGUAGE_ALIASES: Record<string, Language> = {
+  js: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  ts: 'typescript',
+  py: 'python',
+  sh: 'bash',
+  shell: 'bash',
+  zsh: 'bash',
+  console: 'bash',
+  yml: 'yaml',
+  rb: 'ruby',
+  kt: 'kotlin',
+  rs: 'rust',
+  golang: 'go',
+  cs: 'csharp',
+  'c#': 'csharp',
+  'c++': 'cpp',
+  cc: 'cpp',
+  hpp: 'cpp',
+  md: 'markdown',
+  htm: 'html',
+  patch: 'diff',
+  docker: 'dockerfile',
+  text: 'plain',
+  txt: 'plain',
+  plaintext: 'plain',
+  gql: 'graphql',
+  proto: 'protobuf',
+  make: 'makefile',
+  mk: 'makefile',
+  kts: 'kotlin',
+  jsonc: 'json5',
+  conf: 'ini',
+  cfg: 'ini',
+  env: 'properties',
+  vue: 'html',
+  svelte: 'html',
+  sass: 'scss',
+  objc: 'c',
+  'objective-c': 'c',
+};
+
+/** A language name or fence alias (any case) to a supported language; unknown names are `plain`. */
+export function resolveLanguage(name?: string): Language {
+  const key = name?.trim().toLowerCase() ?? '';
+  const language = LANGUAGE_ALIASES[key] ?? key;
+  return Object.hasOwn(LANGUAGE_RULES, language) ? (language as Language) : 'plain';
+}
+
 const INDENT_UNIT = '  ';
 
 /**
@@ -416,6 +470,7 @@ const INDENT_UNIT = '  ';
  */
 const FORMATTABLE = new Set<Language>([
   'javascript',
+  'jsx',
   'typescript',
   'tsx',
   'java',

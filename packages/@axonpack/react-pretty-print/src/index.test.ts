@@ -35,6 +35,7 @@ test('the published surface is exactly this', () => {
     'isExpandable',
     'isPlainObject',
     'parseXml',
+    'resolveLanguage',
     'splitByMatches',
     'testMatch',
     'tokenize',

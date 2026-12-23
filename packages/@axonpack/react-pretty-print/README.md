@@ -2,7 +2,7 @@
 
 Collapsible JSON and XML trees and a syntax highlighter for **React and React Native from one
 implementation**. You pass the container, text and pressable components in; the package owns the
-logic — expansion state, array chunking, collapsed-node previews, an XML parser, a 38-language
+logic — expansion state, array chunking, collapsed-node previews, an XML parser, a 39-language
 tokenizer and 130 palettes.
 
 No dependencies. Nothing in it imports `react-native` or touches the DOM, so a web project installs
@@ -24,7 +24,7 @@ components straight in with no adapter to write.
     <td colspan="2"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/react-pretty-print/docs/screenshots/code-highlight.png" width="780" alt="Rust code highlighted, with the matches for a search marked" /></td>
   </tr>
   <tr>
-    <td colspan="2">Rust, one of 38 languages, with the matches for a search marked.</td>
+    <td colspan="2">Rust, one of 39 languages, with the matches for a search marked.</td>
   </tr>
 </table>
 
@@ -167,8 +167,8 @@ Required. The source as a string.
 
 ### language
 
-Required. One of the 38 in [Languages](#languages). Use `detectLanguage()` if you have a content
-type rather than a known language.
+Required. One of the 39 in [Languages](#languages). Use `detectLanguage()` if you have a content
+type rather than a known language. A fence alias such as `js` or `py` is accepted too (see [Fence aliases](#fence-aliases)).
 
 ### theme
 
@@ -373,21 +373,25 @@ It has to be a single family name, not a CSS stack: React Native looks the strin
 
 ## Languages
 
-38, exported as `SUPPORTED_LANGUAGES`.
+39, exported as `SUPPORTED_LANGUAGES`.
 
-| Group                 | Languages                                                                                                              | `format` re-indents |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Braces, `//`, `/* */` | `javascript` `typescript` `tsx` `java` `kotlin` `swift` `go` `rust` `c` `cpp` `csharp` `php` `dart` `scala` `protobuf` | yes                 |
-| `#` comments          | `python` `ruby` `bash` `dockerfile` `makefile` `graphql`                                                               | `graphql` only      |
-| Key/value             | `json` `json5` `yaml` `toml` `ini` `properties`                                                                        | `json` and `json5`  |
-| Angle brackets        | `html` `xml` `svg` `markdown`                                                                                          | no                  |
-| Stylesheets           | `css` `scss` `less`                                                                                                    | yes                 |
-| Line-oriented         | `sql` `diff` `log`                                                                                                     | `sql` only          |
-| Unstyled              | `plain`                                                                                                                | no                  |
+| Group                 | Languages                                                                                                                    | `format` re-indents |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Braces, `//`, `/* */` | `javascript` `jsx` `typescript` `tsx` `java` `kotlin` `swift` `go` `rust` `c` `cpp` `csharp` `php` `dart` `scala` `protobuf` | yes                 |
+| `#` comments          | `python` `ruby` `bash` `dockerfile` `makefile` `graphql`                                                                     | `graphql` only      |
+| Key/value             | `json` `json5` `yaml` `toml` `ini` `properties`                                                                              | `json` and `json5`  |
+| Angle brackets        | `html` `xml` `svg` `markdown`                                                                                                | no                  |
+| Stylesheets           | `css` `scss` `less`                                                                                                          | yes                 |
+| Line-oriented         | `sql` `diff` `log`                                                                                                           | `sql` only          |
+| Unstyled              | `plain`                                                                                                                      | no                  |
 
 Indentation-sensitive and line-oriented formats are excluded from `format` deliberately: `python`
 and `yaml` carry meaning in the whitespace they already have, markup and markdown have their own
 shape, and a diff or a log is already one record per line.
+
+### Fence aliases
+
+`language` also takes the name written after a code fence's backticks, in any case. These map to a language above: `js` `mjs` `cjs` `ts` `py` `sh` `shell` `zsh` `console` `yml` `rb` `kt` `rs` `golang` `cs` `c#` `c++` `cc` `hpp` `md` `htm` `patch` `docker` `text` `txt` `plaintext` `gql` `proto` `make` `mk` `kts` `jsonc` `conf` `cfg` `env` `vue` `svelte` `sass` `objc` `objective-c`. Unknown names render as `plain`. `resolveLanguage(name)` does the same lookup and returns a `Language`.
 
 ## Utilities
 
@@ -397,6 +401,7 @@ parsed output and skip the components.
 | Export                   | Signature                                                       | Notes                                                                                                            |
 | ------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `detectLanguage`         | `(mimeType: string \| undefined, body: string) => Language`     | Reads the content type, then sniffs the body. Use it when a server labels everything `text/plain`.               |
+| `resolveLanguage`        | `(name?: string) => Language`                                   | Maps a language name or fence alias to a supported language; `plain` if unknown                                  |
 | `tokenize`               | `(code: string, language: Language) => Token[]`                 | `{ type, text }` per token; concatenating `text` returns the input unchanged. This is the renderer escape hatch. |
 | `formatCode`             | `(code: string, language: Language) => string`                  | Re-indents, or returns the input for a language it does not format.                                              |
 | `SUPPORTED_LANGUAGES`    | `Language[]`                                                    | Sorted.                                                                                                          |

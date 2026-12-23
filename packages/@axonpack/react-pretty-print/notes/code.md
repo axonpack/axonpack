@@ -2,8 +2,9 @@
 
 Syntax highlighting, with no highlighting engine underneath it.
 
-- [x] Thirty-eight languages, from the C family through the shell family to the line-oriented formats
+- [x] Thirty-nine languages, from the C family through the shell family to the line-oriented formats
 - [x] The language can be worked out from a content type, falling back to reading the body
+- [x] Fence names such as `js`, `py` and `sh` are accepted as the language, through `resolveLanguage()`
 - [x] Minified source is re-indented before it is shown, and that can be turned off
 - [x] Text is never dropped: whatever comes in is what renders
 - [x] A body past a size cap renders unhighlighted rather than blocking, and the cap can be raised or removed

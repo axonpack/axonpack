@@ -11,7 +11,7 @@ import {
 import { CODE_SAMPLES, sampleData, sampleXml } from './sample-data';
 
 /**
- * The example is the only place all 38 languages and every renderer are actually looked at, so its
+ * The example is the only place all 39 languages and every renderer are actually looked at, so its
  * fixtures are load-bearing: a sample that demonstrates nothing makes the panel look right while
  * showing nothing, which is exactly the failure eyeballing a screen misses.
  *
