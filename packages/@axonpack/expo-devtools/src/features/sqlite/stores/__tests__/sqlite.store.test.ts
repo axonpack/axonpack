@@ -196,6 +196,26 @@ describe('several databases', () => {
     expect(sqliteStore.getState().table).toBe('other');
   });
 
+  it('opens a database by name on first read, once, and shows a failed open as an error', async () => {
+    const opened = openTestDatabase();
+    const client = { openDatabaseAsync: jest.fn(async () => opened) };
+    const failing = {
+      open: () => {
+        throw new Error('unable to open database file');
+      },
+    };
+    sqliteStore.setDatabases([{ name: 'broken.db', client: failing }, { name: 'app.db' }], client);
+
+    await sqliteStore.loadTables();
+    expect(sqliteStore.getState().result?.error).toBe('unable to open database file');
+    expect(sqliteStore.getState().loading).toBe(false);
+
+    await sqliteStore.selectDatabase(1);
+    await sqliteStore.loadTables();
+    expect(sqliteStore.getState().table).toBe('notes');
+    expect(client.openDatabaseAsync).toHaveBeenCalledTimes(1);
+  });
+
   it('numbers a repeated name', () => {
     const db = openTestDatabase();
     sqliteStore.setDatabases([

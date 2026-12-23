@@ -111,6 +111,7 @@ export type {
 export type { StorageEntry, StorageAdapterState } from './features/storage/stores/storage.store';
 export type { StoredValueKind } from './features/storage/utils/classify-value.util';
 export type {
+  SQLiteClientLike,
   SQLiteDatabaseLike,
   SQLiteDatabaseRegistration,
 } from './features/sqlite/services/query-sqlite.service';

@@ -65,7 +65,10 @@ import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,
 } from '../features/storage/services/define-adapter.service';
-import type { SQLiteDatabaseRegistration } from '../features/sqlite/services/query-sqlite.service';
+import type {
+  SQLiteClientLike,
+  SQLiteDatabaseRegistration,
+} from '../features/sqlite/services/query-sqlite.service';
 import { configureSQLiteClear } from '../features/sqlite/services/clear-sqlite-table.service';
 import { sqliteStore } from '../features/sqlite/stores/sqlite.store';
 import { configureStorageRedaction } from '../features/storage/services/redact-storage.service';
@@ -457,11 +460,24 @@ export type DevtoolsStorageConfig = {
  */
 export type DevtoolsSQLiteConfig = {
   /**
-   * The open databases to inspect, each under a name of your choosing:
+   * What opens a database registered by file name: the `expo-sqlite` namespace (`import * as SQLite
+   * from 'expo-sqlite'`) or `NitroSQLite` from `react-native-nitro-sqlite`. A database's own
+   * `client` wins over this one. Unset by default.
+   */
+  client?: SQLiteClientLike;
+  /**
+   * The databases to inspect. Give each an open `db`, or a file `name` (plus an optional `path`)
+   * that the tab opens with `client` the first time you pick it:
    *
    * ```ts
-   * const db = await SQLite.openDatabaseAsync('app.db');
-   * sqlite: { databases: [{ name: 'app.db', db }] }
+   * sqlite: {
+   *   client: SQLite,
+   *   databases: [
+   *     { name: 'app.db' },
+   *     { name: 'cache.db', path: Paths.cache.uri },
+   *     { name: 'legacy.db', db: legacyDb },
+   *   ],
+   * }
    * ```
    *
    * The tab lists their tables and columns, pages through rows, and runs the SQL you type. That SQL
@@ -860,7 +876,8 @@ export function startDevtools<TThemeName extends string = never>(
   if (uniqueClients.length > 0) queryStore.setClients(uniqueClients);
 
   // Only when enabled, so a release build never holds the handle, and the tab stays hidden there.
-  if (config?.sqlite?.databases?.length) sqliteStore.setDatabases([...config.sqlite.databases]);
+  if (config?.sqlite?.databases?.length)
+    sqliteStore.setDatabases([...config.sqlite.databases], config.sqlite.client);
   configureSQLiteClear(config?.sqlite?.allowClear === true);
 
   navigationStore.setRedaction(redactNavigation);

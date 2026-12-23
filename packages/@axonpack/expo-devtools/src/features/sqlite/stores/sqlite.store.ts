@@ -2,17 +2,25 @@ import { createAxonStore } from '../../../core/stores/axon.store';
 import { clearSQLiteTable } from '../services/clear-sqlite-table.service';
 import {
   listTables,
+  openSQLiteDatabase,
   quoteIdentifier,
   readPage,
   runQuery,
+  type SQLiteClientLike,
+  type SQLiteDatabaseLike,
   type SQLiteDatabaseRegistration,
   type SQLiteResult,
   type SQLiteTable,
 } from '../services/query-sqlite.service';
 
+type OpenResult = { db?: SQLiteDatabaseLike; error?: string };
+
+/** A registered database under its label, opened the first time it is asked for. */
+export type SQLiteDatabaseEntry = { name: string; open(): Promise<OpenResult> };
+
 export type SQLiteState = {
   /** Set once, at start, and only when the devtools are enabled. Empty hides the tab. */
-  databases: SQLiteDatabaseRegistration[];
+  databases: SQLiteDatabaseEntry[];
   activeIndex: number;
   /** Whether SQLite's own `sqlite_%` tables are listed. Off by default. */
   showInternal: boolean;
@@ -53,11 +61,12 @@ let latestRead = 0;
  * tabs, which unmounts the view.
  */
 export const sqliteStore = createAxonStore(initial, (set, get) => {
-  const activeDb = () => get().databases[get().activeIndex]?.db;
+  const openActive = async (): Promise<OpenResult> =>
+    (await get().databases[get().activeIndex]?.open()) ?? {};
 
   async function loadPage() {
     const { table, page } = get();
-    const db = activeDb();
+    const { db } = await openActive();
     if (!db || table === null) return;
     const ticket = ++latestRead;
     set({ loading: true });
@@ -66,11 +75,13 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
   }
 
   async function loadTables() {
-    const db = activeDb();
-    if (!db) return;
+    if (!get().databases.length) return;
     const ticket = ++latestRead;
     set({ loading: true });
-    const { tables, error } = await listTables(db, { includeInternal: get().showInternal });
+    const opened = await openActive();
+    const { tables, error } = opened.db
+      ? await listTables(opened.db, { includeInternal: get().showInternal })
+      : { tables: [], error: opened.error };
     if (ticket !== latestRead) return;
     if (error) {
       set({ tables, table: null, result: { columns: [], rows: [], error }, loading: false });
@@ -93,12 +104,21 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
   return {
     // Same name twice would be two identical dropdown rows, so a repeat gets a number, the way
     // Storage numbers a repeated store.
-    setDatabases: (registered: SQLiteDatabaseRegistration[]) => {
+    setDatabases: (registered: SQLiteDatabaseRegistration[], client?: SQLiteClientLike) => {
       const seen = new Map<string, number>();
-      const databases = registered.map((entry) => {
+      const databases = registered.map((entry): SQLiteDatabaseEntry => {
         const count = (seen.get(entry.name) ?? 0) + 1;
         seen.set(entry.name, count);
-        return count === 1 ? entry : { ...entry, name: `${entry.name} (${count})` };
+        // Kept for the session once open. A failed open is not, so Refresh tries again.
+        let opening: Promise<OpenResult> | undefined;
+        return {
+          name: count === 1 ? entry.name : `${entry.name} (${count})`,
+          open: () =>
+            (opening ??= openSQLiteDatabase(entry, client).then((result) => {
+              if (result.error) opening = undefined;
+              return result;
+            })),
+        };
       });
       // A read still running against the old list must not land on the new one.
       latestRead++;
@@ -110,6 +130,8 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
     },
     /** Whether the app registered any database, which is what shows the tab. */
     hasDatabases: () => get().databases.length > 0,
+    /** The open database, opening it first if this is the first read. */
+    openActive,
     loadTables,
     toggleInternal: () => {
       set({ showInternal: !get().showInternal });
@@ -128,25 +150,26 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
     },
     setQuery: (query: string) => set({ query }),
     runQuery: async () => {
-      const db = activeDb();
       const { query } = get();
-      if (!db || !query.trim()) return;
+      if (!get().databases.length || !query.trim()) return;
       const ticket = ++latestRead;
       set({ table: null, loading: true });
-      const result = await runQuery(db, query);
+      const { db, error: openError } = await openActive();
+      const result = db ? await runQuery(db, query) : { columns: [], rows: [], error: openError };
       if (ticket !== latestRead) return;
       set({ result, loading: false });
       // The query may have created or dropped a table, and the picker should say so.
-      if (!result.error) {
+      if (db && !result.error) {
         const { tables, error } = await listTables(db, { includeInternal: get().showInternal });
         if (!error && ticket === latestRead) set({ tables });
       }
     },
     /** Empties the open table, if `sqlite.allowClear` lets it, and returns SQLite's error if any. */
     clearTable: async () => {
-      const db = activeDb();
       const { table } = get();
-      if (!db || table === null) return undefined;
+      if (table === null) return undefined;
+      const { db, error: openError } = await openActive();
+      if (!db) return openError;
       const { error } = await clearSQLiteTable(db, table);
       if (!error) {
         set({ page: 0 });

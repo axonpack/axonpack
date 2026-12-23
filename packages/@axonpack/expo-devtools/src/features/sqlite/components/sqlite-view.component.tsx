@@ -65,8 +65,10 @@ export function SQLiteView() {
   ];
 
   async function exportAs(format: SQLiteExportFormat) {
-    if (!db || !openTable) return;
-    const { text, error } = await exportSQLiteTable(db.db, openTable, format);
+    if (!openTable) return;
+    const opened = await sqliteStore.openActive();
+    if (!opened.db) return;
+    const { text, error } = await exportSQLiteTable(opened.db, openTable, format);
     if (error) Alert.alert('Could not export', error);
     else shareSQLiteText(sqliteExportFileName(openTable.name, format), text, MIME_TYPES[format]);
   }

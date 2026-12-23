@@ -2,10 +2,12 @@ import { DatabaseSync } from 'node:sqlite';
 
 import {
   listTables,
+  openSQLiteDatabase,
   quoteIdentifier,
   readPage,
   runQuery,
   SQLITE_PAGE_SIZE,
+  type SQLiteClientLike,
   type SQLiteDatabaseLike,
 } from '../query-sqlite.service';
 
@@ -135,5 +137,50 @@ describe('a nitro-sqlite connection', () => {
       },
     };
     expect((await runQuery(db, 'SELECT a FROM t')).rows).toEqual([{ a: 1 }, { a: 2 }]);
+  });
+});
+
+describe('openSQLiteDatabase', () => {
+  const db: SQLiteDatabaseLike = { getAllAsync: async () => [] };
+  const expo = (opened: SQLiteDatabaseLike) => ({
+    openDatabaseAsync: jest.fn(async () => opened),
+  });
+
+  it('opens by name with expo-sqlite, in the folder given', async () => {
+    const client = expo(db);
+    expect(await openSQLiteDatabase({ name: 'app.db', path: '/cache' }, client)).toEqual({ db });
+    expect(client.openDatabaseAsync).toHaveBeenCalledWith('app.db', undefined, '/cache');
+  });
+
+  it('opens an independent nitro connection', async () => {
+    const client = { open: jest.fn(() => db) };
+    expect(await openSQLiteDatabase({ name: 'app.db', path: 'data' }, client)).toEqual({ db });
+    expect(client.open).toHaveBeenCalledWith({
+      name: 'app.db',
+      location: 'data',
+      connection: 'independent',
+    });
+  });
+
+  it("prefers the database's own client, and its db over both", async () => {
+    const own: SQLiteDatabaseLike = { getAllAsync: async () => [{ own: 1 }] };
+    const root = expo(db);
+    expect(await openSQLiteDatabase({ name: 'a.db', client: expo(own) }, root)).toEqual({
+      db: own,
+    });
+    expect(await openSQLiteDatabase({ name: 'a.db', db: own }, root)).toEqual({ db: own });
+    expect(root.openDatabaseAsync).not.toHaveBeenCalled();
+  });
+
+  it('returns an error rather than throwing', async () => {
+    expect((await openSQLiteDatabase({ name: 'a.db' })).error).toMatch(/No client to open a\.db/);
+    const failing: SQLiteClientLike = {
+      open: () => {
+        throw new Error('Database a.db is already open.');
+      },
+    };
+    expect(await openSQLiteDatabase({ name: 'a.db' }, failing)).toEqual({
+      error: 'Database a.db is already open.',
+    });
   });
 });

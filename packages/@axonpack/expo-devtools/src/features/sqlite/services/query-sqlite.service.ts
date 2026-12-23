@@ -16,13 +16,72 @@ export type SQLiteDatabaseLike =
       }>;
     };
 
+/**
+ * What the tab opens a database by name with, checked by shape like `SQLiteDatabaseLike`. Either the
+ * `expo-sqlite` namespace (`openDatabaseAsync`) or `NitroSQLite` from `react-native-nitro-sqlite`
+ * (`open`).
+ */
+export type SQLiteClientLike =
+  | {
+      openDatabaseAsync(
+        name: string,
+        options?: undefined,
+        directory?: string
+      ): Promise<SQLiteDatabaseLike>;
+    }
+  | {
+      open(options: {
+        name: string;
+        location?: string;
+        connection?: 'independent';
+      }): SQLiteDatabaseLike;
+    };
+
 /** One database the SQLite tab can see, as registered in `config.sqlite.databases`. */
-export type SQLiteDatabaseRegistration = {
-  /** The label in the tab. Usually the file name. */
-  name: string;
-  /** The open database, as `openDatabaseAsync` / `openDatabaseSync` returned it. */
-  db: SQLiteDatabaseLike;
-};
+export type SQLiteDatabaseRegistration =
+  | {
+      /** The label in the tab. Usually the file name. */
+      name: string;
+      /** The open database, as `openDatabaseAsync` / `openDatabaseSync` returned it. */
+      db: SQLiteDatabaseLike;
+    }
+  | {
+      /** The file name, which the tab opens the first time you pick it. Also its label. */
+      name: string;
+      /** Its folder: `directory` for expo-sqlite, `location` for nitro. The driver's default when unset. */
+      path?: string;
+      /** Opens this one instead of `sqlite.client`. */
+      client?: SQLiteClientLike;
+    };
+
+/**
+ * Hands back the registered connection, or opens the file with its own client or the root one.
+ * Errors come back as text, like a query's.
+ */
+export async function openSQLiteDatabase(
+  entry: SQLiteDatabaseRegistration,
+  rootClient?: SQLiteClientLike
+): Promise<{ db?: SQLiteDatabaseLike; error?: string }> {
+  if ('db' in entry) return { db: entry.db };
+  const client = entry.client ?? rootClient;
+  if (!client) {
+    return {
+      error: `No client to open ${entry.name}. Set sqlite.client, or give this database its own client or db.`,
+    };
+  }
+  try {
+    if ('openDatabaseAsync' in client) {
+      return { db: await client.openDatabaseAsync(entry.name, undefined, entry.path) };
+    }
+    // nitro throws "already open" on a second default connection to a name the app already opened,
+    // so the tab takes an independent one to the same file.
+    return {
+      db: client.open({ name: entry.name, location: entry.path, connection: 'independent' }),
+    };
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+}
 
 export type SQLiteColumn = {
   name: string;
