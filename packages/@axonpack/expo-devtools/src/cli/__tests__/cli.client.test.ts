@@ -673,6 +673,20 @@ describe('choosing the app', () => {
     expect(await main(['network', '--device', 'pixel'])).toBe(0);
     expect(stdout).toContain('# network · my-app · Pixel 8 ·');
   });
+
+  it('reads DEVTOOLS_DEVICE when no flag is given, and lets the flag win', async () => {
+    metro[8081].pages.push(page('Pixel 8', 8081));
+    process.env.DEVTOOLS_DEVICE = 'pixel';
+    try {
+      expect(await main(['network'])).toBe(0);
+      expect(stdout).toContain('# network · my-app · Pixel 8 ·');
+      stdout = '';
+      expect(await main(['network', '--device', 'iphone'])).toBe(0);
+      expect(stdout).toContain('# network · my-app · iPhone 16 ·');
+    } finally {
+      delete process.env.DEVTOOLS_DEVICE;
+    }
+  });
 });
 
 describe('--help', () => {

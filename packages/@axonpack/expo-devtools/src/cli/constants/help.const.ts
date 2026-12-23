@@ -1,6 +1,7 @@
 const APP_FLAGS = `App flags (only needed when more than one app runs. See devtools apps --help)
   --app <slug>        the app's Expo slug, as \`devtools apps\` shows it
   --device <text>     part of the device name, any case
+                      DEVTOOLS_APP and DEVTOOLS_DEVICE set these two for every call
   --port <n>          look on this Metro port only (default: RCT_METRO_PORT, 8081 to 8090
                       and every port a node process listens on)
   --force             attach to an app that can't share its debugger (React Native below

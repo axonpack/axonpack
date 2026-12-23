@@ -79,7 +79,11 @@ async function command(args: CliArgs): Promise<number> {
   }
   if (name === 'apps') return listApps(apps, args);
 
-  const app = pickApp(apps, { app: args.app, device: args.device });
+  // The flags win. The variables spare an agent from repeating them on every call.
+  const app = pickApp(apps, {
+    app: args.app ?? (process.env.DEVTOOLS_APP || undefined),
+    device: args.device ?? (process.env.DEVTOOLS_DEVICE || undefined),
+  });
   if (typeof app === 'string') return fail(2, app);
   const way = wayIn(app, args.force);
   if (!way) {
