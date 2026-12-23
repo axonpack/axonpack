@@ -423,6 +423,16 @@ export const networkLogStore = {
     notify();
   },
   /**
+   * Runs every row through the redaction now in force. For rows recorded before the config that sets
+   * it up was read, which is the only time the store holds a row the current redaction has not seen.
+   */
+  reapplyRedaction() {
+    entries = entries.flatMap((entry) => redactNetworkEntry(entry) ?? []);
+    socketEntries = socketEntries.flatMap((entry) => redactNetworkEntry(entry) ?? []);
+    remerge();
+    notify();
+  },
+  /**
    * Rows saved by an earlier launch, put behind this launch's own. Already redacted when they were
    * saved, and not gated on `paused`: the record button is about what happens now.
    */

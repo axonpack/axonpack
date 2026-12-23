@@ -2,12 +2,11 @@
   "name": "@axonpack/expo-devtools",
   "version": "3.15.1",
   "description": "Development Debugging tool for React Native",
-  "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
   "keywords": [
-    "devtools",
     "Devtool",
-    "react",
+    "devtools",
     "expo",
+    "react",
     "react-native"
   ],
   "homepage": "https://axonpack.dev/docs/expo-devtools/",
@@ -15,13 +14,14 @@
     "url": "https://github.com/axonpack/axonpack/issues"
   },
   "license": "MIT",
+  "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
   "repository": {
     "type": "git",
     "url": "https://github.com/axonpack/axonpack.git",
     "directory": "packages/@axonpack/expo-devtools"
   },
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+  "bin": {
+    "devtools": "bin/devtools.js"
   },
   "files": [
     "bin",
@@ -37,9 +37,6 @@
   ],
   "main": "build/index.js",
   "types": "build/index.d.ts",
-  "bin": {
-    "devtools": "bin/devtools.js"
-  },
   "exports": {
     ".": {
       "types": {
@@ -48,6 +45,14 @@
       },
       "expo-source": "./src/index.ts",
       "default": "./build/index.js"
+    },
+    "./boot": {
+      "types": {
+        "expo-source": "./src/boot/index.ts",
+        "default": "./build/boot/index.d.ts"
+      },
+      "expo-source": "./src/boot/index.ts",
+      "default": "./build/boot/index.js"
     },
     "./support/preview/v0": {
       "types": {
@@ -78,6 +83,9 @@
       "default": "./metro.js"
     },
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "bun build src/cli/cli.client.ts --target=node --format=cjs --outfile=build/cli.cjs && node internal/module_scripts/build.js",
@@ -130,18 +138,6 @@
     "react-native-webview": "14.0.1",
     "typescript": "^5.9.2"
   },
-  "jest": {
-    "preset": "jest-expo",
-    "roots": [
-      "<rootDir>/src"
-    ],
-    "transformIgnorePatterns": [
-      "node_modules/(?!.*(react-native|expo))"
-    ],
-    "moduleNameMapper": {
-      "^@babel/runtime/(.*)$": "<rootDir>/node_modules/@babel/runtime/$1"
-    }
-  },
   "peerDependencies": {
     "@axonpack/preview": "*",
     "expo": "*",
@@ -155,5 +151,17 @@
     "@axonpack/preview": {
       "optional": true
     }
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^@babel/runtime/(.*)$": "<rootDir>/node_modules/@babel/runtime/$1"
+    },
+    "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!.*(react-native|expo))"
+    ]
   }
 }

@@ -94,6 +94,11 @@ Three capture paths feed one list: `fetch`, `XMLHttpRequest` (which is what catc
 HTTP client libraries), and any `<WebView>` you wired up. The list holds the **1,000** most recent
 requests; older ones fall off the end. Request and response bodies are kept in full, never truncated.
 
+Requests made while the app's modules load come before the provider renders. Import
+`@axonpack/expo-devtools/boot` as the first line of the entry file to record them. It runs only when
+`__DEV__` is true. When the provider starts it applies `network.redactHeaders` and `network.redact` to
+those rows, or drops them when `enabled` is false.
+
 ### Toolbar
 
 | Control         | What it does                                                                                                 |
