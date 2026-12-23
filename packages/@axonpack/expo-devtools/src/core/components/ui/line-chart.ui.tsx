@@ -8,7 +8,7 @@ const DEFAULT_HEIGHT = 64;
 
 const LABEL_GUTTER = 6;
 const LABEL_OFFSET = 6;
-const FILL_OPACITY = 0.35;
+const FILL_OPACITY = 0.65;
 
 export type LineSeries = {
   label: string;

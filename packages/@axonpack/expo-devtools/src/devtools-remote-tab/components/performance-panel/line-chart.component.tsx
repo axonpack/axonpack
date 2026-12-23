@@ -47,7 +47,7 @@ function chartSvg(series: ChartSeries[], domainMax: number, capacity: number, gr
           (_, index) => below?.[below.length - line.values.length + index] ?? 0
         );
         const under = chartPoints(floor, domainMax, capacity).split(' ').reverse().join(' ');
-        band = `<polygon fill='${line.color}' fill-opacity='.35' stroke='none' points='${points} ${under}'/>`;
+        band = `<polygon fill='${line.color}' fill-opacity='.65' stroke='none' points='${points} ${under}'/>`;
         below = line.values;
       }
       return `${band}<polyline fill='none' stroke='${line.color}' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke' points='${points}'/>`;
