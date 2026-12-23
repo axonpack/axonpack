@@ -10,16 +10,15 @@ description: The versions this is built against, what it requires you to have in
 
 | `@axonpack/expo-devtools` | Expo SDK | React Native | React |
 | ------------------------- | -------- | ------------ | ----- |
-| <VersionRange slug="expo-devtools" /> | 57 | 0.86 | 19.2 |
 | <VersionRange slug="expo-devtools" /> | 58 | 0.88 | 19.3 |
 
-Those rows are what the package is **built and tested against**: the versions in its own dev
-dependencies (SDK 57) and in the example app that exercises every tab (SDK 58).
+That row is what the package is **built and tested against**: the versions in its own dev
+dependencies and in the example app that exercises every tab. Older SDKs aren't tested.
 
 The [React Native DevTools tab](/docs/expo-devtools/react-native-devtools) comes from
 `@axonpack/react-native-devtools-tab`, which this package depends on. It needs React 19.2 or later,
 and a React Native with React Native DevTools, the debugger `j` opens. It is built and tested against
-the same rows. An older React only warns at install (npm prints `ERESOLVE overriding peer
+the same row. An older React only warns at install (npm prints `ERESOLVE overriding peer
 dependency`) and the install goes ahead, so check the version in `package.json` before installing.
 
 iOS 27 needs Expo SDK 58 or later. After moving an app to SDK 58, regenerate its iOS project with

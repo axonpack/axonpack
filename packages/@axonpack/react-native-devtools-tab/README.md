@@ -38,7 +38,7 @@ bun add @axonpack/react-native-devtools-tab
 
 It works on React 19.2 and 19.3, and the Metro side wants Node 20 or newer. The tab
 lives in React Native DevTools, so the app has to be one whose debugger is that rather than the old
-Chrome remote debugger.
+Chrome remote debugger. It is built and tested on Expo SDK 58 (React Native 0.88, React 19.3).
 
 An [agent skill](https://axonpack.dev/docs/agent-skills) teaches your coding agent this package:
 `npx skills add axonpack/skills`.

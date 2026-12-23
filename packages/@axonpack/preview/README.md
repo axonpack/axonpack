@@ -36,6 +36,7 @@ rebuild or new install. Going back to the default bundle is one tap.
 npx expo install @axonpack/preview expo-file-system
 ```
 
+It is built and tested on Expo SDK 58 (React Native 0.88, React 19.3); older SDKs aren't tested.
 It needs React Native's New Architecture, which means Expo SDK 53 or later. Under the old
 architecture the package logs one warning and always loads the default bundle, so the app still
 starts. It has native code, so it runs in a development or release build, not in Expo Go.
