@@ -17,12 +17,12 @@ Axonpack is a set of free, open-source libraries for React Native and Expo apps.
   <tr>
     <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/expo-devtools/docs/screenshots/network-log.png" width="220" alt="The expo-devtools Network tab listing captured requests" /></td>
     <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/preview/docs/screenshots/list-published-previews.png" width="220" alt="Published previews with status and environment chips, changelogs, and Delete, Switch and Update" /></td>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/streaming.png" width="220" alt="A chat reply half streamed in, with the cursor at the end" /></td>
+    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/smooth-streaming.gif" width="220" alt="A chat reply streaming in word by word: a heading, bold text, a list, a code block and a table" /></td>
   </tr>
   <tr>
     <td><code>@axonpack/expo-devtools</code>: the Network tab on the device.</td>
     <td><code>@axonpack/preview</code>: the previews published for this build.</td>
-    <td><code>@axonpack/streaming-markdown</code>: a chat reply while it streams in.</td>
+    <td><code>@axonpack/streaming-markdown</code>: a chat reply streaming in word by word.</td>
   </tr>
 </table>
 

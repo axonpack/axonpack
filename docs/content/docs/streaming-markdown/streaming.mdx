@@ -72,6 +72,8 @@ finish long after the model did.
 <Markdown smooth={{ rate: 20, fade: 400 }}>{text}</Markdown>
 ```
 
+<video src="/streaming-markdown/smooth-streaming.mp4" aria-label="A chat reply streaming in word by word: a heading, bold text, a list, a code block and a table" width={300} autoPlay loop muted playsInline />
+
 Each new word fades in over 600 ms. `fade` sets the time in milliseconds, and `fade: false` turns it
 off. The fade covers the last paragraph, heading, list item or quote that is still arriving. Words
 inside bold or italic fade too, and the fade stops at a link or inline code, which keep their own

@@ -23,6 +23,7 @@ export const Message = ({ text }: { text: string }) => <Markdown>{text}</Markdow
 <div className="not-prose flex flex-wrap gap-4">
   <img src="/streaming-markdown/screenshots/streaming.png" alt="A chat reply half streamed in, with a numbered list, a code block and the cursor at the end" width={300} />
   <img src="/streaming-markdown/screenshots/streaming-dark.png" alt="The same reply in the dark palette" width={300} />
+  <video src="/streaming-markdown/smooth-streaming.mp4" aria-label="A chat reply streaming in word by word: a heading, bold text, a list, a code block and a table" width={300} autoPlay loop muted playsInline />
 </div>
 
 It is plain TypeScript. There is no native code, so it runs in Expo Go, on iOS, Android and web, and

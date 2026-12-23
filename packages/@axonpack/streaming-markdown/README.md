@@ -18,12 +18,12 @@ so it runs in Expo Go, on iOS, Android and the web.
 
 <table>
   <tr>
-    <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/streaming.png" width="260" alt="A chat reply half streamed in, with the cursor at the end" /></td>
+    <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/smooth-streaming.gif" width="260" alt="A chat reply streaming in word by word: a heading, bold text, a list, a code block and a table" /></td>
     <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/code-dark.png" width="260" alt="Highlighted TypeScript with Wrap and Copy buttons, in the dark palette" /></td>
     <td width="33%"><img src="https://raw.githubusercontent.com/axonpack/axonpack/main/packages/@axonpack/streaming-markdown/docs/screenshots/tables.png" width="260" alt="A table with bold cells and aligned columns" /></td>
   </tr>
   <tr>
-    <td>Unfinished bold, links and code fences look right while the reply arrives.</td>
+    <td>The reply arrives word by word with `smooth`, and unfinished bold, links and code fences look right.</td>
     <td>Code colours from react-pretty-print, with Copy and Wrap.</td>
     <td>Tables, task lists, images, footnotes and callouts.</td>
   </tr>
