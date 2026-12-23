@@ -5,7 +5,7 @@ description: The panel on your computer, in its own Axonpack tab beside Console 
 ---
 
 The package puts an **Axonpack** tab in React Native DevTools, the debugger that opens when you press
-`j` in Metro. It holds the device's Network, Console, Performance, Storage, SQLite, Preview, Redux, Zustand, Crashes, CLI and Debug tabs,
+`j` in Metro. It holds the device's Network, Console, Performance, Storage, SQLite, Files, Preview, Redux, Zustand, Crashes, CLI and Debug tabs,
 laid out like Chrome's own panels, and it reads the app's own stores: a request made on the phone is a
 row on the desktop the moment it starts, and a filter set on one side is set on the other.
 
@@ -117,6 +117,18 @@ so a table picked on one side is open on the other.
 - The header gives each column's declared type and `NOT NULL`, and marks the primary key. The pager pages 50 rows at a time.
 - Click a row to see every column in full beside the grid, and copy the row as JSON from there.
 - **Run** runs the SQL box. There is no Cmd+Enter, since a key press reaches the app without its modifiers.
+
+## Files
+
+There when the app passes `expo-file-system` in `fileSystem.module`. It is the device's
+[Files tab](/docs/expo-devtools/files): the folder and the page are shared, so a folder opened on one
+side is open on the other.
+
+- The folder picker and the path come first in the toolbar. **Up** and **Refresh** sit at the right end.
+- The list shows each entry's name, size and last change, 50 to a page.
+- Click a folder to open it. Click a file to see its path, details and preview beside the list. An
+  image up to 2 MB is drawn there.
+- **Delete** in the pane deletes the open file, only with `fileSystem.allowDelete`, and asks first.
 
 ## Preview
 

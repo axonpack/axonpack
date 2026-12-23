@@ -19,6 +19,7 @@ import { DebugView } from '../../../features/debug/components/debug-view.compone
 import { NavigationView } from '../../../features/navigation/components/navigation-view.component';
 import { NetworkView } from '../../../features/network/components/network-view.component';
 import { PerformanceView } from '../../../features/performance/components/performance-view.component';
+import { FileSystemView } from '../../../features/file-system/components/file-system-view.component';
 import { SQLiteView } from '../../../features/sqlite/components/sqlite-view.component';
 import { QueryView } from '../../../features/query/components/query-view.component';
 import { StorageView } from '../../../features/storage/components/storage-view.component';
@@ -66,6 +67,8 @@ export function DevtoolsPanel({ onClose }: { onClose: () => void }) {
         return <QueryView />;
       case 'sqlite':
         return <SQLiteView />;
+      case 'files':
+        return <FileSystemView />;
       case 'navigation':
         return <NavigationView />;
       case 'crashes':

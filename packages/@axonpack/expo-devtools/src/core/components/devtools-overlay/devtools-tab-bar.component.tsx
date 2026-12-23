@@ -9,6 +9,10 @@ import {
   useNavigationStore,
 } from '../../../features/navigation/stores/navigation.store';
 import { queryStore, useQueryStore } from '../../../features/query/stores/query.store';
+import {
+  fileSystemStore,
+  useFileSystemStore,
+} from '../../../features/file-system/stores/file-system.store';
 import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
@@ -26,6 +30,7 @@ export type DevtoolsTab =
   | 'storage'
   | 'query'
   | 'sqlite'
+  | 'files'
   | 'navigation'
   | 'crashes'
   | 'ai-usage'
@@ -40,6 +45,7 @@ const TABS: (TabEntry & { key: DevtoolsTab })[] = [
   { key: 'storage', label: 'Storage', icon: 'storage' },
   { key: 'query', label: 'Query', icon: 'cached' },
   { key: 'sqlite', label: 'SQLite', icon: 'table-chart' },
+  { key: 'files', label: 'Files', icon: 'folder' },
   { key: 'navigation', label: 'Navigation', icon: 'alt-route' },
   { key: 'crashes', label: 'Crashes', icon: 'bug-report' },
   // The tab was called AI Usage. Its key, its panel id and its code in features/ai-usage keep that
@@ -96,10 +102,16 @@ export function DevtoolsTabBar({
   const routerKind = useNavigationStore(navigationStore.getRouterKind);
   const hasQueryClient = useQueryStore(queryStore.hasClient);
   const hasDatabases = useSQLiteStore(sqliteStore.hasDatabases);
+  const hasFileSystem = useFileSystemStore(fileSystemStore.hasFileSystem);
   const supports = useSupportsStore(supportsStore.getSupports);
   const logo = useAppLogoStore(appLogoStore.getLogo);
   const tabs = shownTabs(
-    { navigation: routerKind !== null, query: hasQueryClient, sqlite: hasDatabases },
+    {
+      navigation: routerKind !== null,
+      query: hasQueryClient,
+      sqlite: hasDatabases,
+      files: hasFileSystem,
+    },
     supports
   );
   const current = tabs.find(({ key }) => key === tab) ?? tabs[0];

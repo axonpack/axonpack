@@ -12,6 +12,7 @@ This file ships inside the package. The same reference, split into pages and sea
 - [Performance tab](#performance-tab)
 - [Storage tab](#storage-tab)
 - [SQLite tab](#sqlite-tab)
+- [Files tab](#files-tab)
 - [Preview tab](#preview-tab)
 - [Redux tab](#redux-tab)
 - [Zustand tab](#zustand-tab)
@@ -35,15 +36,15 @@ full-screen modal; the button itself never appears inside the modal. With
 
 ### Header row
 
-| Item          | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Logo          | Your app's logo from `config.logo`, or the axonpack logo when it isn't set.                                                                                                                                                                                                                                                                                                                                                                     |
-| Tool button   | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble.                                                                                                                                                                                                                                                                                             |
-| Previous tool | After you switch tools, a plain button after the tool button shows **<** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put.                                                                                                    |
-| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **SQLite**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. SQLite, Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
-| Error badge   | A red count on Console in the bubble, showing captured `console.error`s. Crashes carries the same badge for unread reports.                                                                                                                                                                                                                                                                                                                     |
-| Palette (🎨)  | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                                                                                                                                                                            |
-| Close (✕)     | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                                                                                                                                                                                    |
+| Item          | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logo          | Your app's logo from `config.logo`, or the axonpack logo when it isn't set.                                                                                                                                                                                                                                                                                                                                                                                       |
+| Tool button   | The open tab's icon and name in a tinted button, with its badge and a chevron. A red dot means another tab has a badge. Tap it for the tool bubble.                                                                                                                                                                                                                                                                                                               |
+| Previous tool | After you switch tools, a plain button after the tool button shows **<** and the tab you came from. Tap it to go back. It then offers the tab you just left, so two taps flip between a pair. It is hidden until the first switch, and when that tab's support is gone. The buttons scroll sideways when they don't fit; the logo stays put.                                                                                                                      |
+| Tool bubble   | Every tab in a grid: **Network**, **Console**, **Performance**, **Storage**, **SQLite**, **Files**, **Query**, **Navigation**, **Preview**, **Redux**, **Zustand**, **Crashes**, **CLI**, **Debug**. SQLite, Files, Query, Navigation, Preview, Redux and Zustand show only when the app has one to show. Two columns on a phone, three on a wider screen, and it scrolls when the screen is too short. Tap a tab to open it, or tap outside to close the bubble. |
+| Error badge   | A red count on Console in the bubble, showing captured `console.error`s. Crashes carries the same badge for unread reports.                                                                                                                                                                                                                                                                                                                                       |
+| Palette (🎨)  | Opens the theme list; the active one is ticked. Applies immediately.                                                                                                                                                                                                                                                                                                                                                                                              |
+| Close (✕)     | Dismisses the panel. Recording carries on while it's closed.                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 In a debug build whose bundle came from Metro, a strip under the header says **Metro server
 detected**. Its **Open DevTools** button opens React Native DevTools on the Axonpack tab, the same
@@ -605,6 +606,48 @@ downloads of the open table, and **Clear table** when `sqlite.allowClear` is on,
 The header names each column's declared type and `NOT NULL` and marks the primary key. Click a row to open every
 column in full beside the grid, with a copy-as-JSON button. **Run** is a button only: a key press
 reaches the app without Cmd or Ctrl.
+
+## Files tab
+
+The document, cache and bundle folders of the `expo-file-system` module the app passes, with a
+preview of each file. Like SQLite it **finds nothing by itself**: with no `fileSystem.module` the tab
+is not shown. It uses the `File`, `Directory` and `Paths` API, not `expo-file-system/legacy`. Guide:
+[Files](https://axonpack.dev/docs/expo-devtools/files).
+
+```tsx
+import * as FileSystem from 'expo-file-system';
+
+<DevtoolsProvider config={{ fileSystem: { module: FileSystem } }}>
+```
+
+| Control         | What it does                                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Folder dropdown | **Documents**, **Cache**, and **Bundle** where the platform has one. Picking one opens its top.                                     |
+| Up              | One folder up. Never above the folder you picked.                                                                                   |
+| Refresh         | Lists the folder again. Nothing polls.                                                                                              |
+| Path            | Where you are, such as `Documents/notes`.                                                                                           |
+| Pager           | 50 entries a page, shown once a folder holds more than 50.                                                                          |
+| Row             | Name, and a file's size and last change. Tap a folder to open it, a file to open the file sheet. Long-press a folder for its sheet. |
+
+Folders come first, then files, each by name. A folder that can't be read shows its error where the
+list would be.
+
+- **The file sheet** shows the path with a copy button, the size, type and last change, and a
+  preview: an image is drawn (SVG as text), text up to 256 KB in full, and anything else as the hex of
+  its first 8 KB. A NUL in those bytes makes a file binary. Only the first 8 KB is read to decide.
+- **Share** uses React Native's share sheet on iOS. On Android it shows only when the app passes
+  `fileSystem.share`, such as `(uri) => Sharing.shareAsync(uri)` from `expo-sharing`.
+- **Redaction**: a file whose name `storage.redactKeys` matches is listed, but the sheet shows
+  `[redacted]`, reads nothing of it and offers no Share.
+- **Delete** removes a file, or a folder and what is in it, after a confirm. It is refused unless the
+  app sets `fileSystem.allowDelete: true`, and always in the bundle folder.
+
+The Axonpack tab in React Native DevTools has a Files panel over the same store. The folder and the
+page are shared with the device; each side keeps its own open file. Its toolbar has the folder picker
+and the path, then **Up** and **Refresh**. The list shows name, size and last change. Click a file to
+open it in a pane beside the list with its path, details and preview; an image up to 2 MB is drawn
+there. **Delete** in the pane asks first, and shows only with `fileSystem.allowDelete`. The pane has no
+Share, since the file is on the device.
 
 ## Preview tab
 
@@ -1663,11 +1706,14 @@ a key of `config.themes`.
 | `storage.adapters`                   | `StorageAdapterDefinition[]`  | `undefined` | The stores the Storage tab can see. Nothing is discovered automatically.                                                                                                                                                                                                                                       |
 | `storage.maxKeys`                    | `number`                      | `undefined` | Deprecated and ignored: every key is listed, and values are read as rows are shown.                                                                                                                                                                                                                            |
 | `storage.readOnly`                   | `boolean`                     | `false`     | Blanket read-only default; an individual adapter can still set its own.                                                                                                                                                                                                                                        |
-| `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case. The SQLite tab uses the same list for column names and the `key` column.                                                                                                                                                  |
+| `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case. The SQLite tab uses the same list for column names and the `key` column, and the Files tab for file names.                                                                                                                |
 | `storage.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactKeys` on each value read. Change `text`, or return `null` to hide.                                                                                                                                                                                                                           |
 | `sqlite.client`                      | `SQLiteClientLike`            | `undefined` | Opens databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins.                                                                                                                                                                                         |
 | `sqlite.databases`                   | `{ name, … }[]`               | `undefined` | The databases the SQLite tab can see: `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens on first pick. Unset leaves the tab out.                                                                               |
 | `sqlite.allowClear`                  | `boolean`                     | `false`     | Offer **Clear table**, which deletes every row of the open table after a confirm.                                                                                                                                                                                                                              |
+| `fileSystem.module`                  | `ExpoFileSystemLike`          | `undefined` | The `expo-file-system` module the Files tab browses. Unset leaves the tab out.                                                                                                                                                                                                                                 |
+| `fileSystem.allowDelete`             | `boolean`                     | `false`     | Offer **Delete** on a file or folder, after a confirm. Never in the bundle folder.                                                                                                                                                                                                                             |
+| `fileSystem.share`                   | `(uri) => Promise<unknown>`   | `undefined` | Shares a file. Without it, iOS uses React Native's share sheet and Android shows no Share.                                                                                                                                                                                                                     |
 | `query.clients`                      | `NamedQueryClient[]`          | `undefined` | Several clients as `{ name, client }`, with unique names. Adds a client dropdown to the Query tab. Wins over `query.client`.                                                                                                                                                                                   |
 | `query.client`                       | `QueryClientLike`             | `undefined` | Your TanStack Query v5 `QueryClient`. Unset leaves the Query tab out of the panel.                                                                                                                                                                                                                             |
 | `navigation.disabledByDefault`       | `boolean`                     | `false`     | Open the Navigation tab paused. The route on screen is still shown.                                                                                                                                                                                                                                            |

@@ -15,7 +15,7 @@ describe('shownTabs', () => {
   });
 
   it('leaves out every tab the app has nothing for', () => {
-    expect(keys({ navigation: false, query: false, sqlite: false })).toEqual([
+    expect(keys({ navigation: false, query: false, sqlite: false, files: false })).toEqual([
       'network',
       'console',
       'performance',

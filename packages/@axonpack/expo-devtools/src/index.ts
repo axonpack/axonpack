@@ -18,6 +18,7 @@ export type {
   DevtoolsPerformanceConfig,
   DevtoolsStorageConfig,
   DevtoolsSQLiteConfig,
+  DevtoolsFileSystemConfig,
   DevtoolsCrashConfig,
   DevtoolsNavigationConfig,
   DevtoolsQueryConfig,
@@ -115,3 +116,4 @@ export type {
   SQLiteDatabaseLike,
   SQLiteDatabaseRegistration,
 } from './features/sqlite/services/query-sqlite.service';
+export type { ExpoFileSystemLike } from './features/file-system/services/read-file-system.service';

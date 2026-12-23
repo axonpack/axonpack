@@ -5,6 +5,7 @@ import { AiUsagePanel } from '../components/ai-usage-panel';
 import { ConsolePanel } from '../components/console-panel';
 import { CrashesPanel } from '../components/crashes-panel';
 import { DebugPanel } from '../components/debug-panel';
+import { FilesPanel } from '../components/files-panel';
 import { NavigationPanel } from '../components/navigation-panel';
 import { NetworkPanel } from '../components/network-panel';
 import { ConsoleBadge, CrashesBadge } from '../components/panel-badges.component';
@@ -54,6 +55,12 @@ const BUILT_IN: AxonpackPanel[] = [
     title: 'SQLite',
     icon: 'table-chart',
     component: SqlitePanel,
+  },
+  {
+    id: 'files',
+    title: 'Files',
+    icon: 'folder',
+    component: FilesPanel,
   },
   {
     id: 'navigation',

@@ -61,6 +61,12 @@ connection (`executeAsync`). `SQLiteClientLike`: the `expo-sqlite` namespace (`o
 `{ name: string; db: SQLiteDatabaseLike }` or `{ name: string; path?: string; client?: SQLiteClientLike }`.
 `DevtoolsSQLiteConfig` is the `sqlite` option: `client`, `databases` and `allowClear`.
 
+## Files
+
+`ExpoFileSystemLike`: the part of `expo-file-system`'s `File`, `Directory` and `Paths` API the Files
+tab calls. Pass the module itself. `DevtoolsFileSystemConfig` is the `fileSystem` option: `module`,
+`allowDelete` and `share`.
+
 ## Query
 
 `QueryClientLike`: the part of a TanStack Query v5 `QueryClient` the Query tab calls, its two caches

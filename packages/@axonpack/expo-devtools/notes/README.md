@@ -26,6 +26,7 @@ only disagree with these.
 | [devtools-performance-plan.md](./devtools-performance-plan.md)         | Performance in the DevTools tab, built, not walked         |
 | [devtools-crashes-plan.md](./devtools-crashes-plan.md)                 | Crashes in the DevTools tab, built, not yet walked         |
 | [database.md](./database.md)                                           | SQLite tables, rows and queries, and why not Storage       |
+| [file-system.md](./file-system.md)                                     | The app's folders and files, and previewing them           |
 | [performance-landscape.md](./performance-landscape.md)                 | Research: what other performance tools measure             |
 | [react-native-performance-apis.md](./react-native-performance-apis.md) | Research: the platform surface underneath                  |
 
