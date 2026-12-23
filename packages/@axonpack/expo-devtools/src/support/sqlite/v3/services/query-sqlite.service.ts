@@ -1,4 +1,5 @@
 import { redactSQLiteResult } from './redact-sqlite.service';
+import { PAGE_SIZE } from '../../../../core/utils/page.util';
 
 /**
  * The least of an open database the tab needs, so this package depends on neither driver. Either an
@@ -37,7 +38,7 @@ export type SQLiteClientLike =
       }): SQLiteDatabaseLike;
     };
 
-/** One database the SQLite tab can see, as registered in `config.sqlite.databases`. */
+/** One database the SQLite tab can see, as registered in the support's `databases`. */
 export type SQLiteDatabaseRegistration =
   | {
       /** The label in the tab. Usually the file name. */
@@ -50,7 +51,7 @@ export type SQLiteDatabaseRegistration =
       name: string;
       /** Its folder: `directory` for expo-sqlite, `location` for nitro. The driver's default when unset. */
       path?: string;
-      /** Opens this one instead of `sqlite.client`. */
+      /** Opens this one instead of the support's `client`. */
       client?: SQLiteClientLike;
     };
 
@@ -66,7 +67,7 @@ export async function openSQLiteDatabase(
   const client = entry.client ?? rootClient;
   if (!client) {
     return {
-      error: `No client to open ${entry.name}. Set sqlite.client, or give this database its own client or db.`,
+      error: `No client to open ${entry.name}. Pass a client to the SQLite support, or give this database its own client or db.`,
     };
   }
   try {
@@ -105,8 +106,6 @@ export type SQLiteResult = {
   rows: SQLiteRow[];
   error?: string;
 };
-
-export const SQLITE_PAGE_SIZE = 50;
 
 /**
  * A typed query's rows are all in memory by the time they come back, but drawing them is what costs.
@@ -214,8 +213,8 @@ export async function readPage(
   if (count.error) return { ...count, total: 0 };
 
   const result = await runQuery(db, `SELECT * FROM ${quoted} LIMIT ? OFFSET ?`, [
-    SQLITE_PAGE_SIZE,
-    page * SQLITE_PAGE_SIZE,
+    PAGE_SIZE,
+    page * PAGE_SIZE,
   ]);
   return { ...result, total: Number(count.rows[0]?.count ?? 0) };
 }

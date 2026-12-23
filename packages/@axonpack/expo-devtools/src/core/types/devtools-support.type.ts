@@ -38,6 +38,12 @@ export type DevtoolsSupport = {
   /** Names the Console tab's `>` prompt can reach, on top of `console.context`, which wins a clash. */
   context?: Record<string, unknown>;
   /**
+   * Opens a SQLite database file the Files tab found, by its name and folder, and picks it in this
+   * support's tab. The Files tab offers "Open in <title> tab" on a database file when a support has
+   * this, and switches to its tab.
+   */
+  openDatabaseFile?: (name: string, folder: string) => Promise<void>;
+  /**
    * Why the support can't run, such as a package that isn't installed. The start logs it with
    * `console.error`, and the tab and the panel show it instead of `Tab` and `Panel`.
    */

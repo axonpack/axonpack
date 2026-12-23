@@ -1,7 +1,8 @@
 import { notifyManager, QueryClient } from '@tanstack/query-core';
 
 import { runQuery, type AgentQuery } from '../../../../../agent/utils/run-query.util';
-import { queryStore, type QueryClientLike } from '../../stores/query.store';
+import { queryStore } from '../../stores/query.store';
+import type { QueryClientLike } from '../../types/query.type';
 import { QUERY_AGENT } from '../query-agent.const';
 
 // TanStack batches cache events onto a timer; running them inline keeps every assertion synchronous.
@@ -62,9 +63,7 @@ describe('the query topic', () => {
 
   it('says so when no client was passed', () => {
     queryStore.setClients([]);
-    expect(ask()).toBe(
-      '# query is off: no QueryClient in config.query.client or config.query.clients'
-    );
+    expect(ask()).toBe('# query is off: no QueryClient given to the Query support');
   });
 
   it('filters on the client column with one client, ids staying plain', () => {

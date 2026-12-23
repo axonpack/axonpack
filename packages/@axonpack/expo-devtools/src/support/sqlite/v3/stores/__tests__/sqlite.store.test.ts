@@ -134,7 +134,7 @@ it("lists SQLite's own tables only with the toggle on", async () => {
 describe('clearTable', () => {
   afterEach(() => configureSQLiteClear(false));
 
-  it('is refused without sqlite.allowClear', async () => {
+  it('is refused without allowClear', async () => {
     await sqliteStore.loadTables();
 
     expect(await sqliteStore.clearTable()).toMatch(/allowClear/);

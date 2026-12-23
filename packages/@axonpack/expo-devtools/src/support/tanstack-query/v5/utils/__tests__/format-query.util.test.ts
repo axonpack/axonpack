@@ -1,4 +1,4 @@
-import type { QueryRow } from '../../stores/query.store';
+import type { QueryRow } from '../../types/query.type';
 import { formatKey, queryStatusLabel, toJsonValue } from '../format-query.util';
 
 function row(patch: Partial<QueryRow>): QueryRow {

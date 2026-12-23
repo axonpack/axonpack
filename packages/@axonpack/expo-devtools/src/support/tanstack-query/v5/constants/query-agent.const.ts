@@ -6,7 +6,8 @@ import {
   removeQuery,
   resetQuery,
 } from '../services/query-actions.service';
-import { qualifyId, queryStore, type QueryRow } from '../stores/query.store';
+import { qualifyId, queryStore } from '../stores/query.store';
+import type { QueryRow } from '../types/query.type';
 import { queryStatusLabel, toJsonValue } from '../utils/format-query.util';
 
 type QueryAgentRow = {
@@ -143,7 +144,7 @@ export const QUERY_AGENT: AgentTopic<QueryAgentRow> = {
   rows,
   find,
   enabled: queryStore.hasClient,
-  off: 'no QueryClient in config.query.client or config.query.clients',
+  off: 'no QueryClient given to the Query support',
   fields: {
     id: (r) => r.id,
     client: (r) => r.client,

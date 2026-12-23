@@ -1,5 +1,5 @@
 import { sqliteStore } from '../../stores/sqlite.store';
-import { lastPageOf, pageLabel } from '../../utils/table-summary.util';
+import { lastPageOf, pageLabel } from '../../../../../core/utils/page.util';
 
 /** The open table's page controls, at the right end as in the app. */
 export function Pager({ page, total }: { page: number; total: number }) {

@@ -7,8 +7,7 @@ import { DevtoolsToolbar } from '../../../core/components/devtools-toolbar.compo
 import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
-import { SQLITE_PAGE_SIZE } from '../../../support/sqlite/v3/services/query-sqlite.service';
-import { lastPageOf, pageLabel } from '../../../support/sqlite/v3/utils/table-summary.util';
+import { lastPageOf, PAGE_SIZE, pageLabel } from '../../../core/utils/page.util';
 import { fileSystemStore, useFileSystemStore } from '../stores/file-system.store';
 import { folderPathLabel, type FileSystemEntry } from '../utils/file-entries.util';
 
@@ -26,7 +25,7 @@ export function FileSystemView() {
   const root = roots[rootIndex];
   const atRoot = !folderUri || !root || folderUri === root.uri;
   const lastPage = lastPageOf(entries.length);
-  const shown = entries.slice(page * SQLITE_PAGE_SIZE, (page + 1) * SQLITE_PAGE_SIZE);
+  const shown = entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   const open = (entry: FileSystemEntry) =>
     entry.isDirectory ? fileSystemStore.openFolder(entry.uri) : setOpenEntry(entry);
@@ -66,7 +65,7 @@ export function FileSystemView() {
         <Text style={styles.path} numberOfLines={1}>
           {folderUri && root ? folderPathLabel(folderUri, root) : root?.label}
         </Text>
-        {entries.length > SQLITE_PAGE_SIZE && (
+        {entries.length > PAGE_SIZE && (
           <>
             <IconButton
               name="chevron-left"

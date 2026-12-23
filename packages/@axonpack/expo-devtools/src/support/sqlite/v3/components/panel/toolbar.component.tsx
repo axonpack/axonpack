@@ -6,7 +6,8 @@ import {
   sqliteExportFileName,
   type SQLiteExportFormat,
 } from '../../services/export-sqlite-table.service';
-import { sqliteStore, type SQLiteState } from '../../stores/sqlite.store';
+import { sqliteStore } from '../../stores/sqlite.store';
+import type { SQLiteSupportData } from '../../types/sqlite.type';
 import { Checkbox } from '../../../../../devtools-remote-tab/components/network-panel/checkbox.component';
 
 const FORMATS: SQLiteExportFormat[] = ['csv', 'json'];
@@ -24,7 +25,7 @@ export function SqliteToolbar({
   loading,
   onClear,
 }: Pick<
-  SQLiteState,
+  SQLiteSupportData,
   'databases' | 'activeIndex' | 'showInternal' | 'tables' | 'table' | 'loading'
 > & { onClear: () => void }) {
   const [exportFile, setExportFile] = useState<{ href: string; name: string } | null>(null);

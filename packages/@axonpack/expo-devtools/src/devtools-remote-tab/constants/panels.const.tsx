@@ -10,7 +10,6 @@ import { NavigationPanel } from '../components/navigation-panel';
 import { NetworkPanel } from '../components/network-panel';
 import { ConsoleBadge, CrashesBadge } from '../components/panel-badges.component';
 import { PerformancePanel } from '../components/performance-panel';
-import { SqlitePanel } from '../../support/sqlite/v3/components/panel/sqlite-panel.component';
 import { StoragePanel } from '../components/storage-panel';
 
 export type AxonpackPanel = {
@@ -49,12 +48,6 @@ const BUILT_IN: AxonpackPanel[] = [
     title: 'Storage',
     icon: 'storage',
     component: StoragePanel,
-  },
-  {
-    id: 'sqlite',
-    title: 'SQLite',
-    icon: 'table-chart',
-    component: SqlitePanel,
   },
   {
     id: 'files',

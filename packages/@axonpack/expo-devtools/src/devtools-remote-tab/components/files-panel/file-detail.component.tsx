@@ -4,7 +4,11 @@ import { useState } from 'react';
 import { hexDump } from '../../../core/utils/hex-dump.util';
 import { REDACTED } from '../../../features/network/services/redact-network.service';
 import { isFileDeleteAllowed } from '../../../features/file-system/services/delete-file.service';
-import { openFileInSQLite } from '../../../features/file-system/services/open-in-sqlite.service';
+import { supportsStore, useSupportsStore } from '../../../core/stores/supports.store';
+import {
+  findDatabaseOpener,
+  openFileInSQLite,
+} from '../../../features/file-system/services/open-in-sqlite.service';
 import type { ExpoFileSystemLike } from '../../../features/file-system/services/read-file-system.service';
 import { useFilePreview } from '../../../features/file-system/services/use-file-preview.service';
 import { fileSystemStore } from '../../../features/file-system/stores/file-system.store';
@@ -16,7 +20,6 @@ import {
   isSQLiteFile,
   SQLITE_CLIENT_HINT,
 } from '../../../features/file-system/utils/sqlite-file.util';
-import { sqliteStore, useSQLiteStore } from '../../../support/sqlite/v3/stores/sqlite.store';
 import { axonpackTabStore } from '../../stores/axonpack-tab.store';
 import { TextPreview } from './text-preview.component';
 
@@ -38,7 +41,7 @@ export function FileDetail({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const root = fileSystemStore.getRoot();
   const canDelete = isFileDeleteAllowed() && root !== undefined && !root.readOnly;
-  const hasSQLiteClient = useSQLiteStore(sqliteStore.hasClient);
+  const opener = findDatabaseOpener(useSupportsStore(supportsStore.getSupports));
   const isDatabase = preview?.state === 'ready' && isSQLiteFile(entry.name, preview.headBase64);
 
   // Asked in the tab, not through `Alert`, which would open on the device.
@@ -70,13 +73,14 @@ export function FileDetail({
         {isDatabase && (
           <button
             className="axonpack-net-action"
-            title={hasSQLiteClient ? undefined : SQLITE_CLIENT_HINT}
-            disabled={!hasSQLiteClient}
+            title={opener ? undefined : SQLITE_CLIENT_HINT}
+            disabled={!opener}
             onClick={() => {
-              openFileInSQLite(entry).catch(() => {});
-              axonpackTabStore.select('sqlite');
+              if (!opener) return;
+              openFileInSQLite(opener, entry).catch(() => {});
+              axonpackTabStore.select(opener.id);
             }}>
-            Open in SQLite tab
+            Open in {opener?.title ?? 'SQLite'} tab
           </button>
         )}
         {canDelete && (
@@ -121,9 +125,7 @@ export function FileDetail({
         {preview?.state === 'ready' && (
           <>
             <p className="axonpack-net-none">{fileStatLabel(preview.stat)}</p>
-            {isDatabase && !hasSQLiteClient && (
-              <p className="axonpack-net-none">{SQLITE_CLIENT_HINT}</p>
-            )}
+            {isDatabase && !opener && <p className="axonpack-net-none">{SQLITE_CLIENT_HINT}</p>}
             {preview.kind === 'image' ? (
               preview.imageDataUrl ? (
                 <img className="axonpack-files-image" src={preview.imageDataUrl} alt={entry.name} />

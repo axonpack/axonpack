@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import { withLegacyQueryAndSQLite } from './legacy-query-sqlite-config.service';
 import { withLegacyRedux } from './legacy-redux-config.service';
 import { installAgent } from '../agent/services/install-agent.service';
 import type { BuiltInThemeId, ThemeConfig } from '../core/constants/theme.const';
@@ -57,21 +58,11 @@ import {
 } from '../features/performance/services/user-timing.service';
 import { performanceStore } from '../features/performance/stores/performance.store';
 import {
-  DEFAULT_CLIENT_NAME,
-  queryStore,
-  type NamedQueryClient,
-  type QueryClientLike,
-} from '../support/tanstack-query/v5/stores/query.store';
-import {
   resolveStorageAdapters,
   type StorageAdapterDefinition,
 } from '../features/storage/services/define-adapter.service';
-import type {
-  SQLiteClientLike,
-  SQLiteDatabaseRegistration,
-} from '../support/sqlite/v3/services/query-sqlite.service';
-import { configureSQLiteClear } from '../support/sqlite/v3/services/clear-sqlite-table.service';
-import { sqliteStore } from '../support/sqlite/v3/stores/sqlite.store';
+import type { SQLiteSupportConfig } from '../support/sqlite/v3/types/sqlite.type';
+import type { TanstackQuerySupportConfig } from '../support/tanstack-query/v5/types/query.type';
 import { configureFileDelete } from '../features/file-system/services/delete-file.service';
 import type { ExpoFileSystemLike } from '../features/file-system/services/read-file-system.service';
 import { fileSystemStore } from '../features/file-system/stores/file-system.store';
@@ -459,42 +450,10 @@ export type DevtoolsStorageConfig = {
 };
 
 /**
- * The SQLite tab. This package does not depend on `expo-sqlite`, so it sees only the databases you
- * hand it here, plus any the Files tab opens, and the tab is hidden until there is at least one.
+ * @deprecated Add the SQLite support instead: `configure()` from
+ * `@axonpack/expo-devtools/support/sqlite/v3` takes the same options. Removed in the next major.
  */
-export type DevtoolsSQLiteConfig = {
-  /**
-   * What opens a database registered by file name: the `expo-sqlite` namespace (`import * as SQLite
-   * from 'expo-sqlite'`) or `NitroSQLite` from `react-native-nitro-sqlite`. A database's own
-   * `client` wins over this one. The Files tab's "Open in SQLite tab" uses it too. Unset by default.
-   */
-  client?: SQLiteClientLike;
-  /**
-   * The databases to inspect. Give each an open `db`, or a file `name` (plus an optional `path`)
-   * that the tab opens with `client` the first time you pick it:
-   *
-   * ```ts
-   * sqlite: {
-   *   client: SQLite,
-   *   databases: [
-   *     { name: 'app.db' },
-   *     { name: 'cache.db', path: Paths.cache.uri },
-   *     { name: 'legacy.db', db: legacyDb },
-   *   ],
-   * }
-   * ```
-   *
-   * The tab lists their tables and columns, pages through rows, and runs the SQL you type. That SQL
-   * runs as written, writes included, on the app's own connection. Values that `storage.redactKeys`
-   * names are shown as `[redacted]`. Empty by default.
-   */
-  databases?: readonly SQLiteDatabaseRegistration[];
-  /**
-   * Offer "Clear table", which deletes every row of the open table after a confirm. Defaults to
-   * `false`, so the tab never deletes rows unless you turn this on.
-   */
-  allowClear?: boolean;
-};
+export type DevtoolsSQLiteConfig = SQLiteSupportConfig;
 
 /**
  * The Files tab. This package does not depend on `expo-file-system`, so it sees only the module you
@@ -532,34 +491,11 @@ export type DevtoolsFileSystemConfig = {
 };
 
 /**
- * The Query tab. TanStack Query is not a dependency of this package, so the tab sees only the
- * client handed to it here, the same way the Storage tab sees only the stores it was given.
+ * @deprecated Add the Query support instead: `configure()` from
+ * `@axonpack/expo-devtools/support/tanstack-query/v5` takes the same options. Removed in the next
+ * major.
  */
-export type DevtoolsQueryConfig = {
-  /**
-   * Your app's TanStack Query v5 `QueryClient`, the same instance passed to `QueryClientProvider`.
-   * The tab lists its queries and mutations as they change, and can refetch, invalidate, reset or
-   * remove a query, or hold it in a loading or error state to see how a screen handles it.
-   *
-   * ```ts
-   * query: { client: queryClient }
-   * ```
-   *
-   * Unset by default, which leaves the Query tab out of the panel.
-   */
-  client?: QueryClientLike;
-  /**
-   * Several clients, each under a name, for an app that keeps more than one (a feature module with
-   * its own defaults, say). The Query tab gets a client dropdown, `devtools query` gets a `client` column,
-   * and ids become `<name>/<queryHash>`. Names must be unique. When both this and `client` are set,
-   * `clients` wins.
-   *
-   * ```ts
-   * query: { clients: [{ name: 'app', client: appClient }, { name: 'nurse', client: nurseClient }] }
-   * ```
-   */
-  clients?: NamedQueryClient[];
-};
+export type DevtoolsQueryConfig = TanstackQuerySupportConfig;
 
 /**
  * The Navigation tab: the moves the navigator made, and a hook to strip what they carry. The tab is
@@ -658,9 +594,17 @@ export type DevtoolsConfig<TThemeName extends string = never> = {
   performance?: DevtoolsPerformanceConfig;
   /** The Storage tab: which stores it can see. Nothing is inspected until you register one here. */
   storage?: DevtoolsStorageConfig;
-  /** The Query tab: the TanStack Query client it reads. Nothing is shown until you pass one. */
+  /**
+   * @deprecated Add the Query support to `supports` instead: `configure()` from
+   * `@axonpack/expo-devtools/support/tanstack-query/v5` takes the same options. Until the next major
+   * this key still works, by adding that support for you. A Query support in `supports` wins over it.
+   */
   query?: DevtoolsQueryConfig;
-  /** The SQLite tab: which databases it can see. Hidden until you register one here. */
+  /**
+   * @deprecated Add the SQLite support to `supports` instead: `configure()` from
+   * `@axonpack/expo-devtools/support/sqlite/v3` takes the same options. Until the next major this
+   * key still works, by adding that support for you. A SQLite support in `supports` wins over it.
+   */
   sqlite?: DevtoolsSQLiteConfig;
   /** The Files tab: the `expo-file-system` module it browses. Hidden until you pass one. */
   fileSystem?: DevtoolsFileSystemConfig;
@@ -726,9 +670,12 @@ export function startDevtools<TThemeName extends string = never>(
   const enabled = config?.enabled ?? true;
   // The deprecated `redux` key becomes the Redux support. Off, it costs nothing: the Redux support
   // has no provider, so there is nothing it would need to wrap.
-  const { supports, error: reduxError } = enabled
+  const { supports: withRedux, error: reduxError } = enabled
     ? withLegacyRedux(config?.supports ?? [], config?.redux)
     : { supports: config?.supports ?? [], error: undefined };
+  const { supports, errors: legacyErrors } = enabled
+    ? withLegacyQueryAndSQLite(withRedux, config?.query, config?.sqlite)
+    : { supports: withRedux, errors: [] };
   const isFirstOfId = (support: DevtoolsSupport, i: number) =>
     supports.findIndex(({ id }) => id === support.id) === i;
   supportsStore.setSupports(supports.filter(isFirstOfId));
@@ -905,23 +852,6 @@ export function startDevtools<TThemeName extends string = never>(
   }
   storageStore.setEnabled(true);
 
-  const queryClients = config?.query?.clients?.length
-    ? config.query.clients
-    : config?.query?.client
-      ? [{ name: DEFAULT_CLIENT_NAME, client: config.query.client }]
-      : [];
-  const uniqueClients = queryClients.filter(
-    ({ name }, i) => queryClients.findIndex((other) => other.name === name) === i
-  );
-  if (uniqueClients.length < queryClients.length) {
-    console.error('@axonpack/expo-devtools: query.clients names must be unique, repeats ignored.');
-  }
-  if (uniqueClients.length > 0) queryStore.setClients(uniqueClients);
-
-  // Only when enabled, so a release build never holds the handle, and the tab stays hidden there.
-  if (config?.sqlite?.databases?.length || config?.sqlite?.client)
-    sqliteStore.setDatabases([...(config.sqlite.databases ?? [])], config.sqlite.client);
-  configureSQLiteClear(config?.sqlite?.allowClear === true);
   if (config?.fileSystem?.module)
     fileSystemStore.setFileSystem(config.fileSystem.module, config.fileSystem.share);
   configureFileDelete(config?.fileSystem?.allowDelete === true);
@@ -959,6 +889,7 @@ export function startDevtools<TThemeName extends string = never>(
     else if (support.error) console.error(support.error);
   });
   if (reduxError) console.error(reduxError);
+  legacyErrors.forEach((error) => console.error(error));
 
   // Last, so the launcher button appears only once there is a working panel behind it. Anything
   // above throwing leaves the overlay hidden, which is the honest outcome.

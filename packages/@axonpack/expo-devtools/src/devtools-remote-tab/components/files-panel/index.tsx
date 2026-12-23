@@ -5,7 +5,7 @@ import { FileGrid } from './file-grid.component';
 import { FILES_PANEL_CSS } from './files-panel-css.const';
 import { FilesPager } from './pager.component';
 import { FilesToolbar } from './toolbar.component';
-import { SQLITE_PAGE_SIZE } from '../../../support/sqlite/v3/services/query-sqlite.service';
+import { PAGE_SIZE } from '../../../core/utils/page.util';
 import {
   fileSystemStore,
   useFileSystemStore,
@@ -42,7 +42,7 @@ export function FilesPanel() {
   }
 
   if (!fs) return null;
-  const shown = entries.slice(page * SQLITE_PAGE_SIZE, (page + 1) * SQLITE_PAGE_SIZE);
+  const shown = entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const open = (entry: FileSystemEntry) =>
     entry.isDirectory ? fileSystemStore.openFolder(entry.uri) : setOpenEntry(entry);
 
@@ -53,7 +53,7 @@ export function FilesPanel() {
       <style>{SQLITE_PANEL_CSS}</style>
       <style>{FILES_PANEL_CSS}</style>
       <FilesToolbar roots={roots} rootIndex={rootIndex} folderUri={folderUri} />
-      {entries.length > SQLITE_PAGE_SIZE && <FilesPager page={page} total={entries.length} />}
+      {entries.length > PAGE_SIZE && <FilesPager page={page} total={entries.length} />}
       <div className="axonpack-net-main">
         <div
           className="axonpack-net-body"

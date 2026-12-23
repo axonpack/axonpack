@@ -10,12 +10,8 @@ import { Chip } from '../../../../../core/components/ui/chip.ui';
 import { InsetPadding } from '../../../../../core/components/ui/inset-padding.ui';
 import type { Palette } from '../../../../../core/constants/theme.const';
 import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
-import {
-  queryStore,
-  useQueryStore,
-  type MutationRow,
-  type QueryRow,
-} from '../../stores/query.store';
+import { queryStore, useQueryStore } from '../../stores/query.store';
+import type { MutationRow, QueryRow } from '../../types/query.type';
 import {
   formatClockTime,
   formatKey,

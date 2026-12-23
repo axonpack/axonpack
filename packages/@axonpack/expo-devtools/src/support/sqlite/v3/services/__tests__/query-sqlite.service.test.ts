@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { PAGE_SIZE } from '../../../../../core/utils/page.util';
 
 import {
   listTables,
@@ -6,7 +7,6 @@ import {
   quoteIdentifier,
   readPage,
   runQuery,
-  SQLITE_PAGE_SIZE,
   type SQLiteClientLike,
   type SQLiteDatabaseLike,
 } from '../query-sqlite.service';
@@ -66,9 +66,9 @@ describe('readPage', () => {
     const last = await readPage(db, 'users', 2);
 
     expect(first.total).toBe(120);
-    expect(first.rows).toHaveLength(SQLITE_PAGE_SIZE);
+    expect(first.rows).toHaveLength(PAGE_SIZE);
     expect(first.rows[0]).toEqual({ id: 1, name: 'user 1', avatar: null });
-    expect(last.rows).toHaveLength(120 - 2 * SQLITE_PAGE_SIZE);
+    expect(last.rows).toHaveLength(120 - 2 * PAGE_SIZE);
   });
 
   it('quotes a table name that needs it', async () => {

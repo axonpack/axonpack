@@ -1,6 +1,6 @@
 import type { Palette } from '../../../../core/constants/theme.const';
 import type { JsonValue } from '../../../../core/utils/json-tree.util';
-import type { QueryRow } from '../stores/query.store';
+import type { QueryRow } from '../types/query.type';
 
 /**
  * One word for a row. What the fetch is doing wins over what the data is, the way TanStack's own

@@ -1,9 +1,5 @@
-import {
-  forcedQueries,
-  type ForcedQueryState,
-  type QueryClientLike,
-  type QueryLike,
-} from '../stores/query.store';
+import { forcedQueries } from '../stores/query.store';
+import type { ForcedQueryState, QueryClientLike, QueryLike } from '../types/query.type';
 
 function exactFilter(query: QueryLike) {
   return { queryKey: query.queryKey, exact: true };

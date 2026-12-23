@@ -9,7 +9,7 @@ import {
   resetQuery,
   toggleForcedState,
 } from '../../services/query-actions.service';
-import type { QueryRow } from '../../stores/query.store';
+import type { QueryRow } from '../../types/query.type';
 
 export function QueryActions({ row }: { row: QueryRow }) {
   const styles = useStyles();

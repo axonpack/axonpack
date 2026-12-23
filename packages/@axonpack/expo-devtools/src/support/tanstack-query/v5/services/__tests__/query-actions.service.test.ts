@@ -1,6 +1,7 @@
 import { notifyManager, QueryClient } from '@tanstack/query-core';
 
-import { queryStore, type QueryClientLike } from '../../stores/query.store';
+import { queryStore } from '../../stores/query.store';
+import type { QueryClientLike } from '../../types/query.type';
 import {
   invalidateQuery,
   refetchQuery,

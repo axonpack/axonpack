@@ -17,7 +17,7 @@ afterEach(() => configureSQLiteClear(false));
 it('refuses to clear unless the app opted in', async () => {
   const db = openTestDatabase();
 
-  expect((await clearSQLiteTable(db, 't')).error).toMatch(/sqlite.allowClear/);
+  expect((await clearSQLiteTable(db, 't')).error).toMatch(/allowClear/);
   expect(await count(db)).toBe(2);
 });
 

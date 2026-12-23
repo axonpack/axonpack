@@ -7,44 +7,15 @@ import {
   readPage,
   runQuery,
   type SQLiteClientLike,
-  type SQLiteDatabaseLike,
   type SQLiteDatabaseRegistration,
-  type SQLiteResult,
-  type SQLiteTable,
 } from '../services/query-sqlite.service';
+import type {
+  SQLiteDatabaseEntry,
+  SQLiteOpenResult,
+  SQLiteSupportData,
+} from '../types/sqlite.type';
 
-type OpenResult = { db?: SQLiteDatabaseLike; error?: string };
-
-/** A registered database under its label, opened the first time it is asked for. */
-export type SQLiteDatabaseEntry = {
-  name: string;
-  registration: SQLiteDatabaseRegistration;
-  open(): Promise<OpenResult>;
-};
-
-export type SQLiteState = {
-  /**
-   * Set at start, and only when the devtools are enabled. The Files tab can add more for the
-   * session. Empty hides the tab.
-   */
-  databases: SQLiteDatabaseEntry[];
-  /** `sqlite.client`, which opens a database registered by file name. */
-  client: SQLiteClientLike | undefined;
-  activeIndex: number;
-  /** Whether SQLite's own `sqlite_%` tables are listed. Off by default. */
-  showInternal: boolean;
-  tables: SQLiteTable[];
-  /** The table being paged. `null` while the result on screen is the typed query's. */
-  table: string | null;
-  page: number;
-  /** Rows in `table`, for the pager. */
-  total: number;
-  query: string;
-  result: SQLiteResult | null;
-  loading: boolean;
-};
-
-const initial: SQLiteState = {
+const initial: SQLiteSupportData = {
   databases: [],
   client: undefined,
   activeIndex: 0,
@@ -72,7 +43,7 @@ function toEntry(
   client: SQLiteClientLike | undefined
 ): SQLiteDatabaseEntry {
   // Kept for the session once open. A failed open is not, so Refresh tries again.
-  let opening: Promise<OpenResult> | undefined;
+  let opening: Promise<SQLiteOpenResult> | undefined;
   return {
     name,
     registration,
@@ -95,7 +66,7 @@ function labelFor(name: string, count: number): string {
  * tabs, which unmounts the view.
  */
 export const sqliteStore = createAxonStore(initial, (set, get) => {
-  const openActive = async (): Promise<OpenResult> =>
+  const openActive = async (): Promise<SQLiteOpenResult> =>
     (await get().databases[get().activeIndex]?.open()) ?? {};
 
   async function loadPage() {
@@ -148,7 +119,7 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
       set({ ...initial, databases, client });
     },
     /**
-     * Adds a database file for the session, opened with `sqlite.client`, and returns its index. A
+     * Adds a database file for the session, opened with the support's `client`, and returns its index. A
      * file already on the list, by its open `db` or by the same name and folder, is not added twice.
      */
     addDatabase: (name: string, path: string) => {
@@ -204,7 +175,7 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
         if (!error && ticket === latestRead) set({ tables });
       }
     },
-    /** Empties the open table, if `sqlite.allowClear` lets it, and returns SQLite's error if any. */
+    /** Empties the open table, if the support's `allowClear` lets it, and returns SQLite's error if any. */
     clearTable: async () => {
       const { table } = get();
       if (table === null) return undefined;
@@ -225,3 +196,6 @@ export const sqliteStore = createAxonStore(initial, (set, get) => {
 });
 
 export const useSQLiteStore = sqliteStore.useStore;
+
+/** The hook the entry exports, over the store the tab and the DevTools panel read. */
+export const useSupport = (): SQLiteSupportData => sqliteStore.useStore();

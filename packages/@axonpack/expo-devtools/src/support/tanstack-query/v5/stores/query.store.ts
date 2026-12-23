@@ -1,86 +1,14 @@
 import { createAxonStore } from '../../../../core/stores/axon.store';
-
-/**
- * The parts of TanStack Query's `QueryClient` the tab uses, typed by shape so this package never
- * imports it. The example app hands a real v5 client to this type, which is what keeps it honest.
- */
-export type QueryStateLike = {
-  status: string;
-  fetchStatus: string;
-  data: unknown;
-  error: unknown;
-  dataUpdatedAt: number;
-  errorUpdatedAt: number;
-};
-
-export type QueryLike = {
-  queryKey: readonly unknown[];
-  queryHash: string;
-  state: QueryStateLike;
-  getObserversCount(): number;
-  isStale(): boolean;
-  setState(state: Partial<QueryStateLike>): void;
-};
-
-export type MutationLike = {
-  mutationId: number;
-  options: { mutationKey?: readonly unknown[] };
-  state: {
-    status: string;
-    data: unknown;
-    error: unknown;
-    variables: unknown;
-    submittedAt: number;
-  };
-};
-
-type CacheLike<T> = {
-  getAll(): T[];
-  subscribe(listener: () => void): () => void;
-};
-
-type ExactQueryFilter = { queryKey: readonly unknown[]; exact: boolean };
-
-export type QueryClientLike = {
-  getQueryCache(): CacheLike<QueryLike>;
-  getMutationCache(): CacheLike<MutationLike>;
-  refetchQueries(filters: ExactQueryFilter): Promise<unknown>;
-  invalidateQueries(filters: ExactQueryFilter): Promise<unknown>;
-  resetQueries(filters: ExactQueryFilter): Promise<unknown>;
-  removeQueries(filters: ExactQueryFilter): void;
-};
-
-export type ForcedQueryState = 'loading' | 'error';
-
-export type NamedQueryClient = { name: string; client: QueryClientLike };
-
-export type QueryRow = {
-  hash: string;
-  /** The client the query lives in, which an action on it has to reach. */
-  clientName: string;
-  client: QueryClientLike;
-  query: QueryLike;
-  status: string;
-  fetchStatus: string;
-  /** The later of the last data and the last error, or 0 when neither has arrived yet. */
-  updatedAt: number;
-  observers: number;
-  stale: boolean;
-  data: unknown;
-  error: unknown;
-  forced: ForcedQueryState | null;
-};
-
-export type MutationRow = {
-  id: number;
-  clientName: string;
-  key: readonly unknown[] | undefined;
-  status: string;
-  submittedAt: number;
-  variables: unknown;
-  data: unknown;
-  error: unknown;
-};
+import type {
+  ForcedQueryState,
+  MutationLike,
+  MutationRow,
+  NamedQueryClient,
+  QueryLike,
+  QueryRow,
+  QueryStateLike,
+  TanstackQuerySupportData,
+} from '../types/query.type';
 
 /**
  * What a forced state replaced, so the toggle can put it back. Keyed by the query object, so a
@@ -123,13 +51,7 @@ function toMutationRow({ name }: NamedQueryClient, mutation: MutationLike): Muta
   };
 }
 
-type QueryStoreState = {
-  clients: NamedQueryClient[];
-  queries: QueryRow[];
-  mutations: MutationRow[];
-};
-
-const initial: QueryStoreState = { clients: [], queries: [], mutations: [] };
+const initial: TanstackQuerySupportData = { clients: [], queries: [], mutations: [] };
 
 /** Names a single `{ client }` in the config, and shows in the CLI's `client` column. */
 export const DEFAULT_CLIENT_NAME = 'default';
@@ -180,3 +102,9 @@ export const queryStore = createAxonStore(initial, (set, get) => ({
 }));
 
 export const useQueryStore = queryStore.useStore;
+
+/**
+ * The hook the entry exports. Queries and mutations fill in while the Query tab is open, since only
+ * the open tab watches the caches.
+ */
+export const useSupport = (): TanstackQuerySupportData => queryStore.useStore();

@@ -2,7 +2,7 @@ import { quoteIdentifier, runQuery, type SQLiteDatabaseLike } from './query-sqli
 
 let clearAllowed = false;
 
-/** Set once at start from `sqlite.allowClear`. */
+/** Set by `configure()` from `allowClear`. */
 export function configureSQLiteClear(allowed: boolean) {
   clearAllowed = allowed;
 }
@@ -12,7 +12,7 @@ export function isSQLiteClearAllowed(): boolean {
 }
 
 /**
- * Deletes every row of a table. Refused unless the app set `sqlite.allowClear`, here rather than only
+ * Deletes every row of a table. Refused unless the app set `allowClear`, here rather than only
  * in the button, so no caller can clear a table the app did not agree to. Ask the user first.
  */
 export async function clearSQLiteTable(
@@ -20,7 +20,7 @@ export async function clearSQLiteTable(
   table: string
 ): Promise<{ error?: string }> {
   if (!clearAllowed)
-    return { error: 'Clearing a table is off. Set sqlite.allowClear to allow it.' };
+    return { error: 'Clearing a table is off. Pass allowClear to the SQLite support to allow it.' };
   const { error } = await runQuery(db, `DELETE FROM ${quoteIdentifier(table)}`);
   return error ? { error } : {};
 }
