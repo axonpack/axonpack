@@ -12,6 +12,7 @@ body:
         - "@axonpack/react-native-devtools-tab"
         - "@axonpack/react-pretty-print"
         - "@axonpack/streaming-markdown"
+        - "@axonpack/expo-template"
         - "@axonpack/core"
         - Docs site
         - Other or not sure

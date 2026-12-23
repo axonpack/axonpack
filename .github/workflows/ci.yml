@@ -48,6 +48,10 @@ jobs:
       - name: Test
         run: bun run test
 
+      # The template is an app, not a library, so turbo has no test for it. This checks its files.
+      - name: Check the Expo template
+        run: bun test packages/@axonpack/expo-template/checks
+
   # A PR carrying the `preview` label gets its packages published to pkg.pr.new, so a reviewer or a
   # tester can install the branch. Nothing reaches npm, and nothing runs for a PR without the label.
   preview:
@@ -85,4 +89,5 @@ jobs:
             ./packages/@axonpack/react-pretty-print \
             ./packages/@axonpack/in-app-updates \
             ./packages/@axonpack/preview \
-            ./packages/@axonpack/streaming-markdown
+            ./packages/@axonpack/streaming-markdown \
+            ./packages/@axonpack/expo-template
