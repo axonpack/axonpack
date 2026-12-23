@@ -136,3 +136,18 @@ test('smooth draws the newest words with a lighter colour, then settles', () => 
   });
   expect(text(r)).not.toContain('rgba(');
 });
+
+test('Reduce Motion turns the fade off but keeps the pace', async () => {
+  const { AccessibilityInfo } = await import('react-native');
+  vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  let r!: ReturnType<typeof create>;
+  await act(async () => {
+    r = create(<Markdown smooth={{ rate: 10, fade: 400 }}>alpha beta gamma </Markdown>);
+  });
+  await act(async () => {
+    vi.advanceTimersByTime(120);
+  });
+  expect(text(r)).toContain('alpha');
+  expect(text(r)).not.toContain('gamma');
+  expect(text(r)).not.toContain('rgba(');
+});

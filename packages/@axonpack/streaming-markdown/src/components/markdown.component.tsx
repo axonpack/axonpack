@@ -22,6 +22,7 @@ import { linkKind } from '../utils/link-kind.util';
 import type { UrlUse } from '../utils/safe-url.util';
 import { createParser } from '../utils/parse-blocks.util';
 import { fadeLast } from '../utils/fade-tail.util';
+import { useReduceMotion } from '../hooks/use-reduce-motion';
 import { useSmoothText } from '../hooks/use-smooth-text';
 import { Block } from './block.component';
 import { FadeIn } from './fade-in.component';
@@ -134,12 +135,16 @@ export interface MarkdownProps {
    * then scrolls by itself, so don't put it inside a ScrollView.
    */
   virtualized?: boolean;
-  /** Fades each new block in as it arrives, over 250 ms or the given milliseconds. */
+  /**
+   * Fades each new block in as it arrives, over 250 ms or the given milliseconds. Off while the
+   * system's Reduce Motion setting is on.
+   */
   fadeIn?: boolean | number;
   /**
    * Shows the text a few words at a time at a steady pace, instead of in the bursts it arrives in.
    * `true` is 30 words a second, or give `{ rate }`. Each new word fades in over 600 ms, or give
-   * `{ fade }` in milliseconds, or `false` for none. A backlog longer than a second is cleared in
+   * `{ fade }` in milliseconds, or `false` for none. Fading is off while the system's Reduce Motion
+   * setting is on; the words still arrive at the same pace. A backlog longer than a second is cleared in
    * about a second, so the text never falls far behind. Needs `children`; ignored with `blocks`.
    * Default off.
    */
@@ -200,7 +205,12 @@ export function Markdown({
   );
   const s = useMemo(() => mergeStyles(createStyles(colors), custom), [colors, custom]);
   // Paced text is parsed as still streaming until its last words are out, so no raw `**` shows.
-  const fadeMs = typeof smooth === 'object' && smooth.fade !== undefined ? smooth.fade || 0 : 600;
+  // With Reduce Motion on, words and blocks appear without fading.
+  const reduceMotion = useReduceMotion();
+  const fadeMs =
+    reduceMotion || (typeof smooth === 'object' && smooth.fade === false)
+      ? 0
+      : (typeof smooth === 'object' && smooth.fade) || 600;
   const pace = useSmoothText(children ?? '', {
     enabled: !!smooth && !parsed,
     ended: !streaming,
@@ -350,7 +360,7 @@ export function Markdown({
       {b.type === 'footnote' && blocks[i - 1]?.type !== 'footnote' ? (
         <View style={s.footnotesRule} accessible accessibilityLabel="Footnotes" />
       ) : null}
-      {fadeIn ? (
+      {fadeIn && !reduceMotion ? (
         <FadeIn ms={fadeIn === true ? 250 : fadeIn} skip={!mounted.current}>
           {drawBlock(b, i)}
         </FadeIn>
