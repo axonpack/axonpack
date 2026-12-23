@@ -1,0 +1,6 @@
+checks
+CHANGELOG.md
+notes
+node_modules
+.expo
+*.tgz

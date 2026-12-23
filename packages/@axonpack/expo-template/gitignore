@@ -1,0 +1,17 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native folders are made by `expo prebuild`
+/ios
+/android
+
+.env*.local
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.DS_Store

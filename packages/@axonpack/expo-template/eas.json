@@ -1,0 +1,27 @@
+{
+  "cli": { "version": ">= 16.24.1", "appVersionSource": "remote" },
+  "build": {
+    "base": {},
+    "dev-client": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "channel": "dev-client"
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "autoIncrement": true,
+      "environment": "preview",
+      "channel": "preview"
+    },
+    "production": {
+      "extends": "base",
+      "autoIncrement": true,
+      "environment": "production",
+      "channel": "production"
+    }
+  },
+  "submit": { "production": {} }
+}

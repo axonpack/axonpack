@@ -1,0 +1,65 @@
+{
+  "name": "@axonpack/expo-template",
+  "version": "58.0.0",
+  "description": "An Expo SDK 58 app with Axonpack devtools, in-app updates and previews already set up",
+  "keywords": [
+    "devtools",
+    "expo",
+    "expo-template",
+    "react-native",
+    "template"
+  ],
+  "homepage": "https://axonpack.dev/docs/expo-template/",
+  "bugs": {
+    "url": "https://github.com/axonpack/axonpack/issues"
+  },
+  "license": "MIT",
+  "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/axonpack/axonpack.git",
+    "directory": "packages/@axonpack/expo-template"
+  },
+  "main": "expo-router/entry",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "lint": "oxlint .",
+    "format": "oxfmt",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@axonpack/expo-devtools": "^3.15.1",
+    "@axonpack/in-app-updates": "^0.1.3",
+    "@axonpack/preview": "^0.8.2",
+    "@expo/metro-runtime": "~58.0.19",
+    "@tanstack/react-query": "^5.90.10",
+    "expo": "~58.1.4",
+    "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.23",
+    "expo-file-system": "~58.0.18",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.1.1",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.24",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-mmkv": "^4.3.2",
+    "react-native-nitro-modules": "^0.37.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "oxfmt": "0.76.0",
+    "oxlint": "^1.77.0",
+    "typescript": "~6.0.3"
+  }
+}
