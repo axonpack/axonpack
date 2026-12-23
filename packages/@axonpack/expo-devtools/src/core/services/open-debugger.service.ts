@@ -59,7 +59,8 @@ export function warnIfMetroNotWrapped() {
   warned = true;
   fetch(`${new URL(url).origin}/axonpack-rn-devtools-tab/host.js`, { method: 'HEAD' })
     .then((response) => {
-      if (response.ok) return;
+      // Expo's dev server answers an unknown path with 200 and its manifest, so the type is the tell.
+      if (response.headers.get('content-type')?.includes('javascript')) return;
       console.warn(
         '[devtools] Add withDevtools to metro.config.js to get the React Native DevTools tab: https://axonpack.dev/docs/expo-devtools/quick-start'
       );

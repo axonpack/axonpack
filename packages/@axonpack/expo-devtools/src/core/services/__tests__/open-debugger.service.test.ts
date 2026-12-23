@@ -11,7 +11,9 @@ jest.mock('react-native', () => ({
 
 describe('warnIfMetroNotWrapped', () => {
   it('warns once when Metro does not serve the tab route', async () => {
-    const fetchMock = jest.fn().mockResolvedValue({ ok: false });
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValue({ ok: true, headers: { get: () => 'text/plain' } });
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
