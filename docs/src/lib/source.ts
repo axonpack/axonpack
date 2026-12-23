@@ -5,6 +5,7 @@ import { defineCollections, defineDocs } from 'fumadocs-mdx/macro';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import { z } from 'zod';
 import { title } from './services/packages.service';
+import { inlineAgentPrompts } from './constants/agent-prompts.const';
 
 const docs = defineDocs({
   dir: 'content/docs',
@@ -76,7 +77,7 @@ export async function getLLMText(page: (typeof source)['$inferPage']) {
 
   return `# ${page.data.title} (${page.url})
 
-${processed}`;
+${inlineAgentPrompts(processed)}`;
 }
 
 /**

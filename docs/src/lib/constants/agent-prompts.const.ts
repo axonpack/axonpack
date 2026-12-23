@@ -86,3 +86,11 @@ export function agentPromptText(name: string): string {
     "When you finish, run the checks those pages give and the project's typecheck, then tell me what is left, such as a new native build.",
   ].join("\n");
 }
+
+/** Swaps each `<AgentPrompt name="x" />` for the prompt as a code block, for the markdown copy an AI reads. */
+export function inlineAgentPrompts(markdown: string): string {
+  return markdown.replace(
+    /<AgentPrompt name="([^"]+)" \/>/g,
+    (_tag, name: string) => `\`\`\`text\n${agentPromptText(name)}\n\`\`\``,
+  );
+}
