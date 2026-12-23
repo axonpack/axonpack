@@ -15,6 +15,12 @@ export const MATERIAL_ICONS = {
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M85 235V277H128V235ZM43 299V213H469V299ZM128 149V107H85V149ZM43 85H469V171H43ZM85 363V405H128V363ZM43 427V341H469V427Z'/></svg>",
   'table-chart':
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 10.02h5V21h-5zM17 21h3c1.1 0 2-.9 2-2v-9h-5zm3-18H5c-1.1 0-2 .9-2 2v3h19V5c0-1.1-.9-2-2-2zM3 19c0 1.1.9 2 2 2h3V10H3z'/></svg>",
+  folder:
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/></svg>",
+  'insert-drive-file':
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z'/></svg>",
+  'arrow-upward':
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z'/></svg>",
   'alt-route':
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M209 238 178 268Q167 257 157 242Q147 227 140 206L182 195Q187 209 194 220Q201 230 209 238ZM235 128 149 43 64 128H128Q129 155 132 174L174 164Q173 156 172 147Q171 138 171 128ZM448 128 363 43 277 128H341Q340 167 332 190Q324 213 312 227Q300 241 287 253Q279 260 271 268Q263 276 256 287Q251 279 244 272Q238 266 232 260L202 290Q212 299 220 308Q227 317 231 330Q235 343 235 363V469H277V363Q277 341 282 328Q287 315 296 306Q304 296 316 285Q327 275 338 263Q350 251 360 234Q370 216 376 190Q383 165 384 128H448Z'/></svg>",
   'bug-report':

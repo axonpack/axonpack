@@ -19,6 +19,7 @@ describe('shownPanels', () => {
       'performance',
       'storage',
       'sqlite',
+      'files',
       'crashes',
       'ai-usage',
       'debug',
@@ -28,5 +29,10 @@ describe('shownPanels', () => {
   it('leaves out SQLite until a database is registered', () => {
     expect(ids({ sqlite: false })).not.toContain('sqlite');
     expect(ids({ sqlite: true })).toContain('sqlite');
+  });
+
+  it('leaves out Files until a file system is registered', () => {
+    expect(ids({ files: false })).not.toContain('files');
+    expect(ids({ files: true })).toContain('files');
   });
 });
