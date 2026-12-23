@@ -3,6 +3,7 @@ import { savedRulesLoading } from './persist-network.service';
 import { isStreamCaptureEnabled, recordStreamEvents } from './record-stream-events.service';
 import { encodeBytesToBase64 } from '../../../core/utils/base64.util';
 import { rememberUnpatchedFetch } from '../../../core/utils/unpatched-fetch.util';
+import type { StackFrame } from '../../../core/utils/parse-stack.util';
 import { EVENT_STREAM_MIME_TYPE } from '../constants/event-stream.const';
 import { NETWORK_SOURCES } from '../constants/sources.const';
 import { networkConditionsStore } from '../stores/network-conditions.store';
@@ -269,7 +270,11 @@ async function requestBody(input: Request): Promise<string | undefined> {
  * through the other, a single request would be logged twice.
  */
 function instrument(rawFetch: typeof globalThis.fetch, source: string): typeof globalThis.fetch {
-  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const run = async (
+    input: RequestInfo | URL,
+    init: RequestInit | undefined,
+    initiator: StackFrame[]
+  ) => {
     // With `network.persist`, a request at launch waits for the saved rules, so an override seeded
     // in an earlier run answers the app's very first request. Bounded, see SAVED_RULES_TIMEOUT_MS.
     const rulesLoading = savedRulesLoading();
@@ -302,7 +307,7 @@ function instrument(rawFetch: typeof globalThis.fetch, source: string): typeof g
       startedAt,
       source,
       conditions,
-      initiator: captureInitiatorFrames(),
+      initiator,
     });
 
     // Consulted after the entry is logged, so a blocked or overridden request is still a row — one
@@ -441,7 +446,10 @@ function instrument(rawFetch: typeof globalThis.fetch, source: string): typeof g
       });
       throw error;
     }
-  }) as typeof fetch;
+  };
+  // Not async, so the stack read here still holds the app's call, which an `await` would lose.
+  return ((input: RequestInfo | URL, init?: RequestInit) =>
+    run(input, init, captureInitiatorFrames())) as typeof fetch;
 }
 
 /** Returns whether the export could be replaced — a getter-only property cannot be. */

@@ -50,6 +50,14 @@ describe('patchFetch', () => {
 
   beforeEach(() => networkLogStore.clear());
 
+  it('records the app call as the first frame of the initiator', async () => {
+    const line = Number(/\.test\.ts:(\d+)/.exec(new Error().stack ?? '')?.[1]) + 1;
+    await fetch('https://example.test/initiator');
+
+    const [entry] = networkLogStore.getSnapshot();
+    expect(entry.initiator?.[0].location).toContain(`patch-fetch.service.test.ts:${line}:`);
+  });
+
   it("replaces the export on Expo's fetch module, not only the global", () => {
     expect(expoFetchModule.fetch).not.toBe(rawExpoFetch);
   });
