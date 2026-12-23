@@ -74,7 +74,8 @@ function clamp(value: number, min: number, max: number): number {
 
 function getInitialPosition(size: number): { x: number; y: number } {
   const { width, height } = Dimensions.get('window');
-  return { x: width - size - EDGE_MARGIN, y: height - size - EDGE_MARGIN * 4 };
+  // A quarter down the right edge: clear of the bottom, where a chat app keeps its Send button.
+  return { x: width - size - EDGE_MARGIN, y: height / 4 };
 }
 
 /**
