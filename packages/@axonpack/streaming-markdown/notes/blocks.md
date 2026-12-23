@@ -39,4 +39,4 @@ Fenced code is coloured by `@axonpack/react-pretty-print`, an optional peer depe
 
 `sanitizeSvg` (`utils/svg.util.ts`) also adds `viewBox="0 0 w h"` to a root that has a plain numeric `width` and `height` (or `px`) and no `viewBox`. Model-written SVG usually has no `viewBox`, and without one the drawing stays at its own size in the corner of a box sized to the block. The preview and SVG images both go through it.
 
-An SVG that does not parse (`SvgXml` calls `onError` while rendering) switches the block to its code, instead of an empty box, and `react-native-svg` logs nothing.
+An SVG that does not parse (`SvgXml` calls `onError` while rendering) switches the block to its code, with no Preview toggle, instead of an empty box, and `react-native-svg` logs nothing.

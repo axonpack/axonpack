@@ -95,6 +95,8 @@ test('an svg that does not parse falls back to the code without logging', async 
   const r = render('```svg\n<svg view box="0 0 200 100"></svg>\n```', { streaming: false });
   await act(async () => {});
   expect(JSON.stringify(r.toJSON())).toContain('view box');
+  expect(r.root.findAllByProps({ accessibilityLabel: 'Show the picture' })).toHaveLength(0);
+  expect(r.root.findAllByProps({ accessibilityLabel: 'Show the code' })).toHaveLength(0);
   // The renderer's own deprecation notice is not ours.
   expect(log.mock.calls.filter((c) => !String(c[0]).includes('deprecated'))).toEqual([]);
   log.mockRestore();
