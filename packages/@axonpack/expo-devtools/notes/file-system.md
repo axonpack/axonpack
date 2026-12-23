@@ -1,0 +1,50 @@
+# Files
+
+The Files tab: the document, cache and bundle folders of the `expo-file-system` module the app
+passes, with a preview of each file. The same tab is in React Native DevTools.
+
+## Features
+
+- [x] Pass the app's `expo-file-system` module in the config; this package depends on nothing new
+- [x] The tab is hidden until a module is passed
+- [x] Browse the document, cache and bundle folders and the folders inside them, 50 entries a page
+- [x] Size and last change for each file
+- [x] Preview an image, text up to 256 KB, or the hex of the first 8 KB of anything else
+- [x] Copy a file's path
+- [x] Share a file through the share sheet (iOS by itself, Android with a share function passed in)
+- [x] Hide the contents of a file whose name the Storage redaction list matches
+- [x] Delete a file or a folder after a confirm, only when the app allows it, never in the bundle
+- [x] The same tab in React Native DevTools
+- [ ] Search the names in a folder
+- [ ] A `files` topic for the `devtools` command line tool
+- [ ] Share from React Native DevTools
+
+## Decisions worth knowing
+
+- **Passed in, not imported.** `expo-file-system` is native code an app may not want, so the app
+  passes the module itself, the way SQLite takes the open database. `ExpoFileSystemLike` is the part
+  of the `File` / `Directory` / `Paths` API the tab calls; the example app typechecks the real module
+  against it, which keeps the type honest. The legacy API is not supported.
+- **Reads go through the Blob API.** The first bytes come from `file.slice(0, n).arrayBuffer()`. SDK 58
+  made `FileHandle.readBytes` async and added `readBytesSync`, so the handle API reads differently
+  across versions, while `slice` reads the same in 57 and 58.
+- **`listAsRecords` when it is there.** `Directory.list()` builds on it but makes a native object per
+  entry. It is in the native type only, not the public one, so the tab calls it when it exists and
+  falls back to `list()`.
+- **Pages of 50, like SQLite.** The listing is one synchronous call and sorting needs only names, so the
+  whole folder is listed and sorted, and only the page on screen reads each file's size and date.
+- **Previews read the head, not the file.** The first 8 KB decide text or binary (a NUL byte means
+  binary) and are what the hex view shows. Text is read whole only up to 256 KB, since one `Text`
+  holding megabytes stalls the panel.
+- **Redaction reuses Storage's list.** `storage.redactKeys` already names the app's secrets, so a file
+  called `session` is listed with its size and date, but nothing of it is read or shared.
+- **Deleting is refused below the button.** The delete call checks `fileSystem.allowDelete` and the
+  bundle's read-only flag itself, so no caller can delete what the app did not agree to.
+- **Share needs a file URL.** React Native's `Share` takes one on iOS only, so Android gets Share only
+  when the app passes a function, such as `expo-sharing`'s.
+- **In React Native DevTools an image is a data URL.** The page can't load the app's `file://` URLs,
+  so the pane reads an image up to 2 MB whole and draws it from base64. A bigger one is only named.
+
+## Won't do
+
+- **Folders outside the app's sandbox.** The OS gives an app its own folders and nothing else.

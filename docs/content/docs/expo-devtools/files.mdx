@@ -1,0 +1,104 @@
+---
+title: Files
+icon: Folder
+description: The app's document, cache and bundle folders, with a preview of each file.
+---
+
+The Files tab browses the folders `expo-file-system` gives your app: documents, cache and the app
+bundle. Tap a file to see its path, size, type and last change, and a preview of what is in it.
+
+This package does not depend on `expo-file-system`, so the tab finds nothing by itself. You pass it
+the module your app already has. With none passed the tab is not shown.
+
+## Registering the module
+
+Pass the module itself, in the config you give `<DevtoolsProvider>`:
+
+```ts title="devtools.ts"
+import * as FileSystem from 'expo-file-system';
+
+export const devtoolsConfig = {
+  fileSystem: { module: FileSystem },
+} satisfies DevtoolsConfig;
+```
+
+The tab uses the `File`, `Directory` and `Paths` API, not `expo-file-system/legacy`. The module is
+held only when the devtools are enabled, and nothing is read until you open the tab.
+
+## What the tab gives you
+
+| Control         | What it does                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| Folder dropdown | **Documents**, **Cache**, and **Bundle** where the platform has one. Picking one opens its top. |
+| Up              | One folder up. The tab never goes above the folder you picked.                                   |
+| Refresh         | Lists the folder again. Nothing polls.                                                           |
+| Path            | Where you are, such as `Documents/notes`.                                                        |
+| Pager           | 50 entries a page, shown once a folder holds more than 50.                                       |
+| A folder        | Tap it to open it. Long-press it to see its path and, when allowed, delete it.                   |
+| A file          | Tap it to open the file sheet. Each row shows the file's size and last change.                   |
+
+Folders come first, then files, each sorted by name. A folder that can't be read shows the error
+where the list would be.
+
+## The file sheet
+
+The sheet shows the file's path with a copy button, then its size, type and last change, then a
+preview:
+
+- An image, such as a PNG or JPEG, is drawn. SVG is shown as text, since React Native's `Image` can't draw it.
+- Text up to 256 KB is shown in full. A larger text file shows the hex of its first bytes.
+- Anything else shows the hex of its first 8 KB. A file counts as binary when those bytes hold a NUL.
+
+Only the first 8 KB is read to decide, so opening a large file stays quick.
+
+**Share** hands the file to the share sheet. React Native's share sheet takes a file on iOS only, so
+on Android the button is there only when you pass a `share` function, such as `expo-sharing`'s:
+
+```ts title="devtools.ts"
+import * as Sharing from 'expo-sharing';
+
+fileSystem: { module: FileSystem, share: (uri) => Sharing.shareAsync(uri) },
+```
+
+## Redacted files
+
+The tab hides files by the same list as Storage,
+[`storage.redactKeys`](/docs/expo-devtools/reference/provider#storage), matched against the file
+name. A matching file is still listed with its size and date, but its contents are not read: the
+sheet shows `[redacted]` and offers no Share.
+
+```ts title="devtools.ts"
+export const devtoolsConfig = {
+  storage: { redactKeys: ['session', /\.key$/] },
+  fileSystem: { module: FileSystem },
+} satisfies DevtoolsConfig;
+```
+
+## Deleting a file or folder
+
+**Delete** removes a file, or a folder and everything in it, after a confirm. It is off unless the
+app turns it on:
+
+```ts title="devtools.ts"
+fileSystem: { module: FileSystem, allowDelete: true },
+```
+
+Without `allowDelete` the button is not shown, and the call is refused even if something asks for it.
+The bundle folder is read-only, so nothing in it can be deleted either way.
+
+## In React Native DevTools
+
+The [Axonpack tab](/docs/expo-devtools/react-native-devtools) in React Native DevTools has the same
+Files panel. The folder and the page are shared with the device, so a folder opened on one side is
+open on the other. Each side keeps its own open file.
+
+| Control             | What it does                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| Folder and path     | The folder picker, then where you are.                                                        |
+| **Up**, **Refresh** | One folder up, and list the folder again.                                                     |
+| Pager               | 50 entries a page, above the list.                                                            |
+| A row               | Name, size and last change. Click a folder to open it, or a file to open it in a pane beside the list. |
+| The pane            | The path with a copy button, the details and the preview. An image up to 2 MB is drawn; a larger one is named. |
+| **Delete**          | Deletes the open file after you confirm in the pane. Shown only with `fileSystem.allowDelete`. |
+
+The pane has no Share, since the file is on the device. Copy the path instead.

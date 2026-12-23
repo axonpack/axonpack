@@ -42,6 +42,8 @@ project with `npx expo prebuild --clean -p ios`, since a stale `ios/` folder cra
   allocates memory you can retain or release to make the heap chart move.
 - **Storage** seeds AsyncStorage, MMKV, SecureStore and an in-memory `Map` with a spread of value
   shapes, and can write 10,000 keys to show that a value is read only when its row is on screen.
+- **Files** writes a text file in a subfolder, a JSON file, a binary file, an image and a `session`
+  file that shows as `[redacted]`, and can write 5,000 files into one folder to page through.
 - **Navigation** is a React Navigation stack. It pushes, replaces, resets and goes back, sets params,
   pushes a screen with a `token` param for the redact hook to strip, and opens a checkout flow in a
   container of its own.

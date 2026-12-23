@@ -16,6 +16,7 @@
     "performance",
     "storage",
     "sqlite",
+    "files",
     "navigation",
     "crash-reporting",
     "debug",

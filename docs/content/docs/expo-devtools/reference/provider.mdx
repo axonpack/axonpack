@@ -146,7 +146,7 @@ console: {
 | `storage.adapters`   | `StorageAdapterDefinition[]` | `undefined` | The stores the Storage tab can see. Nothing is discovered automatically. |
 | `storage.maxKeys`    | `number`                     | `undefined` | Deprecated and ignored. Every key is listed, and a value is read when its row is on screen. |
 | `storage.readOnly`   | `boolean`                    | `false`     | Blanket read-only default; an individual adapter can still set its own. |
-| `storage.redactKeys` | `readonly (string \| RegExp)[]` | `[]`     | Keys whose values are shown as `[redacted]`, in every store. A string matches a whole key without regard to case; a `RegExp` is tested as written. The [SQLite tab](/docs/expo-devtools/sqlite#redacted-values) uses the same list for column names and for the `key` column of a key-value table. |
+| `storage.redactKeys` | `readonly (string \| RegExp)[]` | `[]`     | Keys whose values are shown as `[redacted]`, in every store. A string matches a whole key without regard to case; a `RegExp` is tested as written. The [SQLite tab](/docs/expo-devtools/sqlite#redacted-values) uses the same list for column names and for the `key` column of a key-value table, and the [Files tab](/docs/expo-devtools/files#redacted-files) for file names. |
 | `storage.redact`     | `(entry: StorageEntry) => StorageEntry \| null` | `undefined` | Runs after `redactKeys`, each time a value is read, before the tab keeps it. Return the entry with its `text` changed, the entry as it is, or `null` to hide the key. If it throws, the key is hidden. Only `text` is taken from what it returns. |
 
 See [Storage adapters](/docs/expo-devtools/reference/storage-adapters) for how to build one.
@@ -178,6 +178,16 @@ storage: {
 | `sqlite.allowClear` | `boolean` | `false` | Offer **Clear table**, which deletes every row of the open table after a confirm. Off, the tab never deletes rows. |
 
 The SQL you type runs as written, writes included, on the app's own connection. Values that `storage.redactKeys` names show as `[redacted]`. See [SQLite](/docs/expo-devtools/sqlite).
+
+## Files
+
+| Option                   | Type                              | Default     | What it does                                                                                                         |
+| ------------------------ | --------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| `fileSystem.module`      | `ExpoFileSystemLike`              | `undefined` | The `expo-file-system` module (`import * as FileSystem from 'expo-file-system'`). Unset leaves the Files tab out.     |
+| `fileSystem.allowDelete` | `boolean`                         | `false`     | Offer **Delete** on a file or folder, after a confirm. Never in the bundle folder. Off, the tab never deletes.         |
+| `fileSystem.share`       | `(uri: string) => Promise<unknown>` | `undefined` | Shares a file. Without it, iOS uses React Native's share sheet and Android shows no Share.                         |
+
+A file whose name `storage.redactKeys` matches is listed, but its contents are not read or shared. See [Files](/docs/expo-devtools/files).
 
 ## Query
 

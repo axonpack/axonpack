@@ -1,7 +1,7 @@
 ---
 title: React Native DevTools tab
 icon: PanelTop
-description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, SQLite, Preview, Redux, Zustand, Crashes, CLI and Debug panels."
+description: "Every control in the Axonpack tab on your computer: the bar, and the Network, Console, Performance, Storage, SQLite, Files, Preview, Redux, Zustand, Crashes, CLI and Debug panels."
 ---
 
 The tab reads the same stores as the panel on the device, so a filter, a sort, a setting or a rule
@@ -343,6 +343,28 @@ SQLite's error in red where the rows would be. A typed query draws its first 500
 
 Click a row to open it beside the grid: every column with its whole value, JSON as a tree, a copy
 button per value, and one that copies the whole row as JSON. Drag the line between them to resize.
+
+## Files
+
+There once `fileSystem.module` is set. It reads the same `fileSystemStore` as the
+[Files tab](/docs/expo-devtools/files) on the device. The folder and the page are shared; each side
+keeps its own open file.
+
+| Control     | What it does                                                                                  |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| Folder      | **Documents**, **Cache**, and **Bundle** where the platform has one. Picking one opens its top. |
+| Path        | Where you are, such as `Documents/notes`.                                                     |
+| **Up**      | One folder up. Greyed out at the top of the folder you picked.                                |
+| **Refresh** | Lists the folder again.                                                                       |
+| Pager       | 50 entries a page, with the folder's entry count. Shown once a folder holds more than 50.     |
+| List        | Name, size and last change. Folders first, then files, each by name.                          |
+
+Click a folder to open it. Click a file to open it beside the list: the path with a copy button, its
+size, type and last change, and a preview. An image up to 2 MB is drawn, text up to 256 KB is shown in
+full, and anything else shows the hex of its first 8 KB. A file whose name `storage.redactKeys`
+matches shows `[redacted]`. **Delete** deletes the open file after you confirm in the pane, and shows
+only with `fileSystem.allowDelete` outside the bundle folder. Drag the line between the list and the
+pane to resize.
 
 ## Preview
 
