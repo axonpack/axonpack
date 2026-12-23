@@ -1,4 +1,12 @@
-import { Fragment, isValidElement, useEffect, useRef, useState } from "react";
+import {
+  type ComponentType,
+  createElement,
+  Fragment,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   FlatList,
   RefreshControl,
@@ -323,11 +331,12 @@ export function PreviewList(props: PreviewListProps) {
   });
   const header = (
     <View style={{ gap: 12, marginBottom: 12 }}>
-      {AppHeader == null ? null : isValidElement(AppHeader) ? (
-        AppHeader
-      ) : (
-        <AppHeader />
-      )}
+      {AppHeader == null
+        ? null
+        : isValidElement(AppHeader)
+          ? AppHeader
+          : // Under React Native 0.88's types `isValidElement` leaves `JSX.Element` in this branch.
+            createElement(AppHeader as ComponentType)}
       {failure ? (
         <ErrorBanner
           theme={theme}
