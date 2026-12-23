@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Makes an app from the packed template, the way a user would, then checks it. Slow: it installs
-# a whole Expo app. Run it from anywhere: `bash checks/e2e.sh [work-dir]`.
+# a whole Expo app. Run it from anywhere: `bash checks/e2e.sh [work-dir]`. With
+# `TEMPLATE=@axonpack/expo-template@58.0.0` it uses the published package instead of packing this one.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -8,12 +9,14 @@ work="${1:-$(mktemp -d)}"
 mkdir -p "$work"
 echo "work dir: $work"
 
-(cd "$work" && npm pack "$here" --silent >/dev/null)
-tarball="$(ls "$work"/axonpack-expo-template-*.tgz)"
+if [ -z "${TEMPLATE:-}" ]; then
+  (cd "$work" && npm pack "$here" --silent >/dev/null)
+  TEMPLATE="$(ls "$work"/axonpack-expo-template-*.tgz)"
+fi
 
 cd "$work"
 # `--yes` takes the defaults, and npm as the package manager since the command is run through npx.
-npx --yes create-expo-app@latest app --template "$tarball" --yes --no-install >/dev/null
+npx --yes create-expo-app@latest app --template "$TEMPLATE" --yes --no-install >/dev/null
 cd app
 npm install --no-audit --no-fund --loglevel=error
 
