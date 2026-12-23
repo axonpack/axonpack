@@ -5,7 +5,8 @@ description: The header row, the toolbar row, and the two gates that are easily 
 ---
 
 `<DevtoolsProvider>` renders a draggable floating button beside your app. Tapping it opens a
-full-screen modal; the button itself never appears inside the modal. `showFloatingButton={false}`
+full-screen modal; the button itself never appears inside the modal. It starts a quarter of the way
+down the right edge, clear of a bottom bar or a Send button, and you can drag it anywhere. `showFloatingButton={false}`
 hides the button and leaves the panel working: open it from your own UI with
 [`useDevtoolsPanel()`](/docs/expo-devtools/reference/hooks#usedevtoolspanel).
 
@@ -25,6 +26,10 @@ In a debug build whose bundle came from Metro, a strip under the header says **M
 detected**. Its **Open DevTools** button opens [React Native
 DevTools](/docs/expo-devtools/react-native-devtools) on the Axonpack tab, the same window the dev
 menu opens. A release build, or a bundle built into the app, has no strip.
+
+That build also checks once, as the panel mounts, that `metro.config.js` is wrapped with
+`withDevtools`. If it isn't, the console gets one warning, "Add withDevtools to metro.config.js to get
+the React Native DevTools tab". The panel works without it.
 
 The tab you last had open is remembered for the life of the app process, so reopening the panel returns
 you to it. Only the active tab is mounted, so switching tabs and back resets that tab's open detail

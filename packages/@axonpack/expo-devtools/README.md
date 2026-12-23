@@ -44,8 +44,10 @@ is built and tested on Expo SDK 58 (React Native 0.88, React 19.3); older SDKs a
 
 ## Setup
 
-Wrap your app once, at the root. That is the whole setup: no config plugin, no `app.json` changes, no
-native code to write.
+Two steps: wrap your app once at the root, then wrap the Metro config. No config plugin, no
+`app.json` changes, no native code to write.
+
+### 1. Wrap your app
 
 ```tsx
 import { DevtoolsProvider } from '@axonpack/expo-devtools';
@@ -62,9 +64,12 @@ export default function App() {
 `enabled` is the only gate. With it off nothing is patched, nothing is recorded and no button is
 drawn, so the mount is safe to leave in a release build.
 
-For the tabs on your computer too (the supports' Preview, Redux and Zustand included), in their own
-tab in React Native DevTools, add one line to
-`metro.config.js`:
+### 2. Wrap the Metro config
+
+Required for the Axonpack tab in React Native DevTools, which has the same tabs on your computer
+(the supports' Preview, Redux and Zustand included). Add one line to `metro.config.js` and restart
+Metro. Without it the in-app panel still works, and a debug build warns once in the console that
+the line is missing:
 
 ```js
 const { getDefaultConfig } = require('expo/metro-config');

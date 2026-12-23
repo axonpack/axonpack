@@ -12,6 +12,10 @@ Like Storage, it finds nothing by itself. This package depends on neither `expo-
 file name for the tab to open with your driver. The support loads no package, so it has no version
 check and no install error. Its entry is `v3` because both drivers open SQLite 3 files.
 
+The panel draws the tab with `react-native-webview`, a peer dependency. If you add it for this
+support, rebuild the native app (`npx expo run:ios` or `run:android`, or a new EAS build), because a
+reload can't load a new native module.
+
 ## Set it up
 
 Import the support and pass `configure()` in `supports`. A support is an add-on you list in the

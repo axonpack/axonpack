@@ -31,7 +31,8 @@ panel crashes without it: the control says what it needs instead.
 ## The panel
 
 `<DevtoolsProvider>` renders a draggable floating button beside your app. Tapping it opens a
-full-screen modal; the button itself never appears inside the modal. With
+full-screen modal; the button itself never appears inside the modal. It starts a quarter of the way
+down the right edge, clear of a bottom bar or a Send button, and you can drag it anywhere. With
 `showFloatingButton={false}` there is no button and `useDevtoolsPanel()` is the way in.
 
 ### Header row
@@ -49,6 +50,10 @@ full-screen modal; the button itself never appears inside the modal. With
 In a debug build whose bundle came from Metro, a strip under the header says **Metro server
 detected**. Its **Open DevTools** button opens React Native DevTools on the Axonpack tab, the same
 window the dev menu opens. A release build, or a bundle built into the app, has no strip.
+
+A debug build whose bundle came from Metro checks once, as the panel mounts, that `metro.config.js`
+is wrapped with `withDevtools`. If it isn't, the console gets one warning: `[devtools] Add
+withDevtools to metro.config.js to get the React Native DevTools tab`. The panel works without it.
 
 The tab you last had open is remembered for the life of the app process, so reopening the panel
 returns you to it. Only the active tab is mounted, so switching tabs and back resets that tab's

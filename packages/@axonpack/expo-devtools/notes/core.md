@@ -7,7 +7,7 @@ button that opens the panel, and the palette everything is drawn in.
 
 - [x] One factory call to set up, one call to start
 - [x] Nothing is captured or patched until the devtools are started, so it is safe to ship
-- [x] Draggable floating button that opens the panel
+- [x] Draggable floating button that opens the panel, starting a quarter down the right edge
 - [x] The button hides itself when the devtools were never started
 - [x] Tabs keep their filters and scroll position while the panel is open
 - [x] A tool button in the header opens a bubble with every tab in a grid, with error and unread counts

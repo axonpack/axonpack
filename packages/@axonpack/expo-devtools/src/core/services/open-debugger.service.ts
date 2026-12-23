@@ -18,13 +18,17 @@ const devSettings = __DEV__ ? TurboModuleRegistry.get<NativeDevSettings>('DevSet
  * Where this bundle was loaded from. A bundle served by Metro comes over http; one embedded in the
  * app is a file URL, and then there is no server for DevTools to open from even in a debug build.
  */
-function servedByMetro(): boolean {
+function bundleUrl(): string | null {
   try {
     const url = TurboModuleRegistry.get<NativeSourceCode>('SourceCode')?.getConstants().scriptURL;
-    return typeof url === 'string' && /^https?:\/\//.test(url);
+    return typeof url === 'string' && /^https?:\/\//.test(url) ? url : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+function servedByMetro(): boolean {
+  return bundleUrl() !== null;
 }
 
 export const canOpenDebugger = typeof devSettings?.openDebugger === 'function' && servedByMetro();
@@ -40,4 +44,26 @@ export function openDebugger() {
   axonpackTab?.focus?.();
 
   devSettings.openDebugger();
+}
+
+let warned = false;
+
+/**
+ * Warns once, in a debug build, when Metro isn't wrapped with `withDevtools`. Metro hands the app
+ * nothing at start, so this asks for the one file only the wrapped config serves. The route is the
+ * tab package's `DEVTOOLS_ROUTE`, which that package does not export.
+ */
+export function warnIfMetroNotWrapped() {
+  const url = bundleUrl();
+  if (!__DEV__ || warned || !url) return;
+  warned = true;
+  fetch(`${new URL(url).origin}/axonpack-rn-devtools-tab/host.js`, { method: 'HEAD' })
+    .then((response) => {
+      // Expo's dev server answers an unknown path with 200 and its manifest, so the type is the tell.
+      if (response.headers.get('content-type')?.includes('javascript')) return;
+      console.warn(
+        '[devtools] Add withDevtools to metro.config.js to get the React Native DevTools tab: https://axonpack.dev/docs/expo-devtools/quick-start'
+      );
+    })
+    .catch(() => {});
 }
