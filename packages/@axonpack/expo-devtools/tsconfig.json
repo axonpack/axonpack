@@ -7,10 +7,12 @@
     "target": "esnext",
     "moduleResolution": "bundler",
     "customConditions": ["expo-source"],
-    // `@axonpack/preview`'s types reach expo-file-system, whose source (picked by `expo-source`)
-    // fails `noUnusedParameters` here. Its published types are read instead.
+    // Expo's own packages answer to `expo-source` too, and their source fails `noUnusedParameters`
+    // here, so their published types are read instead (through Bun's hoisted links).
     "paths": {
-      "expo-file-system": ["../preview/node_modules/expo-file-system/build/index.d.ts"]
+      "expo-asset": ["../../../node_modules/.bun/node_modules/expo-asset/build/index.d.ts"],
+      "expo-file-system": ["../../../node_modules/.bun/node_modules/expo-file-system/build/index.d.ts"],
+      "expo-modules-core": ["../../../node_modules/.bun/node_modules/expo-modules-core/build/index.d.ts"]
     },
     "module": "esnext",
     "moduleDetection": "force",

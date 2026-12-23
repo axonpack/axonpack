@@ -128,7 +128,7 @@ export function CrashView() {
         contentContainerStyle={styles.listContent}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={listHeader}
+        ListHeaderComponent={listHeader ?? undefined}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>

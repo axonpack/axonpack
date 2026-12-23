@@ -199,7 +199,7 @@ export function NavigationView() {
             <Text style={styles.empty}>
               {moves.length === 0 ? 'No moves recorded yet' : 'No moves match your filter'}
             </Text>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent=<InsetPadding edge="bottom" />
       />

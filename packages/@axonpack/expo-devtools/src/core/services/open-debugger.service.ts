@@ -1,6 +1,4 @@
-import { TurboModuleRegistry } from 'react-native';
-// Type-only, so nothing of this private path survives compilation into the bundle.
-import type { TurboModule } from 'react-native/Libraries/TurboModule/RCTExport';
+import { TurboModuleRegistry, type TurboModule } from 'react-native';
 
 /**
  * React Native's own `DevSettings` native module, looked up by name for the same reason

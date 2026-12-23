@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { type HostInstance, Image, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { PreviousToolChip } from './previous-tool-chip.component';
 import { ToolPickerPopup } from './tool-picker-popup.component';
@@ -118,7 +118,7 @@ export function DevtoolsTabBar({
   // Another tool has something new: a dot on the button says so while the bubble is shut.
   const otherHasBadge = tabs.some(({ key }) => key !== current?.key && badges?.[key]);
 
-  const trigger = useRef<View>(null);
+  const trigger = useRef<HostInstance>(null);
   const [anchor, setAnchor] = useState<BubbleAnchor | null>(null);
   const [previous, setPrevious] = useState<string | null>(null);
   const back = previousTool(tabs, previous, current?.key);

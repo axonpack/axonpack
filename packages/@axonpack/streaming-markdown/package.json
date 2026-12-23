@@ -61,7 +61,7 @@
     "linter": "workspace:*",
     "oxlint": "^1.80.0",
     "react": "19.3.0",
-    "react-native": "0.86.0",
+    "react-native": "0.88.1",
     "react-native-web": "^0.21.2",
     "react-test-renderer": "19.3.0",
     "typescript": "^5.9.2",

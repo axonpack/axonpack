@@ -55,7 +55,7 @@ export function CodeBlock({ lang, value, open, env, style }: CodeBlockProps) {
   // proportional system font. Our code font and size go in the theme, the line height around it.
   const theme = useMemo(() => {
     if (!h) return undefined;
-    const { fontFamily, fontSize } = StyleSheet.flatten(s.codeBlockText);
+    const { fontFamily, fontSize } = StyleSheet.flatten(s.codeBlockText)!;
     return { ...(env.dark ? h.dark : h.light), fontFamily: fontFamily!, fontSize: fontSize! };
   }, [h, env.dark, s.codeBlockText]);
   const code = h ? (

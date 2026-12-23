@@ -1,6 +1,13 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useEffect, useMemo, useRef } from 'react';
-import { ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  type TextInputInstance,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 import { Chip } from '../../../core/components/ui/chip.ui';
 import { HIT_SLOP, TOUCH_TARGET } from '../../../core/constants/metrics.const';
@@ -16,7 +23,7 @@ export function ConsolePrompt({ onSubmit }: { onSubmit?: () => void }) {
   const COLORS = useThemeColors();
   const source = useConsolePromptStore((state) => state.draft);
   const focusRequest = useConsolePromptStore((state) => state.focusRequest);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const lastFocusRequest = useRef(focusRequest);
   useEffect(() => {

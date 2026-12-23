@@ -37,7 +37,8 @@ so it runs in Expo Go, on iOS, Android and the web.
 npx expo install @axonpack/streaming-markdown
 ```
 
-React 18 or newer and React Native 0.72 or newer are peer dependencies. Three optional packages add
+React 18 or newer and React Native 0.72 or newer are peer dependencies. It is built and tested on
+Expo SDK 58 (React Native 0.88, React 19.3); older versions aren't tested. Three optional packages add
 features when installed: `@axonpack/react-pretty-print` colours code, `expo-clipboard` backs the Copy
 button, and `react-native-svg` draws SVG images.
 

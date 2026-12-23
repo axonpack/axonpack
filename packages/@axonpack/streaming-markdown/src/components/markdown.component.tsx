@@ -340,7 +340,7 @@ export function Markdown({
         renderItem={({ item: b, index }) => item(b, index)}
         // Finished blocks are the same objects, so only the last row draws again on an update.
         extraData={env}
-        ListFooterComponent={caret}
+        ListFooterComponent={caret ?? undefined}
       />
     );
   return (

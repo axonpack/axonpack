@@ -60,7 +60,7 @@ test('dark scheme changes the text colour', () => {
 });
 
 test('relative links go to onLinkPress only, never to Linking', () => {
-  const open = vi.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  const open = vi.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   render('[a](/docs/x) [b](https://x.y)')
     .findAllByProps({ accessibilityRole: 'link' })
     .forEach((l) => l.props.onPress());

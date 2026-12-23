@@ -39,7 +39,8 @@ debugger, no cable, and nothing captured unless you switch it on.
 npx expo install @axonpack/expo-devtools react-native-safe-area-context react-native-webview expo-clipboard
 ```
 
-Those three are peer dependencies, so each resolves to the version your Expo SDK ships.
+Those three are peer dependencies, so each resolves to the version your Expo SDK ships. The package
+is built and tested on Expo SDK 58 (React Native 0.88, React 19.3); older SDKs aren't tested.
 
 ## Setup
 

@@ -39,7 +39,8 @@ npx expo install @axonpack/in-app-updates expo-application expo-localization
 
 `expo-application` supplies the installed version and `expo-localization` picks the App Store
 country. Both are optional peer dependencies, so each resolves to the version your Expo SDK ships,
-and a project without them still bundles.
+and a project without them still bundles. The package is built and tested on Expo SDK 58 (React
+Native 0.88, React 19.3); older SDKs aren't tested.
 
 ## Setup
 

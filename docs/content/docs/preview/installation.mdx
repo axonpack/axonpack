@@ -20,7 +20,8 @@ npx expo install @axonpack/preview expo-file-system
 | Hermes                 | Previews are Hermes bytecode, the same as a release build. On SDK 53 and 54, check the app config doesn't set `jsEngine` to `jsc` |
 | A native build         | The package has native code, so it does not run in Expo Go. A development or release build both work |
 
-iOS 27 needs Expo SDK 58 or later. After moving an app to it, regenerate the iOS project with
+The package is built and tested on Expo SDK 58 (React Native 0.88, React 19.3); older SDKs
+aren't tested. iOS 27 needs Expo SDK 58 or later. After moving an app to it, regenerate the iOS project with
 `npx expo prebuild --clean -p ios`, since a stale `ios/` folder crashes at launch.
 
 <Callout type="warn" title="The old architecture">

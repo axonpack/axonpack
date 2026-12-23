@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRef, useState, type ComponentProps } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { type HostInstance, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 import { HIT_SLOP, TOUCH_TARGET } from '../../constants/metrics.const';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
@@ -34,7 +34,7 @@ export function DropdownSelect({
   const styles = useStyles();
   const COLORS = useThemeColors();
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
-  const buttonRef = useRef<View>(null);
+  const buttonRef = useRef<HostInstance>(null);
 
   const active = options.find((option) => option.id === activeId) ?? options[0];
 

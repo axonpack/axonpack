@@ -1,6 +1,4 @@
-import { NativeEventEmitter, Platform, TurboModuleRegistry, type NativeModule } from 'react-native';
-// Type-only, so nothing of this private path survives compilation into the bundle.
-import type { TurboModule } from 'react-native/Libraries/TurboModule/RCTExport';
+import { NativeEventEmitter, Platform, TurboModuleRegistry, type TurboModule } from 'react-native';
 
 import { NETWORK_SOURCES } from '../constants/sources.const';
 import { networkLogStore } from '../stores/network-log.store';
@@ -10,18 +8,19 @@ import { networkLogStore } from '../stores/network-log.store';
  * name through the public `TurboModuleRegistry` instead of importing that spec, so this package
  * depends on nothing React Native does not expose.
  */
-type NativeWebSocketModule = TurboModule &
-  NativeModule & {
-    connect(
-      url: string,
-      protocols: string[] | null,
-      options: { headers?: Record<string, unknown> },
-      socketId: number
-    ): void;
-    send(message: string, socketId: number): void;
-    sendBinary(base64: string, socketId: number): void;
-    close(...args: [code: number, reason: string, socketId: number] | [socketId: number]): void;
-  };
+type NativeWebSocketModule = TurboModule & {
+  addListener(eventType: string): void;
+  removeListeners(count: number): void;
+  connect(
+    url: string,
+    protocols: string[] | null,
+    options: { headers?: Record<string, unknown> },
+    socketId: number
+  ): void;
+  send(message: string, socketId: number): void;
+  sendBinary(base64: string, socketId: number): void;
+  close(...args: [code: number, reason: string, socketId: number] | [socketId: number]): void;
+};
 
 type OpenEvent = { id: number; protocol: string };
 type ClosedEvent = { id: number; code: number; reason: string };
@@ -81,7 +80,12 @@ export function patchWebSocket() {
 
   // Outbound traffic is only visible by standing in front of the module; inbound arrives as events,
   // which needs no patch at all. React Native itself passes the module on iOS and `null` elsewhere.
-  const emitter = new NativeEventEmitter(Platform.OS === 'ios' ? nativeModule : undefined);
+  const emitter = new NativeEventEmitter<{
+    websocketOpen: [OpenEvent];
+    websocketMessage: [MessageEvent];
+    websocketClosed: [ClosedEvent];
+    websocketFailed: [FailedEvent];
+  }>(Platform.OS === 'ios' ? nativeModule : undefined);
 
   emitter.addListener('websocketOpen', ({ id }: OpenEvent) => {
     networkLogStore.updateWebSocket(entryId(id), { status: 'open' });
