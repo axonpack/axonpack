@@ -6,6 +6,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DevtoolsPanel } from './devtools-panel.component';
 import { CrashReportOverlay } from '../../../features/crash/components/crash-report-overlay.component';
 import { markFirstRender } from '../../../features/performance/services/read-startup-timing.service';
+import { warnIfMetroNotWrapped } from '../../services/open-debugger.service';
 import { HIT_SLOP } from '../../constants/metrics.const';
 import type { StatusBarStyle } from '../../constants/theme.const';
 import { useDevtoolsReadyStore } from '../../stores/devtools-ready.store';
@@ -107,6 +108,9 @@ export function DevtoolsOverlay({
 
   const fill = color ?? COLORS.accent;
   useEffect(markFirstRender, []);
+  useEffect(() => {
+    if (ready) warnIfMetroNotWrapped();
+  }, [ready]);
 
   const open = usePanelVisibilityStore((state) => state.open);
   const [pan] = useState(() => new Animated.ValueXY(getInitialPosition(size)));
