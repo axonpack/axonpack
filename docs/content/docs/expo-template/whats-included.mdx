@@ -19,6 +19,7 @@ icon: Package
 | `@tanstack/react-query`        | Server data. The Query tab shows the cache                               |
 | `zustand`                      | App state. The Zustand tab shows every change                            |
 | `react-native-mmkv`            | A fast key-value store. The Storage tab shows it                         |
+| `expo-sqlite`                  | A local database. The SQLite tab shows its tables and rows               |
 
 The rest (`react`, `react-native`, the safe-area and screens packages, `expo-constants`,
 `expo-linking`, `expo-status-bar`, `expo-system-ui`, `@expo/metro-runtime` and
@@ -26,16 +27,19 @@ The rest (`react`, `react-native`, the safe-area and screens packages, `expo-con
 
 ## Files
 
-| File                          | What it does                                                          |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `devtools.ts`                 | The devtools config, including the `enabled` switch                   |
-| `providers/app-providers.tsx` | Mounts the devtools provider once, the query client and the update prompt |
-| `app/_layout.tsx`             | The root layout, wrapped in those providers                           |
-| `metro.config.js`             | `withDevtools(...)`, for the Axonpack tab in React Native DevTools    |
-| `app.json`                    | Config, with the `@axonpack/preview` plugin and typed routes          |
-| `eas.json`                    | `dev-client`, `preview` and `production` profiles, each with a channel |
-| `tsconfig.json`               | Extends Expo's, strict, with `@/*` for the project root               |
-| `.oxlintrc.json`, `.oxfmtrc.json` | oxlint and oxfmt, run with `npm run lint` and `npm run format`    |
+```
+src/
+  app/_layout.tsx      root layout: theme, devtools, React Query and the update prompt
+  app/index.tsx        one screen, a line each for Zustand, React Query, MMKV and SQLite
+  devtools.ts          the devtools config, the query client, the MMKV store and the database
+  hooks/use-counter.ts the Zustand store
+app.json               config, with the @axonpack/preview plugin, typed routes and React Compiler
+eas.json               dev-client, preview and production profiles, each with a channel
+metro.config.js        withDevtools(...), for the Axonpack tab in React Native DevTools
+tsconfig.json          extends Expo's, strict, with @/* for src
+.oxlintrc.json         oxlint, run with npm run lint
+.oxfmtrc.json          oxfmt, run with npx oxfmt
+```
 
-The folders are `app/` for routes, `providers/`, `stores/` for Zustand stores and `lib/` for the
-query client and the storage instance.
+The layout follows Expo's own templates: routes in `src/app`, hooks in `src/hooks`, kebab-case file
+names. When you add components or constants, they go in `src/components` and `src/constants`.

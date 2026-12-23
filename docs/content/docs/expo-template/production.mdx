@@ -4,9 +4,9 @@ description: How the template turns the devtools off in a release build, and how
 icon: ShieldCheck
 ---
 
-`devtools.ts` sets `enabled: __DEV__`. React Native sets `__DEV__` to `false` in a release bundle, so
+`src/devtools.ts` sets `enabled: __DEV__`. React Native sets `__DEV__` to `false` in a release bundle, so
 the provider renders its children and nothing else: no button, no panel and nothing patched. The
-mount in `providers/app-providers.tsx` stays where it is.
+mount in `src/app/_layout.tsx` stays where it is.
 
 Crash reports can still surface, because that is the one part of the devtools meant to run in
 production. [Production](/docs/expo-devtools/production) lists what runs and what does not.
@@ -16,7 +16,7 @@ production. [Production](/docs/expo-devtools/production) lists what runs and wha
 To ship a build with the devtools on, replace the flag with one you set per build, in `eas.json`
 or a `.env` file:
 
-```ts title="devtools.ts"
+```ts title="src/devtools.ts"
 enabled: process.env.EXPO_PUBLIC_APP_ENV !== 'prod',
 ```
 

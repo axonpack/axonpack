@@ -23,7 +23,7 @@ questions, or `--no-install` to install later yourself. A specific version takes
 | Xcode or Android Studio        | Only for a development build (`expo run:ios`)      |
 
 MMKV has native code, so the app needs a development build (`npx expo run:ios`) rather than Expo
-Go. The `lib/storage.ts` file is the only place it is created.
+Go. `src/devtools.ts` is the only place it is created.
 
 ## Before the first build
 
@@ -38,8 +38,8 @@ Go. The `lib/storage.ts` file is the only place it is created.
 
 ```sh
 npm run lint
-npm run typecheck
+npx tsc --noEmit
 npx expo export --platform ios
 ```
 
-(`bun run` and `pnpm run` work the same way.)
+With bun or pnpm, `bun run lint` and `pnpm run lint` do the same as `npm run lint`.

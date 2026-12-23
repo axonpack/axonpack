@@ -1,24 +1,43 @@
-# My app
+# Welcome to your Expo app
 
-An Expo SDK 58 app made from `@axonpack/expo-template`.
+This is an [Expo](https://expo.dev) project made from
+[`@axonpack/expo-template`](https://axonpack.dev/docs/expo-template/) with `create-expo-app`. It has
+the Axonpack devtools, an update prompt and preview support already set up.
 
-```bash
-npx expo run:ios        # or run:android: builds the development build (MMKV needs it, Expo Go can't)
-npx expo start          # then serves the JS to it
-npm run lint            # oxlint
-npm run typecheck       # tsc
-```
+## Get started
 
-The app already has:
+1. Install dependencies
 
-- Devtools: `devtools.ts` holds the config and `providers/app-providers.tsx` mounts the provider
-  once. `enabled: __DEV__` switches them off in a release build. Press `j` in Metro for the same tabs
-  in React Native DevTools.
-- Updates: `<UpdatePrompt />` asks the user to update when the store has a newer version.
-  `expo-updates` is installed, with `runtimeVersion` set to follow the app version.
-- Previews: the `@axonpack/preview` plugin is in `app.json`. Set `EXPO_PUBLIC_PREVIEW_S3_URL` to
-  load preview bundles from a bucket.
-- Builds: `eas.json` has `dev-client`, `preview` and `production` profiles, each on its own
-  channel. Run `eas init` and set a bundle identifier and package name in `app.json` first.
+   ```bash
+   npm install
+   ```
 
-Docs: https://axonpack.dev/docs/expo-template/
+2. Build and start the app
+
+   ```bash
+   npx expo run:ios      # or run:android
+   ```
+
+   MMKV has native code, so the app runs in a [development build](https://docs.expo.dev/develop/development-builds/introduction/), not in Expo Go. After the first build, `npx expo start` serves the JavaScript to it.
+
+You can start developing by editing the files inside the **src/app** directory. This project uses
+[file-based routing](https://docs.expo.dev/router/introduction).
+
+## What is set up
+
+- `src/devtools.ts` holds the devtools config, the query client, the MMKV store and the SQLite
+  database. `enabled: __DEV__` switches the devtools off in a release build.
+- `src/app/_layout.tsx` mounts the devtools provider once, with the theme, React Query and
+  `<UpdatePrompt />` inside it. Press `j` in Metro for the same tabs in React Native DevTools
+  (`metro.config.js`).
+- `src/app/index.tsx` is one screen with a line each for Zustand, React Query, MMKV and SQLite. Each
+  one has a tab in the devtools.
+- Set `EXPO_PUBLIC_PREVIEW_S3_URL` to load preview bundles from a bucket.
+- `eas.json` has `dev-client`, `preview` and `production` profiles, each on its own channel. Run
+  `eas init` and set a bundle identifier and package name in `app.json` first.
+- `npm run lint` runs oxlint, and `npx oxfmt` formats.
+
+## Learn more
+
+- [Axonpack docs](https://axonpack.dev/docs/expo-template/): what the template contains and how to change it.
+- [Expo documentation](https://docs.expo.dev/): fundamentals and guides.
