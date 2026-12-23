@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
@@ -52,10 +52,22 @@ describe('expo-template', () => {
     expect(pkg.version.split('.')[0]).toBe(pkg.dependencies.expo.replace(/^\D*/, '').split('.')[0]);
   });
 
-  test('an @axonpack range accepts the sibling version in this repo', () => {
+  test('an @axonpack range accepts the sibling version, or the one a changeset is about to release', () => {
+    const pending = (name: string) =>
+      readdirSync(join(root, '../../../.changeset')).some((file) =>
+        readFileSync(join(root, '../../../.changeset', file), 'utf8').includes(`"${name}": minor`),
+      );
     for (const name of LIBRARIES.filter((l) => l.startsWith('@axonpack/'))) {
       const sibling = json(`../${name.split('/')[1]}/package.json`).version as string;
-      expect(Bun.semver.satisfies(sibling, pkg.dependencies[name]), name).toBe(true);
+      const range = pkg.dependencies[name] as string;
+      const ok =
+        Bun.semver.satisfies(sibling, range) ||
+        (pending(name) &&
+          Bun.semver.satisfies(
+            range.slice(1),
+            `>${sibling} <${Number(sibling.split('.')[0]) + 1}`,
+          ));
+      expect(ok, name).toBe(true);
     }
   });
 
