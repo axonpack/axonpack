@@ -5,7 +5,7 @@ import { TAB_PRIMITIVES } from './tab-primitives.component';
 import { themeStore, useThemeStore } from '../../../../core/stores/theme.store';
 import { parseJsonValue } from '../../../../core/utils/json-tree.util';
 import type { NetworkLogEntry } from '../../../../features/network/stores/network-log.store';
-import { prettyPrintTheme } from '../../../utils/pretty-print-theme.util';
+import { prettyPrintTheme } from '../../../../core/utils/pretty-print-theme.util';
 
 /** What the app's Preview draws for the body: a picture, a page, a JSON or XML tree, or the code. */
 export function PreviewTab({ entry }: { entry: NetworkLogEntry }) {

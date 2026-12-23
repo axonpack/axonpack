@@ -46,7 +46,11 @@ The sheet shows the file's path with a copy button, then its size, type and last
 preview:
 
 - An image, such as a PNG or JPEG, is drawn. SVG is shown as text, since React Native's `Image` can't draw it.
-- Text up to 256 KB is shown in full. A larger text file shows the hex of its first bytes.
+- Text up to 256 KB is shown in full, drawn by the file's extension. A `.json` or `.xml` file is a
+  tree you can fold. JavaScript, TypeScript, HTML, SVG, CSS, Markdown, shell, YAML and SQL files are
+  highlighted. A file with no extension whose text is a JSON object or array is a tree too. Any other
+  text is shown plain, and an extension always wins, so a `.txt` holding JSON stays text. A JSON or
+  XML file that will not parse is shown as highlighted text. A larger text file shows the hex of its first bytes.
 - Anything else shows the hex of its first 8 KB. A file counts as binary when those bytes hold a NUL.
 
 Only the first 8 KB is read to decide, so opening a large file stays quick.
@@ -59,6 +63,28 @@ import * as Sharing from 'expo-sharing';
 
 fileSystem: { module: FileSystem, share: (uri) => Sharing.shareAsync(uri) },
 ```
+
+## Opening a database in the SQLite tab
+
+A SQLite database file gets **Open in SQLite tab**. The file counts as a database when its name ends
+in `.db`, `.sqlite`, `.sqlite3` or `.db3`, or when its first bytes are SQLite's own header. The button
+adds the file to the [SQLite tab](/docs/expo-devtools/sqlite)'s database list, picks it and switches
+to that tab. The file is opened with
+[`sqlite.client`](/docs/expo-devtools/reference/provider#sqlite), the same way as a database you
+register by file name:
+
+```ts title="devtools.ts"
+import * as SQLite from 'expo-sqlite';
+
+sqlite: { client: SQLite },
+fileSystem: { module: FileSystem },
+```
+
+Without `sqlite.client` the button is greyed out, and the sheet says to set it. A file opened this way
+stays on the list until the app restarts. Opening the same file again picks the entry already there,
+and so does a file the app registered with its open `db` under the same name. If the file can't be
+opened, the SQLite tab shows the error. `react-native-nitro-sqlite` opens files relative to its own
+database folder, so a file elsewhere may fail to open with it.
 
 ## Redacted files
 
@@ -98,7 +124,8 @@ open on the other. Each side keeps its own open file.
 | **Up**, **Refresh** | One folder up, and list the folder again.                                                     |
 | Pager               | 50 entries a page, above the list.                                                            |
 | A row               | Name, size and last change. Click a folder to open it, or a file to open it in a pane beside the list. |
-| The pane            | The path with a copy button, the details and the preview. An image up to 2 MB is drawn; a larger one is named. |
+| The pane            | The path with a copy button, the details and the preview. JSON and XML are trees, other text is highlighted as in the app. An image up to 2 MB is drawn; a larger one is named. |
+| **Open in SQLite tab** | Shown for a database file. Adds it to the SQLite panel and switches there. Greyed out without `sqlite.client`. |
 | **Delete**          | Deletes the open file after you confirm in the pane. Shown only with `fileSystem.allowDelete`. |
 
 The pane has no Share, since the file is on the device. Copy the path instead.

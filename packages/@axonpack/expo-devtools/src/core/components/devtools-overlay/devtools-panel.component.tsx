@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,7 +24,7 @@ import { SQLiteView } from '../../../features/sqlite/components/sqlite-view.comp
 import { QueryView } from '../../../features/query/components/query-view.component';
 import { StorageView } from '../../../features/storage/components/storage-view.component';
 import { HIT_SLOP } from '../../constants/metrics.const';
-import { devtoolsTabStore } from '../../stores/devtools-tab.store';
+import { devtoolsTabStore, useDevtoolsTabStore } from '../../stores/devtools-tab.store';
 import { supportsStore, useSupportsStore } from '../../stores/supports.store';
 import { makeThemedStyles, useThemeColors } from '../../utils/themed-styles.util';
 import { IconButton } from '../ui/icon-button.ui';
@@ -39,7 +39,7 @@ export function DevtoolsPanel({ onClose }: { onClose: () => void }) {
    */
   const insets = useSafeAreaInsets();
 
-  const [tab, setTab] = useState(devtoolsTabStore.get);
+  const tab = useDevtoolsTabStore((state) => state.tab);
   const supports = useSupportsStore(supportsStore.getSupports);
   // Crashes as well as errors: a crash is its own level now, and counting only `error` quietly
   // stopped the badge reporting the very rows most worth walking over to. Counted by the store so
@@ -89,10 +89,7 @@ export function DevtoolsPanel({ onClose }: { onClose: () => void }) {
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <DevtoolsTabBar
           tab={tab}
-          onChange={(next) => {
-            setTab(next);
-            devtoolsTabStore.set(next);
-          }}
+          onChange={devtoolsTabStore.select}
           badges={{ console: consoleErrorCount, crashes: unseenCrashCount }}
         />
         <ThemePicker />

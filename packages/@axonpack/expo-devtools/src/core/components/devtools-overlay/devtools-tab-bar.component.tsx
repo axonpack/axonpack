@@ -121,11 +121,15 @@ export function DevtoolsTabBar({
   const trigger = useRef<HostInstance>(null);
   const [anchor, setAnchor] = useState<BubbleAnchor | null>(null);
   const [previous, setPrevious] = useState<string | null>(null);
+  // Followed from the tab shown rather than from `select`, since another tab can switch it too: the
+  // Files tab opens a database in SQLite.
+  const [shownKey, setShownKey] = useState(current?.key);
+  if (current && current.key !== shownKey) {
+    setPrevious(shownKey ?? null);
+    setShownKey(current.key);
+  }
   const back = previousTool(tabs, previous, current?.key);
-  const select = (next: string) => {
-    if (current && next !== current.key) setPrevious(current.key);
-    onChange(next);
-  };
+  const select = onChange;
   const open = () =>
     trigger.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
 

@@ -1,8 +1,8 @@
 import type { PrettyPrintTheme } from '@axonpack/react-pretty-print/themes';
 
-import type { Palette } from '../../core/constants/theme.const';
+import type { Palette } from '../constants/theme.const';
 
-/** The app's theme in the pretty printer's terms, so a tree in the tab wears the app's colours. */
+/** The app's theme in the pretty printer's terms, so a tree wears the app's colours. */
 export function prettyPrintTheme(palette: Palette): PrettyPrintTheme {
   return {
     background: palette.background,

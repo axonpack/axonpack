@@ -225,3 +225,38 @@ describe('several databases', () => {
     expect(sqliteStore.getState().databases.map((it) => it.name)).toEqual(['app.db', 'app.db (2)']);
   });
 });
+
+describe('a database the Files tab opens', () => {
+  it('is added once, opened with sqlite.client, and listed beside the registered ones', async () => {
+    const opened = openTestDatabase();
+    const client = { openDatabaseAsync: jest.fn(async () => opened) };
+    sqliteStore.setDatabases([{ name: 'app.db', db: openTestDatabase() }], client);
+
+    const index = sqliteStore.addDatabase('cache.db', 'file:///docs/');
+    expect(index).toBe(1);
+    expect(sqliteStore.addDatabase('cache.db', 'file:///docs/')).toBe(1);
+    await sqliteStore.selectDatabase(index);
+
+    expect(client.openDatabaseAsync).toHaveBeenCalledWith('cache.db', undefined, 'file:///docs/');
+    expect(sqliteStore.getState().table).toBe('notes');
+  });
+
+  it('reuses a database the app registered with its db, and numbers a same name elsewhere', () => {
+    sqliteStore.setDatabases([{ name: 'app.db', db: openTestDatabase() }]);
+    expect(sqliteStore.addDatabase('app.db', 'file:///docs/')).toBe(0);
+
+    sqliteStore.setDatabases([{ name: 'app.db', path: 'file:///cache/' }]);
+    expect(sqliteStore.addDatabase('app.db', 'file:///docs/')).toBe(1);
+    expect(sqliteStore.getState().databases.map((it) => it.name)).toEqual(['app.db', 'app.db (2)']);
+  });
+
+  it('needs sqlite.client, which the tab keeps even with no databases registered', () => {
+    sqliteStore.setDatabases([]);
+    expect(sqliteStore.hasClient()).toBe(false);
+    sqliteStore.setDatabases([], { openDatabaseAsync: async () => openTestDatabase() });
+    expect(sqliteStore.hasClient()).toBe(true);
+    expect(sqliteStore.hasDatabases()).toBe(false);
+    sqliteStore.addDatabase('app.db', 'file:///docs/');
+    expect(sqliteStore.hasDatabases()).toBe(true);
+  });
+});

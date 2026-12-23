@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { MenuSlot, TAB_PRIMITIVES } from './tab-primitives.component';
 import { themeStore, useThemeStore } from '../../../../core/stores/theme.store';
 import type { JsonValue } from '../../../../core/utils/json-tree.util';
-import { prettyPrintTheme } from '../../../utils/pretty-print-theme.util';
+import { prettyPrintTheme } from '../../../../core/utils/pretty-print-theme.util';
 
 /**
  * `@axonpack/react-pretty-print`'s tree in the app's colours, with the menu the app opens on a long

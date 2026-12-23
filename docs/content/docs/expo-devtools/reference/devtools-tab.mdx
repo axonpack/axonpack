@@ -361,7 +361,9 @@ keeps its own open file.
 
 Click a folder to open it. Click a file to open it beside the list: the path with a copy button, its
 size, type and last change, and a preview. An image up to 2 MB is drawn, text up to 256 KB is shown in
-full, and anything else shows the hex of its first 8 KB. A file whose name `storage.redactKeys`
+full, and anything else shows the hex of its first 8 KB. Text is drawn by extension, as in the app:
+JSON and XML as trees, code highlighted. A database file gets **Open in SQLite tab**, which adds it to
+the SQLite panel and switches there; it is greyed out without `sqlite.client`. A file whose name `storage.redactKeys`
 matches shows `[redacted]`. **Delete** deletes the open file after you confirm in the pane, and shows
 only with `fileSystem.allowDelete` outside the bundle folder. Drag the line between the list and the
 pane to resize.

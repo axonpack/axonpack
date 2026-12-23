@@ -561,7 +561,8 @@ The tables in each database you registered, their rows, and a box to run SQL in.
 **finds nothing by itself**: databases arrive through `sqlite.databases`, each an open `expo-sqlite`
 database or `react-native-nitro-sqlite` connection under a name, or a file name the tab opens with
 `sqlite.client` (or the entry's own `client`) the first time it is picked. With none registered the
-tab is not shown. Guide: [SQLite](https://axonpack.dev/docs/expo-devtools/sqlite).
+tab is not shown until the Files tab opens a database file in it (**Open in SQLite tab**, with
+`sqlite.client`), which lasts until the app restarts. Guide: [SQLite](https://axonpack.dev/docs/expo-devtools/sqlite).
 
 ```ts
 const db = SQLite.openDatabaseSync('app.db'); // or open({ name: 'app.db' }) from react-native-nitro-sqlite
@@ -641,6 +642,16 @@ list would be.
 - **The file sheet** shows the path with a copy button, the size, type and last change, and a
   preview: an image is drawn (SVG as text), text up to 256 KB in full, and anything else as the hex of
   its first 8 KB. A NUL in those bytes makes a file binary. Only the first 8 KB is read to decide.
+  Text is drawn by extension: `.json` and `.xml` as trees (highlighted text if they don't parse);
+  `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts`, `.jsx`, `.tsx`, `.html`, `.htm`, `.svg`, `.plist`,
+  `.css`, `.md`, `.sh`, `.bash`, `.zsh`, `.yaml`, `.yml` and `.sql` highlighted. A name with no dot
+  whose text starts with `{` or `[` and parses is a JSON tree; anything else is plain, and an
+  extension always wins.
+- **Open in SQLite tab** shows on a database file: one named `.db`, `.sqlite`, `.sqlite3` or `.db3`,
+  or one starting with SQLite's header. It adds the file to the SQLite tab as `{ name, path }` (its
+  folder), opened with `sqlite.client`, picks it and switches tabs. The same file, or a `db` the app
+  registered under the same name, is picked rather than added twice. Without `sqlite.client` it is
+  greyed out and the sheet says to set it.
 - **Share** uses React Native's share sheet on iOS. On Android it shows only when the app passes
   `fileSystem.share`, such as `(uri) => Sharing.shareAsync(uri)` from `expo-sharing`.
 - **Redaction**: a file whose name `storage.redactKeys` matches is listed, but the sheet shows
@@ -652,8 +663,9 @@ The Axonpack tab in React Native DevTools has a Files panel over the same store.
 page are shared with the device; each side keeps its own open file. Its toolbar has the folder picker
 and the path, then **Up** and **Refresh**. The list shows name, size and last change. Click a file to
 open it in a pane beside the list with its path, details and preview; an image up to 2 MB is drawn
-there. **Delete** in the pane asks first, and shows only with `fileSystem.allowDelete`. The pane has no
-Share, since the file is on the device.
+there, and text is drawn as in the app. **Open in SQLite tab** shows for a database file and switches
+to the SQLite panel. **Delete** in the pane asks first, and shows only with `fileSystem.allowDelete`.
+The pane has no Share, since the file is on the device.
 
 ## Preview tab
 
@@ -1714,7 +1726,7 @@ a key of `config.themes`.
 | `storage.readOnly`                   | `boolean`                     | `false`     | Blanket read-only default; an individual adapter can still set its own.                                                                                                                                                                                                                                        |
 | `storage.redactKeys`                 | `(string \| RegExp)[]`        | `[]`        | Keys whose values are shown as `[redacted]`. A string matches a whole key, any case. The SQLite tab uses the same list for column names and the `key` column, and the Files tab for file names.                                                                                                                |
 | `storage.redact`                     | `(entry) => entry \| null`    | `undefined` | Runs after `redactKeys` on each value read. Change `text`, or return `null` to hide.                                                                                                                                                                                                                           |
-| `sqlite.client`                      | `SQLiteClientLike`            | `undefined` | Opens databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins.                                                                                                                                                                                         |
+| `sqlite.client`                      | `SQLiteClientLike`            | `undefined` | Opens databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins. The Files tab's Open in SQLite tab needs it.                                                                                                                                            |
 | `sqlite.databases`                   | `{ name, … }[]`               | `undefined` | The databases the SQLite tab can see: `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens on first pick. Unset leaves the tab out.                                                                               |
 | `sqlite.allowClear`                  | `boolean`                     | `false`     | Offer **Clear table**, which deletes every row of the open table after a confirm.                                                                                                                                                                                                                              |
 | `fileSystem.module`                  | `ExpoFileSystemLike`          | `undefined` | The `expo-file-system` module the Files tab browses. Unset leaves the tab out.                                                                                                                                                                                                                                 |

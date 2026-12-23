@@ -9,7 +9,9 @@ and runs the SQL you type.
 
 Like Storage, it finds nothing by itself. This package depends on neither `expo-sqlite` nor
 `react-native-nitro-sqlite`, so you pass it each database, either one your app already opened or a
-file name for the tab to open with your driver. With none registered the tab is not shown.
+file name for the tab to open with your driver. With none registered the tab is not shown. It shows
+once the [Files tab](/docs/expo-devtools/files#opening-a-database-in-the-sqlite-tab) opens a database
+file in it, which needs only `sqlite.client`.
 
 ## Registering a database
 
@@ -69,6 +71,8 @@ export const devtoolsConfig = {
   is, and no client is involved.
 - If the file can't be opened, or there is no client for it, the tab shows the error where the rows
   would be. Nothing throws, and **Refresh** tries again.
+- The Files tab's **Open in SQLite tab** adds a file the same way, with `sqlite.client` and the file's
+  folder as `path`. It stays on the list until the app restarts.
 
 nitro-sqlite allows one default connection per file name, and a second `open()` throws
 `Database ... is already open`. So the tab opens its own connection to the file

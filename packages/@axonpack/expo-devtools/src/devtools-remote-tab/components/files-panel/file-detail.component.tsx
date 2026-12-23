@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { hexDump } from '../../../core/utils/hex-dump.util';
 import { REDACTED } from '../../../features/network/services/redact-network.service';
 import { isFileDeleteAllowed } from '../../../features/file-system/services/delete-file.service';
+import { openFileInSQLite } from '../../../features/file-system/services/open-in-sqlite.service';
 import type { ExpoFileSystemLike } from '../../../features/file-system/services/read-file-system.service';
 import { useFilePreview } from '../../../features/file-system/services/use-file-preview.service';
 import { fileSystemStore } from '../../../features/file-system/stores/file-system.store';
@@ -11,6 +12,13 @@ import {
   fileStatLabel,
   type FileSystemEntry,
 } from '../../../features/file-system/utils/file-entries.util';
+import {
+  isSQLiteFile,
+  SQLITE_CLIENT_HINT,
+} from '../../../features/file-system/utils/sqlite-file.util';
+import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
+import { axonpackTabStore } from '../../stores/axonpack-tab.store';
+import { TextPreview } from './text-preview.component';
 
 /**
  * The app's file sheet as a pane beside the list: the path, the details and a preview. An image
@@ -30,6 +38,8 @@ export function FileDetail({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const root = fileSystemStore.getRoot();
   const canDelete = isFileDeleteAllowed() && root !== undefined && !root.readOnly;
+  const hasSQLiteClient = useSQLiteStore(sqliteStore.hasClient);
+  const isDatabase = preview?.state === 'ready' && isSQLiteFile(entry.name, preview.headBase64);
 
   // Asked in the tab, not through `Alert`, which would open on the device.
   function remove() {
@@ -57,6 +67,18 @@ export function FileDetail({
           aria-label="Copy the path"
           {...{ [COPY_ATTRIBUTE]: entry.uri }}
         />
+        {isDatabase && (
+          <button
+            className="axonpack-net-action"
+            title={hasSQLiteClient ? undefined : SQLITE_CLIENT_HINT}
+            disabled={!hasSQLiteClient}
+            onClick={() => {
+              openFileInSQLite(entry).catch(() => {});
+              axonpackTabStore.select('sqlite');
+            }}>
+            Open in SQLite tab
+          </button>
+        )}
         {canDelete && (
           <button
             className="axonpack-net-action"
@@ -99,6 +121,9 @@ export function FileDetail({
         {preview?.state === 'ready' && (
           <>
             <p className="axonpack-net-none">{fileStatLabel(preview.stat)}</p>
+            {isDatabase && !hasSQLiteClient && (
+              <p className="axonpack-net-none">{SQLITE_CLIENT_HINT}</p>
+            )}
             {preview.kind === 'image' ? (
               preview.imageDataUrl ? (
                 <img className="axonpack-files-image" src={preview.imageDataUrl} alt={entry.name} />
@@ -106,7 +131,7 @@ export function FileDetail({
                 <p className="axonpack-net-none">Too large to show here. Open it in the app.</p>
               )
             ) : preview.text !== undefined ? (
-              <pre className="axonpack-net-code">{preview.text}</pre>
+              <TextPreview name={entry.name} text={preview.text} />
             ) : (
               <>
                 {preview.kind === 'text' && (

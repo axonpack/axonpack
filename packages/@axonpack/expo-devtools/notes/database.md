@@ -7,6 +7,7 @@ in. This note also says why it is not part of the Storage tab.
 
 - [x] Register the databases you use, each under a name
 - [x] Or register a file name and let the tab open it with `sqlite.client` (or the entry's own client) on first pick
+- [x] A database file opened from the Files tab joins the list for the session
 - [x] Lists every table and view with its columns
 - [x] Pages through a table's rows
 - [x] Runs a typed query and shows its rows, or the error SQLite gave back

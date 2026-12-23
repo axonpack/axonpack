@@ -173,8 +173,8 @@ storage: {
 
 | Option             | Type                                | Default | What it does                                                                                                                  |
 | ------------------ | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite.client` | `SQLiteClientLike` | `undefined` | Opens the databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins. |
-| `sqlite.databases` | `SQLiteDatabaseRegistration[]` | `[]`    | Databases to inspect. Each is `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens the first time you pick it. Empty leaves the SQLite tab out. |
+| `sqlite.client` | `SQLiteClientLike` | `undefined` | Opens the databases registered by file name: the `expo-sqlite` namespace or `NitroSQLite`. A database's own `client` wins. The Files tab's **Open in SQLite tab** needs it. |
+| `sqlite.databases` | `SQLiteDatabaseRegistration[]` | `[]`    | Databases to inspect. Each is `{ name, db }` with an open `expo-sqlite` database or `react-native-nitro-sqlite` connection, or `{ name, path?, client? }`, a file the tab opens the first time you pick it. Empty leaves the SQLite tab out until the Files tab opens a database in it. |
 | `sqlite.allowClear` | `boolean` | `false` | Offer **Clear table**, which deletes every row of the open table after a confirm. Off, the tab never deletes rows. |
 
 The SQL you type runs as written, writes included, on the app's own connection. Values that `storage.redactKeys` names show as `[redacted]`. See [SQLite](/docs/expo-devtools/sqlite).
@@ -187,7 +187,7 @@ The SQL you type runs as written, writes included, on the app's own connection. 
 | `fileSystem.allowDelete` | `boolean`                         | `false`     | Offer **Delete** on a file or folder, after a confirm. Never in the bundle folder. Off, the tab never deletes.         |
 | `fileSystem.share`       | `(uri: string) => Promise<unknown>` | `undefined` | Shares a file. Without it, iOS uses React Native's share sheet and Android shows no Share.                         |
 
-A file whose name `storage.redactKeys` matches is listed, but its contents are not read or shared. See [Files](/docs/expo-devtools/files).
+A file whose name `storage.redactKeys` matches is listed, but its contents are not read or shared. A database file can be opened in the SQLite tab when `sqlite.client` is set. See [Files](/docs/expo-devtools/files).
 
 ## Query
 
