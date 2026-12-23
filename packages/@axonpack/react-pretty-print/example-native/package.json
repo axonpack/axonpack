@@ -13,13 +13,13 @@
   },
   "dependencies": {
     "@axonpack/react-pretty-print": "*",
-    "expo": "~57.0.8",
-    "expo-clipboard": "~57.0.1",
-    "expo-status-bar": "~57.0.1",
-    "react": "19.2.3",
-    "react-native": "0.86.0"
+    "expo": "~58.0.19",
+    "expo-clipboard": "~58.0.4",
+    "expo-status-bar": "~58.0.4",
+    "react": "19.3.0",
+    "react-native": "0.88.1"
   },
   "devDependencies": {
-    "@types/react": "~19.2.2"
+    "@types/react": "~19.3.0"
   }
 }
