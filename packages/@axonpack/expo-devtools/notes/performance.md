@@ -45,6 +45,9 @@ Two companion notes cover the ground underneath this one:
 - **Other threads is derived, not measured.** It is Total less the JS and UI threads, floored at 0
   because rounding can put the parts a hair over the whole, and drawn only when all three were read.
   It has its own theme token, `cpuOther`, for the same reason the other three do.
+  It counts threads that have already exited too, since `getrusage` (iOS) and the process CPU clock
+  (Android) include them. Checked on the iOS simulator: the process's `getrusage` matched the host's
+  `ps` to 10 ms, while the live threads alone summed to 5.6 s less.
 - **The CPU plot stacks, the frame-rate chart doesn't.** The threads add up to Total, so they are
   bands stacked JavaScript, UI thread, Other threads, and Total is a line on top. Frame rates don't
   add, so that chart keeps plain lines. The in-app chart fills each band with one view per sample, so
