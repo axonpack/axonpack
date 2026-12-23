@@ -151,3 +151,22 @@ test('Reduce Motion turns the fade off but keeps the pace', async () => {
   expect(text(r)).not.toContain('gamma');
   expect(text(r)).not.toContain('rgba(');
 });
+
+test('text that arrives faster than a tick still gets paced out', () => {
+  let r!: ReturnType<typeof create>;
+  const md = (n: number) => (
+    <Markdown smooth={{ rate: 100, fade: false }}>
+      {Array.from({ length: n }, (_, i) => `w${i}`).join(' ') + ' '}
+    </Markdown>
+  );
+  act(() => {
+    r = create(md(1));
+  });
+  // A new chunk every 20 ms, half a tick: restarting the timer each time would show nothing.
+  for (let n = 2; n <= 30; n++)
+    act(() => {
+      vi.advanceTimersByTime(20);
+      r.update(md(n));
+    });
+  expect(text(r)).toContain('w5');
+});

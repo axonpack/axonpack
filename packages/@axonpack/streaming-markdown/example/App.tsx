@@ -52,6 +52,10 @@ export default function App() {
   const [scheme, setScheme] = useState<Scheme>('light');
   const [text, setText] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [smooth, setSmooth] = useState(false);
+  // True once a streamed text has all arrived; the demos that set text by hand stay unfinished.
+  const [finished, setFinished] = useState(false);
+  const [ended, setEnded] = useState(0);
   const [copied, setCopied] = useState('');
   const [doc, setDoc] = useState(`${FEATURES}\n\n${RICH}`);
   const [shot, setShot] = useState<{ key: string; cut?: number; hold?: boolean }>();
@@ -70,11 +74,15 @@ export default function App() {
       stop();
       let at = 0;
       setText('');
+      setFinished(false);
       setStreaming(true);
       timer.current = setInterval(() => {
         at += CHUNK;
         setText(source.slice(0, at));
-        if (at >= source.length) stop();
+        if (at >= source.length) {
+          setFinished(true);
+          stop();
+        }
       }, TICK_MS);
     },
     [stop]
@@ -89,6 +97,7 @@ export default function App() {
     if (!url) return;
     const q = ExpoLinking.parse(url).queryParams ?? {};
     if (q.tab === 'features' || q.tab === 'stream' || q.tab === 'long') setTab(q.tab);
+    if (q.smooth === '1') setSmooth(true);
     if (q.scheme === 'light' || q.scheme === 'dark') setScheme(q.scheme);
     if (typeof q.shot === 'string' && SHOTS[q.shot])
       setShot({
@@ -186,12 +195,20 @@ export default function App() {
                   ui={ui}
                   onPress={() => setText('Run:\n\n```ts\nconst x = 1;')}
                 />
+                <Button
+                  id="stream-smooth"
+                  label={smooth ? 'Smooth on' : 'Smooth off'}
+                  ui={ui}
+                  onPress={() => setSmooth((v) => !v)}
+                />
                 {streaming ? <Button id="stream-stop" label="Stop" ui={ui} onPress={stop} /> : null}
               </View>
               <View testID="stream-output">
                 <Markdown
                   colorScheme={scheme}
-                  streaming
+                  streaming={!finished}
+                  smooth={smooth}
+                  onStreamingEnd={() => setEnded((n) => n + 1)}
                   extensions={[...EXTENSIONS]}
                   plugins={PLUGINS}
                   components={COMPONENTS}
@@ -206,6 +223,9 @@ export default function App() {
                   {text}
                 </Markdown>
               </View>
+              <Text testID="stream-ended" style={[styles.raw, { color: ui.muted }]}>
+                Streams ended: {ended}
+              </Text>
               <Text style={[styles.raw, { color: ui.muted }]}>Raw text so far:</Text>
               <Text testID="stream-raw" style={[styles.raw, { color: ui.muted }]}>
                 {text}
