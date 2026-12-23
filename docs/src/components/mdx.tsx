@@ -3,6 +3,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import type { MDXComponents } from 'mdx/types';
+import { AgentPrompt } from './agent-prompt';
 import { PackageCards } from './package-cards';
 import { LatestRelease, VersionRange } from './latest-release';
 import { ReleaseMeta } from './release-meta';
@@ -18,6 +19,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Step,
     Accordions,
     Accordion,
+    AgentPrompt,
     PackageCards,
     LatestRelease,
     VersionRange,

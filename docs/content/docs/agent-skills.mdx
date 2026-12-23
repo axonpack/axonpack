@@ -51,6 +51,15 @@ The skill fetches these, so anything that can fetch a URL can use them too:
 | `https://axonpack.dev/llms.mdx/docs/agent-guide/content.md` | The [agent guide](/docs/agent-guide): where to look, and how to set up any package |
 | `https://axonpack.dev/llms-full.txt`                        | Every page in one file                                                             |
 
+## Copy a prompt
+
+Every package's overview and installation page has a prompt above its install command. Copy it into
+your coding agent, and the agent installs and sets the package up from these docs. With the skill
+installed, the agent uses it. Without it, the prompt sends the agent to the
+[agent guide](/docs/agent-guide).
+
+<AgentPrompt name="expo-devtools" />
+
 ## Without the CLI
 
 The skill is the [`skills/axonpack`](https://github.com/axonpack/skills/tree/main/skills/axonpack)
