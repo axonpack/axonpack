@@ -1,0 +1,44 @@
+---
+title: Overview
+description: Make a new Expo app that already has the devtools, update prompt and previews set up.
+icon: House
+---
+
+`@axonpack/expo-template` is the starting point for a new Expo app. You give it to
+`create-expo-app`, and the app you get has Expo Router, the Axonpack devtools, an update prompt and
+preview support already wired in, so you start on your own screens rather than on setup.
+
+```sh
+npx create-expo-app my-app --template @axonpack/expo-template
+```
+
+<LatestRelease slug="expo-template" />
+
+Then start it:
+
+```sh
+cd my-app
+npx expo start
+```
+
+The floating devtools button is on screen in development, and it is gone from a release build.
+
+## Which version to use
+
+The package's major version is the Expo SDK it is made for: `@axonpack/expo-template@58` makes an
+Expo SDK 58 app. Only SDK 58 exists today. When a newer SDK needs a different setup, it gets its own
+major, and the older one stays on npm.
+
+## What this is not
+
+It does not add the devtools to an app you already have. For that, follow the
+[devtools quick start](/docs/expo-devtools/quick-start).
+
+## For AI agents
+
+The `axonpack` agent skill reads these docs, so your coding agent can make the app and change what
+the template set up. [Agent skill](/docs/agent-skills) has the command for each package manager.
+
+```sh
+npx skills add axonpack/skills
+```

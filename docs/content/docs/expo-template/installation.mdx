@@ -1,0 +1,45 @@
+---
+title: Installation
+description: Make an app from the template, and what to change before the first build.
+icon: Download
+---
+
+You need this page once, when you make the app.
+
+```sh
+npx create-expo-app my-app --template @axonpack/expo-template
+```
+
+`create-expo-app` installs the dependencies with the package manager you started it with, so
+`bunx create-expo-app` and `pnpm create expo-app` work the same way. Add `--yes` to skip its
+questions, or `--no-install` to install later yourself. A specific version takes the usual form,
+`--template @axonpack/expo-template@58`.
+
+## Requirements
+
+| Needs                          | Why                                                |
+| ------------------------------ | -------------------------------------------------- |
+| A current Node LTS             | `create-expo-app` and the Expo CLI run on it       |
+| Xcode or Android Studio        | Only for a development build (`expo run:ios`)      |
+
+MMKV has native code, so the app needs a development build (`npx expo run:ios`) rather than Expo
+Go. The `lib/storage.ts` file is the only place it is created.
+
+## Before the first build
+
+1. Set `ios.bundleIdentifier` and `android.package` in `app.json`. The template leaves them out so
+   it never ships an identifier that is not yours.
+2. Run `eas init` to link the app to an EAS project, if you use EAS.
+3. To use previews, set `EXPO_PUBLIC_PREVIEW_S3_URL` and follow the
+   [preview setup](/docs/preview/app-setup). Without it the Preview tab says previews are not set up
+   and the rest works.
+
+## Check it
+
+```sh
+npm run lint
+npm run typecheck
+npx expo export --platform ios
+```
+
+(`bun run` and `pnpm run` work the same way.)

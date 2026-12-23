@@ -1,0 +1,41 @@
+---
+title: What is included
+description: The libraries, the config files and the folders the template sets up.
+icon: Package
+---
+
+## Libraries
+
+| Library                        | Why it is there                                                          |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| `expo`, `expo-router`          | The app and its file-based routes, in `app/`                             |
+| `expo-dev-client`              | A development build, which the preview and storage tabs need             |
+| `expo-updates`                 | Over-the-air updates, with `runtimeVersion` following the app version    |
+| `expo-secure-store`            | Secrets. The Storage tab lists the keys you name                         |
+| `expo-file-system`             | What the preview package and the Files tab read and write                |
+| `@axonpack/expo-devtools`      | The on-device devtools                                                   |
+| `@axonpack/in-app-updates`     | Asks people to update when the store has a newer version                 |
+| `@axonpack/preview`            | Switching to a pull request's bundle in the installed app                |
+| `@tanstack/react-query`        | Server data. The Query tab shows the cache                               |
+| `zustand`                      | App state. The Zustand tab shows every change                            |
+| `react-native-mmkv`            | A fast key-value store. The Storage tab shows it                         |
+
+The rest (`react`, `react-native`, the safe-area and screens packages, `expo-constants`,
+`expo-linking`, `expo-status-bar`, `expo-system-ui`, `@expo/metro-runtime` and
+`react-native-nitro-modules`) is what Expo Router and MMKV need to run.
+
+## Files
+
+| File                          | What it does                                                          |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `devtools.ts`                 | The devtools config, including the `enabled` switch                   |
+| `providers/app-providers.tsx` | Mounts the devtools provider once, the query client and the update prompt |
+| `app/_layout.tsx`             | The root layout, wrapped in those providers                           |
+| `metro.config.js`             | `withDevtools(...)`, for the Axonpack tab in React Native DevTools    |
+| `app.json`                    | Config, with the `@axonpack/preview` plugin and typed routes          |
+| `eas.json`                    | `dev-client`, `preview` and `production` profiles, each with a channel |
+| `tsconfig.json`               | Extends Expo's, strict, with `@/*` for the project root               |
+| `.oxlintrc.json`, `.oxfmtrc.json` | oxlint and oxfmt, run with `npm run lint` and `npm run format`    |
+
+The folders are `app/` for routes, `providers/`, `stores/` for Zustand stores and `lib/` for the
+query client and the storage instance.

@@ -1,0 +1,24 @@
+---
+title: Production builds
+description: How the template turns the devtools off in a release build, and how to keep them on for testers.
+icon: ShieldCheck
+---
+
+`devtools.ts` sets `enabled: __DEV__`. React Native sets `__DEV__` to `false` in a release bundle, so
+the provider renders its children and nothing else: no button, no panel and nothing patched. The
+mount in `providers/app-providers.tsx` stays where it is.
+
+Crash reports can still surface, because that is the one part of the devtools meant to run in
+production. [Production](/docs/expo-devtools/production) lists what runs and what does not.
+
+## A build for testers
+
+To ship a build with the devtools on, replace the flag with one you set per build, in `eas.json`
+or a `.env` file:
+
+```ts title="devtools.ts"
+enabled: process.env.EXPO_PUBLIC_APP_ENV !== 'prod',
+```
+
+A tester build keeps request headers and bodies, so treat it as a debug build and never publish it
+to a store.

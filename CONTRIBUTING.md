@@ -12,7 +12,9 @@ version of the app and shows an update modal. The fifth,
 publishes a JS bundle per branch to your own bucket and lets QA switch to it in the installed app,
 with no native rebuild. The sixth,
 [`@axonpack/streaming-markdown`](./packages/@axonpack/streaming-markdown), shows markdown in React
-Native and Expo, including text that is still streaming in. The devtools
+Native and Expo, including text that is still streaming in. The seventh,
+[`@axonpack/expo-template`](./packages/@axonpack/expo-template), is a starter app for
+`create-expo-app --template` with the devtools and the other packages already set up. The devtools
 [documentation](https://axonpack.dev/docs/expo-devtools) covers what it does, and its
 [notes](./packages/@axonpack/expo-devtools/notes/README.md) record what is built, area by area, and
 what is still open.
@@ -147,7 +149,7 @@ commitlint (see `commitlint.config.js`):
   `chore`, `revert`, `wip`, `release`.
 - **Scope** — optional, but if given it must be one of the names in `scope-enum`
   (`commitlint.config.js`): `@axonpack/expo-devtools`, `@axonpack/react-native-devtools-tab`,
-  `@axonpack/react-pretty-print`, `@axonpack/in-app-updates`, `@axonpack/preview`, `@axonpack/streaming-markdown`, `linter` or `docs`. Commits touching a package's example app conventionally take no scope.
+  `@axonpack/react-pretty-print`, `@axonpack/in-app-updates`, `@axonpack/preview`, `@axonpack/streaming-markdown`, `@axonpack/expo-template`, `linter` or `docs`. Commits touching a package's example app conventionally take no scope.
 
 ```
 feat(@axonpack/expo-devtools): add cookie jar visibility for webview requests
