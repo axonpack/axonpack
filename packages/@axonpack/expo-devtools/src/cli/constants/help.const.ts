@@ -44,6 +44,24 @@ Exit codes
      or no row matches --exists
   2  no app found, several apps match, the app has no devtools agent, or it needs --force`;
 
+const BRIEF = `devtools: read and change what @axonpack/expo-devtools recorded in a running app.
+Run as npx @axonpack/expo-devtools <command> (or npx devtools <command> in the app's folder).
+
+  devtools apps                       the apps on Metro. Pass --app <name> when several run
+  devtools topics                     what can be queried, with row counts (--full: what a row is)
+  devtools <topic> --count            how many rows, then narrow with --where, --grep, --since
+  devtools <topic> --fields a,b       a list, newest first, 50 rows (--limit). "# more:" pages on
+  devtools get <topic> <id>           one row. --pick a,b or --shape to read less
+  devtools get <topic> --where x=y    the newest row that matches, with no id
+  devtools <topic> <action> ...       act: network override|block|send|replay, context call
+
+Replies stop at 8 KB (--max-bytes <n>, or --full). Exit 0 ok, 1 error, 2 no app.
+More: devtools --help, devtools help <topic>.
+
+Examples
+  devtools network --where state=error --fields id,url,code
+  devtools get network --where state=error --pick url,response`;
+
 const MAIN = `devtools: read what @axonpack/expo-devtools recorded in a running app
 
 Run it as \`npx devtools <command>\` in the app's project folder. In a monorepo, or outside the
@@ -149,16 +167,18 @@ Examples
 
 const TOPICS = `devtools topics: what you can query in the app
 
-One row per topic: its name, how many rows it holds now ("off" when the app turned it off), the
-actions it takes, and what a row is. Query one with \`devtools <topic>\`, and see a topic's
+One row per topic: its name, how many rows it holds now ("off" when the app turned it off) and the
+actions it takes. --full adds what a row is. Query one with \`devtools <topic>\`, and see a topic's
 actions with \`devtools <topic> --help\`.
 
 ${APP_FLAGS}
 
+  --full              add the "about" column, what each topic's row is
   --json              JSON lines
 
 Examples
   devtools topics
+  devtools topics --full
   devtools topics --app my-app`;
 
 const QUERY = `devtools <topic> [flags]: a topic's rows, newest first
@@ -344,6 +364,7 @@ Examples
 export const HELP = {
   queryActions: QUERY_ACTIONS,
   main: MAIN,
+  brief: BRIEF,
   apps: APPS,
   topics: TOPICS,
   query: QUERY,

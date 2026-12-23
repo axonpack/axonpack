@@ -591,8 +591,22 @@ describe('apps', () => {
 });
 
 describe('topics', () => {
-  it('lists name, row count and description, and says when a topic is off', async () => {
+  it('lists name, row count and actions, and says when a topic is off', async () => {
     expect(await main(['topics'])).toBe(0);
+    expect(stdout).toBe(
+      [
+        '# topics · my-app · iPhone 16',
+        'topic\trows\tactions',
+        'network\t214\tblock,send',
+        'query\toff\t-',
+        '',
+      ].join('\n')
+    );
+    expect(agent.run).not.toHaveBeenCalled();
+  });
+
+  it('adds what a row is with --full', async () => {
+    expect(await main(['topics', '--full'])).toBe(0);
     expect(stdout).toBe(
       [
         '# topics · my-app · iPhone 16',
@@ -603,6 +617,17 @@ describe('topics', () => {
       ].join('\n')
     );
     expect(agent.run).not.toHaveBeenCalled();
+  });
+});
+
+describe('the short help', () => {
+  it('prints with --brief, much shorter than the main page', async () => {
+    expect(await main(['--brief'])).toBe(0);
+    expect(stdout).toBe(`${HELP.brief}\n`);
+    expect(HELP.brief.length).toBeLessThan(HELP.main.length / 3);
+    stdout = '';
+    expect(await main(['help', '--brief'])).toBe(0);
+    expect(stdout).toBe(`${HELP.brief}\n`);
   });
 });
 

@@ -39,6 +39,10 @@ async function command(args: CliArgs): Promise<number> {
   const [name, ...rest] = args.words;
   if (args.help || name === undefined || name === 'help') {
     // `devtools help network send` reads as `devtools network send --help`.
+    if (args.brief && (name === undefined || (name === 'help' && rest.length === 0))) {
+      print(HELP.brief);
+      return 0;
+    }
     print(name === 'help' ? helpFor(rest[0], rest.length > 1) : helpFor(name, rest.length > 0));
     return 0;
   }
@@ -253,7 +257,7 @@ async function listTopics(app: App, way: Way, args: CliArgs): Promise<number> {
       rows: topic.rows ?? 'off',
       // An app on an older version sends no actions.
       actions: topic.actions?.length ? topic.actions : null,
-      about: topic.about,
+      ...(args.query.full && { about: topic.about }),
     })),
     args.query.json
   );
