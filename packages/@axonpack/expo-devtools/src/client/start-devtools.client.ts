@@ -69,9 +69,9 @@ import {
 import type {
   SQLiteClientLike,
   SQLiteDatabaseRegistration,
-} from '../features/sqlite/services/query-sqlite.service';
-import { configureSQLiteClear } from '../features/sqlite/services/clear-sqlite-table.service';
-import { sqliteStore } from '../features/sqlite/stores/sqlite.store';
+} from '../support/sqlite/v3/services/query-sqlite.service';
+import { configureSQLiteClear } from '../support/sqlite/v3/services/clear-sqlite-table.service';
+import { sqliteStore } from '../support/sqlite/v3/stores/sqlite.store';
 import { configureFileDelete } from '../features/file-system/services/delete-file.service';
 import type { ExpoFileSystemLike } from '../features/file-system/services/read-file-system.service';
 import { fileSystemStore } from '../features/file-system/stores/file-system.store';

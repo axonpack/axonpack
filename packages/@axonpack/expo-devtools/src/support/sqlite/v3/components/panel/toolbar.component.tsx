@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-import { isSQLiteClearAllowed } from '../../../features/sqlite/services/clear-sqlite-table.service';
+import { isSQLiteClearAllowed } from '../../services/clear-sqlite-table.service';
 import {
   exportSQLiteTable,
   sqliteExportFileName,
   type SQLiteExportFormat,
-} from '../../../features/sqlite/services/export-sqlite-table.service';
-import { sqliteStore, type SQLiteState } from '../../../features/sqlite/stores/sqlite.store';
-import { Checkbox } from '../network-panel/checkbox.component';
+} from '../../services/export-sqlite-table.service';
+import { sqliteStore, type SQLiteState } from '../../stores/sqlite.store';
+import { Checkbox } from '../../../../../devtools-remote-tab/components/network-panel/checkbox.component';
 
 const FORMATS: SQLiteExportFormat[] = ['csv', 'json'];
 

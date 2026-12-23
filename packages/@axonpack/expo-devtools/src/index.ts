@@ -118,5 +118,5 @@ export type {
   SQLiteClientLike,
   SQLiteDatabaseLike,
   SQLiteDatabaseRegistration,
-} from './features/sqlite/services/query-sqlite.service';
+} from './support/sqlite/v3/services/query-sqlite.service';
 export type { ExpoFileSystemLike } from './features/file-system/services/read-file-system.service';

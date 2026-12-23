@@ -9,7 +9,7 @@ import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
 import { devtoolsTabStore } from '../../../core/stores/devtools-tab.store';
 import { REDACTED } from '../../network/services/redact-network.service';
-import { sqliteStore, useSQLiteStore } from '../../sqlite/stores/sqlite.store';
+import { sqliteStore, useSQLiteStore } from '../../../support/sqlite/v3/stores/sqlite.store';
 import { isFileDeleteAllowed } from '../services/delete-file.service';
 import { openFileInSQLite } from '../services/open-in-sqlite.service';
 import { useFilePreview } from '../services/use-file-preview.service';

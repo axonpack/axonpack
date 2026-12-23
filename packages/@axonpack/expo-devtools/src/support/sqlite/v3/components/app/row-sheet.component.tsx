@@ -1,15 +1,15 @@
 import { ScrollView, Text, View } from 'react-native';
 
-import { useDetailStyles } from '../../../core/components/detail-sheet.styles';
-import { JsonTree } from '../../../core/components/json-tree';
-import { BottomSheet } from '../../../core/components/ui/bottom-sheet.ui';
-import { CopyIconButton } from '../../../core/components/ui/copy-icon-button.ui';
-import { IconButton } from '../../../core/components/ui/icon-button.ui';
-import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
-import type { SQLiteRow } from '../services/query-sqlite.service';
-import { cellJson, formatCell } from '../utils/format-cell.util';
-import { shareSQLiteText } from '../utils/share-sqlite.util';
-import { sqliteRowJson } from '../utils/sqlite-json.util';
+import { useDetailStyles } from '../../../../../core/components/detail-sheet.styles';
+import { JsonTree } from '../../../../../core/components/json-tree';
+import { BottomSheet } from '../../../../../core/components/ui/bottom-sheet.ui';
+import { CopyIconButton } from '../../../../../core/components/ui/copy-icon-button.ui';
+import { IconButton } from '../../../../../core/components/ui/icon-button.ui';
+import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
+import type { SQLiteRow } from '../../services/query-sqlite.service';
+import { cellJson, formatCell } from '../../utils/format-cell.util';
+import { shareSQLiteText } from '../../utils/share-sqlite.util';
+import { sqliteRowJson } from '../../utils/sqlite-json.util';
 
 /**
  * One tapped row in full: each column with its whole value, JSON drawn as the Storage tab's tree.

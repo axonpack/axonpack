@@ -1,5 +1,5 @@
-import { REDACTED } from '../../network/services/redact-network.service';
-import { isRedactedStorageKey } from '../../storage/services/redact-storage.service';
+import { REDACTED } from '../../../../features/network/services/redact-network.service';
+import { isRedactedStorageKey } from '../../../../features/storage/services/redact-storage.service';
 import type { SQLiteResult, SQLiteRow } from './query-sqlite.service';
 
 /** The column a key-value table keeps its keys in. */

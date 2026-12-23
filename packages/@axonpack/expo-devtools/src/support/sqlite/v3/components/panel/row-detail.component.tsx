@@ -1,10 +1,10 @@
 import { COPY_ATTRIBUTE } from '@axonpack/react-native-devtools-tab';
 
-import { isTreeValue, parseStoredJson } from '../../../core/utils/stored-json.util';
-import type { SQLiteRow } from '../../../features/sqlite/services/query-sqlite.service';
-import { formatCell } from '../../../features/sqlite/utils/format-cell.util';
-import { sqliteRowJson } from '../../../features/sqlite/utils/sqlite-json.util';
-import { JsonTree } from '../network-panel/request-detail/json-tree.component';
+import { isTreeValue, parseStoredJson } from '../../../../../core/utils/stored-json.util';
+import type { SQLiteRow } from '../../services/query-sqlite.service';
+import { formatCell } from '../../utils/format-cell.util';
+import { sqliteRowJson } from '../../utils/sqlite-json.util';
+import { JsonTree } from '../../../../../devtools-remote-tab/components/network-panel/request-detail/json-tree.component';
 
 /**
  * The app's row sheet, as a pane beside the grid: every column with its whole value, JSON drawn as

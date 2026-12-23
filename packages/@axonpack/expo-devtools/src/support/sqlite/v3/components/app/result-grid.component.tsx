@@ -2,19 +2,19 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { InfoBadge } from '../../../core/components/ui/info-badge.ui';
-import { TOUCH_TARGET } from '../../../core/constants/metrics.const';
-import { MONOSPACE } from '../../../core/constants/typography.const';
-import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
+import { InfoBadge } from '../../../../../core/components/ui/info-badge.ui';
+import { TOUCH_TARGET } from '../../../../../core/constants/metrics.const';
+import { MONOSPACE } from '../../../../../core/constants/typography.const';
+import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
 import {
   SQLITE_MAX_RENDERED_ROWS,
   type SQLiteColumn,
   type SQLiteResult,
   type SQLiteRow,
-} from '../services/query-sqlite.service';
-import { columnWidths } from '../utils/column-width.util';
-import { formatCell, isBlob } from '../utils/format-cell.util';
-import { columnTypeLabel } from '../utils/table-summary.util';
+} from '../../services/query-sqlite.service';
+import { columnWidths } from '../../utils/column-width.util';
+import { formatCell, isBlob } from '../../utils/format-cell.util';
+import { columnTypeLabel } from '../../utils/table-summary.util';
 
 /** A column as the header draws it. A typed query's columns have only a name. */
 export type GridColumn = Pick<SQLiteColumn, 'name'> & Partial<SQLiteColumn>;

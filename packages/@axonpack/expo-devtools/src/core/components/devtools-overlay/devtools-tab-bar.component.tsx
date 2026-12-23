@@ -13,7 +13,7 @@ import {
   fileSystemStore,
   useFileSystemStore,
 } from '../../../features/file-system/stores/file-system.store';
-import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
+import { sqliteStore, useSQLiteStore } from '../../../support/sqlite/v3/stores/sqlite.store';
 import { TOUCH_TARGET } from '../../constants/metrics.const';
 import { appLogoStore, useAppLogoStore } from '../../stores/app-logo.store';
 import { supportsStore, useSupportsStore } from '../../stores/supports.store';

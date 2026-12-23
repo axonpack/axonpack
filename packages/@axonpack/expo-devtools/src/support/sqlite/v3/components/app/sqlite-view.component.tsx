@@ -3,22 +3,25 @@ import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 
 import { ResultGrid, type GridColumn } from './result-grid.component';
 import { RowSheet } from './row-sheet.component';
-import { DevtoolsToolbar } from '../../../core/components/devtools-toolbar.component';
-import { ContextMenu, type ContextMenuItem } from '../../../core/components/ui/context-menu.ui';
-import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
-import { IconButton } from '../../../core/components/ui/icon-button.ui';
-import { TextArea } from '../../../core/components/ui/text-area.ui';
-import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
-import { isSQLiteClearAllowed } from '../services/clear-sqlite-table.service';
+import { DevtoolsToolbar } from '../../../../../core/components/devtools-toolbar.component';
+import {
+  ContextMenu,
+  type ContextMenuItem,
+} from '../../../../../core/components/ui/context-menu.ui';
+import { DropdownSelect } from '../../../../../core/components/ui/dropdown-select.ui';
+import { IconButton } from '../../../../../core/components/ui/icon-button.ui';
+import { TextArea } from '../../../../../core/components/ui/text-area.ui';
+import { makeThemedStyles, useThemeColors } from '../../../../../core/utils/themed-styles.util';
+import { isSQLiteClearAllowed } from '../../services/clear-sqlite-table.service';
 import {
   exportSQLiteTable,
   sqliteExportFileName,
   type SQLiteExportFormat,
-} from '../services/export-sqlite-table.service';
-import type { SQLiteRow } from '../services/query-sqlite.service';
-import { sqliteStore, useSQLiteStore } from '../stores/sqlite.store';
-import { shareSQLiteText } from '../utils/share-sqlite.util';
-import { lastPageOf, pageLabel, rowCountLabel } from '../utils/table-summary.util';
+} from '../../services/export-sqlite-table.service';
+import type { SQLiteRow } from '../../services/query-sqlite.service';
+import { sqliteStore, useSQLiteStore } from '../../stores/sqlite.store';
+import { shareSQLiteText } from '../../utils/share-sqlite.util';
+import { lastPageOf, pageLabel, rowCountLabel } from '../../utils/table-summary.util';
 
 /** The table picker's entry for a typed query's result, so it never names a table it isn't showing. */
 const QUERY_RESULT_ID = '\0query';

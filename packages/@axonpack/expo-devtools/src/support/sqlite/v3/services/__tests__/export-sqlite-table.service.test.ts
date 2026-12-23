@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-import { configureStorageRedaction } from '../../../storage/services/redact-storage.service';
+import { configureStorageRedaction } from '../../../../../features/storage/services/redact-storage.service';
 import { exportSQLiteTable, readAllRows } from '../export-sqlite-table.service';
 import { listTables, type SQLiteDatabaseLike } from '../query-sqlite.service';
 

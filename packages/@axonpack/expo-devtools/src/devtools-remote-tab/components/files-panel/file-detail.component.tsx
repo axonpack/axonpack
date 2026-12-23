@@ -16,7 +16,7 @@ import {
   isSQLiteFile,
   SQLITE_CLIENT_HINT,
 } from '../../../features/file-system/utils/sqlite-file.util';
-import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
+import { sqliteStore, useSQLiteStore } from '../../../support/sqlite/v3/stores/sqlite.store';
 import { axonpackTabStore } from '../../stores/axonpack-tab.store';
 import { TextPreview } from './text-preview.component';
 

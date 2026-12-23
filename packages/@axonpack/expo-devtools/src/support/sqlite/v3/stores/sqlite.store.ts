@@ -1,4 +1,4 @@
-import { createAxonStore } from '../../../core/stores/axon.store';
+import { createAxonStore } from '../../../../core/stores/axon.store';
 import { clearSQLiteTable } from '../services/clear-sqlite-table.service';
 import {
   listTables,

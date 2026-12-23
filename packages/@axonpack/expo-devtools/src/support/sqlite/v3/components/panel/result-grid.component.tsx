@@ -2,10 +2,10 @@ import {
   SQLITE_MAX_RENDERED_ROWS,
   type SQLiteColumn,
   type SQLiteResult,
-} from '../../../features/sqlite/services/query-sqlite.service';
-import { themeStore, useThemeStore } from '../../../core/stores/theme.store';
-import { formatCell, isBlob } from '../../../features/sqlite/utils/format-cell.util';
-import { columnTypeLabel } from '../../../features/sqlite/utils/table-summary.util';
+} from '../../services/query-sqlite.service';
+import { themeStore, useThemeStore } from '../../../../../core/stores/theme.store';
+import { formatCell, isBlob } from '../../utils/format-cell.util';
+import { columnTypeLabel } from '../../utils/table-summary.util';
 
 /**
  * The rows full width, one equal column each. A click on a row opens it whole. An open table's

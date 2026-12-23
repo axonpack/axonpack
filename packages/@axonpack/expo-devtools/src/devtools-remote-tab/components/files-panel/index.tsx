@@ -5,7 +5,7 @@ import { FileGrid } from './file-grid.component';
 import { FILES_PANEL_CSS } from './files-panel-css.const';
 import { FilesPager } from './pager.component';
 import { FilesToolbar } from './toolbar.component';
-import { SQLITE_PAGE_SIZE } from '../../../features/sqlite/services/query-sqlite.service';
+import { SQLITE_PAGE_SIZE } from '../../../support/sqlite/v3/services/query-sqlite.service';
 import {
   fileSystemStore,
   useFileSystemStore,
@@ -13,7 +13,7 @@ import {
 import type { FileSystemEntry } from '../../../features/file-system/utils/file-entries.util';
 import { NETWORK_PANEL_CSS } from '../../constants/network-panel-css.const';
 import { SplitResizer } from '../network-panel/split-resizer.component';
-import { SQLITE_PANEL_CSS } from '../sqlite-panel/sqlite-panel-css.const';
+import { SQLITE_PANEL_CSS } from '../../constants/sqlite-panel-css.const';
 import { STORAGE_PANEL_CSS } from '../storage-panel/storage-panel-css.const';
 
 const LIST_WIDTH = 420;

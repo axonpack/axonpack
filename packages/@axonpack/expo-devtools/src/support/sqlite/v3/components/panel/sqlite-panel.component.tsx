@@ -4,13 +4,13 @@ import { Pager } from './pager.component';
 import { QueryBox } from './query-box.component';
 import { ResultGrid } from './result-grid.component';
 import { RowDetail } from './row-detail.component';
-import { SQLITE_PANEL_CSS } from './sqlite-panel-css.const';
+import { SQLITE_PANEL_CSS } from '../../../../../devtools-remote-tab/constants/sqlite-panel-css.const';
 import { SqliteToolbar } from './toolbar.component';
-import { sqliteStore, useSQLiteStore } from '../../../features/sqlite/stores/sqlite.store';
-import { rowCountLabel } from '../../../features/sqlite/utils/table-summary.util';
-import { NETWORK_PANEL_CSS } from '../../constants/network-panel-css.const';
-import { SplitResizer } from '../network-panel/split-resizer.component';
-import { STORAGE_PANEL_CSS } from '../storage-panel/storage-panel-css.const';
+import { sqliteStore, useSQLiteStore } from '../../stores/sqlite.store';
+import { rowCountLabel } from '../../utils/table-summary.util';
+import { NETWORK_PANEL_CSS } from '../../../../../devtools-remote-tab/constants/network-panel-css.const';
+import { SplitResizer } from '../../../../../devtools-remote-tab/components/network-panel/split-resizer.component';
+import { STORAGE_PANEL_CSS } from '../../../../../devtools-remote-tab/components/storage-panel/storage-panel-css.const';
 
 /** The grid's width beside an open row, and the least a drag leaves it. Wider than Storage's list, since a row has many columns. */
 const GRID_WIDTH = 420;

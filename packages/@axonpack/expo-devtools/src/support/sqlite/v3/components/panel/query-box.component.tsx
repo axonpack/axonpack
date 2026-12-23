@@ -1,5 +1,5 @@
-import { sqliteStore } from '../../../features/sqlite/stores/sqlite.store';
-import { SyncedInput } from '../network-panel/synced-input.component';
+import { sqliteStore } from '../../stores/sqlite.store';
+import { SyncedInput } from '../../../../../devtools-remote-tab/components/network-panel/synced-input.component';
 
 /**
  * The SQL box. No Cmd+Enter: a key event reaches the app without its modifiers, and plain Enter is

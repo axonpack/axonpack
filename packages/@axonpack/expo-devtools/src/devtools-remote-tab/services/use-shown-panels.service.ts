@@ -9,7 +9,7 @@ import {
   fileSystemStore,
   useFileSystemStore,
 } from '../../features/file-system/stores/file-system.store';
-import { sqliteStore, useSQLiteStore } from '../../features/sqlite/stores/sqlite.store';
+import { sqliteStore, useSQLiteStore } from '../../support/sqlite/v3/stores/sqlite.store';
 import { SupportPanel } from '../components/support-panel.component';
 import { PANELS, type AxonpackPanel } from '../constants/panels.const';
 

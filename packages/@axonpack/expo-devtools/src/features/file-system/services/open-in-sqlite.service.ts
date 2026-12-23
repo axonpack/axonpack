@@ -1,4 +1,4 @@
-import { sqliteStore } from '../../sqlite/stores/sqlite.store';
+import { sqliteStore } from '../../../support/sqlite/v3/stores/sqlite.store';
 import type { FileSystemEntry } from '../utils/file-entries.util';
 import { folderOf } from '../utils/sqlite-file.util';
 

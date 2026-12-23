@@ -1,6 +1,6 @@
 import { Platform, Share } from 'react-native';
 
-import { encodeBase64 } from '../../../core/utils/base64.util';
+import { encodeBase64 } from '../../../../core/utils/base64.util';
 
 /**
  * Hands text to the OS share sheet, the same `Share`-only route the network and storage exports

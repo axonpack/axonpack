@@ -7,8 +7,8 @@ import { DevtoolsToolbar } from '../../../core/components/devtools-toolbar.compo
 import { DropdownSelect } from '../../../core/components/ui/dropdown-select.ui';
 import { IconButton } from '../../../core/components/ui/icon-button.ui';
 import { makeThemedStyles, useThemeColors } from '../../../core/utils/themed-styles.util';
-import { SQLITE_PAGE_SIZE } from '../../sqlite/services/query-sqlite.service';
-import { lastPageOf, pageLabel } from '../../sqlite/utils/table-summary.util';
+import { SQLITE_PAGE_SIZE } from '../../../support/sqlite/v3/services/query-sqlite.service';
+import { lastPageOf, pageLabel } from '../../../support/sqlite/v3/utils/table-summary.util';
 import { fileSystemStore, useFileSystemStore } from '../stores/file-system.store';
 import { folderPathLabel, type FileSystemEntry } from '../utils/file-entries.util';
 
