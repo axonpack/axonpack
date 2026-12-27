@@ -241,6 +241,15 @@
           "title": "report.tsx",
           "code": "import { Document, Page, Text, renderToFile } from '@axonpdf/react';\n\nawait renderToFile(\n  <Document>\n    <Page size=\"A4\">\n      <Text>Hello</Text>\n    </Page>\n  </Document>,\n  'hello.pdf',\n);"
         }
+      },
+      "inlayer": {
+        "scene": "The team already has a Next.js site, and the mobile app needs the same screens. Loading the live site in a web view breaks offline and on every deploy, and loading the files from disk breaks every route except the home page.",
+        "fix": "inlayer ships the static export inside the app and serves it from a fixed origin with no local server, so every route, reload and deep link finds its page and storage survives launches. The page and the app call each other through one typed contract, on React Native, Flutter and Kotlin Multiplatform.",
+        "sample": {
+          "lang": "ts",
+          "title": "bridge.ts",
+          "code": "import { inlayer } from '@inlayer/web';\nimport type { InlayerContract } from '@inlayer/web';\n\nexport type AppBridge = InlayerContract<{\n  native: { getUser(id: string): { name: string } };\n  web: { cartCount(): number };\n}>;\n\nexport const bridge = inlayer<AppBridge>({ web: { cartCount: () => 3 } });\n\nconst user = await bridge.native.getUser('42');"
+        }
       }
     }
   },

@@ -49,6 +49,8 @@ links to its own README, which has the install steps and a quick start.
 
 [axonpdf](https://github.com/axonpack/axonpdf) creates PDF files from React components. It lives in its own repository; its [documentation](https://axonpack.dev/docs/axonpdf) is on the same site.
 
+[inlayer](https://github.com/axonpack/inlayer) runs a static web build (a Next.js export, a single-page app or a static site) inside a React Native, Flutter or Kotlin Multiplatform app, with typed calls between the page and native code. It lives in its own repository and publishes to npm and pub.dev; its [documentation](https://axonpack.dev/docs/inlayer) is on the same site.
+
 ## Install
 
 Install each package on its own:
