@@ -250,6 +250,15 @@
           "title": "bridge.ts",
           "code": "import { inlayer } from '@inlayer/web';\nimport type { InlayerContract } from '@inlayer/web';\n\nexport type AppBridge = InlayerContract<{\n  native: { getUser(id: string): { name: string } };\n  web: { cartCount(): number };\n}>;\n\nexport const bridge = inlayer<AppBridge>({ web: { cartCount: () => 3 } });\n\nconst user = await bridge.native.getUser('42');"
         }
+      },
+      "kmp-query": {
+        "scene": "A Compose screen loads a list, and the same request fires again on every recomposition, again when the user comes back to the app, and again on pull to refresh. Each one has its own loading flag, and an edit shows only after a full reload.",
+        "fix": "kmp-query dedupes requests by key, keeps the last result while it refetches in the background, and rolls an optimistic edit back when the request fails. Names and defaults match TanStack Query, and the same code runs on Android, iOS, desktop and the web.",
+        "sample": {
+          "lang": "kotlin",
+          "title": "Todos.kt",
+          "code": "val client = QueryClient()\n\n@Composable\nfun Root() = QueryClientProvider(client) { Todos() }\n\n@Composable\nfun Todos() {\n    val todos = rememberQuery(queryKey(\"todos\")) { api.getTodos() }\n    when {\n        todos.state.isPending -> Text(\"Loading...\")\n        else -> LazyColumn { items(todos.state.data.orEmpty()) { Text(it.title) } }\n    }\n}"
+        }
       }
     }
   },

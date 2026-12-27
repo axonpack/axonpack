@@ -2,7 +2,8 @@
 //
 // Nothing here is hand-listed: publish a package and the next build picks it up; unpublish one and
 // it disappears. That also enforces the repo rule that only shipped packages appear on the site,
-// because npm is the only source consulted.
+// because the registries are the only source consulted (npm, plus Maven Central for the packages
+// listed in maven.mjs).
 //
 // Two sources are unioned on purpose:
 //   * search?text=@axonpack   carries description/keywords/date, but its index lags a fresh publish
@@ -14,6 +15,7 @@
 // No dependencies. Node 20+ has fetch.
 
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { MAVEN_PACKAGES, mavenHref, mavenName, parseReleasePlease, readMaven, readMavenChangelog } from "./maven.mjs";
 
 const SCOPE = "@axonpack/";
 
@@ -231,6 +233,7 @@ for (const name of [...names].sort()) {
     // new package needs no routing entry anywhere.
     docsHref: `/docs/${slug}/`,
     npmHref: `https://www.npmjs.com/package/${name}`,
+    registry: "npm",
     // Publishing to npm puts a package in this catalogue, but writing its docs is a separate job.
     // Until those pages exist every /docs/<slug>/ link 404s, so anything that links there has to
     // check first rather than assume the two happen together.
@@ -240,6 +243,41 @@ for (const name of [...names].sort()) {
   console.log(`  ${name} -> v${manifest.version}  /docs/${slug}/  ${releases.length} releases`);
 }
 
+// Maven Central packages go into the same catalogue. Downloads are not public there, so the card
+// shows none, and `npmHref` is the registry link whatever the registry is.
+for (const pkg of MAVEN_PACKAGES) {
+  try {
+    const { version, description, license } = await readMaven(pkg);
+    const releases = parseReleasePlease(await readMavenChangelog(pkg, version)).map(
+      ({ version, date, bump, groups }) => ({
+        version,
+        bump,
+        date,
+        items: [...new Set(groups.flatMap((group) => group.items))],
+      }),
+    );
+    packages.push({
+      name: mavenName(pkg),
+      slug: pkg.slug,
+      releases,
+      publishedAt: releases.find((release) => release.version === version)?.date ?? null,
+      version,
+      description,
+      keywords: [],
+      license,
+      totalDownloads: null,
+      docsHref: `/docs/${pkg.slug}/`,
+      npmHref: mavenHref(pkg),
+      registry: "Maven Central",
+      hasDocs: await exists(`../content/docs/${pkg.slug}`),
+      hasChangelog: await exists(`../content/docs/${pkg.slug}/changelog.mdx`),
+    });
+    console.log(`  ${mavenName(pkg)} -> v${version}  /docs/${pkg.slug}/  ${releases.length} releases`);
+  } catch (error) {
+    // Left off, like a package npm could not answer for, rather than failing the deploy.
+    console.warn(`! ${mavenName(pkg)} skipped: ${error.message}`);
+  }
+}
 
 await mkdir(new URL("../src/generated/", import.meta.url), { recursive: true });
 await writeFile(

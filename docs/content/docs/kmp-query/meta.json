@@ -20,7 +20,9 @@
     "---Reference---",
     "tanstack-mapping",
     "---Upgrading---",
-    "migration"
+    "migration",
+    "---Releases---",
+    "changelog"
   ],
   "defaultOpen": true
 }
