@@ -24,7 +24,10 @@ export type Package = {
   publishedAt: string | null;
   releases: Release[];
   docsHref: string;
+  /** The registry page: npm or Maven Central. */
   npmHref: string;
+  /** `npm` or `Maven Central`, the label for `npmHref`. */
+  registry: string;
   /** Whether content/docs/<slug>/ exists. A published package need not be a documented one. */
   hasDocs: boolean;
   hasChangelog: boolean;

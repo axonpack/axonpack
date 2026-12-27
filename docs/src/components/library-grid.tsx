@@ -78,7 +78,7 @@ export function LibraryGrid() {
                       rel="noreferrer noopener"
                       className="text-fd-muted-foreground underline-offset-4 hover:text-fd-foreground hover:underline"
                     >
-                      npm
+                      {pkg.registry}
                     </a>
                     {pkg.totalDownloads !== null && (
                       <span className="text-fd-muted-foreground">
