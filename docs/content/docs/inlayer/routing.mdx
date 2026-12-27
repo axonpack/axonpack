@@ -114,7 +114,8 @@ InlayerView(
 
 A host moves the page with the web app's own router (Next's router when there is one, a full load
 otherwise): a new `path` prop or `ref.navigate(path)` on React Native, a new `path` or `controller.navigate(path)` on Flutter, and
-`state.navigate(path)` on Kotlin Multiplatform.
+`state.navigate(path)` on Kotlin Multiplatform. With React Router, Vue Router or another router,
+pass `navigate: (path) => router.push(path)` to `inlayer()` on the page so the page doesn't reload.
 
 ## Back and the history list
 
