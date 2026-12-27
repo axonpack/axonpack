@@ -20,6 +20,12 @@ The WebAssembly module loads once per process, on the first call to `createEngin
 `loadPageWidth`. Node, browsers and Workers each get their own loader through the package's
 `imports` map, so browser bundles never include Node's built-in modules.
 
+The loader fetches `axonpdf.wasm` from the folder it was loaded from. Bundlers copy that file into
+the build on their own. A worker built without one (for example with esbuild into `public/`) can set
+the `axonpdf-inline-wasm` condition (`--conditions=axonpdf-inline-wasm` in esbuild). It then gets a
+loader with the WebAssembly inside, so there is no `.wasm` file to copy. That loader is about 30%
+bigger gzipped and can't compile while it downloads.
+
 ## createEngine
 
 ```ts

@@ -1,6 +1,6 @@
 ---
 title: Web Worker
-description: Render in a Web Worker with useWorker and usePDFWorker, so the page stays responsive during a long render.
+description: Render in a Web Worker with createPDFWorker and usePDFWorker, so the page stays responsive during a long render.
 icon: Cpu
 ---
 
@@ -8,38 +8,43 @@ A render on the page's main thread blocks scrolling, typing and clicks until it 
 pages nobody notices. For a long report they do. `@axonpdf/react/worker` runs the whole render,
 React and the engine included, in a Web Worker and hands the page a `Blob`.
 
-You write two things: a worker file that calls `expose`, and a page that starts the worker and asks
-it for the PDF.
+You write two things: a worker file that calls `expose`, and a page that creates the worker and asks
+it for the PDF. Your components, React, the layout and the PDF file all run in the worker. The page
+only sends props.
+
+`createPDFWorker`, passing a component to `expose`, and the `axonpdf-inline-wasm` condition need
+`@axonpdf/react` 0.0.9 or later.
 
 ## The worker file
 
-Write the worker as a plain `.js` file and build the document with `createElement`. That file works
-whether a bundler processes it or not:
+Pass your document component to `expose`:
 
 ```js title="axonpdf.worker.js"
-import { createElement } from 'react';
 import { expose } from '@axonpdf/react/worker';
 import { Report } from './report';
 
-expose((props) => createElement(Report, props));
+expose(Report);
 ```
 
-`expose` takes a function from props to the `<Document>`. `Report` is your own component, in a file
-next to the worker. It can be a `.jsx` or `.tsx` file when a bundler builds the worker.
+`Report` is your own component, in a file next to the worker. It returns the `<Document>` and can use
+hooks. It can be a `.jsx` or `.tsx` file when a bundler builds the worker. `expose` also starts
+loading the engine right away, so the first render doesn't wait for it.
 
 ## With a bundler
 
-In Vite, start the worker with `new URL(..., import.meta.url)`. Vite sees that pattern, bundles the
-worker file with its imports, and copies the engine's WebAssembly file into the build for you:
+In Vite, create the worker with `new URL(..., import.meta.url)`. Vite sees that pattern, bundles the
+worker file with its imports, and copies the engine's WebAssembly file into the build for you.
+There is no `.wasm` file to handle and nothing to put in `public/`:
 
 ```jsx title="report-download.jsx"
-import { usePDFWorker, useWorker } from '@axonpdf/react/worker';
+import { createPDFWorker, usePDFWorker } from '@axonpdf/react/worker';
+
+const reportWorker = createPDFWorker(
+  () => new Worker(new URL('./axonpdf.worker.js', import.meta.url), { type: 'module' }),
+);
 
 export function ReportDownload({ rows }) {
-  const worker = useWorker(
-    () => new Worker(new URL('./axonpdf.worker.js', import.meta.url), { type: 'module' }),
-  );
-  const { loading, url, error } = usePDFWorker(worker, { rows, title: 'March' });
+  const { loading, url, error } = usePDFWorker(reportWorker, { rows, title: 'March' });
 
   if (error) return <p>The PDF failed</p>;
   if (loading || !url) return <p>Preparing...</p>;
@@ -102,13 +107,14 @@ renders pages on the server first and the worker only exists in the browser:
 ```jsx title="src/app/report-download.jsx"
 'use client';
 
-import { usePDFWorker, useWorker } from '@axonpdf/react/worker';
+import { createPDFWorker, usePDFWorker } from '@axonpdf/react/worker';
+
+const reportWorker = createPDFWorker(
+  () => new Worker(new URL('./axonpdf.worker.js', import.meta.url), { type: 'module' }),
+);
 
 export function ReportDownload({ rows }) {
-  const worker = useWorker(
-    () => new Worker(new URL('./axonpdf.worker.js', import.meta.url), { type: 'module' }),
-  );
-  const { loading, url, error } = usePDFWorker(worker, { rows, title: 'March' });
+  const { loading, url, error } = usePDFWorker(reportWorker, { rows, title: 'March' });
 
   if (error) return <p>The PDF failed</p>;
   if (loading || !url) return <p>Preparing...</p>;
@@ -133,29 +139,35 @@ export default function Home() {
 ## Without a bundler, or from `public/`
 
 A worker loaded by its path, such as one in `public/`, is served as it is. Nothing compiles it or
-resolves its imports, so build it into one file first. With esbuild:
+resolves its imports, so build it into one file first. With esbuild, set the `axonpdf-inline-wasm`
+condition so the engine's WebAssembly goes inside that file:
 
 ```sh
 npx esbuild src/axonpdf.worker.js --bundle --format=esm --platform=browser --minify \
+  --conditions=axonpdf-inline-wasm \
   --define:process.env.NODE_ENV='"production"' --outfile=public/workers/axonpdf.worker.js
-cp node_modules/@axonpdf/core/wasm/axonpdf.wasm public/workers/
 ```
 
-The engine loads `axonpdf.wasm` from the folder the worker file is in, so copy it next to the
-worker. Run both lines again after you upgrade `@axonpdf/react`. You end up with:
+There is no `.wasm` file to copy. Run it again after you upgrade `@axonpdf/react`. You end up with
+one file:
 
 ```
 public/
   workers/
     axonpdf.worker.js
-    axonpdf.wasm
 ```
 
-Then start the worker by its path:
+Then create the worker by its path:
 
 ```jsx
-const worker = useWorker(() => new Worker('/workers/axonpdf.worker.js', { type: 'module' }));
+const reportWorker = createPDFWorker(
+  () => new Worker('/workers/axonpdf.worker.js', { type: 'module' }),
+);
 ```
+
+The file is about 4 MB, 1.4 MB gzipped. With a bundler the engine is a separate `.wasm` file (1.1
+MB gzipped) that the browser compiles while it downloads and caches on its own, so use the bundler
+when you can.
 
 The worker file can be `.ts` or `.tsx`, since esbuild compiles it. Add `--jsx=automatic` when it has
 JSX in it.
@@ -163,14 +175,14 @@ JSX in it.
 ### A classic worker
 
 `new Worker(path)` without `{ type: 'module' }` starts a classic worker, which can't run `import` or
-`import.meta`. Build it with `--format=iife`, and give the engine the worker's own address in place
-of `import.meta.url`, which it uses to find `axonpdf.wasm`:
+`import.meta`. Build it with `--format=iife`. The define gives the engine the worker's own address in
+place of `import.meta.url`, which keeps esbuild from warning about it:
 
 ```sh
 npx esbuild src/pdf.worker.tsx --bundle --format=iife --platform=browser --minify --jsx=automatic \
+  --conditions=axonpdf-inline-wasm \
   --define:process.env.NODE_ENV='"production"' --define:import.meta.url=self.location.href \
   --outfile=public/workers/pdf.worker.js
-cp node_modules/@axonpdf/core/wasm/axonpdf.wasm public/workers/
 ```
 
 ## A worker you already have
@@ -189,18 +201,24 @@ self.onmessage = async (event: MessageEvent<ReportProps>) => {
 ```
 
 The page can use that URL directly, since a worker and its page share object URLs. Build the file
-as in [Without a bundler](#without-a-bundler-or-from-public), and copy `axonpdf.wasm` next to it.
+as in [Without a bundler](#without-a-bundler-or-from-public).
 
-## What the hooks do
+## What createPDFWorker and the hooks do
 
-`useWorker(create)` calls `create()` once, when the component mounts, and terminates that worker
-when it unmounts. It returns `null` until the worker exists.
+`createPDFWorker(create)` returns a worker handle. Call it once, outside your components. It calls
+`create()` on the first render, then reuses that worker for every render from every component, so
+the page loads the engine once. It never starts on the server.
 
 `usePDFWorker(worker, props)` returns `{ loading, blob, url, error }`, the same shape `usePDF`
-gives. While `worker` is `null` it waits. It renders again whenever `props` change, and it compares
-them by value as JSON, so a new object with the same contents doesn't start a render. A result
-that arrives for older props is dropped, and the old object URL is revoked when a new one replaces
-it or the component unmounts.
+gives. `worker` is a `createPDFWorker` handle or a `Worker`. It renders again whenever `props`
+change, and it compares them by value as JSON, so a new object with the same contents doesn't start
+a render. One render runs at a time: if `props` change during it, the hook waits for it to end and
+then renders only the newest props. The old object URL is revoked when a new one replaces it or the
+component unmounts.
+
+`useWorker(create)` is the older way to make a worker. It calls `create()` when the component
+mounts, terminates the worker when it unmounts, and returns `null` until then. Each component that
+calls it gets its own worker.
 
 ## With the browser components
 
@@ -208,13 +226,13 @@ it or the component unmounts.
 `props`:
 
 ```jsx
-<PDFDownloadLink worker={worker} props={{ rows }} fileName="report.pdf">
+<PDFDownloadLink worker={reportWorker} props={{ rows }} fileName="report.pdf">
   Download
 </PDFDownloadLink>;
 
-<PDFViewer worker={worker} props={{ rows }} width="100%" height={600} />;
+<PDFViewer worker={reportWorker} props={{ rows }} width="100%" height={600} />;
 
-<BlobProvider worker={worker} props={{ rows }}>
+<BlobProvider worker={reportWorker} props={{ rows }}>
   {({ url, loading }) => (loading ? null : <a href={url}>Open</a>)}
 </BlobProvider>;
 ```
@@ -236,7 +254,8 @@ const blob = await renderInWorker(worker, { rows, title: 'March' });
 ```
 
 It resolves with the PDF as a `Blob` of type `application/pdf`. When the render throws in the
-worker, the worker posts the error back and `renderInWorker` rejects with it.
+worker, the worker posts the error back and `renderInWorker` rejects with it. A `createPDFWorker`
+handle does the same with `reportWorker.render(props)`.
 
 A worker answers every call it gets. Each call carries its own id and the answer is matched to it,
 so several renders can be in flight on one worker. End it when you no longer need it:
@@ -256,14 +275,13 @@ The worker has its own module scope, so a `Font.register` call on the page doesn
 Register fonts in the worker file, before `expose`:
 
 ```js title="axonpdf.worker.js"
-import { createElement } from 'react';
 import { Font } from '@axonpdf/react';
 import { expose } from '@axonpdf/react/worker';
 import { Report } from './report.js';
 
 Font.register({ family: 'Lato', src: '/fonts/Lato-Regular.ttf' });
 
-expose((props) => createElement(Report, props));
+expose(Report);
 ```
 
 Font and image `src` values must be URLs the worker can fetch: absolute URLs, paths on your own
@@ -277,43 +295,51 @@ Export the props type with the component, and use it on both sides:
 import { expose } from '@axonpdf/react/worker';
 import { Report, type ReportProps } from './report';
 
-expose((props: ReportProps) => <Report {...props} />);
+expose(Report);
 ```
 
 ```tsx
-const { url } = usePDFWorker<ReportProps>(worker, { rows, title: 'March' });
+const reportWorker = createPDFWorker<ReportProps>(
+  () => new Worker(new URL('./axonpdf.worker.tsx', import.meta.url), { type: 'module' }),
+);
+
+const { url } = usePDFWorker(reportWorker, { rows, title: 'March' });
 ```
 
-`usePDFWorker` then checks the props you pass against the ones the worker expects.
+`usePDFWorker` then checks the props you pass against `ReportProps`.
 
 ## What props can hold
 
 Props travel from the page to the worker through `postMessage`, so they must be structured
-cloneable: plain objects, arrays, strings, numbers, dates, `Blob`s and typed arrays. Functions,
-React elements and class instances can't cross. Pass the data, and build the elements in the
-worker.
+cloneable: plain objects, arrays, strings, numbers, dates, `Map`s, `Set`s, `Blob`s and typed
+arrays. Functions and React elements can't cross, and a class instance arrives as a plain object
+without its methods. Pass the data, and build the elements in the worker.
+
+Functions your document needs stay in the worker's own code, where they work as usual: a `render`
+prop that prints page numbers, a Canvas `paint`, a hyphenation callback, or a date formatter.
 
 ## Common problems
 
 - The PDF stays on "loading" and the console shows the worker failed to load. A worker loaded by
   its path was a `.tsx` or `.ts` file, which the browser can't run. Build it to `.js` first, as in
   [Without a bundler](#without-a-bundler-or-from-public).
-- The build fails with "The JSX syntax extension is not currently enabled". A `.js` worker has JSX
-  in it. Use `createElement`, as in the worker file above, or name the file `.jsx` or `.tsx` and let
-  the bundler compile it.
+- The build fails with "The JSX syntax extension is not currently enabled". A `.js` file has JSX in
+  it. Name it `.jsx` or `.tsx` and let the bundler compile it.
 - Under `vite` the terminal shows `window is not defined` and the PDF stays on "Preparing...".
   The worker imports a `.jsx` or `.tsx` file that fast refresh changed. Leave its folder out of
   `@vitejs/plugin-react`, as in [With a bundler](#with-a-bundler).
 - `useState is not a function or its return value is not iterable` while Next.js prerenders a page.
-  The file that calls `useWorker` has no `'use client'` line. Add it as the first line, as in
+  The file that calls `usePDFWorker` has no `'use client'` line. Add it as the first line, as in
   [In Next.js](#in-nextjs).
 - In Next.js the PDF stays on "Preparing..." and the console shows `Failed to parse URL from
   /_next/static/media/axonpdf...wasm`. The app has `@axonpdf/react` 0.0.5 or older. Update it.
-- `WebAssembly.instantiate(): expected magic word` in a prebuilt worker. `axonpdf.wasm` isn't next
-  to the worker file, so the server answered with an HTML page. Copy it into the same folder.
+- `WebAssembly.instantiate(): expected magic word` in a prebuilt worker. It was built without
+  `--conditions=axonpdf-inline-wasm`, so it looked for `axonpdf.wasm` next to itself and the server
+  answered with an HTML page. Build it again with the condition, as in
+  [Without a bundler](#without-a-bundler-or-from-public).
 - A registered font isn't used. `Font.register` ran on the page, not in the worker file.
-- The error `Failed to execute 'postMessage' on 'Worker': ... could not be cloned`. A prop holds a
-  function, a React element or a class instance. Pass plain data instead.
+- The error `The worker's props can't be sent to it: ... could not be cloned`. A prop holds a
+  function or a React element. Pass plain data instead.
 
 ## When to use it
 
