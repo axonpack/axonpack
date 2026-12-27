@@ -45,10 +45,7 @@ type Native = {
   startSharing(title: string, text: string): void;
   stopSharing(): void;
   drainNotifications(): PostedNotification[];
-  addListener(
-    event: "onNotification",
-    listener: (n: PostedNotification) => void,
-  ): EventSubscription;
+  addListener(event: "onNotification", listener: () => void): EventSubscription;
   addListener(event: "onTick", listener: () => void): EventSubscription;
 };
 
@@ -76,7 +73,8 @@ export const startSharing = (title: string, text: string) =>
 export const stopSharing = () => native?.stopSharing();
 export const drainNotifications = (): PostedNotification[] =>
   native?.drainNotifications() ?? [];
-export const onNotification = (listener: (n: PostedNotification) => void) =>
+/** A nudge that notifications are queued; read them with `drainNotifications`. */
+export const onNotification = (listener: () => void) =>
   native?.addListener("onNotification", listener) ?? noop;
 export const onTick = (listener: () => void) =>
   native?.addListener("onTick", listener) ?? noop;

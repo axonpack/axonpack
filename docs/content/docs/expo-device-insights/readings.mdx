@@ -44,9 +44,11 @@ it ends on.
 
 ## Notifications
 
-`onNotification(listener)` is called with each notification another app posts, while sharing is on and
-notification access is granted. `drainNotifications()` returns the ones that arrived while your
-JavaScript was not running, oldest first, and clears them. At most 50 are kept.
+Every notification another app posts, while sharing is on and notification access is granted, goes into
+a queue on the phone first, so it survives the app process dying. `drainNotifications()` returns the
+queue, oldest first, and empties it. At most 200 are kept, and the oldest go first. When JavaScript is
+running, `onNotification(listener)` calls your listener with no argument each time something is
+queued, as a signal to drain.
 
 A notification has `app` (package name), `label`, `title` (up to 120 characters), `text` (up to 300)
 and `postedAt` (milliseconds since 1970). These are skipped: ongoing notifications, group summaries,

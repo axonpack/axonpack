@@ -57,13 +57,11 @@ class ExpoDeviceInsightsModule : Module() {
       Prefs.of(context).edit().putBoolean("sharing", false).apply()
       InsightsWorker.cancel(context)
       InsightsService.stop(context)
-      synchronized(pending) { pending.clear() }
+      NotificationQueue.clear(context)
     }
 
-    /** Notifications that arrived while JS wasn't running, oldest first. */
-    Function("drainNotifications") {
-      synchronized(pending) { pending.toList().also { pending.clear() } }
-    }
+    /** Every queued notification, oldest first, and empties the queue. */
+    Function("drainNotifications") { NotificationQueue.drain(context) }
   }
 
   private fun openSettings(action: String) {
@@ -73,18 +71,16 @@ class ExpoDeviceInsightsModule : Module() {
   companion object {
     @Volatile
     private var instance: ExpoDeviceInsightsModule? = null
-    private val pending = ArrayDeque<Map<String, Any?>>()
-    private const val MAX_PENDING = 50
 
     private fun live() = instance?.takeIf { it.appContext.hasActiveReactInstance }
 
-    internal fun deliver(event: Map<String, Any?>) {
-      val module = live()
-      if (module != null) return module.sendEvent("onNotification", event)
-      synchronized(pending) {
-        pending.addLast(event)
-        while (pending.size > MAX_PENDING) pending.removeFirst()
-      }
+    /**
+     * Queued on disk first, so a notification survives the process dying before JS sends it (the
+     * background task drains the queue then). A live JS runtime only gets a nudge to drain.
+     */
+    internal fun deliver(context: Context, event: Map<String, Any?>) {
+      NotificationQueue.add(context, event)
+      live()?.sendEvent("onNotification", emptyMap<String, Any?>())
     }
 
     internal fun tick() {

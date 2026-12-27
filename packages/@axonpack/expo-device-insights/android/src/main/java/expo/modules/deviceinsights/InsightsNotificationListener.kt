@@ -28,6 +28,7 @@ class InsightsNotificationListener : NotificationListenerService() {
     if (OTP.containsMatchIn("$title $text")) return
 
     ExpoDeviceInsightsModule.deliver(
+      this,
       mapOf(
         "app" to sbn.packageName,
         "label" to UsageReader.label(packageManager, sbn.packageName),

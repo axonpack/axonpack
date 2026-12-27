@@ -33,7 +33,9 @@ export default function App() {
 
   useEffect(() => {
     reload();
-    const sub = onNotification((n) => setPosted((all) => [n, ...all]));
+    const sub = onNotification(() =>
+      setPosted((all) => [...drainNotifications().reverse(), ...all]),
+    );
     return () => sub.remove();
   }, [reload]);
 

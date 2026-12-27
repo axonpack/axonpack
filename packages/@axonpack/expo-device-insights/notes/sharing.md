@@ -7,7 +7,7 @@ Keeping the readings going while the app is in the background.
 - [x] Forward notifications other apps post, skipping ongoing, empty, summary and the app's own, secret, call and system ones, and one-time codes
 - [x] Send a tick early when the battery level moves a lot or the charger changes
 - [x] The sharing notification wears the app's own icon, and the app is flagged to Google Play as a monitoring app
-- [x] Keep up to 50 notifications that arrive while JavaScript is not running
+- [x] Queue notifications on the phone, up to 200, so they survive the app process dying
 - [x] A tick every 15 minutes, and the service restarted if the system stopped it
 - [x] The sharing choice survives the app being killed
 - [ ] Send a snapshot while the app process is dead
@@ -16,6 +16,9 @@ Keeping the readings going while the app is in the background.
 
 **The user can always see it.** The foreground service is what keeps the process alive, and its
 notification is what tells the user. The wording comes from the app so it can be translated.
+
+**Notifications are queued before anything else.** The app drains the queue when it can encrypt and
+send; a running app only gets a signal that something is waiting.
 
 **The tick tells JavaScript, it does not run it.** Encryption and sending live in the app's
 JavaScript, so a tick with no JavaScript running is skipped. A headless task would change that, and

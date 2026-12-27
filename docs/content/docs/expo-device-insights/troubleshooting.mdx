@@ -17,8 +17,9 @@ read again when the user returns.
 ## No notifications arrive
 
 Check all three: `getPermissions().notificationAccess` is `true`, `isSharing()` is `true`, and the
-notification is not ongoing, empty, a group summary or from your own app. Notifications that arrived
-while JavaScript was not running are in `drainNotifications()`.
+notification is not ongoing, empty, a group summary or from your own app. All of them wait in
+`drainNotifications()`, which also holds the ones that came while JavaScript was not running. The
+`onNotification` listener gets no argument.
 
 ## The sharing notification does not show
 

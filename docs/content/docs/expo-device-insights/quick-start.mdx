@@ -55,12 +55,14 @@ stopSharing();
 ```tsx
 import { drainNotifications, onNotification } from '@axonpack/expo-device-insights';
 
-const missed = drainNotifications(); // arrived while the app was not running
-const sub = onNotification((n) => console.log(n.label, n.title));
+const queued = drainNotifications(); // everything waiting, also from while the app was not running
+const sub = onNotification(() => {
+  for (const n of drainNotifications()) console.log(n.label, n.title);
+});
 // sub.remove() when you are done
 ```
 
-Notification access must be on, and sharing must be on. See
+`onNotification` is only a signal, so read the notifications with `drainNotifications()`. Notification access must be on, and sharing must be on. See
 [Permissions](/docs/expo-device-insights/permissions) and [Sharing](/docs/expo-device-insights/sharing).
 
 ## Check that it works

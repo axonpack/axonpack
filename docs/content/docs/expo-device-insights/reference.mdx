@@ -20,8 +20,8 @@ Import everything from `@axonpack/expo-device-insights`.
 | `isSharing` | `() => boolean` | Whether sharing is on |
 | `startSharing` | `(title: string, text: string) => void` | Starts the service, the media timer, notification forwarding and the 15-minute job |
 | `stopSharing` | `() => void` | Stops all of it and drops queued notifications |
-| `drainNotifications` | `() => PostedNotification[]` | Notifications that arrived while JavaScript was not running, oldest first, up to 50, then cleared |
-| `onNotification` | `(listener: (n: PostedNotification) => void) => EventSubscription` | Subscribes to new notifications |
+| `drainNotifications` | `() => PostedNotification[]` | Every queued notification, oldest first, up to 200, then empties the queue |
+| `onNotification` | `(listener: () => void) => EventSubscription` | Subscribes to a signal that a notification was queued. The listener gets no argument: call `drainNotifications()` |
 | `onTick` | `(listener: () => void) => EventSubscription` | Subscribes to the tick: every 15 minutes, and on a battery change |
 
 Without the native module, the functions that return nothing do nothing, and `onNotification` and
@@ -69,7 +69,7 @@ Without the native module, the functions that return nothing do nothing, and `on
 
 | Event | Fires | Payload |
 | ----- | ----- | ------- |
-| `onNotification` | A notification arrives while sharing is on, notification access is granted and JavaScript is running | `PostedNotification` |
+| `onNotification` | A notification is queued while sharing is on, notification access is granted and JavaScript is running | none |
 | `onTick` | Every 15 minutes while sharing is on, and when the battery moves 5 points or the charger goes in or out (at most every 5 minutes), while JavaScript is running | none |
 
 ## Android declarations
@@ -82,4 +82,4 @@ Without the native module, the functions that return nothing do nothing, and `on
 | Notification listener | `InsightsNotificationListener`, label "Device insights", bound by the system |
 | Queries | The launcher intent, so app names resolve without `QUERY_ALL_PACKAGES` |
 | Background job | One unique 15-minute job named `expo-device-insights` |
-| Stored data | One preferences file, `expo-device-insights`: the sharing flag, the notification wording and the media time per day |
+| Stored data | One preferences file, `expo-device-insights`: the sharing flag, the notification wording, the media time per day and the queued notifications |
