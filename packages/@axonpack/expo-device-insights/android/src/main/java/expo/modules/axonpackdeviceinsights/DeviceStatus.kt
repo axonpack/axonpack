@@ -1,6 +1,8 @@
 package expo.modules.axonpackdeviceinsights
 
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -8,6 +10,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 
 internal object DeviceStatus {
   fun read(context: Context): Map<String, Any?> {
@@ -25,7 +28,8 @@ internal object DeviceStatus {
 
     return mapOf(
       "battery" to capacity / 100.0,
-      "charging" to battery.isCharging,
+      // Plugged in, as on iOS; isCharging is false once full or held at a charge limit.
+      "charging" to (plugged(context) != 0),
       "lowPowerMode" to power.isPowerSaveMode,
       "thermalState" to
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) thermal(power.currentThermalStatus) else null,
@@ -46,6 +50,12 @@ internal object DeviceStatus {
       "network" to network(context),
     )
   }
+
+  /** The sticky battery broadcast's plug type, 0 when on battery. */
+  private fun plugged(context: Context) =
+    ContextCompat.registerReceiver(
+      context, null, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+    )?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
 
   /** Android's seven levels folded into the four iOS uses, so one type fits both. */
   private fun thermal(status: Int) = when (status) {
