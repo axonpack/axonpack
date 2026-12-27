@@ -42,6 +42,7 @@ type Native = {
   openUsageAccessSettings(): void;
   openNotificationAccessSettings(): void;
   isSharing(): boolean;
+  isServiceRunning(): boolean;
   startSharing(title: string, text: string): void;
   stopSharing(): void;
   drainNotifications(): PostedNotification[];
@@ -68,6 +69,8 @@ export const openUsageAccessSettings = () => native?.openUsageAccessSettings();
 export const openNotificationAccessSettings = () =>
   native?.openNotificationAccessSettings();
 export const isSharing = () => native?.isSharing() ?? false;
+/** Whether the foreground service, and so its ongoing notification, is up right now. */
+export const isServiceRunning = () => native?.isServiceRunning() ?? false;
 export const startSharing = (title: string, text: string) =>
   native?.startSharing(title, text);
 export const stopSharing = () => native?.stopSharing();

@@ -60,6 +60,7 @@ class InsightsService : Service() {
       stopSelf()
       return START_NOT_STICKY
     }
+    running = true
     MediaTimer.start(this)
     if (!batteryWatching) {
       registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -70,6 +71,7 @@ class InsightsService : Service() {
   }
 
   override fun onDestroy() {
+    running = false
     MediaTimer.stop(this)
     if (batteryWatching) unregisterReceiver(battery)
     batteryWatching = false
@@ -97,6 +99,11 @@ class InsightsService : Service() {
   }
 
   companion object {
+    /** True while the ongoing notification is up; JS posts its own notice when it isn't. */
+    @Volatile
+    var running = false
+      private set
+
     /** Android 12+ refuses a foreground start from the background; the next app open starts it. */
     fun start(context: Context) {
       try {

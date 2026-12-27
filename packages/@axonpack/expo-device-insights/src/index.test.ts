@@ -25,6 +25,7 @@ test("without the native module every reader says unavailable", async () => {
     notificationAccess: false,
   });
   expect(insights.isSharing()).toBe(false);
+  expect(insights.isServiceRunning()).toBe(false);
   expect(insights.drainNotifications()).toEqual([]);
   expect(() => insights.startSharing("a", "b")).not.toThrow();
   expect(() => insights.stopSharing()).not.toThrow();
@@ -50,6 +51,7 @@ test("with the native module the readers pass its answers through", async () => 
     readMediaTodayMs: () => 42,
     getPermissions: () => ({ usageAccess: true, notificationAccess: false }),
     isSharing: () => true,
+    isServiceRunning: () => true,
     startSharing,
     drainNotifications: () => [{ app: "a" }],
     addListener,
@@ -60,6 +62,7 @@ test("with the native module the readers pass its answers through", async () => 
   expect(insights.readMediaTodayMs()).toBe(42);
   expect(insights.getPermissions().usageAccess).toBe(true);
   expect(insights.isSharing()).toBe(true);
+  expect(insights.isServiceRunning()).toBe(true);
   insights.startSharing("t", "x");
   expect(startSharing).toHaveBeenCalledWith("t", "x");
   expect(insights.drainNotifications()).toHaveLength(1);

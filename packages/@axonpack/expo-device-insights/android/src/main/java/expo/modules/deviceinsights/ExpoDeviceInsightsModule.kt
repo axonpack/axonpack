@@ -42,6 +42,8 @@ class ExpoDeviceInsightsModule : Module() {
 
     Function("isSharing") { Prefs.isSharing(context) }
 
+    Function("isServiceRunning") { InsightsService.running }
+
     /** The wording comes from JS so it is translated and humanized with the rest of the app. */
     Function("startSharing") { title: String, text: String ->
       Prefs.of(context).edit()

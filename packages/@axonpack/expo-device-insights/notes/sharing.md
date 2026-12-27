@@ -2,6 +2,7 @@
 
 Keeping the readings going while the app is in the background.
 
+- [x] Tell whether the sharing notification is up right now, apart from whether sharing is on
 - [x] Start and stop sharing, with the notification's title and text set by the app
 - [x] An ongoing notification the user cannot swipe away while sharing is on
 - [x] Forward notifications other apps post, skipping ongoing, empty, summary and the app's own, secret, call and system ones, and one-time codes
