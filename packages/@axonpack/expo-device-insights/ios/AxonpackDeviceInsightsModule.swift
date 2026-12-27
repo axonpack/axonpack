@@ -18,6 +18,7 @@ public final class AxonpackDeviceInsightsModule: Module {
     }
 
     OnDestroy {
+      DispatchQueue.main.async { self.stopWatching() }
       self.monitor.cancel()
     }
 

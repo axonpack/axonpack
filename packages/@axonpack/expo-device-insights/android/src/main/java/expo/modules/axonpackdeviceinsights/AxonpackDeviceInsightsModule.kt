@@ -29,6 +29,12 @@ class AxonpackDeviceInsightsModule : Module() {
       watcher = null
     }
 
+    // A reload can drop the module while JS still listens; the receivers must not outlive it.
+    OnDestroy {
+      watcher?.stop()
+      watcher = null
+    }
+
     /** Battery, volume, ringer and network. */
     Function("readStatus") { DeviceStatus.read(context) }
 
