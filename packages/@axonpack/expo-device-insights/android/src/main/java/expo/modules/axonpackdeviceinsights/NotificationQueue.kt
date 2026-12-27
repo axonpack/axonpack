@@ -1,4 +1,4 @@
-package expo.modules.deviceinsights
+package expo.modules.axonpackdeviceinsights
 
 import android.content.Context
 import org.json.JSONArray

@@ -1,4 +1,4 @@
-package expo.modules.deviceinsights
+package expo.modules.axonpackdeviceinsights
 
 import android.content.Context
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -19,7 +19,7 @@ class InsightsWorker(context: Context, params: WorkerParameters) : Worker(contex
   override fun doWork(): Result {
     if (!Prefs.isSharing(applicationContext)) return Result.success()
     InsightsService.start(applicationContext)
-    ExpoDeviceInsightsModule.tick()
+    AxonpackDeviceInsightsModule.tick()
     return Result.success()
   }
 

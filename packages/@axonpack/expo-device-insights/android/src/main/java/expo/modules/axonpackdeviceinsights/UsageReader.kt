@@ -1,4 +1,4 @@
-package expo.modules.deviceinsights
+package expo.modules.axonpackdeviceinsights
 
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents

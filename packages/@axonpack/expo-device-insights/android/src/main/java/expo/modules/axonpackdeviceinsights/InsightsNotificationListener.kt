@@ -1,4 +1,4 @@
-package expo.modules.deviceinsights
+package expo.modules.axonpackdeviceinsights
 
 import android.app.Notification
 import android.service.notification.NotificationListenerService
@@ -27,7 +27,7 @@ class InsightsNotificationListener : NotificationListenerService() {
     if (title.isEmpty() && text.isEmpty()) return
     if (OTP.containsMatchIn("$title $text")) return
 
-    ExpoDeviceInsightsModule.deliver(
+    AxonpackDeviceInsightsModule.deliver(
       this,
       mapOf(
         "app" to sbn.packageName,

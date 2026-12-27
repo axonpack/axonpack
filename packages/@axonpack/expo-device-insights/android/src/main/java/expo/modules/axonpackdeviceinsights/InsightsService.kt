@@ -1,4 +1,4 @@
-package expo.modules.deviceinsights
+package expo.modules.axonpackdeviceinsights
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -56,7 +56,7 @@ class InsightsService : Service() {
       }
     } catch (e: IllegalStateException) {
       // ForegroundServiceStartNotAllowedException on Android 12+ from the background.
-      Log.w("ExpoDeviceInsights", "Could not show the sharing notification", e)
+      Log.w("AxonpackDeviceInsights", "Could not show the sharing notification", e)
       stopSelf()
       return START_NOT_STICKY
     }
@@ -94,7 +94,7 @@ class InsightsService : Service() {
       lastLevel = level
       lastPlugged = plugged
       lastTickAt = now
-      ExpoDeviceInsightsModule.tick()
+      AxonpackDeviceInsightsModule.tick()
     }
   }
 
@@ -109,7 +109,7 @@ class InsightsService : Service() {
       try {
         ContextCompat.startForegroundService(context, Intent(context, InsightsService::class.java))
       } catch (e: IllegalStateException) {
-        Log.w("ExpoDeviceInsights", "Could not start the sharing service from the background", e)
+        Log.w("AxonpackDeviceInsights", "Could not start the sharing service from the background", e)
       }
     }
 

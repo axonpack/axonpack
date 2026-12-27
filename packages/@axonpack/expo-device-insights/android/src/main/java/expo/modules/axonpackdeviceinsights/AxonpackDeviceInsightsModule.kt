@@ -1,4 +1,4 @@
-package expo.modules.deviceinsights
+package expo.modules.axonpackdeviceinsights
 
 import android.content.Context
 import android.content.Intent
@@ -7,18 +7,18 @@ import androidx.core.app.NotificationManagerCompat
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-class ExpoDeviceInsightsModule : Module() {
+class AxonpackDeviceInsightsModule : Module() {
   private val context: Context
     get() = requireNotNull(appContext.reactContext) { "React Application Context is null" }
 
   override fun definition() = ModuleDefinition {
-    Name("ExpoDeviceInsights")
+    Name("AxonpackDeviceInsights")
 
     Events("onNotification", "onTick")
 
-    OnCreate { instance = this@ExpoDeviceInsightsModule }
+    OnCreate { instance = this@AxonpackDeviceInsightsModule }
 
-    OnDestroy { if (instance === this@ExpoDeviceInsightsModule) instance = null }
+    OnDestroy { if (instance === this@AxonpackDeviceInsightsModule) instance = null }
 
     Function("readStatus") { DeviceStatus.read(context) }
 
@@ -72,7 +72,7 @@ class ExpoDeviceInsightsModule : Module() {
 
   companion object {
     @Volatile
-    private var instance: ExpoDeviceInsightsModule? = null
+    private var instance: AxonpackDeviceInsightsModule? = null
 
     private fun live() = instance?.takeIf { it.appContext.hasActiveReactInstance }
 

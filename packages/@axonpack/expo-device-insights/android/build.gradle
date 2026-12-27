@@ -3,11 +3,11 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'expo.modules.deviceinsights'
+group = 'expo.modules.axonpackdeviceinsights'
 version = '0.0.0'
 
 android {
-  namespace "expo.modules.deviceinsights"
+  namespace "expo.modules.axonpackdeviceinsights"
   defaultConfig {
     versionCode 1
     versionName '0.0.0'

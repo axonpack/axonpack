@@ -51,7 +51,7 @@ type Native = {
 };
 
 /** Null on web and in any build without the module: every reader then says "unavailable". */
-const native = requireOptionalNativeModule<Native>("ExpoDeviceInsights");
+const native = requireOptionalNativeModule<Native>("AxonpackDeviceInsights");
 
 export const isAvailable = native !== null;
 

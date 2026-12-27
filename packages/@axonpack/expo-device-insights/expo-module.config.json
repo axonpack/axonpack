@@ -1,6 +1,6 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["expo.modules.deviceinsights.ExpoDeviceInsightsModule"]
+    "modules": ["expo.modules.axonpackdeviceinsights.AxonpackDeviceInsightsModule"]
   }
 }
