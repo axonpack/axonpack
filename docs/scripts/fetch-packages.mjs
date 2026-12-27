@@ -93,7 +93,7 @@ if (names.size === 0) {
 }
 
 // Packages outside the @axonpack scope that these docs cover, with their docs folder.
-const OTHER_SCOPES = { "@axonpdf/react": "axonpdf" };
+const OTHER_SCOPES = { "@axonpdf/react": "axonpdf", "@inlayer/web": "inlayer" };
 for (const name of Object.keys(OTHER_SCOPES)) names.add(name);
 
 const exists = async (relative) => {

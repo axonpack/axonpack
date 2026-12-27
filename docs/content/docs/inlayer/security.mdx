@@ -1,0 +1,49 @@
+---
+title: Security and CORS
+description: Who can call the app, the Content Security Policy on every page, and the origins your API's CORS rules must allow.
+icon: ShieldCheck
+---
+
+## Who can call the app
+
+- The bundle is served on its own origin. Only the main frame on the app origin can call the app's
+  handlers. A frame inside the page, or a page from any other origin, gets `FORBIDDEN`.
+- Only the handlers the app registered can be called. Inherited names such as `toString` can't.
+- Messages are JSON text and never carry code. Nothing from the page runs as native code.
+- The page needs no file access and no cleartext traffic. `devServerUrl` only applies in development
+  and debug builds.
+
+Handlers are an API like any other: check their arguments.
+
+## Content Security Policy
+
+Every HTML response carries the policy `inlayer build` wrote into the route table. Without `--csp`
+it is:
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'
+```
+
+`--csp` replaces the whole policy, so start from this one and add what the app needs. For
+WebAssembly, add `'wasm-unsafe-eval'` to `script-src`. For scripts from a CDN, add its origin:
+
+```sh
+npx inlayer build next --csp "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.example.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'"
+```
+
+## CORS: origins your API must allow
+
+The page's requests to your API carry the app origin in their `Origin` header, the same as a browser
+would. Allow both, as exact strings:
+
+- `inlayer://localhost` (iOS)
+- `https://inlayer.localhost` (Android)
+
+A rule that matches hosts named `localhost`, such as `*://localhost`, covers the iOS origin and not
+the Android one, since the Android host is `inlayer.localhost`. In development, also allow the dev
+server's origin (for example `http://localhost:3000`) when the app loads `devServerUrl`.
+
+## Paths outside the export
+
+A request path that climbs out of `inlayer-www` once percent-decoded (a `..` segment such as
+`/..%2Fx`, a NUL or a backslash) gets `404.html` with status 404 on every host.

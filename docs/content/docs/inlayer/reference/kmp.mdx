@@ -1,0 +1,88 @@
+---
+title: Kotlin Multiplatform
+description: Every class and member of dev.axonpack:inlayer.
+icon: Blocks
+---
+
+## `InlayerView`
+
+```kotlin
+@Composable
+fun InlayerView(
+    state: InlayerState,
+    bridge: Bridge,
+    modifier: Modifier = Modifier,
+    rules: List<RouteRule> = emptyList(),
+    onNativeRoute: (path: String) -> Unit = {},
+    media: MediaPolicy = MediaPolicy.Prompt,
+)
+```
+
+Shows the bundled `inlayer-www` folder from the app origin, opening at `state.initialPath`, with
+`bridge` connected to the page.
+
+## `MediaPolicy`
+
+`enum class MediaPolicy { Deny, Prompt, Grant }`. What the page may do with the camera and
+microphone (see [Camera and microphone](/docs/inlayer/media)).
+
+## `InlayerState` and `rememberInlayerState`
+
+| Member                                    | What it does                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| `rememberInlayerState(initialPath = "/")` | Creates and remembers the state                                           |
+| `initialPath: String`                     | The path the view opens at                                                |
+| `navigate(path: String)`                  | Sends the page to `path` with its own router, once the page is ready      |
+| `goBack(): Boolean`                       | Goes back in the page's history; false when there's nothing to go back to |
+
+## `Bridge`
+
+| Member                                                                    | What it does                                                                                                    |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Bridge(timeout: Duration = 30.seconds)`                                  | Creates a bridge. `timeout` applies to calls to the page                                                        |
+| `handle(method) { … }`                                                    | Registers a method the page can call. Read arguments with `arg<T>(index)`; return the value, or `Unit` for none |
+| `handleJson(method) { args: JsonArray -> JsonElement? }`                  | The same with raw JSON; return null for no value                                                                |
+| `call<R>(method)`, `call<A, R>(method, a)`, `call<A, B, R>(method, a, b)` | Calls a page method and returns its value. Suspends                                                             |
+| `callJson(method, args: List<JsonElement>): JsonElement?`                 | The same with raw JSON                                                                                          |
+| `send(method)`, `send<A>(method, a)`                                      | Sends a page method without waiting, as a signal                                                                |
+| `sendJson(method, args: List<JsonElement>)`                               | The same with raw JSON                                                                                          |
+| `onWebError: ((message: String, stack: String?) -> Unit)?`                | Receives the page's uncaught errors and rejections, and a protocol mismatch once per page load                  |
+| `timeout: Duration`                                                       | How long a call waits for the page                                                                              |
+
+Method names match `^[A-Za-z_][A-Za-z0-9_]*$`. `handle`, `call` and `send` throw
+`IllegalArgumentException` for other names, including any name that starts with `$`. Use the bridge
+from the main thread.
+
+## `Args`
+
+| Member                  | What it does                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `arg<T>(index: Int): T` | Decodes argument `index` as `T`; a missing argument decodes from `null` |
+| `json: JsonArray`       | The raw arguments                                                       |
+
+## `BridgeException`
+
+Thrown by `call` and `callJson`. `code` is `TIMEOUT`, `HANDLER_FAILED`, `UNKNOWN_METHOD`,
+`FORBIDDEN` or `VERSION`, and `message` says what happened. A call the page got before it reloaded
+fails at once with `TIMEOUT` and the message `The page reloaded`.
+
+## `RouteRule` and `RouteTarget`
+
+`RouteRule(match: Regex, target: RouteTarget)`. Rules apply to navigations of the main frame and are
+checked in order. The first rule whose `match` finds the path decides; for a URL off the app origin,
+`match` is tried on the full URL. With no matching rule, the app origin stays in the view (`Web`) and
+anything else opens in the system browser (`External`).
+
+| `RouteTarget` | Where the navigation goes                          |
+| ------------- | -------------------------------------------------- |
+| `Web`         | Stays in the view                                  |
+| `Native`      | `onNativeRoute(path)`; the view stays where it was |
+| `External`    | The system browser                                 |
+
+## Android core classes
+
+On Android the library also exposes the shared native core it's built on: `InlayerRequestInterceptor`,
+`InlayerFiles`, `InlayerBridge`, `InlayerSender`, `InlayerMedia`, `InlayerMediaPolicy`,
+`InlayerMediaDecision`, `RouteResolver`, `RouteTable`, `Resolution` and `parseRouteTable`. They serve
+and connect a `WebView` you create yourself, and
+[`native/README.md`](https://github.com/axonpack/inlayer/blob/main/native/README.md) describes them.

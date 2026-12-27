@@ -1,0 +1,7 @@
+{
+  "title": "Reference",
+  "description": "Every export, prop, option, error code and command in each inlayer package",
+  "icon": "BookOpen",
+  "defaultOpen": false,
+  "pages": ["index", "web", "react-native", "flutter", "kmp"]
+}

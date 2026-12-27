@@ -1,0 +1,49 @@
+---
+title: Camera and microphone
+description: How each host answers the page's getUserMedia, the permissions and Info.plist keys the app declares, and the other ways to take a photo.
+icon: Camera
+---
+
+The page runs in a secure context on both platforms, so `getUserMedia` and `crypto.subtle` are
+there. Each host answers the page's camera and microphone requests with a media policy, and only the
+app origin is ever granted, never a dev server or another site.
+
+| Policy             | What happens                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `deny`             | Every request is refused                                                                         |
+| `prompt` (default) | The system asks for a permission the app doesn't hold yet, then the request is granted if the user allows it |
+| `grant`            | Granted when the app already holds the permission, with no prompt                                |
+
+| Host                 | Where the policy goes                                                    |
+| -------------------- | ------------------------------------------------------------------------ |
+| React Native         | `media` prop on `InlayerView`: `"deny"`, `"prompt"` or `"grant"`         |
+| Flutter              | `media` on `InlayerView`: `InlayerMediaPolicy.deny`, `.prompt` or `.grant` |
+| Kotlin Multiplatform | `media` on `InlayerView`: `MediaPolicy.Deny`, `Prompt` or `Grant`         |
+
+## Android
+
+Declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in the app's manifest for
+whatever the page may use. No host adds them for you. With `prompt`, a missing permission is requested
+at runtime. Android doesn't say which frame asked, so a frame on the app origin counts as the page.
+
+## iOS
+
+Add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to the app's `Info.plist`. iOS
+refuses real capture without them, and WebKit may hide `navigator.mediaDevices` entirely. The React
+Native config plugin adds both (set `cameraUsage` and `microphoneUsage` for the text, or
+`media: "deny"` to leave them out). Flutter and Kotlin apps add them by hand.
+
+Only the main frame is granted, and iOS's own permission dialog is the only one the user sees.
+WebKit's per-site prompt never shows. WebKit keeps a grant after it's given, across navigations, until
+the page reloads or the view goes away, so a stricter policy takes effect at the next reload. A
+refusal isn't kept.
+
+## Photos without getUserMedia
+
+- `<input type="file" accept="image/*" capture>` opens the photo and file picker on iOS and the
+  camera app on Android, in the React Native host.
+- Or add a method to the contract that the app implements with its own camera code:
+
+  ```ts
+  native: { takePhoto(): string } // the app returns a data URL or a file path
+  ```

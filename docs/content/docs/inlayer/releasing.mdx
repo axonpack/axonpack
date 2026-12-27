@@ -1,0 +1,53 @@
+---
+title: Releasing and versions
+description: How inlayer's packages are versioned and published, which versions work together, and what shipping an app with inlayer involves.
+icon: Ship
+---
+
+## One version for every package
+
+`@inlayer/web`, `@inlayer/react-native`, `inlayer` on pub.dev and `dev.axonpack:inlayer` always carry
+the same version number. Use the same version for the web app and the native app: a page and a host
+on different versions may speak different protocol versions, and their calls then fail with
+`VERSION` (see [Protocol versions](/docs/inlayer/bridge#protocol-versions)).
+
+| Package                 | Where                                                      |
+| ----------------------- | ---------------------------------------------------------- |
+| `@inlayer/web`          | [npm](https://www.npmjs.com/package/@inlayer/web)          |
+| `@inlayer/react-native` | [npm](https://www.npmjs.com/package/@inlayer/react-native) |
+| `inlayer`               | [pub.dev](https://pub.dev/packages/inlayer)                |
+| `dev.axonpack:inlayer`  | Maven Central, not published yet                           |
+
+The release notes are on the [changelog](/docs/inlayer/changelog) page, taken from `@inlayer/web`.
+Each package also has its own changelog in the repository.
+
+## Supported versions
+
+| What                 | Supported                                                         |
+| -------------------- | ----------------------------------------------------------------- |
+| Next.js              | 15 and 16, App Router and Pages Router, `output: 'export'` only   |
+| React Native         | 0.80 or later, New Architecture; Expo SDK 55 or later for the config plugin |
+| Flutter              | 3.50 or later                                                     |
+| iOS                  | 15.1 or later                                                     |
+| Android              | 7 (API 24) or later, with a system web view that has `WEB_MESSAGE_LISTENER` and `DOCUMENT_START_SCRIPT` |
+| Bridge protocol      | Version 2                                                         |
+
+## Shipping your app
+
+The web build ships inside the app, so a new web build means a new app build:
+
+1. Run `inlayer build` in the web app.
+2. Bundle the export: `expo prebuild` (React Native), `dart run inlayer:bundle` (Flutter), or your
+   Gradle task and Xcode build phase (Kotlin Multiplatform).
+3. Build and release the app as usual.
+
+`devServerUrl` is ignored in release builds, so a release always serves the bundle.
+
+## How inlayer itself is released
+
+inlayer is developed in [axonpack/inlayer](https://github.com/axonpack/inlayer), separately from the
+other Axonpack packages. Its changesets bump `@inlayer/web` and `@inlayer/react-native` together, and
+the same release writes that version into the Flutter and Kotlin packages. CI fails when any of the
+four differ. The npm packages publish from the release workflow with npm trusted publishing. The
+Flutter package publishes to pub.dev from a tag or a manual run on `main`, and the Kotlin library has
+a matching Maven Central workflow that hasn't published a version yet.

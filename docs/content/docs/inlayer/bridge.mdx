@@ -1,0 +1,126 @@
+---
+title: The bridge
+description: The contract, calls that wait for a reply, $ signals that don't, error codes, reloads, and protocol versions.
+icon: ArrowLeftRight
+---
+
+The page and the app call each other by method name. Every message is JSON text. Nothing from the
+other side is ever evaluated as code, and arguments and results must be JSON values.
+
+## The contract
+
+One TypeScript type, `InlayerContract`, lists what each side implements: `native` runs in the app
+and `web` runs in the page. It lives in the web app's `bridge.ts` (see
+[The web app](/docs/inlayer/web#define-the-contract)).
+
+- On React Native, `createBridge<AppBridge>` types both sides from it. A missing or extra handler is
+  a type error, and so are wrong argument types.
+- Flutter and Kotlin aren't typed from it. They match handlers by name. With
+  `inlayer build --contract bridge.ts`, the build also writes `_inlayer/contract.json`
+  (`{ "version": 1, "native": [...], "web": [...] }`), and the Flutter view checks its handlers
+  against it in debug builds.
+
+Method names match `^[A-Za-z_][A-Za-z0-9_]*$`. Names starting with `inlayer:` are reserved for the
+protocol.
+
+## Calls and signals
+
+Every method can be sent two ways:
+
+- A call waits for exactly one result or error: `bridge.native.getUser("42")`.
+- A signal sends the same method and returns at once: `bridge.native.$getUser("42")`. It gets no
+  reply, not even an error, and never times out. The receiver runs the same handler and drops its
+  result.
+
+The `$` exists only on the caller's side. Handlers, contracts and the messages themselves use the
+plain name, so the page's `$track("open")` runs the app's `track` handler.
+
+| Host                 | Call the page                         | Signal the page                       |
+| -------------------- | ------------------------------------- | ------------------------------------- |
+| React Native         | `await bridge.web.cartCount()`        | `bridge.web.$showBanner("Saved")`     |
+| Flutter              | `await controller.call('cartCount')`  | `controller.send('showBanner', ['Saved'])` |
+| Kotlin Multiplatform | `bridge.call<Int>("cartCount")`       | `bridge.send("showBanner", "Saved")`  |
+
+## Timing and reloads
+
+- The page never waits for the app: the bridge exists before any page script runs.
+- The app holds every call and signal for the page until the page's `inlayer()` has run, then sends
+  them in order. Calls keep their timeout while they wait.
+- When the page reloads or loads a new document, a call it already got fails at once with `TIMEOUT`
+  and the message `The page reloaded`. A call still waiting to go out goes to the new page.
+- A call with no answer within the timeout (30 seconds by default) fails with `TIMEOUT`. Set it with
+  `timeoutMs` (web and React Native), or `timeout` on the Kotlin `Bridge`.
+
+## Errors
+
+A failed call rejects with the error code below: `InlayerError` on the web and React Native,
+`InlayerBridgeError` in Flutter, `BridgeException` in Kotlin.
+
+| Code             | When                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `UNKNOWN_METHOD` | The other side has no handler with that name. Only own names count, so `toString` and `__proto__` don't |
+| `FORBIDDEN`      | The app refused the call: it came from another origin or from a frame inside the page                   |
+| `HANDLER_FAILED` | The handler threw or rejected. The message is the handler's                                             |
+| `VERSION`        | The two sides speak different protocol versions                                                         |
+| `TIMEOUT`        | No answer in time, or the page reloaded after it got the call                                           |
+| `UNAVAILABLE`    | The page isn't running inside an app, or (Flutter) no `InlayerView` uses the controller                 |
+
+The receiver checks in this order: version, origin and frame, method, handler. A failed check on a
+signal is dropped silently.
+
+## Errors the page didn't catch
+
+`@inlayer/web` reports the page's uncaught errors and unhandled rejections to the app, as
+`{ message, stack }`. They arrive at `onWebError` in `createBridge` (React Native), `onWebError` on
+`InlayerView` (Flutter) and `bridge.onWebError` (Kotlin).
+
+## Protocol versions
+
+The bridge speaks protocol version 2. Its messages are the same as in inlayer 0.3.0, which still
+sent version 1. Use the same inlayer version for `@inlayer/web` and the app's host package. When they
+differ:
+
+- A call across versions fails at once with `VERSION`, instead of timing out.
+- A signal across versions is dropped.
+- The app's web-error callback gets `Protocol mismatch: the page speaks 1 and the app speaks 2. Use
+  the same inlayer version for @inlayer/web and the app's inlayer package.` once per page load.
+- The page logs the same text the other way round with `console.error`, once per load.
+
+The 0.3.0 Flutter and Kotlin hosts ignore a version 2 page's ready message, so their calls to a newer
+page time out. The page's calls to them still fail with `VERSION`.
+
+## Events from the app
+
+For events the app pushes to the page (battery level, push messages), add one method to `web` and fan
+it out in the page:
+
+```ts
+// bridge.ts
+web: { event(name: string, data: unknown): void }
+
+// events.ts
+const listeners = new Map<string, Set<(data: unknown) => void>>();
+
+export function on(name: string, listener: (data: unknown) => void) {
+  const set = listeners.get(name) ?? new Set();
+  listeners.set(name, set.add(listener));
+  return () => void set.delete(listener);
+}
+
+export const event = (name: string, data: unknown) =>
+  listeners.get(name)?.forEach((listener) => listener(data));
+```
+
+Pass `event` in `web` when you call `inlayer`, and the app sends with
+`bridge.web.$event("battery", 80)`, which doesn't wait for the page. `on` returns a function that
+removes the listener, so it can be an effect's cleanup: `useEffect(() => on("battery", setLevel), [])`.
+
+## Binary data
+
+The bridge carries JSON only. Send files and images as base64 strings or data URLs.
+
+## The protocol in full
+
+The wire format, the handshake and the checks are specified in
+[`spec/RPC.md`](https://github.com/axonpack/inlayer/blob/main/spec/RPC.md), with shared fixtures every
+host is tested against.

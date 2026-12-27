@@ -1,0 +1,29 @@
+{
+  "title": "inlayer",
+  "description": "A static web build inside a React Native, Flutter or Kotlin Multiplatform app, with typed calls between the page and native code",
+  "root": true,
+  "icon": "AppWindow",
+  "pages": [
+    "---Get started---",
+    "index",
+    "installation",
+    "---Setup---",
+    "web",
+    "react-native",
+    "flutter",
+    "kmp",
+    "---Guides---",
+    "routing",
+    "bridge",
+    "storage",
+    "media",
+    "security",
+    "---Shipping---",
+    "releasing",
+    "---Reference---",
+    "reference",
+    "---Releases---",
+    "changelog"
+  ],
+  "defaultOpen": true
+}

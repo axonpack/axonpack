@@ -1,0 +1,135 @@
+---
+title: Routing
+description: The app origin on each platform, how a request path turns into a file from the export, and where links that leave the web app go.
+icon: Route
+---
+
+## The app origin
+
+| Platform | Origin                      | How it's served                                   |
+| -------- | --------------------------- | ------------------------------------------------- |
+| iOS      | `inlayer://localhost`       | a `WKURLSchemeHandler` for the `inlayer` scheme   |
+| Android  | `https://inlayer.localhost` | `shouldInterceptRequest` on the web view's client |
+
+Both are secure contexts, both stay the same on every launch (so storage survives), and neither can
+be reached from outside the app. URLs look the same as on the web, so Next's `Link` and router work
+unchanged and no base path is needed.
+
+There is no local HTTP server. A server's port changes per launch, which moves the origin and loses
+storage, it needs cleartext traffic, and other apps on the device can reach it.
+
+## The route table
+
+`inlayer build` writes `_inlayer/routes.json` into the export, and each host reads it from
+`inlayer-www`. The three build modes fill it differently:
+
+| Mode     | Routes                                    | A path that matches no file |
+| -------- | ----------------------------------------- | --------------------------- |
+| `next`   | One per dynamic page, from Next's `routes-manifest.json` | `404.html`, status 404 |
+| `spa`    | None                                      | `index.html`                |
+| `static` | None                                      | `404.html`, status 404      |
+
+A Next dynamic page (`[id]`, `[...slug]` or `[[...opt]]`) is exported once with a placeholder value
+(see [`placeholderParams`](/docs/inlayer/web#nextjs)). When a request matches it, the host serves that
+file and replaces the placeholder in the HTML and in Next's `.txt` payloads with the value from the
+path, so `useParams` sees the real id.
+
+## How a path resolves
+
+For each request, in this order:
+
+1. Percent-decode the path once. If a segment is then `..`, or the path holds a NUL or a `\`, serve
+   `/404.html` with status 404.
+2. Strip trailing slashes. If the path is a file in the export, serve it.
+3. Treat `/` as `/index`, and try the path with `.html`, then `/index.html` (a path already ending in
+   `.html` or `.txt` keeps its suffix).
+4. Try each dynamic route in the order Next would.
+5. In `spa` mode, serve `index.html` for a last segment with no `.` in it.
+6. Otherwise serve `/404.html` with status 404, or an empty 404 when the export has none.
+
+Every response has `Cache-Control: no-cache`. Each HTML response carries the build's Content
+Security Policy (see [Security](/docs/inlayer/security)). `.txt` files go out as
+`text/x-component`, the only type Next's router accepts for its payloads.
+
+So `/items/123`, `/docs/a/b`, `/shop`, a reload on any of them, and a deep link straight into one
+all load the right page.
+
+## Links that leave the web app
+
+Each host takes a list of route rules, checked in order. The first rule whose pattern matches the
+path (or the full URL, for another origin) decides:
+
+| Target     | Where the navigation goes                               |
+| ---------- | ------------------------------------------------------- |
+| `web`      | Stays in the view                                       |
+| `native`   | Calls the app's native-route callback; the view stays put |
+| `external` | Opens in the system browser                             |
+
+With no matching rule, a path on the app origin stays in the view and any other origin opens in the
+system browser.
+
+Rules see full page loads only. Client-side navigation inside the web app never reaches them, so
+use a `native` rule for paths the web app doesn't have: a Next `Link` to a missing page falls back to
+a full load, which the rule catches. Frames inside the page are never redirected.
+
+<Tabs items={["React Native", "Flutter", "Kotlin Multiplatform"]}>
+  <Tab value="React Native">
+
+```tsx
+<InlayerView
+  bridge={bridge}
+  routes={[{ match: /^\/scan/, target: "native" }]}
+  onNativeRoute={(path) => navigation.navigate("Scanner", { path })}
+/>
+```
+
+  </Tab>
+  <Tab value="Flutter">
+
+```dart
+InlayerView(
+  routes: [InlayerRoute(RegExp(r'^/scan'), InlayerTarget.native)],
+  onNativeRoute: (path) => Navigator.of(context).pushNamed(path),
+);
+```
+
+  </Tab>
+  <Tab value="Kotlin Multiplatform">
+
+```kotlin
+InlayerView(
+    state,
+    bridge,
+    rules = listOf(RouteRule(Regex("^/scan"), RouteTarget.Native)),
+    onNativeRoute = { path -> openScanner(path) },
+)
+```
+
+  </Tab>
+</Tabs>
+
+## Moving the page from the app
+
+A host moves the page with the web app's own router (Next's router when there is one, a full load
+otherwise): a new `path` prop or `ref.navigate(path)` on React Native, a new `path` on Flutter, and
+`state.navigate(path)` on Kotlin Multiplatform.
+
+## Back and the history list
+
+Android back and the iOS swipe walk the page's history. Both web views leave out history entries
+the user never interacted with, so Back can go further than the page's own history suggests:
+
+- Android skips an entry added without a user gesture. After the app moves the page to a new path,
+  `goBack()` goes one entry further back than on iOS.
+- iOS skips a document the user never interacted with. Reload `/items/123`, let the app move the
+  page to `/shop` before the user touches it, and Back lands on the page before `/items/123`. A tap
+  on the reloaded page first is enough to keep it.
+
+This is how the system web views behave, and no host can change it.
+
+## Android asset folders
+
+The Android Gradle plugin skips asset folders whose names start with `_` by default, which drops
+`_inlayer/` (the route table) and Next's `_next/` (every script and stylesheet). The React Native
+config plugin fixes the pattern for you, `dart run inlayer:bundle` handles it for Flutter, and a
+Kotlin Multiplatform app sets `ignoreAssetsPattern` itself (see [Kotlin Multiplatform](/docs/inlayer/kmp#bundle-the-web-build)).

@@ -1,0 +1,134 @@
+---
+title: Kotlin Multiplatform
+description: Add the Compose Multiplatform library, copy the web build into the Android and iOS apps, and connect the bridge from Kotlin.
+icon: Blocks
+---
+
+`dev.axonpack:inlayer` shows a web build inside a Compose Multiplatform app on Android and iOS.
+
+| Platform | Origin                      | Served by                                             |
+| -------- | --------------------------- | ----------------------------------------------------- |
+| Android  | `https://inlayer.localhost` | the web view client's `shouldInterceptRequest`        |
+| iOS      | `inlayer://localhost`       | a `WKURLSchemeHandler` set before the web view exists |
+
+## Add the library
+
+<Callout type="warn">
+  The library isn't on Maven Central yet. Its coordinate will be `dev.axonpack:inlayer`, at the same
+  version as the other inlayer packages.
+</Callout>
+
+Until it is published, use it from a checkout of
+[axonpack/inlayer](https://github.com/axonpack/inlayer) as a composite build, the way the repo's own
+example app does:
+
+```kotlin
+// settings.gradle.kts
+includeBuild("../inlayer/packages/kmp") {
+    dependencySubstitution {
+        substitute(module("dev.axonpack:inlayer")).using(project(":inlayer"))
+    }
+}
+```
+
+```kotlin
+// shared/build.gradle.kts
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("dev.axonpack:inlayer:0.4.0")
+        }
+    }
+}
+```
+
+On Android the library adds the `INTERNET` permission to your manifest. The web view fails every
+load without it, even though nothing goes to the network.
+
+## Bundle the web build
+
+Build the web app with `inlayer build` (see [The web app](/docs/inlayer/web)). Then copy the export
+into the app as `inlayer-www`. While copying, `x.inlayer.html` replaces `x.html`, and no
+`.inlayer.html` file ships.
+
+On Android, in the app module's `build.gradle.kts`:
+
+```kotlin
+val webOut = file("../web/out") // your web app's export
+val inlayerWww by tasks.registering(Sync::class) {
+    from(webOut) {
+        exclude { it.name.endsWith(".html") && File(it.file.parentFile, it.name.replace(Regex("\\.html$"), ".inlayer.html")).exists() }
+        rename("(.*)\\.inlayer\\.html", "$1.html")
+    }
+    into(layout.buildDirectory.dir("inlayer/inlayer-www"))
+}
+tasks.named("preBuild") { dependsOn(inlayerWww) }
+
+android {
+    sourceSets.getByName("main").assets.directories += "build/inlayer"
+    // AGP leaves out asset folders whose names start with "_" by default, which drops _inlayer (the
+    // route table) and Next's _next (every script and stylesheet). This keeps them.
+    androidResources { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~" }
+}
+```
+
+A library can't change an app's asset settings, so the `ignoreAssetsPattern` line has to be in your
+app. Without it the page loads with no routes, scripts or styles.
+
+On iOS, add a Run Script build phase after "Copy Bundle Resources" in Xcode:
+
+```sh
+src="$SRCROOT/../web/out" # your web app's export
+dest="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/inlayer-www"
+rm -rf "$dest" && cp -R "$src" "$dest"
+find "$dest" -name '*.inlayer.html' | while read -r f; do mv "$f" "${f%.inlayer.html}.html"; done
+```
+
+## Show the web app
+
+```kotlin
+@Composable
+fun WebScreen() {
+    val state = rememberInlayerState(initialPath = "/")
+    val bridge = remember {
+        Bridge().apply {
+            handle("getPlatform") { "android" }
+            handle("getUser") { users.find(arg<String>(0)) }
+            handle("track") { analytics.log(arg<String>(0)) }
+        }
+    }
+    InlayerView(
+        state,
+        bridge,
+        Modifier.fillMaxSize(),
+        rules = listOf(RouteRule(Regex("^/scan"), RouteTarget.Native)),
+        onNativeRoute = { path -> openScanner(path) },
+    )
+}
+```
+
+- Android back walks the page's history while there is any, and the iOS swipe-back gesture is on.
+- On iOS the page is visible to VoiceOver and to UI test tools.
+- `state.navigate("/items/7")` moves the page with the web app's own router. `state.goBack()` goes
+  back in the page's history and returns false when there's nothing to go back to.
+
+Check: the page shows, and a page call to `getPlatform` returns a value.
+
+## Call the page
+
+Kotlin and the page agree on method names and on JSON-shaped arguments and results. Kotlin converts
+them with kotlinx.serialization, so use `@Serializable` classes for anything that isn't a primitive,
+list or map.
+
+```kotlin
+val count: Int = bridge.call("cartCount")
+val saved: Boolean = bridge.call<String, Boolean>("save", draft)
+bridge.send("showBanner", "Saved") // doesn't wait
+```
+
+Calls and sends to the page wait until the page's bridge is ready, then go out in order. Use the
+bridge from the main thread.
+
+The KMP host has no `devServerUrl` yet, so it always loads the bundle.
+
+Every class and member is in the [Kotlin Multiplatform reference](/docs/inlayer/reference/kmp).
