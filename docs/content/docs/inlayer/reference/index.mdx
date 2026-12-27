@@ -24,6 +24,10 @@ Every package uses the same codes.
 | `TIMEOUT`        | No answer within the timeout (30 seconds by default), or the page reloaded   |
 | `UNAVAILABLE`    | The page isn't running inside an app, or (Flutter) no view uses the controller |
 
+A handler can also send a code of its own. Throw an error whose `code` is uppercase letters, digits
+and underscores (`OUT_OF_STOCK`) and isn't one of the codes above. The caller gets that code and the
+error's message. Any other thrown error becomes `HANDLER_FAILED`. There's no `data` field.
+
 ## Files in the export
 
 | File                       | Written by                     | What it holds                                                  |

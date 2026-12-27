@@ -14,7 +14,7 @@ icon: Feather
 | `InlayerRoute`       | class    | `InlayerRoute(RegExp match, InlayerTarget target)`             |
 | `InlayerTarget`      | enum     | `web`, `native`, `external`                                    |
 | `InlayerHandler`     | typedef  | `FutureOr<Object?> Function(List<Object?> args)`               |
-| `InlayerBridgeError` | class    | `InlayerBridgeError(String code, String message)`, a failed call |
+| `InlayerBridgeError` | class    | `InlayerBridgeError(String code, String message)`, a failed call. A handler throws one with an uppercase code to send that code to the page |
 | `InlayerBridgeCall`  | class    | `method`, `time` and `error` (the code, when the call failed)  |
 | `InlayerWebError`    | class    | `message` and `stack` of an error the page didn't catch        |
 | `bundleOrigin()`     | function | `inlayer://localhost` on iOS, `https://inlayer.localhost` on Android |
@@ -29,9 +29,10 @@ icon: Feather
 | `controller`    | `InlayerController?`                | Calls the page, goes back, reloads.                                                                                                                 |
 | `onNativeRoute` | `void Function(String path)?`       | Called when a `native` rule stops a load.                                                                                                           |
 | `onBridgeCall`  | `void Function(InlayerBridgeCall)?` | Called after each call from the page, with `method`, `time` and the error code if it failed.                                                        |
-| `onWebError`    | `void Function(InlayerWebError)?`   | Called with errors and rejections the page didn't catch, and once per page load when the page speaks another protocol version.                      |
+| `onWebError`    | `void Function(InlayerWebError)?`   | Called with errors and rejections the page didn't catch, once per page load when the page speaks another protocol version, and when the view reloads after its renderer stopped.                      |
 | `devServerUrl`  | `String?`                           | In debug builds, loads this dev server instead of the bundle. Release builds ignore it.                                                             |
 | `media`         | `InlayerMediaPolicy`                | Camera and microphone for the page. Default `prompt`.                                                                                               |
+| `timeouts`      | `Map<String, Duration>`             | Per-method timeouts for the controller's calls to the page, overriding 30 seconds, for example `{'confirmPayment': Duration.zero}`. `Duration.zero` means no timeout. Read once. |
 
 In debug builds, with `_inlayer/contract.json` in the export, the view prints a line for each
 contract method `handlers` lacks and each handler the contract doesn't list.
@@ -42,12 +43,14 @@ contract method `handlers` lacks and each handler the contract doesn't list.
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `call(method, [args])` | Calls a `web` method of the page and completes with its result. Calls wait until the page has loaded its bridge. |
 | `send(method, [args])` | Sends a `web` method to the page as a signal, without waiting. Its result and errors are dropped.                |
+| `navigate(path)`       | Moves the page to `path` with its own router, once the page is ready.                                            |
 | `goBack()`             | Goes back in the web app's history.                                                                              |
 | `reload()`             | Reloads the page.                                                                                                |
 
 Calls fail with `InlayerBridgeError`, whose `code` is `UNKNOWN_METHOD`, `HANDLER_FAILED`, `VERSION`,
-`TIMEOUT` (no answer in 30 seconds, or the page reloaded after it got the call) or `UNAVAILABLE`
-(no `InlayerView` uses the controller).
+`TIMEOUT` (no answer in 30 seconds or the method's entry in `timeouts`, or the page reloaded after it
+got the call), `UNAVAILABLE` (no `InlayerView` uses the controller), or a code the page's handler
+chose.
 
 ## `dart run inlayer:bundle`
 

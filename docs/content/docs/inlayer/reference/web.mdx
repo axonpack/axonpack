@@ -27,6 +27,7 @@ function inlayer<C>(options: InlayerOptions<C>): WebBridge<C>;
 | ----------- | ----------------------- | --------------------------------------------------------------------------------------- |
 | `web`       | `Handlers<C["web"]>`    | The methods the app can call on this page. A missing or extra one is a type error.      |
 | `timeoutMs` | `number`                | How long a call to the app waits before `TIMEOUT`. Default 30000. The first call to `inlayer` sets it. |
+| `timeouts`  | `{ [method]?: number }` | Per-method timeouts in ms that override `timeoutMs`, keyed by the contract's `native` methods, for example `{ pickPhoto: 0 }`. `0` means no timeout. The first call sets it too. |
 
 Call it once in code that every page loads. A later call replaces the handlers. It installs the
 bridge, reports uncaught errors and unhandled rejections to the app, and tells the app the page is
@@ -60,13 +61,16 @@ error: every method already has a `$` twin on the caller's side.
 
 ```ts
 class InlayerError extends Error {
-  readonly code: ErrorCode;
+  constructor(code: ErrorCode | (string & {}), message: string);
+  readonly code: ErrorCode | (string & {});
   name: "InlayerError";
 }
 ```
 
 `code` is one of `UNKNOWN_METHOD`, `FORBIDDEN`, `HANDLER_FAILED`, `VERSION`, `TIMEOUT` and
-`UNAVAILABLE` (see [Errors](/docs/inlayer/bridge#errors)).
+`UNAVAILABLE`, or a code the other side's handler chose (see [Errors](/docs/inlayer/bridge#errors)).
+Throw one from a handler, such as `new InlayerError("OUT_OF_STOCK", "Sold out")`, to send that code
+to the caller.
 
 ## `@inlayer/web/next`
 
@@ -83,13 +87,14 @@ class InlayerError extends Error {
 
 ## `@inlayer/web/host`
 
-For inlayer hosts written in JavaScript (`@inlayer/react-native` uses it). Web code doesn't need it,
-and it moves together with the host packages.
+Internal. It is for inlayer hosts written in JavaScript (`@inlayer/react-native` uses it), and it
+changes in any release, so use it only from a host package on the same version. Web code doesn't need it.
 
 | Export                                   | What it is                                                                                     |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `createPeer(options)`                    | One side of the bridge: answers calls, makes calls and signals, matches replies               |
 | `mismatchMessage(other, version)`        | The `Protocol mismatch: …` text for a peer on another version                                 |
+| `NO_READY_MESSAGE`                       | The debug warning for a page that never called `inlayer()`                                     |
 | `PROTOCOL`                               | The protocol version, `2`                                                                      |
 | `TRANSPORT`, `EVENT`                     | The names of the injected transport (`__inlayerTransport`) and the page event (`__inlayer`)    |
 | `NAVIGATE`, `WEB_ERROR`                  | The reserved methods `inlayer:navigate` and `inlayer:error`                                    |
@@ -101,8 +106,10 @@ and it moves together with the host packages.
 | `handlers`          | Methods the other side may call, including the reserved ones this side answers         |
 | `send(text)`        | Hands a message's text to the transport                                                 |
 | `timeoutMs`         | Call timeout, default 30000                                                             |
+| `timeouts`          | Per-method timeouts in ms that override `timeoutMs`. `0` means no timeout               |
 | `waitForReady`      | Host only: hold outgoing messages until the page sends `ready`                          |
 | `origin`            | Host only: the app origin. Calls from another origin or a frame get `FORBIDDEN`         |
+| `onNoReady()`       | Host only: called when a document sent no `ready` within 10 seconds of loading          |
 | `onMismatch(version)` | Called with the other side's version the first time it differs, and again after `reset` |
 
 ## CLI
