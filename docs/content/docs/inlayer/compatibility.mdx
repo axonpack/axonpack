@@ -1,0 +1,43 @@
+---
+title: Compatibility and limits
+description: What each host supports today, and what inlayer leaves out.
+icon: ListChecks
+---
+
+## Features by host
+
+| Feature                                                    | React Native       | Flutter | KMP |
+| ---------------------------------------------------------- | ------------------ | ------- | --- |
+| Fixed origin, route table, `404.html`                      | Yes                | Yes     | Yes |
+| Typed calls both ways, `$` signals, protocol version check | Yes                | Yes     | Yes |
+| Calls lost to a reload fail with `TIMEOUT`                 | Yes                | Yes     | Yes |
+| Error code from a thrown error                             | Yes                | Yes     | Yes |
+| Timeout per method                                         | Yes                | Yes     | Yes |
+| Go back, with the Android back button and iOS swipe-back   | Yes                | Yes     | Yes |
+| `navigate(path)`                                           | Yes                | Yes     | Yes |
+| Reload                                                     | Yes                | Yes     | Yes |
+| Dev server URL in debug builds                             | Yes                | Yes     | Yes |
+| Debug check of handler names against `contract.json`       | No, types cover it | Yes     | Yes |
+| Reload after the renderer stops, reported to `onWebError`  | Yes                | Yes     | Yes |
+| `window.open` and `target="_blank"` follow the route rules | Yes                | Yes     | Yes |
+| Camera and microphone policy (`deny`, `prompt`, `grant`)   | Yes                | Yes     | Yes |
+| Camera capture from a file input on Android                | Yes                | Yes     | Yes |
+| Android file and content access off                        | Yes                | Yes     | Yes |
+| Page inspectable in debug builds only                      | Yes                | Yes     | Yes |
+
+## Limits
+
+- Only the bundled pages get the bridge, and only in the main frame on the app origin. Frames and
+  other origins get `FORBIDDEN`. Remote pages get no bridge.
+- Next.js works only with `output: 'export'`. There's no server, so no API routes, middleware or
+  image optimization.
+- Cookies don't work on iOS (see [Web storage](/docs/inlayer/storage)). Service workers aren't supported.
+- Requests to your API carry the app origin, so the API must allow `inlayer://localhost` and
+  `https://inlayer.localhost` in its CORS rules ([Security and CORS](/docs/inlayer/security#cors-origins-your-api-must-allow)).
+- On Android the app has to keep folders that start with `_` in its assets and needs the `INTERNET`
+  permission. Each setup page has the setting.
+- Every HTML page carries a strict Content Security Policy. WebAssembly and scripts from a CDN need
+  `--csp` ([Security and CORS](/docs/inlayer/security#content-security-policy)).
+- Arguments and results are JSON. Send binary data as base64, which is about a third larger, and keep
+  each message small. There are no streams, no cancellation and no subscribe API.
+- The web bundle ships inside the app. Changing it needs an app release.

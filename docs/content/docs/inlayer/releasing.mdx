@@ -27,7 +27,8 @@ Each package also has its own changelog in the repository.
 | -------------------- | ----------------------------------------------------------------- |
 | Next.js              | 15 and 16, App Router and Pages Router, `output: 'export'` only   |
 | React Native         | 0.80 or later, New Architecture; Expo SDK 55 or later for the config plugin |
-| Flutter              | 3.50 or later                                                     |
+| Flutter              | 3.50 or later (Dart 3.14)                                         |
+| Kotlin Multiplatform | Kotlin 2.5.0, Compose Multiplatform 1.13.0, Android and iOS (device and Apple silicon simulator) |
 | iOS                  | 15.1 or later                                                     |
 | Android              | 7 (API 24) or later, with a system web view that has `WEB_MESSAGE_LISTENER` and `DOCUMENT_START_SCRIPT` |
 | Bridge protocol      | Version 2                                                         |
@@ -51,3 +52,13 @@ the same release writes that version into the Flutter and Kotlin packages. CI fa
 four differ. The npm packages publish from the release workflow with npm trusted publishing. The
 Flutter package publishes to pub.dev, and the Kotlin library to Maven Central, each from a tag or a
 manual run on `main`.
+
+Before tagging a release, the maintainers check:
+
+- `scripts/versions.sh` passes and the changelogs name every change a user can see.
+- CI, the iOS workflow and a manual run of the nightly end-to-end workflow are green on the release
+  commit.
+- Swipe-back, by hand on an iOS simulator or device in each example app (React Native, Flutter,
+  Kotlin Multiplatform), because Maestro can't start WebKit's gesture. Open a second page, swipe from
+  the left edge, and check that the page goes back one entry.
+- After publishing, npm, pub.dev and Maven Central all show the new version.
