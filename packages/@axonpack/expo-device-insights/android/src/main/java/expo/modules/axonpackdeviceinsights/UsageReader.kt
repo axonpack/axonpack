@@ -36,7 +36,9 @@ internal object UsageReader {
       set(Calendar.SECOND, 0)
       set(Calendar.MILLISECOND, 0)
     }.timeInMillis
+    val weekStart = now - 7 * 24 * HOUR_MS
 
+    var weekMs = 0L
     val byHour = LongArray(24)
     val perApp = HashMap<String, Long>()
     val launches = HashMap<String, Int>()
@@ -49,7 +51,8 @@ internal object UsageReader {
 
     // ponytail: hours are counted from midnight in ms, so a DST day shifts the late hours by one.
     fun add(app: String, start: Long, end: Long) {
-      var t = start
+      weekMs += end - start
+      var t = maxOf(start, dayStart)
       while (t < end) {
         val hour = ((t - dayStart) / HOUR_MS).toInt().coerceIn(0, 23)
         val next = minOf(end, dayStart + (hour + 1) * HOUR_MS).coerceAtLeast(t + 1)
@@ -59,8 +62,8 @@ internal object UsageReader {
       }
     }
 
-    // ponytail: an app already open at midnight has no resume event today and counts from its next one.
-    val events = usage.queryEvents(dayStart, now)
+    // One pass over the week, so today and the week are counted the same way.
+    val events = usage.queryEvents(weekStart, now)
     val event = UsageEvents.Event()
     while (events.hasNextEvent()) {
       events.getNextEvent(event)
@@ -72,7 +75,9 @@ internal object UsageReader {
       @Suppress("DEPRECATION")
       when (event.eventType) {
         UsageEvents.Event.MOVE_TO_FOREGROUND -> {
-          if (app != lastForeground) launches[app] = (launches[app] ?: 0) + 1
+          if (app != lastForeground && event.timeStamp >= dayStart) {
+            launches[app] = (launches[app] ?: 0) + 1
+          }
           lastForeground = app
           resumedAt.putIfAbsent(app, event.timeStamp)
         }
@@ -80,9 +85,6 @@ internal object UsageReader {
       }
     }
     resumedAt.forEach { (app, start) -> add(app, start, now) }
-
-    val weekMs = usage.queryAndAggregateUsageStats(now - 7 * 24 * HOUR_MS, now)
-      .values.sumOf { it.totalTimeInForeground }
 
     val pm = context.packageManager
     val apps = perApp.entries.sortedByDescending { it.value }.take(MAX_APPS).map { (app, ms) ->

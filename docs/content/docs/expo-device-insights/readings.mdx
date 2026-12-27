@@ -32,5 +32,5 @@ to `null`.
 | `byHour`   | 24 numbers, the milliseconds used in each hour of today                            |
 | `apps`     | Up to 100 apps used today, most used first: `app` (package name), `label`, `foregroundMs`, `launches` |
 
-An app that was already open at midnight counts from the next time it comes to the front. On the day
-the clocks change, the late hours are off by one.
+Today and the week are counted from the same usage events, so `weekMs` always includes `todayMs`.
+On the day the clocks change, the late hours are off by one.

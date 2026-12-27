@@ -15,8 +15,8 @@ What the package can read from the phone.
 **Reading is synchronous where Android is.** Status answers at once. Usage queries the
 system's usage log, so it is async.
 
-**Usage is rebuilt from events.** An app already open at midnight counts from its next foreground
-event, and on a day the clocks change, the late hours are off by one. Both are small and known.
+**Usage is rebuilt from events.** One pass over the last seven days' events gives both today and
+the week, so the two always agree. On a day the clocks change, the late hours are off by one.
 
 ## Won't do
 
