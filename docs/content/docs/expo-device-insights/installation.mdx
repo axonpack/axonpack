@@ -46,6 +46,12 @@ without `QUERY_ALL_PACKAGES`.
 Google Play asks you to explain `PACKAGE_USAGE_STATS` in the app's declarations. Say what your app
 shows with it.
 
+The package doesn't set Google Play's `isMonitoringTool` meta-data. If your app is a monitoring app
+under Play's policy, add it yourself: `<meta-data android:name="isMonitoringTool"
+android:value="child_monitoring" />` (or another value Play lists) inside `<application>` in your
+manifest, or from a config plugin with `withAndroidManifest` in an Expo app that generates its
+`android` folder.
+
 ## What it adds to your iOS app
 
 Nothing to declare. The readings need no entitlement and no `Info.plist` key. The pod ships a privacy
