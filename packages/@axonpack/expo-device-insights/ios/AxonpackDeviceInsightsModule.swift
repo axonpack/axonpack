@@ -7,6 +7,10 @@ public final class AxonpackDeviceInsightsModule: Module {
   private let monitor = NWPathMonitor()
   private var observers: [NSObjectProtocol] = []
   private var lastStatus: NSDictionary?
+  // UIScreen is main-thread only and readStatus runs on the JS thread, so the main queue keeps a copy.
+  // ponytail: reads 0 in the first moment after start, before the main queue sets it.
+  private var brightness = 0.0
+  private var brightnessObserver: NSObjectProtocol?
 
   public func definition() -> ModuleDefinition {
     Name("AxonpackDeviceInsights")
@@ -15,10 +19,23 @@ public final class AxonpackDeviceInsightsModule: Module {
       UIDevice.current.isBatteryMonitoringEnabled = true
       // ponytail: a read in the first moment after start may still say "none".
       self.monitor.start(queue: DispatchQueue(label: "expo.modules.axonpackdeviceinsights.network"))
+      DispatchQueue.main.async {
+        self.brightness = Double(UIScreen.main.brightness)
+        self.brightnessObserver = NotificationCenter.default.addObserver(
+          forName: UIScreen.brightnessDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+          guard let self else { return }
+          self.brightness = Double(UIScreen.main.brightness)
+          if !self.observers.isEmpty { self.statusChanged() }
+        }
+      }
     }
 
     OnDestroy {
-      DispatchQueue.main.async { self.stopWatching() }
+      DispatchQueue.main.async {
+        self.stopWatching()
+        if let observer = self.brightnessObserver { NotificationCenter.default.removeObserver(observer) }
+      }
       self.monitor.cancel()
     }
 
@@ -69,8 +86,7 @@ public final class AxonpackDeviceInsightsModule: Module {
       "charging": device.batteryState == .charging || device.batteryState == .full,
       "lowPowerMode": ProcessInfo.processInfo.isLowPowerModeEnabled,
       "thermalState": Self.thermal(ProcessInfo.processInfo.thermalState),
-      // UIScreen is main-thread only, and readStatus runs on the JS thread.
-      "brightness": Double(Thread.isMainThread ? UIScreen.main.brightness : DispatchQueue.main.sync { UIScreen.main.brightness }),
+      "brightness": brightness,
       "volume": [
         "media": Double(AVAudioSession.sharedInstance().outputVolume),
         "ring": NSNull(),
@@ -89,8 +105,7 @@ public final class AxonpackDeviceInsightsModule: Module {
       UIDevice.batteryLevelDidChangeNotification,
       UIDevice.batteryStateDidChangeNotification,
       .NSProcessInfoPowerStateDidChange,
-      ProcessInfo.thermalStateDidChangeNotification,
-      UIScreen.brightnessDidChangeNotification
+      ProcessInfo.thermalStateDidChangeNotification
     ]
     observers = names.map { name in
       NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
