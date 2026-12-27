@@ -16,7 +16,7 @@ on different versions may speak different protocol versions, and their calls the
 | `@inlayer/web`          | [npm](https://www.npmjs.com/package/@inlayer/web)          |
 | `@inlayer/react-native` | [npm](https://www.npmjs.com/package/@inlayer/react-native) |
 | `inlayer`               | [pub.dev](https://pub.dev/packages/inlayer)                |
-| `dev.axonpack:inlayer`  | Maven Central, not published yet                           |
+| `dev.axonpack:inlayer`  | [Maven Central](https://central.sonatype.com/artifact/dev.axonpack/inlayer)  |
 
 The release notes are on the [changelog](/docs/inlayer/changelog) page, taken from `@inlayer/web`.
 Each package also has its own changelog in the repository.
@@ -49,5 +49,5 @@ inlayer is developed in [axonpack/inlayer](https://github.com/axonpack/inlayer),
 other Axonpack packages. Its changesets bump `@inlayer/web` and `@inlayer/react-native` together, and
 the same release writes that version into the Flutter and Kotlin packages. CI fails when any of the
 four differ. The npm packages publish from the release workflow with npm trusted publishing. The
-Flutter package publishes to pub.dev from a tag or a manual run on `main`, and the Kotlin library has
-a matching Maven Central workflow that hasn't published a version yet.
+Flutter package publishes to pub.dev, and the Kotlin library to Maven Central, each from a tag or a
+manual run on `main`.
