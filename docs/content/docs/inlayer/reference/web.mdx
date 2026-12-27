@@ -27,9 +27,12 @@ function inlayer<C>(options: InlayerOptions<C>): WebBridge<C>;
 | ----------- | ----------------------- | --------------------------------------------------------------------------------------- |
 | `web`       | `Handlers<C["web"]>`    | The methods the app can call on this page. A missing or extra one is a type error.      |
 | `timeoutMs` | `number`                | How long a call to the app waits before `TIMEOUT`. Default 30000. The first call to `inlayer` sets it. |
-| `timeouts`  | `{ [method]?: number }` | Per-method timeouts in ms that override `timeoutMs`, keyed by the contract's `native` methods, for example `{ pickPhoto: 0 }`. `0` means no timeout. The first call sets it too. |
+| `timeouts`  | `{ [method]?: number }` | Per-method timeouts in ms that override `timeoutMs`, keyed by the contract's `native` methods, for example `{ pickPhoto: 0 }`. `0` means no timeout, and an `undefined` entry uses `timeoutMs`. The first call sets it too. |
+| `navigate`  | `(path: string) => void` | Moves the page when the app navigates, for a router other than Next's, such as `(path) => router.push(path)`. The latest call to `inlayer` decides. |
 
-Call it once in code that every page loads. A later call replaces the handlers. It installs the
+Call it once in code that every page loads. When the app navigates, the page uses `navigate` if a call
+to `inlayer` passed one, then Next's router, then `location.assign(path)`, which reloads. A path that
+doesn't start with a single `/` is ignored. A later call replaces the handlers. It installs the
 bridge, reports uncaught errors and unhandled rejections to the app, and tells the app the page is
 ready.
 
@@ -122,7 +125,7 @@ inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file
 | ------------------ | --------------------------- | -------------------------------------------------------------------- |
 | `next`             |                             | Runs `npx next build` with `INLAYER=1`, then builds the route table from `.next/routes-manifest.json` |
 | `spa`              |                             | Runs `npm run build` with `INLAYER=1`; unknown paths get `index.html` |
-| `static`           |                             | Runs `npm run build` with `INLAYER=1`; unknown paths get `404.html`   |
+| `static`           |                             | Runs `npm run build` with `INLAYER=1` when `package.json` has a `build` script; unknown paths get `404.html` |
 | `--out <dir>`      | `out` for next, else `dist` | The export folder                                                    |
 | `--csp <policy>`   | the [default policy](/docs/inlayer/security#content-security-policy) | The Content Security Policy sent with every HTML page |
 | `--contract <file>` |                            | Writes `_inlayer/contract.json` with the method names of the first exported type in this file that has `native` and `web`. Uses the project's own TypeScript. |

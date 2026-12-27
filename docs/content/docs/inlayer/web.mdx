@@ -93,6 +93,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
+When the app moves the page (`navigate(path)`, or a new `path` on the view), Next's router handles
+it. A Vite app with React Router or Vue Router passes its own router so the page doesn't reload:
+
+```ts
+export const bridge = inlayer<AppBridge>({ web, navigate: (path) => router.push(path) });
+```
+
 During the static export `inlayer` also runs on the server, where it returns a bridge that isn't
 available, so nothing breaks. In a plain browser `bridge.available` is `false`, calls reject at once
 with `UNAVAILABLE`, and `$` calls do nothing.
@@ -161,7 +168,8 @@ In an inlayer build the plugin resolves the `.inlayer.*` variants first, and bui
 npx inlayer build static --skip-build --out site
 ```
 
-A path that matches no file gets `404.html` with status 404. Every option of `inlayer build` is in
+A path that matches no file gets `404.html` with status 404. The build runs `npm run build` only when
+`package.json` has a `build` script; a folder of plain files is used as it is. Every option of `inlayer build` is in
 the [`@inlayer/web` reference](/docs/inlayer/reference/web#cli).
 
 ## Files that only the app build uses
