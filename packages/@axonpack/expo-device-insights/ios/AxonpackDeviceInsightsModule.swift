@@ -69,8 +69,8 @@ public final class AxonpackDeviceInsightsModule: Module {
       "charging": device.batteryState == .charging || device.batteryState == .full,
       "lowPowerMode": ProcessInfo.processInfo.isLowPowerModeEnabled,
       "thermalState": Self.thermal(ProcessInfo.processInfo.thermalState),
-      // ponytail: read off the main thread, as the battery is; fine for a read.
-      "brightness": Double(UIScreen.main.brightness),
+      // UIScreen is main-thread only, and readStatus runs on the JS thread.
+      "brightness": Double(Thread.isMainThread ? UIScreen.main.brightness : DispatchQueue.main.sync { UIScreen.main.brightness }),
       "volume": [
         "media": Double(AVAudioSession.sharedInstance().outputVolume),
         "ring": NSNull(),
