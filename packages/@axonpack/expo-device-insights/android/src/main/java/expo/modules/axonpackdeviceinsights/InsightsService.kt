@@ -20,8 +20,8 @@ private const val CHANNEL_ID = "device-insights-service"
 private const val NOTIFICATION_ID = 7301
 
 /**
- * Keeps the process alive while sharing is on, behind a notification that can't be swiped away, so
- * the user always knows. Also hosts the media timer.
+ * Keeps the process alive while sharing is on, behind a notification that comes back when swiped
+ * away, so the user always knows. Also hosts the media timer.
  */
 class InsightsService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
@@ -38,6 +38,11 @@ class InsightsService : Service() {
     val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
       PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
     }
+    // Android 14+ lets the user swipe a foreground notification away; this runs the service again,
+    // which posts it again, so sharing is never on without the notice.
+    val repost = PendingIntent.getService(
+      this, 1, Intent(this, InsightsService::class.java), PendingIntent.FLAG_IMMUTABLE,
+    )
     val notification = NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(applicationInfo.icon)
       .setContentTitle(title)
@@ -46,6 +51,7 @@ class InsightsService : Service() {
       .setOngoing(true)
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setContentIntent(open)
+      .setDeleteIntent(repost)
       .build()
 
     try {

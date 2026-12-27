@@ -4,7 +4,7 @@ Keeping the readings going while the app is in the background.
 
 - [x] Tell whether the sharing notification is up right now, apart from whether sharing is on
 - [x] Start and stop sharing, with the notification's title and text set by the app
-- [x] An ongoing notification the user cannot swipe away while sharing is on
+- [x] An ongoing notification while sharing is on, which comes back if the user swipes it away
 - [x] Forward notifications other apps post, skipping ongoing, empty, summary and the app's own, secret, call and system ones, and one-time codes
 - [x] Send a tick early when the battery level moves a lot or the charger changes
 - [x] The sharing notification wears the app's own icon, and the app is flagged to Google Play as a monitoring app

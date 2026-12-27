@@ -17,8 +17,9 @@ stopSharing();
 
 ## What starts
 
-- A foreground service with an ongoing notification the user cannot swipe away. You supply its title
-  and text, so you can translate them. Tapping it opens your app.
+- A foreground service with an ongoing notification. Android 14 and later let the user swipe it away,
+  and it comes straight back. You supply its title and text, so you can translate them. Tapping it
+  opens your app.
 - The media timer.
 - The notification listener forwards notifications, once notification access is on.
 - A background job every 15 minutes (the least Android allows). It brings the service back if the
