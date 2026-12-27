@@ -48,7 +48,10 @@ shows with it.
 
 ## What it adds to your iOS app
 
-Nothing to declare. Battery, volume and network need no entitlement and no `Info.plist` key.
+Nothing to declare. The readings need no entitlement and no `Info.plist` key. The pod ships a privacy
+manifest for the disk space API that `readStorage` uses (reason `85F4.1`, showing disk space to the
+person using the device). If your app uses the storage numbers for another reason, add that reason to
+your own privacy manifest.
 
 ## Check that it works
 
@@ -60,5 +63,6 @@ import { isAvailable, readStatus } from '@axonpack/expo-device-insights';
 console.log(isAvailable, readStatus());
 ```
 
-You should see `true` and an object with `battery`, `charging`, `volume`, `ringer` and `network`. If
+You should see `true` and an object with `battery`, `charging`, `lowPowerMode`, `thermalState`,
+`brightness`, `volume`, `ringer` and `network`. If
 `isAvailable` is `false`, see [Troubleshooting](/docs/expo-device-insights/troubleshooting).

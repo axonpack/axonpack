@@ -3,10 +3,12 @@
 What the package can read from the phone.
 
 - [x] Battery level and whether the phone is charging
+- [x] Low power mode, thermal state and screen brightness
+- [x] Free and total storage
 - [x] Media, ring, alarm and notification volume, and the ringer mode
 - [x] Wi-Fi, cellular, ethernet, other or no network
 - [x] Screen time today and over the last seven days, by hour and by app, with launches per app, leaving out the home screen
-- [x] Battery, charging, media volume and network on iOS
+- [x] Battery, power mode, thermal state, brightness, storage, media volume and network on iOS
 - [x] Every reader says it is unavailable instead of throwing where the platform has no API, on the web and in Expo Go
 - [ ] Per-app usage for past days
 - [ ] Network name or signal strength

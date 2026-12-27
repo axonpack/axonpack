@@ -15,10 +15,12 @@ Android and iOS.
 | --- | --------- |
 | `isAvailable` | <Platforms android ios /> |
 | `readStatus` | <Platforms android ios /> |
+| `readStorage` | <Platforms android ios /> |
 | `readUsage` | <Platforms android /> |
 | `hasUsageAccess` | <Platforms android /> |
 | `openUsageAccessSettings` | <Platforms android /> |
 | `DeviceStatus` | <Platforms android ios /> (some fields Android only) |
+| `DeviceStorage` | <Platforms android ios /> |
 | `DeviceUsage` | <Platforms android /> |
 
 On a platform an API doesn't run on, it doesn't throw. It returns the "unavailable" value named
@@ -39,6 +41,12 @@ below. Every reader does the same on the web, in Expo Go and in a build without 
 `() => DeviceStatus | null`
 
 The status now, or `null` when the module is unavailable.
+
+### `readStorage()`
+
+`() => DeviceStorage | null`
+
+Free and total storage now, or `null` when the module is unavailable or the system can't tell.
 
 ### `readUsage()`
 
@@ -74,10 +82,20 @@ Opens Android's usage access screen. Does nothing on iOS.
 | ----- | ---- | --------- |
 | `battery` | `number`, `0` to `1`. `0` when the device can't tell, as on the iOS simulator | |
 | `charging` | `boolean` | |
+| `lowPowerMode` | `boolean`. Battery saver on Android, Low Power Mode on iOS | |
+| `thermalState` | `'nominal' \| 'fair' \| 'serious' \| 'critical'`. `null` on Android 9 and older | |
+| `brightness` | `number`, `0` to `1` | |
 | `volume.media` | `number`, `0` to `1` | |
 | `volume.ring`, `volume.alarm`, `volume.notification` | `number`, `0` to `1`. `null` on iOS, which has no public API for them | <Platforms only android /> |
 | `ringer` | `'normal' \| 'vibrate' \| 'silent'`. `null` on iOS, which has no public API for the ring/silent switch | <Platforms only android /> |
 | `network` | `'wifi' \| 'cellular' \| 'ethernet' \| 'none' \| 'other'` | |
+
+### `DeviceStorage`
+
+| Field | Type |
+| ----- | ---- |
+| `freeBytes` | `number`. On iOS, includes space the system can clear from purgeable caches |
+| `totalBytes` | `number` |
 
 ### `DeviceUsage`
 
@@ -103,4 +121,6 @@ Opens Android's usage access screen. Does nothing on iOS.
 
 <Platforms only ios />
 
-None. The package adds no entitlement, no `Info.plist` key and no privacy manifest entry.
+No entitlement and no `Info.plist` key. The pod ships a privacy manifest that declares the disk
+space API (`NSPrivacyAccessedAPICategoryDiskSpace`, reason `85F4.1`: showing disk space to the
+person using the device), which `readStorage` uses.

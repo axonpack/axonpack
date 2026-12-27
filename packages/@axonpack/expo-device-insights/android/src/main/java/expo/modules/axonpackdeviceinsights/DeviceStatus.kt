@@ -5,11 +5,15 @@ import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 
 internal object DeviceStatus {
   fun read(context: Context): Map<String, Any?> {
     val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
     val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 
     fun level(stream: Int): Double {
       val max = audio.getStreamMaxVolume(stream)
@@ -22,6 +26,12 @@ internal object DeviceStatus {
     return mapOf(
       "battery" to capacity / 100.0,
       "charging" to battery.isCharging,
+      "lowPowerMode" to power.isPowerSaveMode,
+      "thermalState" to
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) thermal(power.currentThermalStatus) else null,
+      // ponytail: assumes the usual 0-255 scale; a device with a wider one reads 1 near the top.
+      "brightness" to Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 0)
+        .coerceIn(0, 255) / 255.0,
       "volume" to mapOf(
         "media" to level(AudioManager.STREAM_MUSIC),
         "ring" to level(AudioManager.STREAM_RING),
@@ -35,6 +45,14 @@ internal object DeviceStatus {
       },
       "network" to network(context),
     )
+  }
+
+  /** Android's seven levels folded into the four iOS uses, so one type fits both. */
+  private fun thermal(status: Int) = when (status) {
+    PowerManager.THERMAL_STATUS_NONE -> "nominal"
+    PowerManager.THERMAL_STATUS_LIGHT, PowerManager.THERMAL_STATUS_MODERATE -> "fair"
+    PowerManager.THERMAL_STATUS_SEVERE -> "serious"
+    else -> "critical"
   }
 
   private fun network(context: Context): String {

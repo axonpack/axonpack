@@ -17,7 +17,8 @@ import { isAvailable, readStatus } from '@axonpack/expo-device-insights';
 
 if (isAvailable) {
   const status = readStatus();
-  // { battery: 0.82, charging: false, volume: {...}, ringer: 'normal', network: 'wifi' }
+  // { battery: 0.82, charging: false, lowPowerMode: false, thermalState: 'nominal',
+  //   brightness: 0.6, volume: {...}, ringer: 'normal', network: 'wifi' }
   // On iOS, ringer and the volumes other than media are null.
 }
 ```

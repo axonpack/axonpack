@@ -6,7 +6,8 @@ icon: House
 
 <Platforms android ios />
 
-This package reads how the device is doing: the battery, the volume levels, the network, and on
+This package reads how the device is doing: the battery, power mode, temperature, brightness,
+storage, the volume levels, the network, and on
 Android how long the screen was used today and which apps were used. React Native has no call for
 these, so without it you would write Kotlin and Swift.
 
@@ -45,7 +46,7 @@ npx skills add axonpack/skills
 
 | Reading | Needs the user to grant something? | Platforms |
 | ------- | ---------------------------------- | --------- |
-| Battery, charging, media volume, network | No | <Platforms android ios /> |
+| Battery, charging, low power mode, thermal state, brightness, media volume, network, storage | No | <Platforms android ios /> |
 | Ring, alarm and notification volume, ringer mode | No | <Platforms android /> |
 | Screen time and app usage | Usage access in Settings | <Platforms android /> |
 

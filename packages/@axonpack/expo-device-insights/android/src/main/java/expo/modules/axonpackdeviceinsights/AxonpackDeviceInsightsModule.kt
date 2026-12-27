@@ -2,6 +2,8 @@ package expo.modules.axonpackdeviceinsights
 
 import android.content.Context
 import android.content.Intent
+import android.os.Environment
+import android.os.StatFs
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -15,6 +17,12 @@ class AxonpackDeviceInsightsModule : Module() {
 
     /** Battery, volume, ringer and network. */
     Function("readStatus") { DeviceStatus.read(context) }
+
+    /** Free and total bytes of the app data volume. */
+    Function("readStorage") {
+      val stat = StatFs(Environment.getDataDirectory().path)
+      mapOf("freeBytes" to stat.availableBytes.toDouble(), "totalBytes" to stat.totalBytes.toDouble())
+    }
 
     /** Today's and the week's screen time; null without usage access. */
     AsyncFunction("readUsage") { UsageReader.read(context) }

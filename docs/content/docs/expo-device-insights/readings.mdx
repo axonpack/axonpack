@@ -16,10 +16,19 @@ platform has no API for a reading, a reader returns `null` or `false` instead of
 | ----- | ----- | --------- |
 | `battery` | `0` to `1`. `0` when the device cannot tell, as on the iOS simulator | |
 | `charging` | `true` while plugged in | |
+| `lowPowerMode` | Battery saver on Android, Low Power Mode on iOS | |
+| `thermalState` | `nominal`, `fair`, `serious` or `critical`, iOS's four levels; Android's seven fold into them. `null` on Android 9 and older | |
+| `brightness` | `0` to `1`. On Android, read from the system setting on its usual 0 to 255 scale | |
 | `volume.media` | `0` to `1`. On iOS, the output volume | |
 | `volume.ring`, `volume.alarm`, `volume.notification` | `0` to `1`. `null` on iOS, which has no public API for them | <Platforms only android /> |
 | `ringer` | `normal`, `vibrate` or `silent`. `null` on iOS, which has no public API for the ring/silent switch | <Platforms only android /> |
 | `network` | `wifi`, `cellular`, `ethernet`, `other`, or `none` | |
+
+## Storage
+
+`readStorage()` returns `freeBytes` and `totalBytes` of the volume the app stores its data on. On
+iOS, free space counts what the system can clear from purgeable caches, as the Settings app does. It
+returns `null` when the system can't tell.
 
 ## Usage
 

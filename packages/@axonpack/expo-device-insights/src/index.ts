@@ -10,6 +10,15 @@ export type DeviceStatus = {
   battery: number;
   /** `true` while plugged in. */
   charging: boolean;
+  /** Battery saver on Android, Low Power Mode on iOS. */
+  lowPowerMode: boolean;
+  /**
+   * How hot the device runs, in iOS's four levels; Android's seven are folded into them. `null` on
+   * Android 9 and older, which have no thermal API.
+   */
+  thermalState: "nominal" | "fair" | "serious" | "critical" | null;
+  /** Screen brightness, `0` to `1`. */
+  brightness: number;
   /**
    * Volume levels, each `0` to `1`. Only `media` (the output volume) is readable on iOS;
    * `ring`, `alarm` and `notification` are `null` there.
@@ -45,8 +54,17 @@ export type DeviceUsage = {
   }[];
 };
 
+/**
+ * Free and total bytes of the volume the app stores its data on. On iOS, free counts space the
+ * system can clear from purgeable caches.
+ * @platform android
+ * @platform ios
+ */
+export type DeviceStorage = { freeBytes: number; totalBytes: number };
+
 type Native = {
   readStatus(): DeviceStatus;
+  readStorage(): DeviceStorage | null;
   readUsage(): Promise<DeviceUsage | null>;
   hasUsageAccess(): boolean;
   openUsageAccessSettings(): void;
@@ -64,12 +82,21 @@ const native = requireOptionalNativeModule<Native>("AxonpackDeviceInsights");
 export const isAvailable = native !== null;
 
 /**
- * Reads the battery, volume, ringer and network now. `null` when the module is unavailable.
+ * Reads the battery, power mode, thermal state, brightness, volume, ringer and network now. `null`
+ * when the module is unavailable.
  * @platform android
  * @platform ios
  */
 export const readStatus = (): DeviceStatus | null =>
   native?.readStatus() ?? null;
+
+/**
+ * Free and total storage now. `null` when the module is unavailable or the system can't tell.
+ * @platform android
+ * @platform ios
+ */
+export const readStorage = (): DeviceStorage | null =>
+  native?.readStorage() ?? null;
 
 /**
  * Today's and the last seven days' screen time, by hour and by app. `null` without usage access.

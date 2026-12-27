@@ -20,6 +20,8 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
 
   s.source_files = "**/*.{h,m,swift}"
+  # readStorage reads disk space, an API Apple asks a reason for.
+  s.resource_bundles = { 'AxonpackDeviceInsights_privacy' => ['PrivacyInfo.xcprivacy'] }
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     'SWIFT_COMPILATION_MODE' => 'wholemodule'

@@ -18,6 +18,7 @@ test("without the native module every reader says unavailable", async () => {
   const insights = load(null);
   expect(insights.isAvailable).toBe(false);
   expect(insights.readStatus()).toBeNull();
+  expect(insights.readStorage()).toBeNull();
   expect(await insights.readUsage()).toBeNull();
   expect(insights.hasUsageAccess()).toBe(false);
   expect(() => insights.openUsageAccessSettings()).not.toThrow();
@@ -31,16 +32,19 @@ test("with the native module the readers pass its answers through", async () => 
     ringer: "normal",
     network: "wifi",
   };
+  const storage = { freeBytes: 1, totalBytes: 2 };
   const usage = { todayMs: 1, weekMs: 2, byHour: [], apps: [] };
   const openUsageAccessSettings = jest.fn();
   const insights = load({
     readStatus: () => status,
+    readStorage: () => storage,
     readUsage: async () => usage,
     hasUsageAccess: () => true,
     openUsageAccessSettings,
   });
   expect(insights.isAvailable).toBe(true);
   expect(insights.readStatus()).toBe(status);
+  expect(insights.readStorage()).toBe(storage);
   expect(await insights.readUsage()).toBe(usage);
   expect(insights.hasUsageAccess()).toBe(true);
   insights.openUsageAccessSettings();

@@ -6,7 +6,8 @@
 
 **Read the device's battery, volume, network, screen time and app usage from JavaScript.**
 
-Platforms: Android | iOS. Battery, charging, volume and network need no permission. Screen time and
+Platforms: Android | iOS. Battery, power mode, thermal state, brightness, storage, volume and
+network need no permission. Screen time and
 app usage are Android only, and need the user to turn on usage access in Settings; the package opens
 that screen.
 
@@ -69,6 +70,7 @@ An [agent skill](https://axonpack.dev/docs/agent-skills) teaches your coding age
 | ------------------------- | ----------------- |
 | `isAvailable`             | Android \| iOS    |
 | `readStatus`              | Android \| iOS    |
+| `readStorage`             | Android \| iOS    |
 | `readUsage`               | Only for: Android |
 | `hasUsageAccess`          | Only for: Android |
 | `openUsageAccessSettings` | Only for: Android |
