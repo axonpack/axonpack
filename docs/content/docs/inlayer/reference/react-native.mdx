@@ -42,7 +42,7 @@ would bypass routing or the bridge, so they aren't accepted.
 | `onNavigationStateChange`                                            | Called when the page's URL or history state changes                                |
 | `onRenderProcessGone` (Android), `onContentProcessDidTerminate` (iOS) | Called when the renderer stopped. The view reloads the page once on its own        |
 | `injectedJavaScriptBeforeContentLoaded`                              | Runs after inlayer's own script, before the page's scripts                         |
-| `webviewDebuggingEnabled`                                            | Lets Safari or Chrome inspect the page                                             |
+| `webviewDebuggingEnabled`                                            | Lets Safari or Chrome inspect the page. On by default in debug builds, off in release builds                                          |
 | `bounces`, `pullToRefreshEnabled`, `allowsBackForwardNavigationGestures` | Scrolling and gestures. The swipe-back gesture is on by default                |
 | `textZoom`                                                           | Android text zoom in percent                                                       |
 | `keyboardDisplayRequiresUserAction`                                  | Whether the page needs a tap before it can open the keyboard                       |
