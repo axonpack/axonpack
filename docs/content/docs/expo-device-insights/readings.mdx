@@ -38,6 +38,9 @@ const sub = onStatusChange((status) => console.log(status.battery));
 // sub.remove() when you are done
 ```
 
+In a component, `useDeviceStatus()` reads the status, listens for changes and reads again when the
+app comes back to the foreground.
+
 ## Storage
 
 `readStorage()` returns `freeBytes` and `totalBytes` of the volume the app stores its data on. On

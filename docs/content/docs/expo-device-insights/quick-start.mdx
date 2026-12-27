@@ -23,6 +23,18 @@ if (isAvailable) {
 }
 ```
 
+In a component, `useDeviceStatus()` keeps the status current for you:
+
+```tsx
+import { useDeviceStatus } from '@axonpack/expo-device-insights';
+import { Text } from 'react-native';
+
+export const Battery = () => {
+  const status = useDeviceStatus();
+  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Unavailable'}</Text>;
+};
+```
+
 ## 2. Ask for screen time
 
 <Platforms only android />

@@ -35,6 +35,8 @@
       },
       "peerDependencies": {
         "expo": ">=52",
+        "react": ">=18",
+        "react-native": ">=0.72",
       },
     },
     "packages/@axonpack/expo-device-insights/example": {

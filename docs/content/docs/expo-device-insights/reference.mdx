@@ -20,6 +20,8 @@ Android and iOS.
 | `hasUsageAccess` | <Platforms android /> |
 | `openUsageAccessSettings` | <Platforms android /> |
 | `onStatusChange` | <Platforms android ios /> |
+| `useDeviceStatus` | <Platforms android ios /> |
+| `useUsageAccess` | <Platforms android /> |
 | `DeviceStatus` | <Platforms android ios /> (some fields Android only) |
 | `DeviceStorage` | <Platforms android ios /> |
 | `DeviceUsage` | <Platforms android /> |
@@ -93,6 +95,25 @@ the module is unavailable.
 
 Volume changes fire no event on either platform; the new level shows in the next status. A
 brightness change on Android shows the same way.
+
+## Hooks
+
+### `useDeviceStatus()`
+
+`() => DeviceStatus | null`
+
+The status, kept current: read on mount, replaced on every `onStatusChange`, and read again when the
+app comes back to the foreground, since volume changes have no event. `null` when the module is
+unavailable.
+
+### `useUsageAccess()`
+
+<Platforms only android />
+
+`() => boolean`
+
+Whether usage access is on, read again when the app comes back to the foreground, since the user
+turns it on in Settings. Always `false` on iOS.
 
 ## Types
 

@@ -4,6 +4,7 @@ Getting the user's consent for screen time and app usage.
 
 - [x] Check whether usage access is on
 - [x] Open Android's usage access screen
+- [x] A hook that reads usage access again when the user comes back from Settings
 - [x] Declare only the permissions the readings need, without `QUERY_ALL_PACKAGES`
 
 ## What the design turns on

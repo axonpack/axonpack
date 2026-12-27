@@ -73,7 +73,9 @@
     "typescript": "^5.9.2"
   },
   "peerDependencies": {
-    "expo": ">=52"
+    "expo": ">=52",
+    "react": ">=18",
+    "react-native": ">=0.72"
   },
   "jest": {
     "moduleNameMapper": {

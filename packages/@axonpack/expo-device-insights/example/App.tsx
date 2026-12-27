@@ -1,49 +1,53 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
-  hasUsageAccess,
   isAvailable,
   openUsageAccessSettings,
-  readStatus,
+  readStorage,
   readUsage,
+  useDeviceStatus,
+  useUsageAccess,
   type DeviceUsage,
 } from "@axonpack/expo-device-insights";
 
 const minutes = (ms: number) => `${Math.round(ms / 60000)} min`;
+const gigabytes = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
 
 export default function App() {
-  const [, refresh] = useState(0);
+  const status = useDeviceStatus();
+  const usageAccess = useUsageAccess();
   const [usage, setUsage] = useState<DeviceUsage | null>(null);
 
-  const reload = useCallback(() => {
-    refresh((n) => n + 1);
+  useEffect(() => {
     readUsage().then(setUsage);
-  }, []);
-
-  useEffect(reload, [reload]);
+  }, [usageAccess]);
 
   if (!isAvailable) {
     return (
       <View style={styles.page}>
         <Text>
           The native module is not in this build. Make a development build with
-          expo run:android.
+          expo run:android or expo run:ios.
         </Text>
       </View>
     );
   }
 
-  const status = readStatus();
+  const storage = readStorage();
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <Text style={styles.h}>Status</Text>
-      <Text testID="status">
-        {status ? JSON.stringify(status) : "unavailable"}
+      <Text style={styles.h}>Status (updates live)</Text>
+      <Text testID="status">{JSON.stringify(status, null, 1)}</Text>
+      <Text style={styles.h}>Storage</Text>
+      <Text testID="storage">
+        {storage
+          ? `${gigabytes(storage.freeBytes)} free of ${gigabytes(storage.totalBytes)}`
+          : "unavailable"}
       </Text>
-      <Text style={styles.h}>Usage access</Text>
-      <Text testID="usage-access">{hasUsageAccess() ? "on" : "off"}</Text>
+      <Text style={styles.h}>Usage access (Android)</Text>
+      <Text testID="usage-access">{usageAccess ? "on" : "off"}</Text>
       <Button title="Usage access settings" onPress={openUsageAccessSettings} />
-      <Text style={styles.h}>Screen time</Text>
+      <Text style={styles.h}>Screen time (Android)</Text>
       <Text testID="usage">
         {usage
           ? `today ${minutes(usage.todayMs)}, week ${minutes(usage.weekMs)}`
@@ -54,7 +58,6 @@ export default function App() {
           {a.label}: {minutes(a.foregroundMs)}
         </Text>
       ))}
-      <Button title="Refresh" onPress={reload} />
     </ScrollView>
   );
 }

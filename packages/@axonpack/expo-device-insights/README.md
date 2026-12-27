@@ -75,6 +75,8 @@ An [agent skill](https://axonpack.dev/docs/agent-skills) teaches your coding age
 | `hasUsageAccess`          | Only for: Android |
 | `openUsageAccessSettings` | Only for: Android |
 | `onStatusChange`          | Android \| iOS    |
+| `useDeviceStatus`         | Android \| iOS    |
+| `useUsageAccess`          | Only for: Android |
 
 On iOS, `readStatus` returns `null` for `ringer` and for every volume but `media`, since iOS has no
 public API for them. `readUsage` resolves to `null`, because other apps' screen time needs Apple's
@@ -93,7 +95,8 @@ FamilyControls entitlement, which the package doesn't use.
 
 ## Example app
 
-`example/` is a runnable Expo app that shows every reading and the usage access button.
+`example/` is a runnable Expo app that shows the live status, storage, usage access and screen
+time.
 
 ```sh
 cd example

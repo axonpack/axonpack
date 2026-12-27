@@ -3,7 +3,7 @@
 Checking the package without a phone.
 
 - [x] Unit tests for the unavailable case and for passing every native answer through
-- [x] An example app that shows every reading and the usage access button
+- [x] An example app that shows every reading, live status through the hook, storage and the usage access button
 - [ ] Unit tests for the Kotlin readers
 
 ## What the design turns on
