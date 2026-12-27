@@ -13,30 +13,14 @@ icon: Blocks
 
 ## Add the library
 
-<Callout type="warn">
-  The library isn't on Maven Central yet. Its coordinate will be `dev.axonpack:inlayer`, at the same
-  version as the other inlayer packages.
-</Callout>
-
-Until it is published, use it from a checkout of
-[axonpack/inlayer](https://github.com/axonpack/inlayer) as a composite build, the way the repo's own
-example app does:
-
-```kotlin
-// settings.gradle.kts
-includeBuild("../inlayer/packages/kmp") {
-    dependencySubstitution {
-        substitute(module("dev.axonpack:inlayer")).using(project(":inlayer"))
-    }
-}
-```
+`dev.axonpack:inlayer` is on Maven Central. Use the same version as `@inlayer/web` in the page.
 
 ```kotlin
 // shared/build.gradle.kts
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("dev.axonpack:inlayer:0.4.0")
+            implementation("dev.axonpack:inlayer:0.4.1")
         }
     }
 }

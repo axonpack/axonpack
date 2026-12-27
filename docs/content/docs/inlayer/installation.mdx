@@ -15,7 +15,7 @@ installs the host for its framework. Both halves use the same inlayer version.
 | --------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | React Native          | `@inlayer/react-native` | React Native 0.80 or later with the New Architecture, iOS 15.1+, Android 7 (API 24)+. The config plugin needs Expo SDK 55 or later.    |
 | Flutter               | `inlayer` on pub.dev    | Flutter 3.50 or later (Dart 3.14), iOS 15.1+, Android 7 (API 24)+                                                                       |
-| Kotlin Multiplatform  | `dev.axonpack:inlayer`  | Compose Multiplatform on Android and iOS. Not on Maven Central yet.                                                                     |
+| Kotlin Multiplatform  | `dev.axonpack:inlayer`  | Compose Multiplatform on Android and iOS                                                                                             |
 
 On Android every host needs a system web view with `WEB_MESSAGE_LISTENER` and `DOCUMENT_START_SCRIPT`,
 which any recent Android System WebView has.
@@ -63,8 +63,8 @@ Vite or other single-page app, or a plain static site.
     npm install @inlayer/web
     ```
 
-    The Kotlin library isn't on Maven Central yet, so add it from the repository for now. See
-    [Kotlin Multiplatform](/docs/inlayer/kmp#add-the-library).
+    The Kotlin library is on Maven Central. See
+    [Kotlin Multiplatform](/docs/inlayer/kmp#add-the-library) for the dependency.
 
   </Tab>
 </Tabs>
