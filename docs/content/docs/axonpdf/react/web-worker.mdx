@@ -345,7 +345,7 @@ prop that prints page numbers, a Canvas `paint`, a hyphenation callback, or a da
 - A registered font isn't used. `Font.register` ran on the page, not in the worker file.
 - The PDF shows the error `The PDF worker failed: ...`. The worker's script didn't load, or threw as it
   started; the rest of the message is the worker's own error. `createPDFWorker` starts a new worker
-  on the next render.
+  on the next render. An error the worker throws after it started doesn't stop it.
 - The error `The worker's props can't be sent to it: ... could not be cloned`. A prop holds a
   function or a React element. Pass plain data instead.
 
