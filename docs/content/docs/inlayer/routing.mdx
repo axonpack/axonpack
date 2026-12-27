@@ -68,9 +68,11 @@ path (or the full URL, for another origin) decides:
 With no matching rule, a path on the app origin stays in the view and any other origin opens in the
 system browser.
 
-Rules see full page loads only. Client-side navigation inside the web app never reaches them, so
-use a `native` rule for paths the web app doesn't have: a Next `Link` to a missing page falls back to
-a full load, which the rule catches. Frames inside the page are never redirected.
+Rules see full page loads only. Client-side navigation inside the web app (Next's `Link`, React
+Router) never reaches them, so a `native` or `external` rule on an in-app path doesn't fire for it.
+For a path a rule owns, link with a plain `<a>`, call `location.assign`, or add a bridge method. A
+rule also catches a Next `Link` to a page the web app doesn't have, since that falls back to a full
+load. Frames inside the page are never redirected.
 
 <Tabs items={["React Native", "Flutter", "Kotlin Multiplatform"]}>
   <Tab value="React Native">

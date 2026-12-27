@@ -29,6 +29,9 @@ icon: ListChecks
 
 - Only the bundled pages get the bridge, and only in the main frame on the app origin. Frames and
   other origins get `FORBIDDEN`. Remote pages get no bridge.
+- Route rules see only full page loads. A client-side router navigation (Next's `Link`, React Router)
+  never reaches them, so a `native` or `external` rule on an in-app path doesn't fire for it. Use a
+  plain `<a>`, `location.assign` or a bridge method for paths a rule owns.
 - Next.js works only with `output: 'export'`. There's no server, so no API routes, middleware or
   image optimization.
 - Cookies don't work on iOS (see [Web storage](/docs/inlayer/storage)). Service workers aren't supported.
