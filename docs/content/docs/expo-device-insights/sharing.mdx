@@ -36,8 +36,10 @@ app's icon.
 ## Check that the notification is up
 
 `isSharing()` is the user's choice and survives a kill. `isServiceRunning()` says whether the service and
-its notification are up right now. When sharing is on and the service is not running, show your own
-notice, since Android may have refused the start from the background.
+its notification are up right now. It is also `false` while the user has turned off your app's
+notifications or the sharing channel, since the notice can't be seen then. When sharing is on and the
+service is not running, show your own notice, since Android may have refused the start from the
+background.
 
 ## Tick
 

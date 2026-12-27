@@ -18,7 +18,7 @@ Import everything from `@axonpack/expo-device-insights`.
 | `openUsageAccessSettings` | `() => void` | Opens Android's usage access screen |
 | `openNotificationAccessSettings` | `() => void` | Opens Android's notification access screen |
 | `isSharing` | `() => boolean` | Whether sharing is on |
-| `isServiceRunning` | `() => boolean` | Whether the foreground service, and so its ongoing notification, is up right now. `false` when sharing is on but Android refused the start |
+| `isServiceRunning` | `() => boolean` | Whether the foreground service, and so its ongoing notification, is up right now. `false` when sharing is on but Android refused the start, or when the user turned off the app's notifications or the sharing channel |
 | `startSharing` | `(title: string, text: string) => void` | Starts the service, the media timer, notification forwarding and the 15-minute job |
 | `stopSharing` | `() => void` | Stops all of it and drops queued notifications |
 | `drainNotifications` | `() => PostedNotification[]` | Every queued notification, oldest first, up to 200, then empties the queue |

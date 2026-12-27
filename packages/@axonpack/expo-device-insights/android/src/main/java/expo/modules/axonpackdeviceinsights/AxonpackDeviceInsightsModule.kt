@@ -42,7 +42,14 @@ class AxonpackDeviceInsightsModule : Module() {
 
     Function("isSharing") { Prefs.isSharing(context) }
 
-    Function("isServiceRunning") { InsightsService.running }
+    /** False too when the user turned off the app's notifications or the sharing channel. */
+    Function("isServiceRunning") {
+      val notifications = NotificationManagerCompat.from(context)
+      val channel = notifications.getNotificationChannelCompat(CHANNEL_ID)
+      InsightsService.running &&
+        notifications.areNotificationsEnabled() &&
+        channel?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
 
     /** The wording comes from JS so it is translated and humanized with the rest of the app. */
     Function("startSharing") { title: String, text: String ->

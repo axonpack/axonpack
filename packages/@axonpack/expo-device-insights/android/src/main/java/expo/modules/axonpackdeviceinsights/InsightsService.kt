@@ -16,7 +16,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
-private const val CHANNEL_ID = "device-insights-service"
+internal const val CHANNEL_ID = "device-insights-service"
 private const val NOTIFICATION_ID = 7301
 
 /**
