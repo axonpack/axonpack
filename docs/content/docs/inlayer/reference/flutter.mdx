@@ -48,8 +48,8 @@ contract method `handlers` lacks and each handler the contract doesn't list.
 | `reload()`             | Reloads the page.                                                                                                |
 
 Calls fail with `InlayerBridgeError`, whose `code` is `UNKNOWN_METHOD`, `HANDLER_FAILED`, `VERSION`,
-`TIMEOUT` (no answer in 30 seconds or the method's entry in `timeouts`, or the page reloaded after it
-got the call), `UNAVAILABLE` (no `InlayerView` uses the controller), or a code the page's handler
+`TIMEOUT` (no answer in 30 seconds or the method's entry in `timeouts`, the page reloaded after it
+got the call, or the view was disposed), `UNAVAILABLE` (no `InlayerView` uses the controller), or a code the page's handler
 chose.
 
 ## `dart run inlayer:bundle`

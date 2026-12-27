@@ -72,7 +72,9 @@ from the main thread.
 Thrown by `call` and `callJson`. `code` is `TIMEOUT`, `HANDLER_FAILED`, `UNKNOWN_METHOD`,
 `FORBIDDEN` or `VERSION`, or a code the page's handler chose, and `message` says what happened. A
 handler that throws a `BridgeException` with an uppercase code sends that code to the page. A call the page got before it reloaded
-fails at once with `TIMEOUT` and the message `The page reloaded`.
+fails at once with `TIMEOUT` and the message `The page reloaded`. A call the page already got when the
+`InlayerView` leaves the composition fails with `TIMEOUT` and `The view was closed`; calls and sends
+still queued go to the next view that uses the bridge.
 
 ## `RouteRule` and `RouteTarget`
 
