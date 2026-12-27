@@ -8,6 +8,10 @@ icon: ShieldCheck
 
 - The bundle is served on its own origin. Only the main frame on the app origin can call the app's
   handlers. A frame inside the page, or a page from any other origin, gets `FORBIDDEN`.
+- Only the main frame gets the bridge, on every host. A same-origin `<iframe>` can't call the app, open
+  the queue, answer the app's calls or reset the bridge: its messages are refused. On Android, a
+  system web view without `WEB_MESSAGE_LISTENER` can't tell frames apart, so the bridge doesn't
+  connect there: calls to the page wait, and the page's calls get `FORBIDDEN`.
 - Only the handlers the app registered can be called. Inherited names such as `toString` can't.
 - Messages are JSON text and never carry code. Nothing from the page runs as native code.
 - The page needs no file access and no cleartext traffic. `devServerUrl` only applies in development
