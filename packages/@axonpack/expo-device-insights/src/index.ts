@@ -1,4 +1,4 @@
-import { requireOptionalNativeModule } from "expo";
+import { type EventSubscription, requireOptionalNativeModule } from "expo";
 
 /**
  * The device's state right now. A field iOS has no public API for is `null` there.
@@ -68,6 +68,10 @@ type Native = {
   readUsage(): Promise<DeviceUsage | null>;
   hasUsageAccess(): boolean;
   openUsageAccessSettings(): void;
+  addListener(
+    event: "onStatusChange",
+    listener: (status: DeviceStatus) => void,
+  ): EventSubscription;
 };
 
 /** Null on web and in any build without the module: every reader then says "unavailable". */
@@ -119,3 +123,16 @@ export const hasUsageAccess = () => native?.hasUsageAccess() ?? false;
  * @platform android
  */
 export const openUsageAccessSettings = () => native?.openUsageAccessSettings();
+
+const noop: EventSubscription = { remove() {} };
+
+/**
+ * Calls the listener with the new status when the battery level or charging, power mode, thermal
+ * state, network or ringer mode changes, and on iOS the brightness. Volume changes have no event on
+ * either platform; they show in the next status. Returns a no-op subscription when unavailable.
+ * @platform android
+ * @platform ios
+ */
+export const onStatusChange = (
+  listener: (status: DeviceStatus) => void,
+): EventSubscription => native?.addListener("onStatusChange", listener) ?? noop;

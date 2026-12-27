@@ -5,6 +5,8 @@ import UIKit
 
 public final class AxonpackDeviceInsightsModule: Module {
   private let monitor = NWPathMonitor()
+  private var observers: [NSObjectProtocol] = []
+  private var lastStatus: NSDictionary?
 
   public func definition() -> ModuleDefinition {
     Name("AxonpackDeviceInsights")
@@ -19,26 +21,20 @@ public final class AxonpackDeviceInsightsModule: Module {
       self.monitor.cancel()
     }
 
-    /// Battery, media volume and network. iOS has no public API for the other volumes or the ringer switch.
-    Function("readStatus") { () -> [String: Any] in
-      let device = UIDevice.current
-      return [
-        // -1 when the level is unknown, as on the simulator.
-        "battery": max(Double(device.batteryLevel), 0),
-        "charging": device.batteryState == .charging || device.batteryState == .full,
-        "lowPowerMode": ProcessInfo.processInfo.isLowPowerModeEnabled,
-        "thermalState": Self.thermal(ProcessInfo.processInfo.thermalState),
-        // ponytail: read off the main thread, as the battery is; fine for a read.
-        "brightness": Double(UIScreen.main.brightness),
-        "volume": [
-          "media": Double(AVAudioSession.sharedInstance().outputVolume),
-          "ring": NSNull(),
-          "alarm": NSNull(),
-          "notification": NSNull()
-        ],
-        "ringer": NSNull(),
-        "network": self.networkType()
-      ]
+    /// The status, each time it changes, while JS has a listener.
+    Events("onStatusChange")
+
+    // Watching and `lastStatus` live on the main queue only, so they need no lock.
+    OnStartObserving {
+      DispatchQueue.main.async { self.startWatching() }
+    }
+
+    OnStopObserving {
+      DispatchQueue.main.async { self.stopWatching() }
+    }
+
+    Function("readStatus") {
+      self.readStatus()
     }
 
     /// Free space as iOS counts it for important data (purgeable caches count as free), and the total.
@@ -61,6 +57,61 @@ public final class AxonpackDeviceInsightsModule: Module {
 
     /// No usage access screen exists on iOS.
     Function("openUsageAccessSettings") {}
+  }
+
+  /// iOS has no public API for the other volumes or the ringer switch.
+  private func readStatus() -> [String: Any] {
+    let device = UIDevice.current
+    return [
+      // -1 when the level is unknown, as on the simulator.
+      "battery": max(Double(device.batteryLevel), 0),
+      "charging": device.batteryState == .charging || device.batteryState == .full,
+      "lowPowerMode": ProcessInfo.processInfo.isLowPowerModeEnabled,
+      "thermalState": Self.thermal(ProcessInfo.processInfo.thermalState),
+      // ponytail: read off the main thread, as the battery is; fine for a read.
+      "brightness": Double(UIScreen.main.brightness),
+      "volume": [
+        "media": Double(AVAudioSession.sharedInstance().outputVolume),
+        "ring": NSNull(),
+        "alarm": NSNull(),
+        "notification": NSNull()
+      ],
+      "ringer": NSNull(),
+      "network": networkType()
+    ]
+  }
+
+  /// Volume has no notification without an active audio session, so it rides along with the next change.
+  private func startWatching() {
+    lastStatus = readStatus() as NSDictionary
+    let names: [Notification.Name] = [
+      UIDevice.batteryLevelDidChangeNotification,
+      UIDevice.batteryStateDidChangeNotification,
+      .NSProcessInfoPowerStateDidChange,
+      ProcessInfo.thermalStateDidChangeNotification,
+      UIScreen.brightnessDidChangeNotification
+    ]
+    observers = names.map { name in
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+        self?.statusChanged()
+      }
+    }
+    monitor.pathUpdateHandler = { [weak self] _ in
+      DispatchQueue.main.async { self?.statusChanged() }
+    }
+  }
+
+  private func stopWatching() {
+    observers.forEach { NotificationCenter.default.removeObserver($0) }
+    observers = []
+    monitor.pathUpdateHandler = nil
+  }
+
+  private func statusChanged() {
+    let status = readStatus()
+    guard !(status as NSDictionary).isEqual(lastStatus) else { return }
+    lastStatus = status as NSDictionary
+    sendEvent("onStatusChange", status)
   }
 
   private static func thermal(_ state: ProcessInfo.ThermalState) -> String {

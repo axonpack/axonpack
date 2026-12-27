@@ -22,6 +22,7 @@ test("without the native module every reader says unavailable", async () => {
   expect(await insights.readUsage()).toBeNull();
   expect(insights.hasUsageAccess()).toBe(false);
   expect(() => insights.openUsageAccessSettings()).not.toThrow();
+  expect(() => insights.onStatusChange(() => {}).remove()).not.toThrow();
 });
 
 test("with the native module the readers pass its answers through", async () => {
@@ -35,12 +36,15 @@ test("with the native module the readers pass its answers through", async () => 
   const storage = { freeBytes: 1, totalBytes: 2 };
   const usage = { todayMs: 1, weekMs: 2, byHour: [], apps: [] };
   const openUsageAccessSettings = jest.fn();
+  const sub = { remove: jest.fn() };
+  const addListener = jest.fn(() => sub);
   const insights = load({
     readStatus: () => status,
     readStorage: () => storage,
     readUsage: async () => usage,
     hasUsageAccess: () => true,
     openUsageAccessSettings,
+    addListener,
   });
   expect(insights.isAvailable).toBe(true);
   expect(insights.readStatus()).toBe(status);
@@ -49,4 +53,7 @@ test("with the native module the readers pass its answers through", async () => 
   expect(insights.hasUsageAccess()).toBe(true);
   insights.openUsageAccessSettings();
   expect(openUsageAccessSettings).toHaveBeenCalled();
+  const listener = () => {};
+  expect(insights.onStatusChange(listener)).toBe(sub);
+  expect(addListener).toHaveBeenCalledWith("onStatusChange", listener);
 });

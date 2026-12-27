@@ -5,6 +5,8 @@ What the package can read from the phone.
 - [x] Battery level and whether the phone is charging
 - [x] Low power mode, thermal state and screen brightness
 - [x] Free and total storage
+- [x] An event with the new status when the battery, power mode, thermal state, network, ringer (Android) or brightness (iOS) changes
+- [ ] An event for volume changes
 - [x] Media, ring, alarm and notification volume, and the ringer mode
 - [x] Wi-Fi, cellular, ethernet, other or no network
 - [x] Screen time today and over the last seven days, by hour and by app, with launches per app, leaving out the home screen

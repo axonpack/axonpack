@@ -19,6 +19,7 @@ Android and iOS.
 | `readUsage` | <Platforms android /> |
 | `hasUsageAccess` | <Platforms android /> |
 | `openUsageAccessSettings` | <Platforms android /> |
+| `onStatusChange` | <Platforms android ios /> |
 | `DeviceStatus` | <Platforms android ios /> (some fields Android only) |
 | `DeviceStorage` | <Platforms android ios /> |
 | `DeviceUsage` | <Platforms android /> |
@@ -73,6 +74,25 @@ Whether the user turned on usage access. Always `false` on iOS, which has no suc
 `() => void`
 
 Opens Android's usage access screen. Does nothing on iOS.
+
+## Events
+
+### `onStatusChange(listener)`
+
+`(listener: (status: DeviceStatus) => void) => EventSubscription`
+
+Calls the listener with the new `DeviceStatus` when it changes, while a listener is attached. Call
+`remove()` on the subscription to stop. Returns a subscription whose `remove()` does nothing when
+the module is unavailable.
+
+| Change | Platforms |
+| ------ | --------- |
+| Battery level, charging, low power mode, thermal state, network | <Platforms android ios /> |
+| Ringer mode | <Platforms only android /> |
+| Brightness | <Platforms only ios /> |
+
+Volume changes fire no event on either platform; the new level shows in the next status. A
+brightness change on Android shows the same way.
 
 ## Types
 

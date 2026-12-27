@@ -74,6 +74,7 @@ An [agent skill](https://axonpack.dev/docs/agent-skills) teaches your coding age
 | `readUsage`               | Only for: Android |
 | `hasUsageAccess`          | Only for: Android |
 | `openUsageAccessSettings` | Only for: Android |
+| `onStatusChange`          | Android \| iOS    |
 
 On iOS, `readStatus` returns `null` for `ringer` and for every volume but `media`, since iOS has no
 public API for them. `readUsage` resolves to `null`, because other apps' screen time needs Apple's

@@ -24,6 +24,20 @@ platform has no API for a reading, a reader returns `null` or `false` instead of
 | `ringer` | `normal`, `vibrate` or `silent`. `null` on iOS, which has no public API for the ring/silent switch | <Platforms only android /> |
 | `network` | `wifi`, `cellular`, `ethernet`, `other`, or `none` | |
 
+## Changes
+
+`onStatusChange(listener)` calls your listener with the new status each time it changes. Each
+platform watches what it has a system signal for: the battery, power mode, thermal state and network
+on both, the ringer mode on Android and the brightness on iOS. Volume has no signal on either, so a
+new volume shows in the next status that is sent.
+
+```tsx
+import { onStatusChange } from '@axonpack/expo-device-insights';
+
+const sub = onStatusChange((status) => console.log(status.battery));
+// sub.remove() when you are done
+```
+
 ## Storage
 
 `readStorage()` returns `freeBytes` and `totalBytes` of the volume the app stores its data on. On

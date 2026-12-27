@@ -12,8 +12,22 @@ class AxonpackDeviceInsightsModule : Module() {
   private val context: Context
     get() = requireNotNull(appContext.reactContext) { "React Application Context is null" }
 
+  private var watcher: StatusWatcher? = null
+
   override fun definition() = ModuleDefinition {
     Name("AxonpackDeviceInsights")
+
+    /** The status, each time it changes, while JS has a listener. */
+    Events("onStatusChange")
+
+    OnStartObserving {
+      watcher = StatusWatcher(context) { sendEvent("onStatusChange", it) }.also { it.start() }
+    }
+
+    OnStopObserving {
+      watcher?.stop()
+      watcher = null
+    }
 
     /** Battery, volume, ringer and network. */
     Function("readStatus") { DeviceStatus.read(context) }
