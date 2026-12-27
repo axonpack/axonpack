@@ -1,0 +1,84 @@
+---
+title: Reference
+description: Every export, type, event and Android declaration of the package.
+icon: BookOpen
+---
+
+Import everything from `@axonpack/expo-device-insights`.
+
+## Functions
+
+| Export | Signature | Returns |
+| ------ | --------- | ------- |
+| `isAvailable` | `boolean` constant | `true` when the native module is in the build |
+| `readStatus` | `() => DeviceStatus \| null` | The status now, or `null` when unavailable |
+| `readUsage` | `() => Promise<DeviceUsage \| null>` | Today's and the week's usage, or `null` without usage access or without the module |
+| `readMediaTodayMs` | `() => number \| null` | Milliseconds of audio played today while sharing was on, or `null` when unavailable |
+| `getPermissions` | `() => InsightPermissions` | Both access flags, `false` when unavailable |
+| `openUsageAccessSettings` | `() => void` | Opens Android's usage access screen |
+| `openNotificationAccessSettings` | `() => void` | Opens Android's notification access screen |
+| `isSharing` | `() => boolean` | Whether sharing is on |
+| `startSharing` | `(title: string, text: string) => void` | Starts the service, the media timer, notification forwarding and the 15-minute job |
+| `stopSharing` | `() => void` | Stops all of it and drops queued notifications |
+| `drainNotifications` | `() => PostedNotification[]` | Notifications that arrived while JavaScript was not running, oldest first, up to 50, then cleared |
+| `onNotification` | `(listener: (n: PostedNotification) => void) => EventSubscription` | Subscribes to new notifications |
+| `onTick` | `(listener: () => void) => EventSubscription` | Subscribes to the 15-minute tick |
+
+Without the native module, the functions that return nothing do nothing, and `onNotification` and
+`onTick` return a subscription whose `remove()` does nothing.
+
+## Types
+
+### `DeviceStatus`
+
+| Field | Type |
+| ----- | ---- |
+| `battery` | `number`, `0` to `1` |
+| `charging` | `boolean` |
+| `volume` | `{ media: number; ring: number; alarm: number; notification: number }`, each `0` to `1` |
+| `ringer` | `'normal' \| 'vibrate' \| 'silent'` |
+| `network` | `'wifi' \| 'cellular' \| 'ethernet' \| 'none' \| 'other'` |
+
+### `DeviceUsage`
+
+| Field | Type |
+| ----- | ---- |
+| `todayMs` | `number` |
+| `weekMs` | `number` |
+| `byHour` | `number[]`, 24 entries in milliseconds |
+| `apps` | `{ app: string; label: string; foregroundMs: number; launches: number }[]` |
+
+### `PostedNotification`
+
+| Field | Type |
+| ----- | ---- |
+| `app` | `string`, the package name |
+| `label` | `string`, the app's name |
+| `title` | `string`, up to 500 characters |
+| `text` | `string`, up to 4,000 characters |
+| `postedAt` | `number`, milliseconds since 1970 |
+
+### `InsightPermissions`
+
+| Field | Type |
+| ----- | ---- |
+| `usageAccess` | `boolean` |
+| `notificationAccess` | `boolean` |
+
+## Events
+
+| Event | Fires | Payload |
+| ----- | ----- | ------- |
+| `onNotification` | A notification arrives while sharing is on, notification access is granted and JavaScript is running | `PostedNotification` |
+| `onTick` | Every 15 minutes while sharing is on and JavaScript is running | none |
+
+## Android declarations
+
+| Declaration | Value |
+| ----------- | ----- |
+| Permissions | `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `PACKAGE_USAGE_STATS` |
+| Foreground service | `InsightsService`, type `specialUse`, not exported |
+| Notification listener | `InsightsNotificationListener`, label "Device insights", bound by the system |
+| Queries | The launcher intent, so app names resolve without `QUERY_ALL_PACKAGES` |
+| Background job | One unique 15-minute job named `expo-device-insights` |
+| Stored data | One preferences file, `expo-device-insights`: the sharing flag, the notification wording and the media time per day |

@@ -36,6 +36,12 @@ export const AGENT_PROMPTS: Record<string, AgentPromptEntry> = {
     extra:
       "Add `<UpdatePrompt />` to the root component. Use a mock version only under `__DEV__`.",
   },
+  "expo-device-insights": {
+    pkg: "@axonpack/expo-device-insights",
+    pages: ["installation", "quick-start", "permissions"],
+    extra:
+      "This is Android only. Tell me which readings the app needs, and send me to the settings screens for the two permissions that Android makes the user grant.",
+  },
   "react-native-devtools-tab": {
     pkg: "@axonpack/react-native-devtools-tab",
     pages: ["installation", "quick-start", "production"],

@@ -1,0 +1,53 @@
+---
+title: Readings
+description: What each reader returns, and when it returns null.
+icon: Gauge
+---
+
+Every reader is safe to call anywhere. Where the native module is missing (iOS, web, Expo Go), a
+reader returns `null`, `false`, `[]` or an empty object instead of throwing. Check `isAvailable` when
+you need to tell the cases apart.
+
+## Status
+
+`readStatus()` returns the state right now:
+
+| Field          | Value                                                              |
+| -------------- | ------------------------------------------------------------------ |
+| `battery`      | `0` to `1`. `0` when the device cannot tell                        |
+| `charging`     | `true` while plugged in                                            |
+| `volume`       | `media`, `ring`, `alarm` and `notification`, each `0` to `1`       |
+| `ringer`       | `normal`, `vibrate` or `silent`                                    |
+| `network`      | `wifi`, `cellular`, `ethernet`, `other`, or `none`                 |
+
+## Usage
+
+`readUsage()` needs [usage access](/docs/expo-device-insights/permissions). Without it, it resolves
+to `null`.
+
+| Field      | Value                                                                              |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `todayMs`  | Screen time since midnight, in milliseconds                                        |
+| `weekMs`   | Screen time over the last seven days                                               |
+| `byHour`   | 24 numbers, the milliseconds used in each hour of today                            |
+| `apps`     | Up to 100 apps used today, most used first: `app` (package name), `label`, `foregroundMs`, `launches` |
+
+An app that was already open at midnight counts from the next time it comes to the front. On the day
+the clocks change, the late hours are off by one.
+
+## Media time
+
+`readMediaTodayMs()` is how long any audio played today, in milliseconds. Android keeps no history of
+this, so the package counts it itself, and only while [sharing](/docs/expo-device-insights/sharing) is
+on. Time before sharing started is not known. A session that runs past midnight counts toward the day
+it ends on.
+
+## Notifications
+
+`onNotification(listener)` is called with each notification another app posts, while sharing is on and
+notification access is granted. `drainNotifications()` returns the ones that arrived while your
+JavaScript was not running, oldest first, and clears them. At most 50 are kept.
+
+A notification has `app` (package name), `label`, `title` (up to 500 characters), `text` (up to 4,000)
+and `postedAt` (milliseconds since 1970). Ongoing notifications, group summaries, empty ones and your
+own app's are skipped.

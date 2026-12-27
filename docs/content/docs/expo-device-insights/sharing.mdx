@@ -1,0 +1,45 @@
+---
+title: Sharing
+description: The foreground service that keeps readings going, and the notification that says so.
+icon: Share2
+---
+
+Some readings need the app to stay alive: media time and notification forwarding. `startSharing`
+turns that on, and `stopSharing` turns it off.
+
+```tsx
+import { isSharing, startSharing, stopSharing } from '@axonpack/expo-device-insights';
+
+startSharing('Sharing with your family', 'Battery, screen time and notifications are shared.');
+isSharing(); // true
+stopSharing();
+```
+
+## What starts
+
+- A foreground service with an ongoing notification the user cannot swipe away. You supply its title
+  and text, so you can translate them. Tapping it opens your app.
+- The media timer.
+- The notification listener forwards notifications, once notification access is on.
+- A background job every 15 minutes (the least Android allows). It brings the service back if the
+  system stopped it, and fires the `onTick` event. `onTick` does nothing while no JavaScript is
+  running, so a snapshot cannot go out while the app process is dead.
+
+The choice survives the app being killed, and the job restarts the service. Android 12 and later
+refuse to start a foreground service from the background, so after a reboot or a kill, the service
+returns the next time the user opens the app.
+
+## Tick
+
+```tsx
+import { onTick } from '@axonpack/expo-device-insights';
+
+const sub = onTick(() => {
+  // read and send a snapshot
+});
+```
+
+## Stopping
+
+`stopSharing()` stops the service, cancels the job, stops forwarding notifications and discards any
+that were waiting.

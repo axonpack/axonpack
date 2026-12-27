@@ -1,0 +1,36 @@
+---
+title: Troubleshooting
+description: Why a reader returns null, and what to check.
+icon: LifeBuoy
+---
+
+## `isAvailable` is false
+
+The app build has no native module. Expo Go cannot load it, and neither can iOS or the web. Make a
+development build with `npx expo run:android` after installing the package.
+
+## `readUsage()` returns null
+
+Usage access is off. Check `getPermissions().usageAccess`, call `openUsageAccessSettings()`, and
+read again when the user returns.
+
+## No notifications arrive
+
+Check all three: `getPermissions().notificationAccess` is `true`, `isSharing()` is `true`, and the
+notification is not ongoing, empty, a group summary or from your own app. Notifications that arrived
+while JavaScript was not running are in `drainNotifications()`.
+
+## The sharing notification does not show
+
+On Android 13 and later, the app needs the notifications permission to show it. Ask for it before
+`startSharing`, for example with `expo-notifications`. The service still runs without it, but the user
+cannot see it.
+
+## Media time is lower than expected
+
+It counts only while sharing is on. Time before `startSharing` is not known.
+
+## The service is gone after a restart
+
+Android 12 and later stop a foreground service from starting in the background. It returns the next
+time the user opens the app, and the background job brings it back after that.

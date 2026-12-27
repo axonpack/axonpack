@@ -24,6 +24,7 @@ const PACKAGES = [
   { name: '@axonpack/react-native-devtools-tab', slug: 'react-native-devtools-tab' },
   { name: '@axonpack/react-pretty-print', slug: 'react-pretty-print' },
   { name: '@axonpack/in-app-updates', slug: 'in-app-updates' },
+  { name: '@axonpack/expo-device-insights', slug: 'expo-device-insights' },
   { name: '@axonpack/preview', slug: 'preview' },
   { name: '@axonpack/streaming-markdown', slug: 'streaming-markdown' },
   { name: '@axonpack/expo-template', slug: 'expo-template' },

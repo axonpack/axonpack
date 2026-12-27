@@ -1,0 +1,37 @@
+---
+title: Permissions
+description: The two access settings Android makes the user turn on, and how to send them there.
+icon: ShieldCheck
+---
+
+Screen time and notifications are private, so Android never shows a pop-up for them. The user turns
+each one on in a system screen. Your app opens that screen and checks the result when the user comes
+back.
+
+## Check
+
+```tsx
+import { getPermissions } from '@axonpack/expo-device-insights';
+
+const { usageAccess, notificationAccess } = getPermissions();
+```
+
+## Usage access
+
+Needed for `readUsage()`. Open the screen with `openUsageAccessSettings()`. The user picks your app
+in the list and turns on "Allow usage tracking".
+
+## Notification access
+
+Needed for `onNotification()` and `drainNotifications()`. Open the screen with
+`openNotificationAccessSettings()`. The user picks your app and turns it on. The listener is
+called "Device insights" in that list. Override the label by setting `android:label` on the
+`InsightsNotificationListener` service in your own manifest.
+
+## Good practice
+
+- Explain why before you open the screen. The user lands in a system page with no context.
+- Check `getPermissions()` again when the app returns to the foreground (`AppState`), since the user
+  came back from Settings.
+- Never read in secret. While sharing is on, the package keeps a notification showing. See
+  [Sharing](/docs/expo-device-insights/sharing).

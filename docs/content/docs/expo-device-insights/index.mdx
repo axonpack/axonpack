@@ -1,0 +1,53 @@
+---
+title: Overview
+description: Read an Android phone's battery, volume, network, screen time, app usage and notifications from JavaScript.
+icon: House
+---
+
+This package reads how an Android phone is doing: the battery, the volume levels, the network, how
+long the screen was used today, which apps were used, and which notifications arrived. You need it
+when your app shows that to someone, for example a parent looking at a child's phone.
+
+<AgentPrompt name="expo-device-insights" />
+
+```sh
+npx expo install @axonpack/expo-device-insights
+```
+
+<LatestRelease slug="expo-device-insights" />
+
+```tsx
+import { readStatus } from '@axonpack/expo-device-insights';
+import { Text } from 'react-native';
+
+export const Battery = () => {
+  const status = readStatus();
+  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Not on Android'}</Text>;
+};
+```
+
+It has native Kotlin code, so it needs a [development build](/docs/expo-device-insights/installation).
+It does not run in Expo Go. On iOS, on the web and in a build without the module, every reader says
+it is unavailable instead of throwing.
+
+## For AI agents
+
+The `axonpack` agent skill has your coding agent set this package up and use it from these docs.
+[Agent skill](/docs/agent-skills) has the command for each package manager.
+
+```sh
+npx skills add axonpack/skills
+```
+
+## What it reads
+
+| Reading            | Needs the user to grant something? | Page                                           |
+| ------------------ | ---------------------------------- | ---------------------------------------------- |
+| Battery, charging, volume, ringer, network | No                | [Readings](/docs/expo-device-insights/readings) |
+| Media time today   | No, but sharing must be on          | [Readings](/docs/expo-device-insights/readings) |
+| Screen time and app usage | Usage access in Settings    | [Permissions](/docs/expo-device-insights/permissions) |
+| Notifications from other apps | Notification access in Settings | [Permissions](/docs/expo-device-insights/permissions) |
+
+Screen time, app usage and notifications are private. Android makes the user grant each one in a
+system screen, and while sharing is on, an ongoing notification tells them it is running. See
+[Sharing](/docs/expo-device-insights/sharing).
