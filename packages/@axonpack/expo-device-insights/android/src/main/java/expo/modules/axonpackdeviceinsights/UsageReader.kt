@@ -1,5 +1,6 @@
 package expo.modules.axonpackdeviceinsights
 
+import android.Manifest
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -21,6 +22,10 @@ internal object UsageReader {
     } else {
       @Suppress("DEPRECATION")
       ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+    }
+    // MODE_DEFAULT leaves it to the permission, which some devices grant that way.
+    if (mode == AppOpsManager.MODE_DEFAULT) {
+      return context.checkSelfPermission(Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED
     }
     return mode == AppOpsManager.MODE_ALLOWED
   }
