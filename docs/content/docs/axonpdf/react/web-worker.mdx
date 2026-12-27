@@ -40,7 +40,7 @@ There is no `.wasm` file to handle and nothing to put in `public/`:
 import { createPDFWorker, usePDFWorker } from '@axonpdf/react/worker';
 
 const reportWorker = createPDFWorker(
-  () => new Worker(new URL('./axonpdf.worker.js', import.meta.url), { type: 'module' }),
+  () => new Worker(new URL('./pdf/axonpdf.worker.js', import.meta.url), { type: 'module' }),
 );
 
 export function ReportDownload({ rows }) {
@@ -240,6 +240,10 @@ calls it gets its own worker.
 When `worker` is set, the component renders from `props` in the worker, and `document` (or
 `children` on `PDFViewer`) is not used. Pass one or the other.
 
+With `worker` set, the three components also render on a server: they show their empty first state
+there and start the render in the browser. So in Next.js they need no `next/dynamic`, only the
+`'use client'` line.
+
 ## Calling the worker with renderInWorker
 
 `renderInWorker` is the lower-level way to call the worker, outside React or when you want the
@@ -325,7 +329,8 @@ prop that prints page numbers, a Canvas `paint`, a hyphenation callback, or a da
   [Without a bundler](#without-a-bundler-or-from-public).
 - The build fails with "The JSX syntax extension is not currently enabled". A `.js` file has JSX in
   it. Name it `.jsx` or `.tsx` and let the bundler compile it.
-- Under `vite` the terminal shows `window is not defined` and the PDF stays on "Preparing...".
+- Under `vite` the terminal shows `window is not defined` and the PDF shows `The PDF worker failed:
+  Uncaught ReferenceError: window is not defined`.
   The worker imports a `.jsx` or `.tsx` file that fast refresh changed. Leave its folder out of
   `@vitejs/plugin-react`, as in [With a bundler](#with-a-bundler).
 - `useState is not a function or its return value is not iterable` while Next.js prerenders a page.
@@ -338,6 +343,9 @@ prop that prints page numbers, a Canvas `paint`, a hyphenation callback, or a da
   answered with an HTML page. Build it again with the condition, as in
   [Without a bundler](#without-a-bundler-or-from-public).
 - A registered font isn't used. `Font.register` ran on the page, not in the worker file.
+- The PDF shows the error `The PDF worker failed: ...`. The worker's script didn't load, or threw as it
+  started; the rest of the message is the worker's own error. `createPDFWorker` starts a new worker
+  on the next render.
 - The error `The worker's props can't be sent to it: ... could not be cloned`. A prop holds a
   function or a React element. Pass plain data instead.
 
