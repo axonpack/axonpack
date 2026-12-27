@@ -5,7 +5,7 @@ What the package can read from the phone.
 - [x] Battery level and whether the phone is charging
 - [x] Media, ring, alarm and notification volume, and the ringer mode
 - [x] Wi-Fi, cellular, ethernet, other or no network
-- [x] Screen time today and over the last seven days, by hour and by app, with launches per app
+- [x] Screen time today and over the last seven days, by hour and by app, with launches per app, leaving out the home screen
 - [x] Every reader says it is unavailable instead of throwing on iOS, the web and Expo Go
 - [ ] Per-app usage for past days
 - [ ] Network name or signal strength

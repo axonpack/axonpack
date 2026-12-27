@@ -4,6 +4,7 @@ import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
@@ -41,6 +42,10 @@ internal object UsageReader {
     val launches = HashMap<String, Int>()
     val resumedAt = HashMap<String, Long>()
     var lastForeground: String? = null
+    // The home screen is not screen time, as in the system's own screen time view.
+    val home = context.packageManager
+      .resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+      ?.activityInfo?.packageName
 
     // ponytail: hours are counted from midnight in ms, so a DST day shifts the late hours by one.
     fun add(app: String, start: Long, end: Long) {
@@ -60,6 +65,10 @@ internal object UsageReader {
     while (events.hasNextEvent()) {
       events.getNextEvent(event)
       val app = event.packageName ?: continue
+      if (app == home) {
+        lastForeground = app
+        continue
+      }
       @Suppress("DEPRECATION")
       when (event.eventType) {
         UsageEvents.Event.MOVE_TO_FOREGROUND -> {

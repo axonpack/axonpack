@@ -7,11 +7,15 @@
     android:name="android.permission.PACKAGE_USAGE_STATS"
     tools:ignore="ProtectedPermissions" />
 
-  <!-- Lets app labels resolve for launcher apps on Android 11+, without QUERY_ALL_PACKAGES. -->
+  <!-- Lets app labels and the home screen resolve on Android 11+, without QUERY_ALL_PACKAGES. -->
   <queries>
     <intent>
       <action android:name="android.intent.action.MAIN" />
       <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.HOME" />
     </intent>
   </queries>
 </manifest>
