@@ -1,0 +1,65 @@
+---
+title: Flutter
+description: Every class, parameter and command of the inlayer package on pub.dev.
+icon: Feather
+---
+
+`import 'package:inlayer/inlayer.dart';` exports:
+
+| Name                 | Kind     | What it is                                                     |
+| -------------------- | -------- | -------------------------------------------------------------- |
+| `InlayerView`        | widget   | Serves and shows the bundled `inlayer-www` folder              |
+| `InlayerController`  | class    | Calls the page, goes back, reloads                             |
+| `InlayerMediaPolicy` | enum     | `deny`, `prompt`, `grant`                                      |
+| `InlayerRoute`       | class    | `InlayerRoute(RegExp match, InlayerTarget target)`             |
+| `InlayerTarget`      | enum     | `web`, `native`, `external`                                    |
+| `InlayerHandler`     | typedef  | `FutureOr<Object?> Function(List<Object?> args)`               |
+| `InlayerBridgeError` | class    | `InlayerBridgeError(String code, String message)`, a failed call |
+| `InlayerBridgeCall`  | class    | `method`, `time` and `error` (the code, when the call failed)  |
+| `InlayerWebError`    | class    | `message` and `stack` of an error the page didn't catch        |
+| `bundleOrigin()`     | function | `inlayer://localhost` on iOS, `https://inlayer.localhost` on Android |
+
+## `InlayerView`
+
+| Parameter       | Type                                | What it does                                                                                                                                        |
+| --------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `path`          | `String`                            | Path to open, default `/`. A new value moves the running page there, as a deep link would.                                                          |
+| `handlers`      | `Map<String, InlayerHandler>`       | The methods the page can call. Each gets the arguments as a list and returns a JSON value, or a future of one.                                      |
+| `routes`        | `List<InlayerRoute>`                | Rules for full page loads, checked in order.                                                                                                        |
+| `controller`    | `InlayerController?`                | Calls the page, goes back, reloads.                                                                                                                 |
+| `onNativeRoute` | `void Function(String path)?`       | Called when a `native` rule stops a load.                                                                                                           |
+| `onBridgeCall`  | `void Function(InlayerBridgeCall)?` | Called after each call from the page, with `method`, `time` and the error code if it failed.                                                        |
+| `onWebError`    | `void Function(InlayerWebError)?`   | Called with errors and rejections the page didn't catch, and once per page load when the page speaks another protocol version.                      |
+| `devServerUrl`  | `String?`                           | In debug builds, loads this dev server instead of the bundle. Release builds ignore it.                                                             |
+| `media`         | `InlayerMediaPolicy`                | Camera and microphone for the page. Default `prompt`.                                                                                               |
+
+In debug builds, with `_inlayer/contract.json` in the export, the view prints a line for each
+contract method `handlers` lacks and each handler the contract doesn't list.
+
+## `InlayerController`
+
+| Method                 | What it does                                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `call(method, [args])` | Calls a `web` method of the page and completes with its result. Calls wait until the page has loaded its bridge. |
+| `send(method, [args])` | Sends a `web` method to the page as a signal, without waiting. Its result and errors are dropped.                |
+| `goBack()`             | Goes back in the web app's history.                                                                              |
+| `reload()`             | Reloads the page.                                                                                                |
+
+Calls fail with `InlayerBridgeError`, whose `code` is `UNKNOWN_METHOD`, `HANDLER_FAILED`, `VERSION`,
+`TIMEOUT` (no answer in 30 seconds, or the page reloaded after it got the call) or `UNAVAILABLE`
+(no `InlayerView` uses the controller).
+
+## `dart run inlayer:bundle`
+
+```sh
+dart run inlayer:bundle <export dir>
+```
+
+Run it in the folder that holds the app's `pubspec.yaml`.
+
+| Output or error                                                       | Exit code |
+| --------------------------------------------------------------------- | --------- |
+| `Copied <dir> into inlayer-www/ (<n> folders listed in pubspec.yaml)` | 0         |
+| ``<dir>/_inlayer/routes.json is missing. Run `inlayer build` first.`` | 1         |
+| `No pubspec.yaml in <folder>`                                         | 1         |
+| `Usage: dart run inlayer:bundle <export dir>`                         | 64        |

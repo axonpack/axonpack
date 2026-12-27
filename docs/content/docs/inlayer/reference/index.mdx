@@ -1,0 +1,35 @@
+---
+title: Reference
+description: Where each inlayer package's exports, options, error codes and commands are listed.
+icon: BookOpen
+---
+
+| Package                 | Page                                                    |
+| ----------------------- | ------------------------------------------------------- |
+| `@inlayer/web`          | [@inlayer/web](/docs/inlayer/reference/web)             |
+| `@inlayer/react-native` | [@inlayer/react-native](/docs/inlayer/reference/react-native) |
+| `inlayer` (Flutter)     | [Flutter](/docs/inlayer/reference/flutter)              |
+| `dev.axonpack:inlayer`  | [Kotlin Multiplatform](/docs/inlayer/reference/kmp)     |
+
+## Error codes
+
+Every package uses the same codes.
+
+| Code             | When                                                                         |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `UNKNOWN_METHOD` | The other side has no handler for the method                                 |
+| `FORBIDDEN`      | The app refused the call: it came from another origin or a frame in the page |
+| `HANDLER_FAILED` | The handler threw. `message` is its error message                            |
+| `VERSION`        | The two sides speak different protocol versions                              |
+| `TIMEOUT`        | No answer within the timeout (30 seconds by default), or the page reloaded   |
+| `UNAVAILABLE`    | The page isn't running inside an app, or (Flutter) no view uses the controller |
+
+## Files in the export
+
+| File                       | Written by                     | What it holds                                                  |
+| -------------------------- | ------------------------------ | -------------------------------------------------------------- |
+| `_inlayer/routes.json`     | `inlayer build`                | The route table, the 404 or SPA fallback, and the CSP          |
+| `_inlayer/contract.json`   | `inlayer build --contract`     | `{ "version": 1, "native": [...], "web": [...] }`, method names only |
+
+The formats are specified in [`spec/`](https://github.com/axonpack/inlayer/tree/main/spec) in the
+repository.

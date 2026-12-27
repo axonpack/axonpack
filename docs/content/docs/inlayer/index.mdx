@@ -1,0 +1,83 @@
+---
+title: Overview
+description: Run a Next.js export, a single-page app or a static site inside a native app, served from a fixed origin with no local server, and call native code from the page.
+icon: House
+---
+
+inlayer runs a static web build (a Next.js export, a single-page app or a plain static site) inside
+a native app. The app ships the build in its bundle and serves it from a fixed origin inside the app,
+with no local server. Every route resolves from the build's own output, including Next's `[id]`,
+`[...slug]` and `[[...opt]]` pages, and the page and the app call each other through one typed
+contract.
+
+<Callout>
+  inlayer lives in its own repository, [github.com/axonpack/inlayer](https://github.com/axonpack/inlayer),
+  and is documented here with the rest of Axonpack. It publishes to npm and pub.dev. The Kotlin
+  Multiplatform library is set up to publish to Maven Central, but no version is there yet.
+</Callout>
+
+<LatestRelease slug="inlayer" />
+
+## The packages
+
+The web app always uses `@inlayer/web`. The native app uses the host for its framework.
+
+| Package                 | Registry                                                          | What it is                                                         | Setup                                  |
+| ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------- |
+| `@inlayer/web`          | [npm](https://www.npmjs.com/package/@inlayer/web)                 | What the page imports to call the app, plus the `inlayer` build CLI | [The web app](/docs/inlayer/web)       |
+| `@inlayer/react-native` | [npm](https://www.npmjs.com/package/@inlayer/react-native)        | The React Native host: a view, the bridge's app side and an Expo config plugin | [React Native](/docs/inlayer/react-native) |
+| `inlayer`               | [pub.dev](https://pub.dev/packages/inlayer)                       | The Flutter host for iOS and Android                               | [Flutter](/docs/inlayer/flutter)       |
+| `dev.axonpack:inlayer`  | Maven Central (not published yet)                                 | The Kotlin Multiplatform host for Compose on Android and iOS        | [Kotlin Multiplatform](/docs/inlayer/kmp) |
+
+All four share one version number. Use the same version for the page and the app.
+
+## How it works
+
+1. `inlayer build` builds the web app with `INLAYER=1` set and writes a route table,
+   `_inlayer/routes.json`, into the export.
+2. The native app bundles the export in a folder named `inlayer-www`.
+3. The host serves that folder on `inlayer://localhost` on iOS (a `WKURLSchemeHandler`) and on
+   `https://inlayer.localhost` on Android (request interception). Both are secure contexts, and they
+   stay the same on every launch, so `localStorage` and `IndexedDB` survive.
+4. Each request path goes through the route table, so a reload or a deep link on `/items/42` gets
+   the page Next exported for `/items/[id]`.
+5. The page calls `bridge.native.getUser("42")` and the app's handler answers. The app calls the
+   page the same way.
+
+```ts
+// bridge.ts, in the web app
+import { inlayer } from "@inlayer/web";
+import type { InlayerContract } from "@inlayer/web";
+
+export type AppBridge = InlayerContract<{
+  native: { getUser(id: string): { name: string }; track(event: string): void };
+  web: { cartCount(): number };
+}>;
+
+export const bridge = inlayer<AppBridge>({ web: { cartCount: () => cart.length } });
+
+const user = await bridge.native.getUser("42"); // waits for the app
+bridge.native.$track("opened"); // a signal: sends and returns at once
+```
+
+## What it does
+
+| Feature                 | What you get                                                                                  | Page                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Fixed in-app origin     | No local server, no port, no cleartext traffic; storage survives launches                     | [Routing](/docs/inlayer/routing)         |
+| Routes from the build   | Static pages, `[id]`, `[...slug]`, `[[...opt]]`, SPA fallback and a real 404                  | [Routing](/docs/inlayer/routing)         |
+| Typed bridge            | One TypeScript contract for both sides, calls with replies and `$` signals that don't wait    | [The bridge](/docs/inlayer/bridge)       |
+| Browser-safe web code   | `.inlayer.*` file variants for the app build; the bridge reports `available: false` in a browser | [The web app](/docs/inlayer/web)      |
+| Navigation              | Android back and the iOS swipe walk the page's history; rules send paths to native screens or the browser | [Routing](/docs/inlayer/routing) |
+| Camera and microphone   | `getUserMedia` answered by a `deny`, `prompt` or `grant` policy, for the app origin only        | [Camera and microphone](/docs/inlayer/media) |
+| Locked to the app origin | Only the main frame on the app origin can call the app; a CSP on every HTML response         | [Security](/docs/inlayer/security)       |
+
+## What it doesn't do
+
+- **Server features.** Middleware, API routes, Server Actions, ISR and server rendering need a
+  server, and a static export has none. Next.js is supported with `output: 'export'` only.
+- **Updates without an app release.** The web build ships inside the app, so a new web build needs
+  a new app build.
+- **Cookies on iOS.** WebKit keeps no cookies for a custom scheme. See [Web storage](/docs/inlayer/storage).
+- **Native features of its own.** inlayer has no camera, storage or HTTP API. The app implements
+  what the page needs as bridge methods.

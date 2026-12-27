@@ -1,0 +1,96 @@
+---
+title: Installation
+description: What each host needs, the packages to install, and the order the setup goes in.
+icon: Download
+---
+
+<AgentPrompt name="inlayer" />
+
+An inlayer app has two halves: the web app, which installs `@inlayer/web`, and the native app, which
+installs the host for its framework. Both halves use the same inlayer version.
+
+## Requirements
+
+| Host                  | Package                 | Needs                                                                                                                                  |
+| --------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| React Native          | `@inlayer/react-native` | React Native 0.80 or later with the New Architecture, iOS 15.1+, Android 7 (API 24)+. The config plugin needs Expo SDK 55 or later.    |
+| Flutter               | `inlayer` on pub.dev    | Flutter 3.50 or later (Dart 3.14), iOS 15.1+, Android 7 (API 24)+                                                                       |
+| Kotlin Multiplatform  | `dev.axonpack:inlayer`  | Compose Multiplatform on Android and iOS. Not on Maven Central yet.                                                                     |
+
+On Android every host needs a system web view with `WEB_MESSAGE_LISTENER` and `DOCUMENT_START_SCRIPT`,
+which any recent Android System WebView has.
+
+The web app can be a Next.js 15 or 16 app (App Router or Pages Router) with `output: 'export'`, a
+Vite or other single-page app, or a plain static site.
+
+## Install
+
+<Tabs items={["React Native", "Flutter", "Kotlin Multiplatform"]}>
+  <Tab value="React Native">
+    In the web app:
+
+    ```sh
+    npm install @inlayer/web
+    ```
+
+    In the React Native app (it imports the contract type from `@inlayer/web` too):
+
+    ```sh
+    npm install @inlayer/react-native @inlayer/web
+    ```
+
+    The package has native code, so it needs a development or release build, not Expo Go.
+
+  </Tab>
+  <Tab value="Flutter">
+    In the web app:
+
+    ```sh
+    npm install @inlayer/web
+    ```
+
+    In the Flutter app:
+
+    ```sh
+    flutter pub add inlayer
+    ```
+
+  </Tab>
+  <Tab value="Kotlin Multiplatform">
+    In the web app:
+
+    ```sh
+    npm install @inlayer/web
+    ```
+
+    The Kotlin library isn't on Maven Central yet, so add it from the repository for now. See
+    [Kotlin Multiplatform](/docs/inlayer/kmp#add-the-library).
+
+  </Tab>
+</Tabs>
+
+## Set it up
+
+<Steps>
+<Step>
+
+**Set up the web app.** Define the contract, connect the page and add the build config for Next.js
+or Vite. See [The web app](/docs/inlayer/web).
+
+</Step>
+<Step>
+
+**Build the web app with `inlayer build`.** Check: the export folder has `_inlayer/routes.json`.
+
+</Step>
+<Step>
+
+**Bundle the export and show it in the native app.** See [React Native](/docs/inlayer/react-native),
+[Flutter](/docs/inlayer/flutter) or [Kotlin Multiplatform](/docs/inlayer/kmp). Check: the app opens
+the page, and a call to a `native` method returns a value.
+
+</Step>
+</Steps>
+
+Repeat the build and bundle steps after every change to the web app. In development, load the web
+dev server instead with `devServerUrl` (React Native and Flutter).

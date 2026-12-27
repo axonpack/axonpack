@@ -1,0 +1,90 @@
+---
+title: Flutter
+description: Copy the web build into Flutter assets with dart run inlayer:bundle, show it with InlayerView, and answer the page from Dart.
+icon: Feather
+---
+
+`inlayer` on pub.dev is the Flutter host for iOS and Android. The web build ships as Flutter assets
+and is served from the app origin with no local server.
+
+```sh
+flutter pub add inlayer
+```
+
+## Bundle the web build
+
+Build the web app with `inlayer build` (see [The web app](/docs/inlayer/web)), then copy the export
+into the Flutter app. Run this in the folder that holds the app's `pubspec.yaml`:
+
+```sh
+dart run inlayer:bundle ../web/out
+```
+
+It replaces `inlayer-www/` with the export, puts `x.inlayer.html` in place of `x.html`, and lists
+every folder of `inlayer-www/` under `flutter: assets:` in `pubspec.yaml`, since Flutter doesn't
+include subfolders on its own. Its lines sit between two `# inlayer-www` comments, and a later run
+rewrites only those lines. Folders whose names start with `_` (`_inlayer/`, `_next/`) and file names
+with `[`, `]` or `$` all reach the app. Run it again after each web build.
+
+| Output or error                                                       | Exit code |
+| --------------------------------------------------------------------- | --------- |
+| `Copied <dir> into inlayer-www/ (<n> folders listed in pubspec.yaml)` | 0         |
+| ``<dir>/_inlayer/routes.json is missing. Run `inlayer build` first.`` | 1         |
+| `No pubspec.yaml in <folder>`                                         | 1         |
+| `Usage: dart run inlayer:bundle <export dir>`                         | 64        |
+
+## Show the web app
+
+```dart
+import 'dart:io';
+
+import 'package:inlayer/inlayer.dart';
+
+final controller = InlayerController();
+
+InlayerView(
+  path: '/items/42',
+  controller: controller,
+  handlers: {
+    'getPlatform': (args) => Platform.operatingSystem,
+    'track': (args) => analytics.log(args.first as String),
+  },
+  routes: [InlayerRoute(RegExp(r'^/native-only/'), InlayerTarget.native)],
+  onNativeRoute: (path) => Navigator.of(context).pushNamed(path),
+);
+```
+
+Handlers use the contract's plain method names. Each gets the arguments as a list and returns a JSON
+value or a future of one. To fail a call with your own message, throw
+`InlayerBridgeError('HANDLER_FAILED', 'message')`. Anything else a handler throws reaches the page as
+`HANDLER_FAILED` with the error's `toString()`.
+
+In debug builds, when the export has `_inlayer/contract.json` (from `inlayer build --contract`), the
+view prints a line for each method the contract lists that `handlers` lacks, and for each handler the
+contract doesn't list.
+
+Check: the page shows, and a page call to `getPlatform` returns `ios` or `android`.
+
+## Call the page
+
+```dart
+final count = await controller.call('cartCount');
+controller.send('showBanner', ['Saved']); // doesn't wait
+```
+
+Calls wait until the page has loaded its bridge. `send` reaches the page's `showBanner` handler as a
+signal, and drops its result and errors.
+
+## Back navigation
+
+On Android the back button walks the web history while there is any, through a `PopScope`. That
+needs a route above the view, which `MaterialApp`, `CupertinoApp` and `WidgetsApp` with
+`onGenerateRoute` all give. On iOS the swipe from the left edge walks the web history.
+
+## Develop against the dev server
+
+Pass `devServerUrl: 'http://localhost:3000'` to load the web dev server in debug builds. Release
+builds ignore it. The dev server's origin isn't the app origin, so its camera and microphone
+requests are refused.
+
+Every parameter and class is in the [Flutter reference](/docs/inlayer/reference/flutter).

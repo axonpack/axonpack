@@ -1,0 +1,132 @@
+---
+title: "@inlayer/web"
+description: Every export of @inlayer/web, @inlayer/web/next, @inlayer/web/vite and @inlayer/web/host, and every option, output line and exit code of the inlayer CLI.
+icon: Globe
+---
+
+## `@inlayer/web`
+
+| Export            | Kind     | What it is                                                      |
+| ----------------- | -------- | --------------------------------------------------------------- |
+| `inlayer(options)` | function | Connects the page to the app and returns a `WebBridge`          |
+| `InlayerError`    | class    | The error a failed call rejects with                            |
+| `InlayerContract` | type     | Declares the methods each side implements                       |
+| `Handlers<S>`     | type     | The functions one side implements                               |
+| `Caller<S>`       | type     | Calls into the other side, with a `$` twin of every method      |
+| `InlayerOptions<C>` | type   | The options of `inlayer`                                        |
+| `WebBridge<C>`    | type     | What `inlayer` returns                                          |
+| `ErrorCode`       | type     | The union of error codes                                        |
+
+### `inlayer(options)`
+
+```ts
+function inlayer<C>(options: InlayerOptions<C>): WebBridge<C>;
+```
+
+| Option      | Type                    | What it does                                                                            |
+| ----------- | ----------------------- | --------------------------------------------------------------------------------------- |
+| `web`       | `Handlers<C["web"]>`    | The methods the app can call on this page. A missing or extra one is a type error.      |
+| `timeoutMs` | `number`                | How long a call to the app waits before `TIMEOUT`. Default 30000. The first call to `inlayer` sets it. |
+
+Call it once in code that every page loads. A later call replaces the handlers. It installs the
+bridge, reports uncaught errors and unhandled rejections to the app, and tells the app the page is
+ready.
+
+| `WebBridge` field | Type                  | What it is                                                                          |
+| ----------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| `native`          | `Caller<C["native"]>` | `native.getUser(...)` returns a promise; `native.$getUser(...)` sends a signal and returns `void` |
+| `available`       | `boolean`             | True inside an inlayer host. False in a plain browser and during server rendering.  |
+
+When `available` is false, every call rejects at once with `UNAVAILABLE` and every `$` call does
+nothing.
+
+When the app speaks another protocol version, the page logs `Protocol mismatch: the app speaks <n>
+and the page speaks 2. Use the same inlayer version for @inlayer/web and the app's inlayer package.`
+with `console.error`, once per load.
+
+### `InlayerContract`
+
+```ts
+type AppBridge = InlayerContract<{
+  native: { getUser(id: string): User; track(event: string): void };
+  web: { cartCount(): number; refresh(): void };
+}>;
+```
+
+A method declares the value it returns, or a promise of it. A key that starts with `$` is a type
+error: every method already has a `$` twin on the caller's side.
+
+### `InlayerError`
+
+```ts
+class InlayerError extends Error {
+  readonly code: ErrorCode;
+  name: "InlayerError";
+}
+```
+
+`code` is one of `UNKNOWN_METHOD`, `FORBIDDEN`, `HANDLER_FAILED`, `VERSION`, `TIMEOUT` and
+`UNAVAILABLE` (see [Errors](/docs/inlayer/bridge#errors)).
+
+## `@inlayer/web/next`
+
+| Export                       | What it does                                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `withInlayer(config)`        | Wraps a Next config. In an inlayer build it sets `output: "export"`, unoptimized images, the `.inlayer.*` extensions for webpack and Turbopack, and a separate webpack cache name. Otherwise it returns `config` unchanged. |
+| `placeholderParams(segment)` | `generateStaticParams` for an App Router dynamic page. Pass the segment as its folder spells it: `"id"` for `[id]`, `"...slug"` for `[...slug]`, `"[...slug]"` for `[[...slug]]`. In an inlayer build it exports one placeholder page that serves every value; in other builds it returns no params. |
+
+## `@inlayer/web/vite`
+
+| Export      | What it does                                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `inlayer()` | A Vite plugin. In an inlayer build it resolves `./name` to the `.inlayer.*` variants first, and builds from `index.inlayer.html` when it sits next to `index.html`. Other builds are left alone. |
+
+## `@inlayer/web/host`
+
+For inlayer hosts written in JavaScript (`@inlayer/react-native` uses it). Web code doesn't need it,
+and it moves together with the host packages.
+
+| Export                                   | What it is                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `createPeer(options)`                    | One side of the bridge: answers calls, makes calls and signals, matches replies               |
+| `mismatchMessage(other, version)`        | The `Protocol mismatch: …` text for a peer on another version                                 |
+| `PROTOCOL`                               | The protocol version, `2`                                                                      |
+| `TRANSPORT`, `EVENT`                     | The names of the injected transport (`__inlayerTransport`) and the page event (`__inlayer`)    |
+| `NAVIGATE`, `WEB_ERROR`                  | The reserved methods `inlayer:navigate` and `inlayer:error`                                    |
+| `InlayerError`                           | As above                                                                                       |
+| `Peer`, `PeerOptions`, `AnyContract`, `Caller`, `Handlers`, `InlayerContract`, `ErrorCode`, `Sender` | Types                                   |
+
+| `PeerOptions` field | What it does                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `handlers`          | Methods the other side may call, including the reserved ones this side answers         |
+| `send(text)`        | Hands a message's text to the transport                                                 |
+| `timeoutMs`         | Call timeout, default 30000                                                             |
+| `waitForReady`      | Host only: hold outgoing messages until the page sends `ready`                          |
+| `origin`            | Host only: the app origin. Calls from another origin or a frame get `FORBIDDEN`         |
+| `onMismatch(version)` | Called with the other side's version the first time it differs, and again after `reset` |
+
+## CLI
+
+```
+inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file>] [--skip-build]
+```
+
+| Argument or option | Default                     | What it does                                                         |
+| ------------------ | --------------------------- | -------------------------------------------------------------------- |
+| `next`             |                             | Runs `npx next build` with `INLAYER=1`, then builds the route table from `.next/routes-manifest.json` |
+| `spa`              |                             | Runs `npm run build` with `INLAYER=1`; unknown paths get `index.html` |
+| `static`           |                             | Runs `npm run build` with `INLAYER=1`; unknown paths get `404.html`   |
+| `--out <dir>`      | `out` for next, else `dist` | The export folder                                                    |
+| `--csp <policy>`   | the [default policy](/docs/inlayer/security#content-security-policy) | The Content Security Policy sent with every HTML page |
+| `--contract <file>` |                            | Writes `_inlayer/contract.json` with the method names of the first exported type in this file that has `native` and `web`. Uses the project's own TypeScript. |
+| `--skip-build`     |                             | Uses the export already on disk                                      |
+
+| Output                                                                                         | Stream | Exit code |
+| ---------------------------------------------------------------------------------------------- | ------ | --------- |
+| `Wrote _inlayer/routes.json with <n> dynamic routes.`                                          | stdout | 0         |
+| `Wrote _inlayer/contract.json.` (with `--contract`)                                            | stdout | 0         |
+| `Usage: inlayer build <next\|spa\|static> …`                                                   | stderr | 2         |
+| `No index.html in <out>. Build the web app first, or pass --out.`                              | stderr | 1         |
+| `No .next/routes-manifest.json. Wrap next.config with withInlayer and run this in the Next app.` | stderr | 1       |
+| `These dynamic pages weren't exported: <pages>` and a line pointing at `placeholderParams`     | stderr | 1         |
+| The web build itself failed                                                                    | its own | the build's exit code |

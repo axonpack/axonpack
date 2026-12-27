@@ -59,6 +59,14 @@ export const AGENT_PROMPTS: Record<string, AgentPromptEntry> = {
     extra:
       "In a React Native or Expo app, use `@axonpdf/react-native` instead, as the overview says.",
   },
+  inlayer: {
+    start:
+      "Set up inlayer: `@inlayer/web` in the web app, and the inlayer host package in the native app.",
+    pkg: "@inlayer/web",
+    pages: ["installation", "web"],
+    extra:
+      "Check whether the native app is React Native, Flutter or Kotlin Multiplatform, and follow that host's setup page. Use the same inlayer version on both sides.",
+  },
   "expo-template": {
     start:
       "Create a new app from the Axonpack Expo template. Ask me for the app name, then run `npx create-expo-app@latest <name> --template @axonpack/expo-template`.",

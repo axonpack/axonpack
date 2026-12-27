@@ -1,0 +1,152 @@
+---
+title: React Native
+description: Bundle the web build with the Expo config plugin or by hand, show it with InlayerView, and connect the app's side of the bridge.
+icon: Smartphone
+---
+
+`@inlayer/react-native` is the React Native host: a view, the app's side of the bridge, and an Expo
+config plugin that bundles the web build.
+
+```sh
+npm install @inlayer/react-native @inlayer/web
+```
+
+The package brings its own web view: a copy of
+[react-native-webview](https://github.com/react-native-webview/react-native-webview) under its own
+names, with small native hooks that serve the bundled files and answer camera requests. An app that
+also uses react-native-webview keeps working, because the two share no class, package or component
+name. What was copied and changed is in
+[`VENDORED.md`](https://github.com/axonpack/inlayer/blob/main/packages/react-native/VENDORED.md).
+
+## Bundle the web build
+
+Build the web app with `inlayer build` (see [The web app](/docs/inlayer/web)), then point the config
+plugin at the output in `app.json`:
+
+```json
+{
+  "expo": {
+    "plugins": [["@inlayer/react-native", { "webDir": "../web/out" }]]
+  }
+}
+```
+
+At `expo prebuild` the plugin:
+
+- copies `webDir` into `inlayer-www` in the Android assets and in the iOS app (as a folder
+  reference, so paths are kept), and renames each `x.inlayer.html` to `x.html` on the way;
+- fails if `webDir` has no `_inlayer/routes.json`, which means the build didn't run through
+  `inlayer build`;
+- declares `android.permission.INTERNET`, without which Android's web view fails every load with
+  `ERR_CACHE_MISS`;
+- adds `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to the iOS `Info.plist`, so the
+  page can call `getUserMedia`. Values the app already sets are kept;
+- makes sure the Android Gradle plugin's `ignoreAssetsPattern` doesn't skip folders starting with
+  `_`, so `_inlayer/` and `_next/` reach the APK. An app's own pattern is kept, minus its `<dir>_*`
+  entry.
+
+| Option            | Type                            | What it does                                                                     |
+| ----------------- | ------------------------------- | -------------------------------------------------------------------------------- |
+| `webDir`          | `string`                        | The web export, relative to the app. Required.                                   |
+| `media`           | `"deny" \| "prompt" \| "grant"` | `deny` leaves out both iOS usage keys. Use it when every view uses `media="deny"`. |
+| `cameraUsage`     | `string`                        | The `NSCameraUsageDescription` text                                              |
+| `microphoneUsage` | `string`                        | The `NSMicrophoneUsageDescription` text                                          |
+
+Run `expo prebuild` again after each web build, then build the app (`npx expo run:ios`,
+`npx expo run:android`).
+
+### Without the config plugin
+
+Do the same by hand:
+
+- Copy the web build to `android/app/src/main/assets/inlayer-www`, and add it to the iOS app target
+  as a folder reference named `inlayer-www`. Rename `*.inlayer.html` files to `*.html`.
+- Declare `android.permission.INTERNET`.
+- For `getUserMedia` on iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to
+  `Info.plist`.
+- In `android/app/build.gradle`, set a pattern without `<dir>_*`:
+
+  ```groovy
+  android {
+    androidResources {
+      ignoreAssetsPattern = "!.svn:!.cvs:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+  }
+  ```
+
+## Show the web app
+
+The contract lives in the web app's `bridge.ts`. Import its type, create the app's side, and pass it
+to the view:
+
+```tsx
+import { createBridge, InlayerView } from "@inlayer/react-native";
+import { Platform } from "react-native";
+
+// A type-only import, so none of the page's code ends up in the app.
+import type { AppBridge } from "../web/bridge";
+
+const bridge = createBridge<AppBridge>({
+  native: {
+    getPlatform: async () => Platform.OS,
+    track: (event) => console.log("track", event),
+  },
+});
+
+export function Screen({ path }: { path: string }) {
+  return <InlayerView path={path} bridge={bridge} />;
+}
+
+// Elsewhere in the app:
+const count = await bridge.web.cartCount();
+bridge.web.$showBanner("Saved");
+```
+
+`native` must have exactly the contract's methods, by their plain names: a missing or extra one is a
+type error. Create a bridge once, outside render or in `useMemo`, and pass it to one `InlayerView`.
+Calls through `bridge.web` made before the page has loaded wait for it.
+
+Check: the page shows, and a page call to `getPlatform` returns `ios` or `android`.
+
+## Navigate from the app
+
+A new `path` prop moves the page in place, which is how deep links reach it. The ref does the same
+on demand:
+
+```tsx
+import { InlayerView } from "@inlayer/react-native";
+import type { InlayerViewRef } from "@inlayer/react-native";
+import { useRef } from "react";
+import { Button } from "react-native";
+
+export function Shop() {
+  const web = useRef<InlayerViewRef>(null);
+  return (
+    <>
+      <Button title="Cart" onPress={() => web.current?.navigate("/cart")} />
+      <InlayerView ref={web} bridge={bridge} />
+    </>
+  );
+}
+```
+
+`navigate` also works when the path is the same as before. Android back and the iOS swipe walk the
+page's history (`allowsBackForwardNavigationGestures` is on by default).
+
+## Develop against the dev server
+
+```tsx
+<InlayerView bridge={bridge} devServerUrl="http://localhost:3000" />
+```
+
+In development builds the view loads the dev server instead of the bundle, so the web app's hot
+reload works. Release builds ignore `devServerUrl`. The dev server's origin isn't the app origin, so
+the camera and microphone are refused there.
+
+## Your own scripts and messages
+
+`injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
+first. `onMessage` gets only the messages that aren't the bridge's, for example from a devtools
+script you inject.
+
+Every prop and export is in the [`@inlayer/react-native` reference](/docs/inlayer/reference/react-native).

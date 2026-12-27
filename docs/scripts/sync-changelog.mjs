@@ -27,6 +27,7 @@ const PACKAGES = [
   { name: '@axonpack/streaming-markdown', slug: 'streaming-markdown' },
   { name: '@axonpack/expo-template', slug: 'expo-template' },
   { name: '@axonpdf/react', slug: 'axonpdf' },
+  { name: '@inlayer/web', slug: 'inlayer' },
 ];
 
 const OUT_DATA = new URL('../src/lib/releases.generated.ts', import.meta.url);

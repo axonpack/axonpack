@@ -1,0 +1,41 @@
+---
+title: Web storage
+description: What localStorage, IndexedDB and cookies do on the app origin, and where to keep secrets.
+icon: Database
+---
+
+The page runs on a fixed origin that stays the same on every launch, so web storage works the way it
+does in a browser.
+
+| Storage                          | iOS (`inlayer://localhost`)               | Android (`https://inlayer.localhost`) |
+| -------------------------------- | ----------------------------------------- | ------------------------------------- |
+| `localStorage`                   | Works                                     | Works                                 |
+| `IndexedDB`                      | Works                                     | Works                                 |
+| `document.cookie`, plain and `Secure` | Dropped: writes are ignored, reads `""` | Works                              |
+
+## Cookies on iOS
+
+WebKit keeps no cookies for a custom scheme, so on iOS the page has none. Keep state in
+`localStorage` or `IndexedDB` instead, or ask the app for it over the bridge. A login that relies on a
+cookie the server sets won't stick on iOS. Send the token in a header the page adds instead.
+
+## The system can delete it
+
+Web storage lives in the app's own data. Clearing the app's data or uninstalling the app deletes it,
+and iOS and Android can clear website data when the device runs low on space. Treat it as a cache the
+page can rebuild.
+
+## Secrets go through the app
+
+Keep tokens, keys and anything else that must survive in the app, not in web storage. Add bridge
+methods the app backs with the iOS Keychain or the Android Keystore:
+
+```ts
+// bridge.ts
+native: {
+  getToken(): string | null;
+  setToken(token: string): void;
+}
+```
+
+The page then reads the token from the app whenever it needs it, and the app decides where it lives.

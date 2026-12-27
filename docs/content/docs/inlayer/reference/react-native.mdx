@@ -1,0 +1,73 @@
+---
+title: "@inlayer/react-native"
+description: Every export, prop, ref method and config plugin option of @inlayer/react-native.
+icon: Smartphone
+---
+
+| Export                  | Kind      | What it is                                                    |
+| ----------------------- | --------- | ------------------------------------------------------------- |
+| `InlayerView`           | component | The web view that serves and shows the bundle                 |
+| `createBridge(options)` | function  | Creates the app's side of the bridge                          |
+| `bundleOrigin()`        | function  | `inlayer://localhost` on iOS, `https://inlayer.localhost` on Android |
+| `InlayerError`          | class     | From `@inlayer/web`: the error a failed call rejects with     |
+| `BridgeOptions<C>`, `InlayerBridge<C>` | types | The options and result of `createBridge`              |
+| `InlayerViewProps`, `InlayerViewRef` | types | The view's props and ref                                |
+| `RouteRule`, `RouteTarget` | types  | A routing rule and its target                                 |
+| `InlayerContract`, `Handlers`, `Caller` | types | From `@inlayer/web`                                   |
+
+## `createBridge(options)`
+
+| Option       | Type                            | What it does                                                                                                    |
+| ------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `native`     | `Handlers<C["native"]>`         | What the page can call, by plain name. A missing or extra method is a type error. Arguments and results must be JSON values. |
+| `timeoutMs`  | `number`                        | How long a call to the page waits before `TIMEOUT`. Default 30000.                                              |
+| `onWebError` | `({ message, stack? }) => void` | Called with errors the page didn't catch, and once per page load when the page speaks another protocol version. |
+
+It returns `{ web }`. `web.cartCount()` calls the page and returns a promise, and `web.$cartCount()`
+sends a signal and returns `void`. Calls made before the page has loaded wait for it. Create a bridge
+once, outside render or in `useMemo`, and pass it to one `InlayerView`.
+
+## `InlayerView` props
+
+`InlayerView` takes the web view's props (the same as react-native-webview's) except `source`,
+`originWhitelist` and `mediaCapturePermissionGrantType`, plus:
+
+| Prop            | Type                                                           | What it does                                                                                             |
+| --------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `path`          | `string`                                                       | Path to open, default `/`. A later change navigates the page in place, which is how deep links reach it. |
+| `bridge`        | from `createBridge`                                            | The app's side of the bridge.                                                                            |
+| `routes`        | `{ match: RegExp; target: "web" \| "native" \| "external" }[]` | Rules for paths the web app doesn't own, checked in order.                                               |
+| `onNativeRoute` | `(path: string) => void`                                       | Called when a `native` rule matches.                                                                     |
+| `devServerUrl`  | `string`                                                       | In development builds, loads this dev server instead of the bundle, for example `http://localhost:3000`. |
+| `media`         | `"deny" \| "prompt" \| "grant"`                                | How the page's camera and microphone requests are answered. Default `prompt`.                            |
+
+`allowsBackForwardNavigationGestures` is on by default. `injectedJavaScriptBeforeContentLoaded` runs
+after inlayer's own script. `onMessage` gets only messages that aren't the bridge's.
+
+## `InlayerViewRef`
+
+| Method           | What it does                                                                     |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `goBack()`       | Goes back in the page's history                                                  |
+| `reload()`       | Reloads the page                                                                 |
+| `navigate(path)` | Moves the page to `path` in place, like a new `path` prop, even when it's the same path again |
+
+## Config plugin
+
+`["@inlayer/react-native", { webDir, media, cameraUsage, microphoneUsage }]` in `app.json`.
+
+| Option            | Type                            | Default                                         | What it does                                       |
+| ----------------- | ------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| `webDir`          | `string`                        | required                                        | The web export to copy into `inlayer-www`          |
+| `media`           | `"deny" \| "prompt" \| "grant"` |                                                 | `deny` leaves out both iOS usage keys              |
+| `cameraUsage`     | `string`                        | `The app's web pages can use the camera.`       | `NSCameraUsageDescription`                         |
+| `microphoneUsage` | `string`                        | `The app's web pages can use the microphone.`   | `NSMicrophoneUsageDescription`                     |
+
+At prebuild it fails when `webDir` has no `_inlayer/routes.json`. What else it changes is on the
+[React Native setup page](/docs/inlayer/react-native#bundle-the-web-build).
+
+## Errors
+
+Calls through `bridge.web` reject with `InlayerError`. `code` is `UNKNOWN_METHOD`, `FORBIDDEN`,
+`TIMEOUT` (no reply within `timeoutMs`, or the page reloaded after it got the call),
+`HANDLER_FAILED` or `VERSION`.
