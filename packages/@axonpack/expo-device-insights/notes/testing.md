@@ -3,7 +3,7 @@
 Checking the package without a phone.
 
 - [x] Unit tests for the unavailable case and for passing every native answer through
-- [x] An example app that shows every reading, both permission buttons, the sharing switch and arriving notifications
+- [x] An example app that shows every reading and the usage access button
 - [ ] Unit tests for the Kotlin readers
 
 ## What the design turns on
@@ -16,4 +16,4 @@ returns.
 
 ## Won't do
 
-- **Fake Android's usage and notification data in JavaScript.** A fake would test itself.
+- **Fake Android's usage data in JavaScript.** A fake would test itself.

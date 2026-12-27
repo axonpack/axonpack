@@ -5,7 +5,7 @@ icon: Gauge
 ---
 
 Every reader is safe to call anywhere. Where the native module is missing (iOS, web, Expo Go), a
-reader returns `null`, `false`, `[]` or an empty object instead of throwing. Check `isAvailable` when
+reader returns `null` or `false` instead of throwing. Check `isAvailable` when
 you need to tell the cases apart.
 
 ## Status
@@ -34,24 +34,3 @@ to `null`.
 
 An app that was already open at midnight counts from the next time it comes to the front. On the day
 the clocks change, the late hours are off by one.
-
-## Media time
-
-`readMediaTodayMs()` is how long any audio played today, in milliseconds. Android keeps no history of
-this, so the package counts it itself, and only while [sharing](/docs/expo-device-insights/sharing) is
-on. Time before sharing started is not known. A session that runs past midnight counts toward the day
-it ends on.
-
-## Notifications
-
-Every notification another app posts, while sharing is on and notification access is granted, goes into
-a queue on the phone first, so it survives the app process dying. `drainNotifications()` returns the
-queue, oldest first, and empties it. At most 200 are kept, and the oldest go first. When JavaScript is
-running, `onNotification(listener)` calls your listener with no argument each time something is
-queued, as a signal to drain.
-
-A notification has `app` (package name), `label`, `title` (up to 120 characters), `text` (up to 300)
-and `postedAt` (milliseconds since 1970). These are skipped: ongoing notifications, group summaries,
-empty ones, your own app's, ones the sender marked secret on the lock screen, calls, system
-notifications, and any that look like a one-time code (a code word such as "code", "OTP" or "PIN"
-near four to eight digits, English words only).

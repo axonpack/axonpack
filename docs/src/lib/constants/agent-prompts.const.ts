@@ -40,7 +40,7 @@ export const AGENT_PROMPTS: Record<string, AgentPromptEntry> = {
     pkg: "@axonpack/expo-device-insights",
     pages: ["installation", "quick-start", "permissions"],
     extra:
-      "This is Android only. Tell me which readings the app needs, and send me to the settings screens for the two permissions that Android makes the user grant.",
+      "This is Android only. Tell me which readings the app needs, and send me to the settings screen for usage access, which Android makes the user grant.",
   },
   "react-native-devtools-tab": {
     pkg: "@axonpack/react-native-devtools-tab",

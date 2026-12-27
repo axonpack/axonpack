@@ -13,20 +13,8 @@ Import everything from `@axonpack/expo-device-insights`.
 | `isAvailable` | `boolean` constant | `true` when the native module is in the build |
 | `readStatus` | `() => DeviceStatus \| null` | The status now, or `null` when unavailable |
 | `readUsage` | `() => Promise<DeviceUsage \| null>` | Today's and the week's usage, or `null` without usage access or without the module |
-| `readMediaTodayMs` | `() => number \| null` | Milliseconds of audio played today while sharing was on, or `null` when unavailable |
-| `getPermissions` | `() => InsightPermissions` | Both access flags, `false` when unavailable |
-| `openUsageAccessSettings` | `() => void` | Opens Android's usage access screen |
-| `openNotificationAccessSettings` | `() => void` | Opens Android's notification access screen |
-| `isSharing` | `() => boolean` | Whether sharing is on |
-| `isServiceRunning` | `() => boolean` | Whether the foreground service, and so its ongoing notification, is up right now. `false` when sharing is on but Android refused the start, or when the user turned off the app's notifications or the sharing channel |
-| `startSharing` | `(title: string, text: string) => void` | Starts the service, the media timer, notification forwarding and the 15-minute job |
-| `stopSharing` | `() => void` | Stops all of it and drops queued notifications |
-| `drainNotifications` | `() => PostedNotification[]` | Every queued notification, oldest first, up to 200, then empties the queue |
-| `onNotification` | `(listener: () => void) => EventSubscription` | Subscribes to a signal that a notification was queued. The listener gets no argument: call `drainNotifications()` |
-| `onTick` | `(listener: () => void) => EventSubscription` | Subscribes to the tick: every 15 minutes, and on a battery change |
-
-Without the native module, the functions that return nothing do nothing, and `onNotification` and
-`onTick` return a subscription whose `remove()` does nothing.
+| `hasUsageAccess` | `() => boolean` | Whether the user turned on usage access, `false` when unavailable |
+| `openUsageAccessSettings` | `() => void` | Opens Android's usage access screen. Does nothing when unavailable |
 
 ## Types
 
@@ -49,38 +37,9 @@ Without the native module, the functions that return nothing do nothing, and `on
 | `byHour` | `number[]`, 24 entries in milliseconds |
 | `apps` | `{ app: string; label: string; foregroundMs: number; launches: number }[]` |
 
-### `PostedNotification`
-
-| Field | Type |
-| ----- | ---- |
-| `app` | `string`, the package name |
-| `label` | `string`, the app's name |
-| `title` | `string`, up to 120 characters |
-| `text` | `string`, up to 300 characters |
-| `postedAt` | `number`, milliseconds since 1970 |
-
-### `InsightPermissions`
-
-| Field | Type |
-| ----- | ---- |
-| `usageAccess` | `boolean` |
-| `notificationAccess` | `boolean` |
-
-## Events
-
-| Event | Fires | Payload |
-| ----- | ----- | ------- |
-| `onNotification` | A notification is queued while sharing is on, notification access is granted and JavaScript is running | none |
-| `onTick` | Every 15 minutes while sharing is on, and when the battery moves 5 points or the charger goes in or out (at most every 5 minutes), while JavaScript is running | none |
-
 ## Android declarations
 
 | Declaration | Value |
 | ----------- | ----- |
-| Permissions | `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `PACKAGE_USAGE_STATS` |
-| Application meta-data | `isMonitoringTool` set to `child_monitoring`, Google Play's flag for monitoring apps |
-| Foreground service | `InsightsService`, type `specialUse`, not exported, not sticky |
-| Notification listener | `InsightsNotificationListener`, label "Device insights", bound by the system |
+| Permissions | `ACCESS_NETWORK_STATE`, `PACKAGE_USAGE_STATS` |
 | Queries | The launcher intent, so app names resolve without `QUERY_ALL_PACKAGES` |
-| Background job | One unique 15-minute job named `expo-device-insights` |
-| Stored data | One preferences file, `expo-device-insights`: the sharing flag, the notification wording, the media time per day and the queued notifications |

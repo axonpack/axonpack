@@ -16,7 +16,7 @@ Native and Expo, including text that is still streaming in. The seventh,
 [`@axonpack/expo-template`](./packages/@axonpack/expo-template), is a starter app for
 `create-expo-app --template` with the devtools and the other packages already set up. An eighth,
 [`@axonpack/expo-device-insights`](./packages/@axonpack/expo-device-insights), reads battery, volume,
-network, screen time, app usage and notifications from an Android phone. The devtools
+network, screen time and app usage from an Android phone. The devtools
 [documentation](https://axonpack.dev/docs/expo-devtools) covers what it does, and its
 [notes](./packages/@axonpack/expo-devtools/notes/README.md) record what is built, area by area, and
 what is still open.

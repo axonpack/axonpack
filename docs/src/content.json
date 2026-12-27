@@ -216,8 +216,8 @@
         }
       },
       "expo-device-insights": {
-        "scene": "A parent wants to know how much battery is left on a child's phone and how long it has been used today. The phone knows, but React Native has no call for it, so you would have to write Kotlin.",
-        "fix": "Expo Device Insights reads the battery, volume, network, screen time, app usage and notifications of an Android phone from JavaScript. Android asks the user to grant usage access and notification access in Settings, and the package opens those screens. Sharing runs behind a notification that says so.",
+        "scene": "Your app wants to show how much battery is left and how long the phone has been used today. The phone knows, but React Native has no call for it, so you would have to write Kotlin.",
+        "fix": "Expo Device Insights reads the battery, volume, network, screen time and app usage of an Android phone from JavaScript. Android asks the user to grant usage access in Settings, and the package opens that screen.",
         "sample": {
           "lang": "tsx",
           "title": "Battery.tsx",

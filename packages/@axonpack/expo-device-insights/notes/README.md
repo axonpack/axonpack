@@ -4,12 +4,11 @@ Scope: this package only. One note per area, and **each one owns its own feature
 built, what is not, and what never will be. There is no combined list anywhere; a second copy would
 only disagree with these.
 
-| Note                               | Covers                                                          |
-| ---------------------------------- | --------------------------------------------------------------- |
-| [readings.md](./readings.md)       | Battery, volume, network, screen time, app usage and media time |
-| [permissions.md](./permissions.md) | Usage access and notification access                            |
-| [sharing.md](./sharing.md)         | The foreground service, forwarding notifications and the tick   |
-| [testing.md](./testing.md)         | The unit tests and the example app                              |
+| Note                               | Covers                                              |
+| ---------------------------------- | --------------------------------------------------- |
+| [readings.md](./readings.md)       | Battery, volume, network, screen time and app usage |
+| [permissions.md](./permissions.md) | Usage access                                        |
+| [testing.md](./testing.md)         | The unit tests and the example app                  |
 
 ## How to edit an area note
 

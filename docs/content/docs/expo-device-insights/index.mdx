@@ -1,12 +1,12 @@
 ---
 title: Overview
-description: Read an Android phone's battery, volume, network, screen time, app usage and notifications from JavaScript.
+description: Read an Android phone's battery, volume, network, screen time and app usage from JavaScript.
 icon: House
 ---
 
 This package reads how an Android phone is doing: the battery, the volume levels, the network, how
-long the screen was used today, which apps were used, and which notifications arrived. You need it
-when your app shows that to someone, for example a parent looking at a child's phone.
+long the screen was used today and which apps were used. React Native has no call for these, so
+without it you would write Kotlin.
 
 <AgentPrompt name="expo-device-insights" />
 
@@ -41,13 +41,7 @@ npx skills add axonpack/skills
 
 ## What it reads
 
-| Reading            | Needs the user to grant something? | Page                                           |
-| ------------------ | ---------------------------------- | ---------------------------------------------- |
-| Battery, charging, volume, ringer, network | No                | [Readings](/docs/expo-device-insights/readings) |
-| Media time today   | No, but sharing must be on          | [Readings](/docs/expo-device-insights/readings) |
-| Screen time and app usage | Usage access in Settings    | [Permissions](/docs/expo-device-insights/permissions) |
-| Notifications from other apps | Notification access in Settings | [Permissions](/docs/expo-device-insights/permissions) |
-
-Screen time, app usage and notifications are private. Android makes the user grant each one in a
-system screen, and while sharing is on, an ongoing notification tells them it is running. See
-[Sharing](/docs/expo-device-insights/sharing).
+| Reading                                    | Needs the user to grant something? | Page                                                  |
+| ------------------------------------------ | ---------------------------------- | ----------------------------------------------------- |
+| Battery, charging, volume, ringer, network | No                                 | [Readings](/docs/expo-device-insights/readings)       |
+| Screen time and app usage                  | Usage access in Settings           | [Permissions](/docs/expo-device-insights/permissions) |

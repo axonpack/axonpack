@@ -1,13 +1,12 @@
 {
   "name": "@axonpack/expo-device-insights",
   "version": "0.0.0",
-  "description": "Battery, volume, network, screen time, app usage and notifications from an Android phone, for React Native and Expo",
+  "description": "Battery, volume, network, screen time and app usage from an Android phone, for React Native and Expo",
   "keywords": [
     "android",
     "battery",
     "device-info",
     "expo",
-    "notifications",
     "react-native",
     "screen-time",
     "usage-stats"

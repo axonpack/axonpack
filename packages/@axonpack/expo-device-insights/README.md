@@ -2,11 +2,10 @@
 
 # @axonpack/expo-device-insights
 
-**Read an Android phone's battery, screen time and notifications from JavaScript.**
+**Read an Android phone's battery, volume, network, screen time and app usage from JavaScript.**
 
-Battery, charging, volume, ringer mode and network need no permission. Screen time, app usage and
-notifications need the user to turn on usage access and notification access in Settings, and the
-package opens those screens. While sharing is on, an ongoing notification tells the user.
+Battery, charging, volume, ringer mode and network need no permission. Screen time and app usage
+need the user to turn on usage access in Settings, and the package opens that screen.
 
 **[Documentation](https://axonpack.dev/docs/expo-device-insights)** · [Quick start](https://axonpack.dev/docs/expo-device-insights/quick-start) · [Reference](https://axonpack.dev/docs/expo-device-insights/reference) · [Changelog](https://axonpack.dev/docs/expo-device-insights/changelog)
 
@@ -45,20 +44,17 @@ export const Battery = () => {
 };
 ```
 
-Screen time and notifications need the user's consent in Settings:
+Screen time needs the user's consent in Settings:
 
 ```ts
 import {
-  getPermissions,
+  hasUsageAccess,
   openUsageAccessSettings,
   readUsage,
-  startSharing,
 } from "@axonpack/expo-device-insights";
 
-if (!getPermissions().usageAccess) openUsageAccessSettings();
+if (!hasUsageAccess()) openUsageAccessSettings();
 else console.log(await readUsage());
-
-startSharing("Sharing with your family", "Battery and screen time are shared.");
 ```
 
 An [agent skill](https://axonpack.dev/docs/agent-skills) teaches your coding agent this package:
@@ -66,20 +62,18 @@ An [agent skill](https://axonpack.dev/docs/agent-skills) teaches your coding age
 
 ## Documentation
 
-| Page                                                                              | What is on it                                                        |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Quick start](https://axonpack.dev/docs/expo-device-insights/quick-start)         | Read the battery, ask for screen time and start sharing              |
-| [Readings](https://axonpack.dev/docs/expo-device-insights/readings)               | What each reader returns, and when it returns null                   |
-| [Permissions](https://axonpack.dev/docs/expo-device-insights/permissions)         | Usage access and notification access, and how to send the user there |
-| [Sharing](https://axonpack.dev/docs/expo-device-insights/sharing)                 | The foreground service, its notification and the 15-minute tick      |
-| [Troubleshooting](https://axonpack.dev/docs/expo-device-insights/troubleshooting) | Why a reader returns null, and what to check                         |
-| [Reference](https://axonpack.dev/docs/expo-device-insights/reference)             | Every function, type, event and Android declaration                  |
-| [Changelog](https://axonpack.dev/docs/expo-device-insights/changelog)             | Every published release, also in [`CHANGELOG.md`](./CHANGELOG.md)    |
+| Page                                                                              | What is on it                                                     |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Quick start](https://axonpack.dev/docs/expo-device-insights/quick-start)         | Read the battery, then ask for screen time                        |
+| [Readings](https://axonpack.dev/docs/expo-device-insights/readings)               | What each reader returns, and when it returns null                |
+| [Permissions](https://axonpack.dev/docs/expo-device-insights/permissions)         | Usage access, and how to send the user there                      |
+| [Troubleshooting](https://axonpack.dev/docs/expo-device-insights/troubleshooting) | Why a reader returns null, and what to check                      |
+| [Reference](https://axonpack.dev/docs/expo-device-insights/reference)             | Every function, type, event and Android declaration               |
+| [Changelog](https://axonpack.dev/docs/expo-device-insights/changelog)             | Every published release, also in [`CHANGELOG.md`](./CHANGELOG.md) |
 
 ## Example app
 
-`example/` is a runnable Expo app that shows every reading, the two permission buttons, the sharing
-switch and the notifications that arrive.
+`example/` is a runnable Expo app that shows every reading and the usage access button.
 
 ```sh
 cd example

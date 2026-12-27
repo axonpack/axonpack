@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Show the battery, ask for screen time access and start sharing.
+description: Show the battery and network, then ask for screen time access.
 icon: Rocket
 ---
 
@@ -27,9 +27,9 @@ Android has no pop-up for usage access. Send the user to the system screen, then
 come back:
 
 ```tsx
-import { getPermissions, openUsageAccessSettings, readUsage } from '@axonpack/expo-device-insights';
+import { hasUsageAccess, openUsageAccessSettings, readUsage } from '@axonpack/expo-device-insights';
 
-if (!getPermissions().usageAccess) {
+if (!hasUsageAccess()) {
   openUsageAccessSettings();
 } else {
   const usage = await readUsage();
@@ -37,35 +37,7 @@ if (!getPermissions().usageAccess) {
 }
 ```
 
-## 3. Start sharing
-
-Sharing keeps a notification on screen and starts counting media time and forwarding notifications.
-You write the notification's wording, so you can translate it:
-
-```tsx
-import { startSharing, stopSharing } from '@axonpack/expo-device-insights';
-
-startSharing('Sharing with your family', 'Battery, screen time and notifications are shared.');
-// later
-stopSharing();
-```
-
-## 4. Listen for notifications
-
-```tsx
-import { drainNotifications, onNotification } from '@axonpack/expo-device-insights';
-
-const queued = drainNotifications(); // everything waiting, also from while the app was not running
-const sub = onNotification(() => {
-  for (const n of drainNotifications()) console.log(n.label, n.title);
-});
-// sub.remove() when you are done
-```
-
-`onNotification` is only a signal, so read the notifications with `drainNotifications()`. Notification access must be on, and sharing must be on. See
-[Permissions](/docs/expo-device-insights/permissions) and [Sharing](/docs/expo-device-insights/sharing).
-
 ## Check that it works
 
-With sharing on, the ongoing notification shows and `isSharing()` returns `true`. After
-`stopSharing()` the notification goes away and `isSharing()` returns `false`.
+`readStatus()` returns the battery level you see in the status bar. Once usage access is on,
+`readUsage()` returns today's screen time instead of `null`.

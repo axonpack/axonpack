@@ -2,8 +2,6 @@
   xmlns:tools="http://schemas.android.com/tools">
 
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
   <!-- Granted by the user in Settings > Usage access, never at runtime. -->
   <uses-permission
     android:name="android.permission.PACKAGE_USAGE_STATS"
@@ -16,28 +14,4 @@
       <category android:name="android.intent.category.LAUNCHER" />
     </intent>
   </queries>
-
-  <application>
-    <!-- Play's flag for monitoring apps; the persistent notification and consent screen go with it. -->
-    <meta-data android:name="isMonitoringTool" android:value="child_monitoring" />
-
-    <service
-      android:name="expo.modules.axonpackdeviceinsights.InsightsService"
-      android:exported="false"
-      android:foregroundServiceType="specialUse">
-      <property
-        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Shares this phone's battery, screen time and notifications with the people the user picked, while a notification says so." />
-    </service>
-
-    <service
-      android:name="expo.modules.axonpackdeviceinsights.InsightsNotificationListener"
-      android:exported="true"
-      android:label="Device insights"
-      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-      <intent-filter>
-        <action android:name="android.service.notification.NotificationListenerService" />
-      </intent-filter>
-    </service>
-  </application>
 </manifest>
