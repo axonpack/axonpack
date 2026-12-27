@@ -6,10 +6,11 @@ icon: LifeBuoy
 
 ## `isAvailable` is false
 
-The app build has no native module. Expo Go cannot load it, and neither can iOS or the web. Make a
-development build with `npx expo run:android` after installing the package.
+The app build has no native module. Expo Go cannot load it, and the web has none. Make a
+development build with `npx expo run:android` or `npx expo run:ios` after installing the package.
 
 ## `readUsage()` returns null
 
-Usage access is off. Check `hasUsageAccess()`, call `openUsageAccessSettings()`, and read again when
+On iOS it is always `null`; see [Readings](/docs/expo-device-insights/readings#usage). On Android,
+usage access is off. Check `hasUsageAccess()`, call `openUsageAccessSettings()`, and read again when
 the user returns.

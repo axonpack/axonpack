@@ -4,9 +4,12 @@ description: The usage access setting Android makes the user turn on, and how to
 icon: ShieldCheck
 ---
 
+<Platforms only android />
+
 Screen time and app usage are private, so Android never shows a pop-up for them. The user turns on
 usage access in a system screen. Your app opens that screen and checks the result when the user
-comes back. The status readings need nothing.
+comes back. The status readings need nothing, on either platform. On iOS there is no usage access:
+`hasUsageAccess()` is always `false` and `openUsageAccessSettings()` does nothing.
 
 ## Check
 

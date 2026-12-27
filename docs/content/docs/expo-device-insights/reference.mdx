@@ -1,34 +1,87 @@
 ---
 title: Reference
-description: Every export, type, event and Android declaration of the package.
+description: Every export, type and native declaration of the package, with the platforms each runs on.
 icon: BookOpen
 ---
 
-Import everything from `@axonpack/expo-device-insights`.
+<Platforms android ios />
+
+Import everything from `@axonpack/expo-device-insights`. An API with no "Only for" tag runs on
+Android and iOS.
+
+## Support
+
+| API | Platforms |
+| --- | --------- |
+| `isAvailable` | <Platforms android ios /> |
+| `readStatus` | <Platforms android ios /> |
+| `readUsage` | <Platforms android /> |
+| `hasUsageAccess` | <Platforms android /> |
+| `openUsageAccessSettings` | <Platforms android /> |
+| `DeviceStatus` | <Platforms android ios /> (some fields Android only) |
+| `DeviceUsage` | <Platforms android /> |
+
+On a platform an API doesn't run on, it doesn't throw. It returns the "unavailable" value named
+below. Every reader does the same on the web, in Expo Go and in a build without the module.
+
+## Constants
+
+### `isAvailable`
+
+`boolean`
+
+`true` when the native module is in the build.
 
 ## Functions
 
-| Export | Signature | Returns |
-| ------ | --------- | ------- |
-| `isAvailable` | `boolean` constant | `true` when the native module is in the build |
-| `readStatus` | `() => DeviceStatus \| null` | The status now, or `null` when unavailable |
-| `readUsage` | `() => Promise<DeviceUsage \| null>` | Today's and the week's usage, or `null` without usage access or without the module |
-| `hasUsageAccess` | `() => boolean` | Whether the user turned on usage access, `false` when unavailable |
-| `openUsageAccessSettings` | `() => void` | Opens Android's usage access screen. Does nothing when unavailable |
+### `readStatus()`
+
+`() => DeviceStatus | null`
+
+The status now, or `null` when the module is unavailable.
+
+### `readUsage()`
+
+<Platforms only android />
+
+`() => Promise<DeviceUsage | null>`
+
+Today's and the last seven days' usage. Resolves to `null` without usage access. On iOS it always
+resolves to `null`: other apps' screen time is only open to apps with Apple's FamilyControls
+entitlement, which this package doesn't use.
+
+### `hasUsageAccess()`
+
+<Platforms only android />
+
+`() => boolean`
+
+Whether the user turned on usage access. Always `false` on iOS, which has no such setting.
+
+### `openUsageAccessSettings()`
+
+<Platforms only android />
+
+`() => void`
+
+Opens Android's usage access screen. Does nothing on iOS.
 
 ## Types
 
 ### `DeviceStatus`
 
-| Field | Type |
-| ----- | ---- |
-| `battery` | `number`, `0` to `1` |
-| `charging` | `boolean` |
-| `volume` | `{ media: number; ring: number; alarm: number; notification: number }`, each `0` to `1` |
-| `ringer` | `'normal' \| 'vibrate' \| 'silent'` |
-| `network` | `'wifi' \| 'cellular' \| 'ethernet' \| 'none' \| 'other'` |
+| Field | Type | Platforms |
+| ----- | ---- | --------- |
+| `battery` | `number`, `0` to `1`. `0` when the device can't tell, as on the iOS simulator | |
+| `charging` | `boolean` | |
+| `volume.media` | `number`, `0` to `1` | |
+| `volume.ring`, `volume.alarm`, `volume.notification` | `number`, `0` to `1`. `null` on iOS, which has no public API for them | <Platforms only android /> |
+| `ringer` | `'normal' \| 'vibrate' \| 'silent'`. `null` on iOS, which has no public API for the ring/silent switch | <Platforms only android /> |
+| `network` | `'wifi' \| 'cellular' \| 'ethernet' \| 'none' \| 'other'` | |
 
 ### `DeviceUsage`
+
+<Platforms only android />
 
 | Field | Type |
 | ----- | ---- |
@@ -39,7 +92,15 @@ Import everything from `@axonpack/expo-device-insights`.
 
 ## Android declarations
 
+<Platforms only android />
+
 | Declaration | Value |
 | ----------- | ----- |
 | Permissions | `ACCESS_NETWORK_STATE`, `PACKAGE_USAGE_STATS` |
 | Queries | The launcher and home intents, so app names and the home screen resolve without `QUERY_ALL_PACKAGES` |
+
+## iOS declarations
+
+<Platforms only ios />
+
+None. The package adds no entitlement, no `Info.plist` key and no privacy manifest entry.

@@ -6,6 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "io.github.axonpack.deviceinsightsexample"
+    },
     "android": {
       "package": "io.github.axonpack.deviceinsightsexample",
       "adaptiveIcon": {

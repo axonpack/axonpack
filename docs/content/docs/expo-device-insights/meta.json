@@ -1,6 +1,6 @@
 {
   "title": "Device Insights",
-  "description": "Battery, volume, network, screen time and app usage of an Android phone",
+  "description": "Battery, volume, network, screen time and app usage on Android and iOS",
   "root": true,
   "icon": "Smartphone",
   "pages": [

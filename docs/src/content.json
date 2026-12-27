@@ -216,12 +216,12 @@
         }
       },
       "expo-device-insights": {
-        "scene": "Your app wants to show how much battery is left and how long the phone has been used today. The phone knows, but React Native has no call for it, so you would have to write Kotlin.",
-        "fix": "Expo Device Insights reads the battery, volume, network, screen time and app usage of an Android phone from JavaScript. Android asks the user to grant usage access in Settings, and the package opens that screen.",
+        "scene": "Your app wants to show how much battery is left and how long the phone has been used today. The phone knows, but React Native has no call for it, so you would have to write Kotlin and Swift.",
+        "fix": "Expo Device Insights reads the battery, volume and network on Android and iOS, and screen time and app usage on Android, from JavaScript. Android asks the user to grant usage access in Settings, and the package opens that screen.",
         "sample": {
           "lang": "tsx",
           "title": "Battery.tsx",
-          "code": "import { readStatus } from '@axonpack/expo-device-insights';\nimport { Text } from 'react-native';\n\nexport const Battery = () => {\n  const status = readStatus();\n  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Not on Android'}</Text>;\n};"
+          "code": "import { readStatus } from '@axonpack/expo-device-insights';\nimport { Text } from 'react-native';\n\nexport const Battery = () => {\n  const status = readStatus();\n  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Unavailable'}</Text>;\n};"
         }
       },
       "streaming-markdown": {

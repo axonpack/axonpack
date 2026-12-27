@@ -1,12 +1,14 @@
 ---
 title: Overview
-description: Read an Android phone's battery, volume, network, screen time and app usage from JavaScript.
+description: Read the device's battery, volume, network, screen time and app usage from JavaScript, on Android and iOS.
 icon: House
 ---
 
-This package reads how an Android phone is doing: the battery, the volume levels, the network, how
-long the screen was used today and which apps were used. React Native has no call for these, so
-without it you would write Kotlin.
+<Platforms android ios />
+
+This package reads how the device is doing: the battery, the volume levels, the network, and on
+Android how long the screen was used today and which apps were used. React Native has no call for
+these, so without it you would write Kotlin and Swift.
 
 <AgentPrompt name="expo-device-insights" />
 
@@ -22,13 +24,13 @@ import { Text } from 'react-native';
 
 export const Battery = () => {
   const status = readStatus();
-  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Not on Android'}</Text>;
+  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Unavailable'}</Text>;
 };
 ```
 
-It has native Kotlin code, so it needs a [development build](/docs/expo-device-insights/installation).
-It does not run in Expo Go. On iOS, on the web and in a build without the module, every reader says
-it is unavailable instead of throwing.
+It has native code, so it needs a [development build](/docs/expo-device-insights/installation). It
+does not run in Expo Go. On the web and in a build without the module, every reader says it is
+unavailable instead of throwing.
 
 ## For AI agents
 
@@ -41,7 +43,12 @@ npx skills add axonpack/skills
 
 ## What it reads
 
-| Reading                                    | Needs the user to grant something? | Page                                                  |
-| ------------------------------------------ | ---------------------------------- | ----------------------------------------------------- |
-| Battery, charging, volume, ringer, network | No                                 | [Readings](/docs/expo-device-insights/readings)       |
-| Screen time and app usage                  | Usage access in Settings           | [Permissions](/docs/expo-device-insights/permissions) |
+| Reading | Needs the user to grant something? | Platforms |
+| ------- | ---------------------------------- | --------- |
+| Battery, charging, media volume, network | No | <Platforms android ios /> |
+| Ring, alarm and notification volume, ringer mode | No | <Platforms android /> |
+| Screen time and app usage | Usage access in Settings | <Platforms android /> |
+
+iOS only lets apps with Apple's FamilyControls entitlement see other apps' screen time, and it has
+no public API for the ringer switch or the other volumes. Those readings say "unavailable" on iOS.
+The [Reference](/docs/expo-device-insights/reference) lists every API with its platforms.

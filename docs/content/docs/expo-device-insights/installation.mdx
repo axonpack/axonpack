@@ -16,6 +16,7 @@ Then make a new development build, because the package adds native code:
 
 ```sh
 npx expo run:android
+npx expo run:ios
 ```
 
 Autolinking picks the module up, so there is no config plugin and no `app.json` change.
@@ -26,7 +27,7 @@ Autolinking picks the module up, so there is no config plugin and no `app.json` 
 | ----------------- | -------------------------------------------------- |
 | Expo SDK 52 or later | The module uses the Expo Modules API            |
 | A development build or a release build | It has native code, so Expo Go cannot load it |
-| Android           | There is no iOS or web implementation               |
+| Android or iOS    | There is no web implementation                      |
 
 The package is built and tested on Expo SDK 58 (React Native 0.88, React 19.3).
 
@@ -44,6 +45,10 @@ without `QUERY_ALL_PACKAGES`.
 
 Google Play asks you to explain `PACKAGE_USAGE_STATS` in the app's declarations. Say what your app
 shows with it.
+
+## What it adds to your iOS app
+
+Nothing to declare. Battery, volume and network need no entitlement and no `Info.plist` key.
 
 ## Check that it works
 

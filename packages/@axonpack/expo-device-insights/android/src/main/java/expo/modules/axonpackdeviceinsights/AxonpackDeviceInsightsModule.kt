@@ -13,12 +13,16 @@ class AxonpackDeviceInsightsModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("AxonpackDeviceInsights")
 
+    /** Battery, volume, ringer and network. */
     Function("readStatus") { DeviceStatus.read(context) }
 
+    /** Today's and the week's screen time; null without usage access. */
     AsyncFunction("readUsage") { UsageReader.read(context) }
 
+    /** Whether the user turned on usage access in Settings. */
     Function("hasUsageAccess") { UsageReader.hasAccess(context) }
 
+    /** Opens the system's usage access screen; there is no runtime prompt for it. */
     Function("openUsageAccessSettings") {
       context.startActivity(
         Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

@@ -18,10 +18,13 @@ import { isAvailable, readStatus } from '@axonpack/expo-device-insights';
 if (isAvailable) {
   const status = readStatus();
   // { battery: 0.82, charging: false, volume: {...}, ringer: 'normal', network: 'wifi' }
+  // On iOS, ringer and the volumes other than media are null.
 }
 ```
 
 ## 2. Ask for screen time
+
+<Platforms only android />
 
 Android has no pop-up for usage access. Send the user to the system screen, then read again when they
 come back:
