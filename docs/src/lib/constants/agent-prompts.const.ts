@@ -67,6 +67,12 @@ export const AGENT_PROMPTS: Record<string, AgentPromptEntry> = {
     extra:
       "Check whether the native app is React Native, Flutter or Kotlin Multiplatform, and follow that host's setup page. Use the same inlayer version on both sides.",
   },
+  "kmp-query": {
+    pkg: "dev.axonpack.kmp-query:kmp-query",
+    pages: ["installation", "quick-start"],
+    extra:
+      "Add the Compose artifact too if the app uses Compose, and wrap the app in `QueryClientProvider` once near the root. Ask me for the `online` flow if the app should pause when offline.",
+  },
   "expo-template": {
     start:
       "Create a new app from the Axonpack Expo template. Ask me for the app name, then run `npx create-expo-app@latest <name> --template @axonpack/expo-template`.",

@@ -1,0 +1,101 @@
+---
+title: Concepts
+description: Query keys, KeyGroup, QueryClient, QueryState and the default options.
+icon: Layers
+---
+
+## Query keys
+
+A `QueryKey` is a list of parts. Two keys are equal when their parts are equal, so `queryKey("todos", 1)` is the same entry everywhere. Parts should be strings, numbers, booleans or data classes. A key matches another by prefix: `queryKey("todos")` is a prefix of `queryKey("todos", 1)`. Prefix matching is what `invalidateQueries`, `removeQueries` and the other bulk methods use.
+
+```kotlin
+queryKey("todos")
+queryKey("todos", userId, Filter(done = true))
+queryKey("todos", 1).startsWith(queryKey("todos"))   // true
+```
+
+## KeyGroup
+
+Declare the keys once and the IDE suggests them. The property name is the key part, so there are no strings to repeat or misspell. This is the sample app's `queryKeys`:
+
+```kotlin
+object queryKeys : KeyGroup() {
+    val todos by key()                       // queryKeys.todos = ["todos"]
+    val posts by group(::PostKeys)
+}
+
+class PostKeys(prefix: QueryKey) : KeyGroup(prefix) {
+    val list by key()                        // queryKeys.posts.list      = ["posts", "list"]
+    val detail by keyWith<Int>()             // queryKeys.posts.detail(3) = ["posts", "detail", 3]
+    val comments by keyWith<Int>()
+}
+
+client.query(queryKeys.posts.detail(3)) { api.post(3) }
+client.invalidateQueries(queryKeys.posts.all)   // everything under "posts"
+```
+
+The prefix comes from the property name (`posts`), not the class, so a group class can live in its own file next to the feature it belongs to.
+
+| Member | Result |
+|---|---|
+| `all` | The group's prefix, for example `["posts"]` |
+| `key()` | A property delegate: prefix plus the property name. `key(vararg extra)` appends fixed extra parts |
+| `keyWith<A>()` | A property delegate giving `(A) -> QueryKey`: prefix, property name, argument |
+| `group(::PostKeys)` | A child group, usually a top-level class, whose keys start with the prefix plus the property name |
+| `keyOf(vararg parts)` | A key from the prefix plus any parts, for keys with several arguments: `fun posts(id: String, page: Int) = keyOf("posts", id, page)` |
+
+## QueryClient
+
+The cache. Create one per app and share it. Constructor parameters, all optional:
+
+| Parameter | Meaning |
+|---|---|
+| `defaultOptions: QueryOptions` | Defaults for every query |
+| `scope: CoroutineScope` | Runs fetches. Default is a `SupervisorJob` on `Dispatchers.Default`; `close()` cancels it |
+| `persistence: Persistence?` | Storage for queries that call `persist()`. See [Persistence](#persistence) |
+| `online: StateFlow<Boolean>` | Whether the device is online. Default is always online. See [Network mode](#network-mode) |
+| `now: () -> Long` | Epoch milliseconds, for `dataUpdatedAt` and staleness |
+
+## QueryState
+
+`query.state` is a `StateFlow<QueryState<T>>`.
+
+| Field | Meaning |
+|---|---|
+| `status` | `QueryStatus.Pending` (no data yet), `Error`, `Success` |
+| `fetchStatus` | `FetchStatus.Fetching`, `Paused` (waiting for the network), `Idle` |
+| `data`, `error` | Last good data, last error. A failed refetch keeps `data` and sets `error` |
+| `dataUpdatedAt` | Epoch milliseconds of the last success or `setQueryData`, 0 if none |
+| `isRestoring` | True while stored data is being read for a persisted query |
+| `isPlaceholderData` | True when `data` comes from `placeholderData` (status is then `Success`) |
+| `isPending`, `isSuccess`, `isError` | From `status` |
+| `isFetching`, `isPaused` | From `fetchStatus` |
+| `isLoading` | Pending and fetching (first load) |
+| `isRefetching` | Fetching while data is shown |
+
+`status` says whether there is data. `fetchStatus` says whether a request is running. They are independent: a `Success` query can be `Fetching`.
+
+## Options and defaults
+
+`QueryOptions` is set on the client as defaults and overridden per query in the `options` lambda.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `staleTime` | 0 | How long fetched data counts as fresh. Fresh data isn't refetched. `Duration.INFINITE` never goes stale |
+| `gcTime` | 5 minutes | How long an entry nobody collects stays cached |
+| `retry` | 3 | Retries after the first failure |
+| `shouldRetry` | none | `(failureCount, error) -> Boolean`, decides per failure and overrides `retry`. `failureCount` starts at 0 |
+| `retryDelay` | 1 s, doubling, capped at 30 s | `(attempt) -> Duration`, `attempt` is 0-based |
+| `refetchOnMount` | true | Fetch when the query is created and its data is missing or stale |
+| `refetchInterval` | none | Refetch this often while something collects the query |
+| `networkMode` | `Online` | `Online`, `Always`, `OfflineFirst` |
+| `structuralSharing` | true | Keep the old instance when a refetch returns equal data |
+| `enabled` | true | When false, only `refetch()` fetches |
+| `initialData` | none | `() -> Any?`, data to start with when the key has none |
+| `placeholderData` | none | `(previousData) -> Any?`, shown by `rememberQuery` and `collectState()` while pending; not cached. `keepPreviousData` keeps the last key's data |
+| `serializer` | none | Set through `persist<T>()` to store the data |
+
+```kotlin
+val client = QueryClient(QueryOptions(staleTime = 5.seconds, retry = 2))
+client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) { api.getTodos(userId) }
+```

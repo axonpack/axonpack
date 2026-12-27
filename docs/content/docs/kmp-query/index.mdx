@@ -1,0 +1,62 @@
+---
+title: Overview
+description: Data fetching and caching for Kotlin Multiplatform, with the names and defaults of TanStack Query.
+icon: House
+---
+
+kmp-query is a data fetching and caching library for Kotlin Multiplatform, modelled on
+[TanStack Query](https://tanstack.com/query). Names and defaults match, so the TanStack documentation
+mostly applies. It runs on Android, iOS, the JVM, and the web (js and wasmJs), and has Compose
+bindings.
+
+<Callout>
+  kmp-query lives in its own repository, [github.com/axonpack/kmp-query](https://github.com/axonpack/kmp-query),
+  and is documented here with the rest of Axonpack. It publishes to Maven Central as
+  `dev.axonpack.kmp-query`, not npm.
+</Callout>
+
+The [example app](https://github.com/abappi19/Kmp-query-example) is a product feed with paging,
+optimistic edits, persistence and offline pausing, on Android, iOS, desktop and the web. There is a
+[live web demo](https://abappi19.github.io/Kmp-query-example/).
+
+## Where to start
+
+- [Installation](/docs/kmp-query/installation) for the Maven coordinates and the targets
+- [Quick start](/docs/kmp-query/quick-start) for one client, one provider and one query
+- [Concepts](/docs/kmp-query/concepts) for query keys, `QueryClient` and `QueryState`
+- [Compose](/docs/kmp-query/compose) for `rememberQuery` and the other bindings
+- [TanStack Query mapping](/docs/kmp-query/tanstack-mapping) if you know TanStack Query already
+
+## Compared with other approaches
+
+How KMP Query compares with the common ways KMP apps handle server data today. ✓ built in, ~ partial or partly hand-written, ✗ not provided.
+
+| Feature | KMP Query | Hand-rolled repository and `StateFlow` | Offline-first store library | Database-reactive flows |
+|---|:-:|:-:|:-:|:-:|
+| Dedupes requests for the same key | ✓ | ✗ | ✓ | ✗ |
+| Stale time and background refetch | ✓ | ✗ | ~ | ✗ |
+| Refetch on resume and reconnect | ✓ ¹ | ✗ | ~ | ✗ |
+| Retry with backoff | ✓ | ✗ | ~ | ✗ |
+| Invalidate by key prefix | ✓ | ✗ | ~ | ✗ |
+| Optimistic update with rollback | ✓ | ✗ | ~ | ✓ |
+| Pagination | ✓ | ✗ | ~ | ~ |
+| Compose bindings | ✓ | ~ | ~ | ~ |
+| Same code on Android, iOS, desktop and web | ✓ | ✓ | ~ | ~ |
+| Offline persistence | ~ ² | ~ | ✓ | ✓ |
+| Query by fields, joins | ✗ | ✗ | ✗ | ✓ |
+| Little code per endpoint | ✓ | ✗ | ~ | ✗ |
+
+¹ Resume needs `QueryClientProvider`; reconnect needs the `online` flow you pass in.
+² You write the `QueryPersistor` adapter for your storage library, and the whole cache entry is stored as one value.
+
+KMP Query manages server state. If the app needs a local database it can query by fields, keep the database as the source of truth and use KMP Query for the network side.
+
+## Not included
+
+- Detecting the network by itself: you pass the `online` flow.
+- `meta`, `throwOnError`, `notifyOnChangeProps` (React error boundaries and rendering), `queryKeyHashFn` (keys compare by value).
+- `select` is plain Kotlin on the state: `state.data?.let(transform)`.
+- `placeholderData` on a plain `client.query` handle.
+- `useQueries` is a list of `rememberQuery` calls, wrapped in `key(id)` when the list changes.
+- Structural sharing compares the top level only.
+- Cancelling stops the fetch coroutine. Requests made with a cancellable client (Ktor, OkHttp, ...) are aborted; blocking calls that ignore cancellation run to the end and their result is dropped.

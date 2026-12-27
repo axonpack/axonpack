@@ -1,0 +1,32 @@
+---
+title: Infinite queries
+description: Paged lists that load the next page on demand.
+icon: ListEnd
+---
+
+```kotlin
+val feed = client.infiniteQuery(
+    queryKeys.posts.list,
+    InfiniteOptions<List<Post>, Int>(initialPageParam = 1) { lastPage, allPages, lastParam, allParams ->
+        if (lastPage.size == PAGE_SIZE) lastParam + 1 else null   // null means no more pages
+    },
+) { page -> api.posts(page) }
+
+feed.state.value.data?.pages     // InfiniteData(pages, pageParams)
+feed.fetchNextPage()
+feed.hasNextPage                 // Boolean
+feed.isFetchingNextPage          // StateFlow<Boolean>
+feed.refetch()                   // reloads every loaded page in order
+```
+
+| Member | Meaning |
+|---|---|
+| `InfiniteOptions(initialPageParam, getNextPageParam)` | `getNextPageParam` takes `(lastPage, allPages, lastParam, allParams)` and returns the next param or null |
+| `getPreviousPageParam` | Optional, `(firstPage, allPages, firstParam, allParams) -> Param?` |
+| `maxPages` | Keep at most this many pages; loading one more drops the one at the other end |
+| `fetchNextPage()`, `fetchPreviousPage()` | Load a page |
+| `hasNextPage`, `hasPreviousPage` | Whether the param callbacks return a page |
+| `isFetchingNextPage`, `isFetchingPreviousPage` | `StateFlow<Boolean>` |
+| `fetchIfNeeded()`, `refetch()` | As for queries |
+
+In Compose use `client.rememberInfiniteQuery(...)`.

@@ -1,0 +1,17 @@
+---
+title: Testing
+description: Control time and the scope in tests.
+icon: FlaskConical
+---
+
+`QueryClient(defaultOptions, scope, persistence, online, now)` takes the scope and the clock. In `runTest`, pass `backgroundScope` and `{ testScheduler.currentTime }` to control time:
+
+```kotlin
+@Test
+fun refetchesWhenStale() = runTest {
+    val client = QueryClient(scope = backgroundScope, now = { testScheduler.currentTime })
+    ...
+}
+```
+
+Run the library tests with `./gradlew :library:jvmTest`; Compose UI tests run on the desktop JVM with `./gradlew :compose:jvmTest`.

@@ -1,0 +1,60 @@
+---
+title: Persistence
+description: Keep the cache across launches, and hold client-only state in the same client.
+icon: HardDrive
+---
+
+Wrap the storage the app already uses (multiplatform-settings, DataStore, SQLDelight, a file) in `QueryPersistor`, three suspend calls on JSON strings. This is the sample's adapter:
+
+```kotlin
+class SettingsPersistor(private val settings: Settings = Settings()) : QueryPersistor {
+    override suspend fun getItem(key: String): String? = settings.getStringOrNull(key)
+    override suspend fun setItem(key: String, value: String) = settings.putString(key, value)
+    override suspend fun removeItem(key: String) = settings.remove(key)
+}
+
+val client = QueryClient(persistence = Persistence(SettingsPersistor(), buster = "v1"))
+
+// Only queries that opt in are stored. The type needs @Serializable.
+client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
+```
+
+`Persistence(persistor, buster = "", maxAge = 24.hours, json = Json)`:
+
+- On start the stored copy is shown at once with its original age, then refetched if stale. `isRestoring` is true until it has loaded.
+- `buster`: data saved under another value is dropped. Change it when a stored type changes shape.
+- `maxAge`: older data is dropped instead of shown.
+- Infinite queries persist too: use `persist<InfiniteData<Page, Param>>()`.
+- Unreadable data is removed. Storage errors never fail a query.
+- `setQueryData` also saves, and `removeQueries` also deletes from storage.
+
+A persisted query can also set how long its data counts as fresh and how long it stays in memory. The sample keeps its category list this way ([ProductQueries.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/feature/products/domain/ProductQueries.kt)):
+
+```kotlin
+val categories = rememberQuery(queryKeys.products.categories, {
+    staleTime = 1.days          // fresh for a day, so a restart shows it without a request
+    persist<List<Category>>()
+}) { api.categories() }
+```
+
+## Client-only state
+
+Data that only exists on the device can live in the cache as a query that never touches the network: it never goes stale, `NetworkMode.Always` keeps it from pausing, and `persist()` saves it. Read it once with `fetchQuery`, which loads it from storage, then write changes with `setQueryData`, which saves them again:
+
+```kotlin
+val settingsKey = queryKey("local", "settings")
+val localOptions: QueryOptions.() -> Unit = {
+    staleTime = Duration.INFINITE
+    gcTime = Duration.INFINITE
+    networkMode = NetworkMode.Always
+    persist<Settings>()
+}
+
+suspend fun readSettings(): Settings =
+    client.fetchQuery(settingsKey, localOptions) { client.getQueryData<Settings>(settingsKey) ?: Settings() }
+
+suspend fun saveSettings(change: (Settings) -> Settings) =
+    client.setQueryData(settingsKey, change(readSettings()))
+```
+
+The query function returns what is already cached, so invalidating the key can't wipe it. Wrap a read-modify-write in a `Mutex` if two writes can overlap. The sample uses this to keep edits that its fake API would otherwise forget on the next refetch: [LocalStore.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/core/query/LocalStore.kt).

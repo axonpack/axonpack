@@ -1,0 +1,55 @@
+---
+title: QueryClient methods
+description: Reading, writing and refreshing the cache by hand.
+icon: Wrench
+---
+
+```kotlin
+client.invalidateQueries(queryKey("todos"))   // mark stale, refetch the active ones; no key means all
+client.refetchQueries()                       // active queries; refetchQueries(key, onlyStale = true) for stale only
+client.removeQueries(queryKey("todos"))       // drop from memory and storage, e.g. on logout
+client.cancelQueries(queryKey("todos"))       // cancel a running fetch (aborts a cancellable request); data stays
+client.resetQueries(queryKey("todos"))        // back to no data, refetch the active ones
+
+client.setQueryData(queryKey("todos", 1), todo)          // write as if just fetched
+client.getQueryData<Todo>(queryKey("todos", 1))          // T?
+client.getQueryState<Todo>(queryKey("todos", 1))         // QueryState<T>?
+client.getQueriesData<Todo>(queryKey("todos"))           // List<Pair<QueryKey, T?>>
+client.setQueriesData<Todo>(queryKey("todos")) { old -> old?.copy(completed = true) } // rewrites existing entries only
+
+val list = client.fetchQuery(queryKey("todos")) { api.getTodos() }  // suspends; fresh data returned as is, error thrown
+client.prefetchQuery(queryKey("todos")) { api.getTodos() }          // same, ignores errors
+
+client.isFetching()                           // Int, entries fetching now; also isFetching(key)
+client.isMutating()                           // Int, mutations running; also isMutating(mutationKey)
+client.isFetchingFlow(key)                    // Flow<Int> of the same count; isMutatingFlow(mutationKey) too
+
+client.setQueryDefaults(queryKey("posts")) { staleTime = 1.minutes }
+client.setMutationDefaults<String, Todo>(queryKey("todos")) { retry = 2 }   // matched by mutationKey
+
+client.close()                                // cancels the scope
+```
+
+`fetchQuery` works for disabled queries too. `ensureQueryData` is `fetchQuery` with `staleTime = Duration.INFINITE`.
+
+## Prefetch on hover or press
+
+`prefetchQuery` skips the request while the cached data is fresher than the `staleTime` you give it, so calling it on every hover or touch is cheap. Without a `staleTime` (the default is 0) every hover would fetch again. By the time the user clicks, the detail is usually cached:
+
+```kotlin
+@Composable
+fun PostCard(id: Int, onOpen: () -> Unit) {
+    val client = LocalQueryClient.current
+    val interactions = remember { MutableInteractionSource() }
+    LaunchedEffect(interactions) {
+        interactions.interactions
+            .filter { it is HoverInteraction.Enter || it is PressInteraction.Press }
+            .collect {
+                client.prefetchQuery(queryKeys.posts.detail(id), { staleTime = 30.seconds }) { api.post(id) }
+            }
+    }
+    Card(onClick = onOpen, interactionSource = interactions) { Text("Post $id") }
+}
+```
+
+Offline, a prefetch waits as a paused fetch, so the app skips it while `online` is false. See [PrefetchOnIntent.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/core/query/PrefetchOnIntent.kt).

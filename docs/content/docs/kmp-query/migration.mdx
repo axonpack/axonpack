@@ -1,0 +1,25 @@
+---
+title: Migrating
+description: Upgrading from 2.x and 1.x.
+icon: ArrowUpCircle
+---
+
+## Migrating from 2.x to 3.0.0
+
+3.0.0 drops the `iosX64` and `linuxX64` targets, which were the Intel iOS simulator and Linux native. The API is the same. An app that builds for either target needs to stay on 2.1.1.
+
+## Migrating from 2.0.1
+
+The API only grows. The app that depends on kmp-query now needs Kotlin 2.5 or newer; 2.0.1 also worked on Kotlin 2.4.
+
+## Migrating from 2.0.0
+
+2.0.1 changes only where the library lives; the API is the same as 2.0.0.
+
+- Dependency: `io.github.abappi19:kmp-query` → `dev.axonpack.kmp-query:kmp-query`, and `io.github.abappi19:kmp-query-compose` → `dev.axonpack.kmp-query:kmp-query-compose`.
+- Imports: `io.github.abappi19.kmpquery` → `dev.axonpack.kmpquery`. A find-and-replace over your sources does it.
+- The repository moved from `abappi19/kmp-query` to `axonpack/kmp-query`; old GitHub links redirect.
+
+## Migrating from 1.x
+
+`createQuery`, `CacheMode`, `QueryManagerConfig` and `rememberCreateQuery` are gone, and `QueryPersistor` is now the storage interface described above. `CACHE_FIRST` is the default behaviour, `CACHE_ONLY` is `staleTime = Duration.INFINITE`, `NETWORK_ONLY` is `staleTime = 0` (the default). Results are one `state` flow instead of four. The package is now `dev.axonpack.kmpquery`.

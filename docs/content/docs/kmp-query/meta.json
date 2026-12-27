@@ -1,0 +1,26 @@
+{
+  "title": "kmp-query",
+  "description": "Data fetching and caching for Kotlin Multiplatform, modelled on TanStack Query",
+  "root": true,
+  "icon": "DatabaseZap",
+  "pages": [
+    "---Get started---",
+    "index",
+    "installation",
+    "quick-start",
+    "---Guides---",
+    "concepts",
+    "queries",
+    "mutations",
+    "infinite-queries",
+    "query-client",
+    "persistence",
+    "compose",
+    "testing",
+    "---Reference---",
+    "tanstack-mapping",
+    "---Upgrading---",
+    "migration"
+  ],
+  "defaultOpen": true
+}

@@ -1,0 +1,72 @@
+---
+title: Mutations
+description: Writing data, with optimistic updates and rollback.
+icon: Pencil
+---
+
+```kotlin
+val addTodo = client.mutation<String, Todo>({
+    onSuccess = { _, _, _ -> client.invalidateQueries(queryKey("todos")) }
+}) { title -> api.addTodo(title) }
+
+addTodo.mutate("Buy milk")           // fire and forget
+val todo = addTodo.mutateAsync("x")  // suspends, throws on error
+addTodo.state                        // StateFlow<MutationState<Todo>>
+addTodo.reset()
+```
+
+`MutationState` has `status` (`MutationStatus.Idle`, `Pending`, `Error`, `Success`), `data`, `error`, and `isIdle`, `isPending`, `isSuccess`, `isError`.
+
+`MutationOptions`:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `mutationKey` | none | Identifies the mutation for `isMutating` and `setMutationDefaults` |
+| `retry` | 0 | Retries after the first failure |
+| `retryDelay` | 1 s, doubling, capped at 30 s | As for queries |
+| `scope` | none | Mutations with the same id run one after another |
+| `networkMode` | `Online` | Waits while offline, as for queries |
+| `onMutate` | returns null | `suspend (variables) -> Any?`. The return value is passed as `context` to the callbacks below |
+| `onSuccess` | no-op | `(data, variables, context)` |
+| `onError` | no-op | `(error, variables, context)` |
+| `onSettled` | no-op | `(data?, error?, variables, context)` |
+
+## Optimistic update with rollback
+
+This is the sample app's Todos screen. `onMutate` writes the expected result and returns the previous value; `onError` puts it back.
+
+```kotlin
+val add = rememberMutation<String, Todo>({
+    onMutate = { title ->
+        val before = client.getQueryData<List<Todo>>(queryKeys.todos)
+        client.setQueryData(queryKeys.todos, before.orEmpty() + Todo(id = -1, title = "$title (saving)"))
+        before
+    }
+    onSuccess = { created, _, before ->
+        client.setQueryData(queryKeys.todos, (before as List<Todo>?).orEmpty() + created)
+    }
+    onError = { _, _, before -> client.setQueryData(queryKeys.todos, before as List<Todo>?) }
+}) { title -> TodosApi.add(title) }
+```
+
+`setQueryData` wins over a fetch that is already running, so a late response can't undo the optimistic value.
+
+When the item shows up in several cached lists, snapshot them all with `getQueriesData`, rewrite them with `setQueriesData`, put the snapshot back on error and refetch once the mutation settles:
+
+```kotlin
+val rename = rememberMutation<Rename, Todo>({
+    onMutate = { (id, title) ->
+        val before = client.getQueriesData<List<Todo>>(queryKeys.todos)   // every list under "todos"
+        client.setQueriesData<List<Todo>>(queryKeys.todos) { list ->
+            list?.map { if (it.id == id) it.copy(title = title) else it }.orEmpty()
+        }
+        before
+    }
+    onError = { _, _, before ->
+        (before as List<Pair<QueryKey, List<Todo>?>>).forEach { (key, data) -> client.setQueryData(key, data) }
+    }
+    onSettled = { _, _, _, _ -> client.invalidateQueries(queryKeys.todos) }
+}) { (id, title) -> api.rename(id, title) }
+```
+
+The app does this for a product's detail and every cached feed in [ProductMutations.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/feature/products/domain/ProductMutations.kt) and [PostMutations.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/feature/posts/domain/PostMutations.kt).
