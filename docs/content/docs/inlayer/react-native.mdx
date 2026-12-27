@@ -146,6 +146,11 @@ export function Shop() {
 `navigate` also works when the path is the same as before. Android back and the iOS swipe walk the
 page's history (`allowsBackForwardNavigationGestures` is on by default).
 
+`bridge` and `devServerUrl` are read once, when the view mounts. A debug build warns when `bridge`
+changes; give the view a new `key` to switch bridges. When the view unmounts, calls the page already
+got fail with `TIMEOUT` and `The view was closed`, and later calls wait for the next `InlayerView`
+that uses the bridge.
+
 ## Develop against the dev server
 
 ```tsx

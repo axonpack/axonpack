@@ -38,7 +38,7 @@ would bypass routing or the bridge, so they aren't accepted.
 | `style`, `containerStyle`, `testID`                                  | Layout and test id                                                                 |
 | `onLoadStart`, `onLoadEnd`, `onLoadProgress`                         | Page load events                                                                   |
 | `onError`, `onHttpError`                                             | Load errors and HTTP error responses                                               |
-| `onMessage`                                                          | Gets only messages that aren't the bridge's                                        |
+| `onMessage`                                                          | Gets only messages that aren't the bridge's. `nativeEvent.mainFrame` says whether the main frame sent it |
 | `onNavigationStateChange`                                            | Called when the page's URL or history state changes                                |
 | `onRenderProcessGone` (Android), `onContentProcessDidTerminate` (iOS) | Called when the renderer stopped. The view reloads the page once on its own        |
 | `injectedJavaScriptBeforeContentLoaded`                              | Runs after inlayer's own script, before the page's scripts                         |
@@ -87,5 +87,5 @@ At prebuild it fails when `webDir` has no `_inlayer/routes.json`. What else it c
 ## Errors
 
 Calls through `bridge.web` reject with `InlayerError`. `code` is `UNKNOWN_METHOD`, `FORBIDDEN`,
-`TIMEOUT` (no reply within `timeoutMs` or the method's entry in `timeouts`, or the page reloaded
-after it got the call), `HANDLER_FAILED`, `VERSION`, or a code the page's handler chose.
+`TIMEOUT` (no reply within `timeoutMs` or the method's entry in `timeouts`, the page reloaded after
+it got the call, or the `InlayerView` unmounted: `The view was closed`), `HANDLER_FAILED`, `VERSION`, or a code the page's handler chose.
