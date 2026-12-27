@@ -143,9 +143,17 @@ In development builds the view loads the dev server instead of the bundle, so th
 reload works. Release builds ignore `devServerUrl`. The dev server's origin isn't the app origin, so
 the camera and microphone are refused there.
 
+When the web view's renderer stops (it crashed, or the system killed it for memory), the view
+reloads the page on the same URL, once, and `onWebError` gets `The web view's renderer stopped;
+reloaded <url>`. On Android the view replaces the web view, so its back history is gone. If the
+renderer stops again before the reloaded page has loaded, the view doesn't reload again. Calls the
+old page had already received fail with `TIMEOUT`.
+
 ## Your own scripts and messages
 
-`injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
+`InlayerView` passes through only the web view props listed in the
+[reference](/docs/inlayer/reference/react-native#inlayerview-props): the rest would bypass routing
+or the bridge. `injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
 first. `onMessage` gets only the messages that aren't the bridge's, for example from a devtools
 script you inject.
 
