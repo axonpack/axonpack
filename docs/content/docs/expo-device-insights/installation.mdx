@@ -40,7 +40,10 @@ The library's manifest merges into yours. It adds these permissions:
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | The notification that shows while sharing is on |
 | `PACKAGE_USAGE_STATS`           | Screen time and app usage, once the user turns on usage access |
 
-It also declares a foreground service, a notification listener service (which only forwards
+It also sets the application meta-data `isMonitoringTool` to `child_monitoring`, which is Google Play's
+flag for apps that monitor a device. Play expects such apps to show a persistent notification and a
+consent screen, which this package's sharing notification and access screens provide. If your app is
+not that kind of app, remove it with `tools:node="remove"` in your manifest. It also declares a foreground service, a notification listener service (which only forwards
 anything once the user turns on notification access), and a `queries` entry so app names resolve on
 Android 11 and later without `QUERY_ALL_PACKAGES`.
 

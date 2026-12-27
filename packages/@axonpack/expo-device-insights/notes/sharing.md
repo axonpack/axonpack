@@ -4,7 +4,9 @@ Keeping the readings going while the app is in the background.
 
 - [x] Start and stop sharing, with the notification's title and text set by the app
 - [x] An ongoing notification the user cannot swipe away while sharing is on
-- [x] Forward notifications other apps post, skipping ongoing, empty, summary and the app's own
+- [x] Forward notifications other apps post, skipping ongoing, empty, summary and the app's own, secret, call and system ones, and one-time codes
+- [x] Send a tick early when the battery level moves a lot or the charger changes
+- [x] The sharing notification wears the app's own icon, and the app is flagged to Google Play as a monitoring app
 - [x] Keep up to 50 notifications that arrive while JavaScript is not running
 - [x] A tick every 15 minutes, and the service restarted if the system stopped it
 - [x] The sharing choice survives the app being killed
@@ -19,8 +21,12 @@ notification is what tells the user. The wording comes from the app so it can be
 JavaScript, so a tick with no JavaScript running is skipped. A headless task would change that, and
 nothing needs it yet.
 
-**Android 12 and later refuse a foreground start from the background.** After a reboot or a kill,
-the service comes back the next time the user opens the app.
+**Android 12 and later refuse a foreground start from the background.** The service is not sticky,
+because a system restart would be refused. The background job restarts it, and otherwise it comes
+back the next time the user opens the app.
+
+**Forwarded text is short and filtered.** Titles are cut at 120 characters and text at 300, and the
+one-time-code filter only knows English words.
 
 ## Won't do
 

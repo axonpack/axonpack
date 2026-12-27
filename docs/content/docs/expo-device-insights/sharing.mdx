@@ -22,12 +22,15 @@ stopSharing();
 - The media timer.
 - The notification listener forwards notifications, once notification access is on.
 - A background job every 15 minutes (the least Android allows). It brings the service back if the
-  system stopped it, and fires the `onTick` event. `onTick` does nothing while no JavaScript is
+  system stopped it, and fires the `onTick` event.
+- A battery watch that fires `onTick` early when the level moves 5 points or the charger goes in or
+  out, at most every 5 minutes. `onTick` does nothing while no JavaScript is
   running, so a snapshot cannot go out while the app process is dead.
 
-The choice survives the app being killed, and the job restarts the service. Android 12 and later
-refuse to start a foreground service from the background, so after a reboot or a kill, the service
-returns the next time the user opens the app.
+The choice survives the app being killed. The service is not sticky: Android 12 and later refuse a
+foreground start that comes from the system in the background, so the job restarts it instead, and
+if that is refused too, it returns the next time the user opens the app. The notification uses your
+app's icon.
 
 ## Tick
 

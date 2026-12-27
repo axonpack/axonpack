@@ -22,7 +22,7 @@ Import everything from `@axonpack/expo-device-insights`.
 | `stopSharing` | `() => void` | Stops all of it and drops queued notifications |
 | `drainNotifications` | `() => PostedNotification[]` | Notifications that arrived while JavaScript was not running, oldest first, up to 50, then cleared |
 | `onNotification` | `(listener: (n: PostedNotification) => void) => EventSubscription` | Subscribes to new notifications |
-| `onTick` | `(listener: () => void) => EventSubscription` | Subscribes to the 15-minute tick |
+| `onTick` | `(listener: () => void) => EventSubscription` | Subscribes to the tick: every 15 minutes, and on a battery change |
 
 Without the native module, the functions that return nothing do nothing, and `onNotification` and
 `onTick` return a subscription whose `remove()` does nothing.
@@ -54,8 +54,8 @@ Without the native module, the functions that return nothing do nothing, and `on
 | ----- | ---- |
 | `app` | `string`, the package name |
 | `label` | `string`, the app's name |
-| `title` | `string`, up to 500 characters |
-| `text` | `string`, up to 4,000 characters |
+| `title` | `string`, up to 120 characters |
+| `text` | `string`, up to 300 characters |
 | `postedAt` | `number`, milliseconds since 1970 |
 
 ### `InsightPermissions`
@@ -70,14 +70,15 @@ Without the native module, the functions that return nothing do nothing, and `on
 | Event | Fires | Payload |
 | ----- | ----- | ------- |
 | `onNotification` | A notification arrives while sharing is on, notification access is granted and JavaScript is running | `PostedNotification` |
-| `onTick` | Every 15 minutes while sharing is on and JavaScript is running | none |
+| `onTick` | Every 15 minutes while sharing is on, and when the battery moves 5 points or the charger goes in or out (at most every 5 minutes), while JavaScript is running | none |
 
 ## Android declarations
 
 | Declaration | Value |
 | ----------- | ----- |
 | Permissions | `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `PACKAGE_USAGE_STATS` |
-| Foreground service | `InsightsService`, type `specialUse`, not exported |
+| Application meta-data | `isMonitoringTool` set to `child_monitoring`, Google Play's flag for monitoring apps |
+| Foreground service | `InsightsService`, type `specialUse`, not exported, not sticky |
 | Notification listener | `InsightsNotificationListener`, label "Device insights", bound by the system |
 | Queries | The launcher intent, so app names resolve without `QUERY_ALL_PACKAGES` |
 | Background job | One unique 15-minute job named `expo-device-insights` |

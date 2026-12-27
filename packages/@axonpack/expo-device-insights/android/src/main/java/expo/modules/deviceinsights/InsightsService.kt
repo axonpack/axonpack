@@ -4,9 +4,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
@@ -36,7 +39,7 @@ class InsightsService : Service() {
       PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
     }
     val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-      .setSmallIcon(android.R.drawable.ic_menu_share)
+      .setSmallIcon(applicationInfo.icon)
       .setContentTitle(title)
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -45,18 +48,52 @@ class InsightsService : Service() {
       .setContentIntent(open)
       .build()
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-      startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-    } else {
-      startForeground(NOTIFICATION_ID, notification)
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+      } else {
+        startForeground(NOTIFICATION_ID, notification)
+      }
+    } catch (e: IllegalStateException) {
+      // ForegroundServiceStartNotAllowedException on Android 12+ from the background.
+      Log.w("ExpoDeviceInsights", "Could not show the sharing notification", e)
+      stopSelf()
+      return START_NOT_STICKY
     }
     MediaTimer.start(this)
-    return START_STICKY
+    if (!batteryWatching) {
+      registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+      batteryWatching = true
+    }
+    // Not sticky: a system restart would come from the background and be refused. The worker re-arms it.
+    return START_NOT_STICKY
   }
 
   override fun onDestroy() {
     MediaTimer.stop(this)
+    if (batteryWatching) unregisterReceiver(battery)
+    batteryWatching = false
     super.onDestroy()
+  }
+
+  private var batteryWatching = false
+  private var lastLevel = -1
+  private var lastPlugged = -1
+  private var lastTickAt = 0L
+
+  /** A snapshot when the battery moves 5 points or the charger goes in or out, at most every 5 minutes. */
+  private val battery = object : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+      val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+      val plugged = if (intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0) 1 else 0
+      val now = System.currentTimeMillis()
+      val moved = lastLevel < 0 || kotlin.math.abs(level - lastLevel) >= 5 || plugged != lastPlugged
+      if (!moved || now - lastTickAt < 5 * 60_000L) return
+      lastLevel = level
+      lastPlugged = plugged
+      lastTickAt = now
+      ExpoDeviceInsightsModule.tick()
+    }
   }
 
   companion object {

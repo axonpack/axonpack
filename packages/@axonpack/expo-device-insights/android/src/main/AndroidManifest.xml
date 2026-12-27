@@ -18,6 +18,9 @@
   </queries>
 
   <application>
+    <!-- Play's flag for monitoring apps; the persistent notification and consent screen go with it. -->
+    <meta-data android:name="isMonitoringTool" android:value="child_monitoring" />
+
     <service
       android:name="expo.modules.deviceinsights.InsightsService"
       android:exported="false"
