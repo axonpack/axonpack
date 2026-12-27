@@ -18,6 +18,8 @@ export const useDeviceStatus = (): DeviceStatus | null => {
   const [status, setStatus] = useState(readStatus);
   useEffect(() => {
     const change = onStatusChange(setStatus);
+    // Read again once subscribed, so a change since the first render isn't missed.
+    setStatus(readStatus());
     const app = AppState.addEventListener("change", (state) => {
       if (state === "active") setStatus(readStatus());
     });
