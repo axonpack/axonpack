@@ -1,0 +1,30 @@
+---
+title: Quick start
+description: One client, one provider, one query.
+icon: Rocket
+---
+
+```kotlin
+// 1. One client for the app.
+val client = QueryClient()
+
+// 2. Provide it to Compose, once near the root.
+@Composable
+fun Root() = QueryClientProvider(client) { Todos() }
+
+// 3. Read a query.
+@Composable
+fun Todos() {
+    val todos = rememberQuery(queryKey("todos")) { api.getTodos() }
+    when {
+        todos.state.isPending -> Text("Loading...")
+        todos.state.isError && todos.state.data == null -> Text("Failed: ${todos.state.error?.message}")
+        else -> LazyColumn { items(todos.state.data.orEmpty()) { Text(it.title) } }
+    }
+    Button(onClick = todos.refetch) { Text("Reload") }
+}
+```
+
+Without Compose, `client.query(...)` returns a `Query<T>` whose `state` is a `StateFlow`.
+
+The snippets below link to the matching files in the [example app](https://github.com/abappi19/Kmp-query-example).

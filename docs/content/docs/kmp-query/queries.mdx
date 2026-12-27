@@ -1,0 +1,79 @@
+---
+title: Queries
+description: Reading data, network mode, polling, initial data and structural sharing.
+icon: Database
+---
+
+```kotlin
+val todos = client.query(queryKey("todos")) { api.getTodos() }
+
+todos.state.collect { s ->
+    when {
+        s.isPending -> showSpinner()      // no data yet
+        s.isError -> showError(s.error)   // s.data is the last good value, if any
+        else -> show(s.data)
+    }
+    if (s.isFetching) showRefreshing()
+}
+```
+
+`Query<T>` has `state`, `isStale`, `refetch()` and `fetchIfNeeded()` (fetches when enabled and the data is missing or stale).
+
+- Calling `client.query` with a key that already has data shows that data at once and refetches it if it's stale.
+- Queries with the same key share data and a single request.
+- A query is active while something collects `state`. Inactive entries are dropped after `gcTime`. Invalidation and `refetchQueries` only refetch active entries.
+- `setQueryDefaults(key) { ... }` sets options for every query whose key starts with `key`. More specific defaults are applied later and win; the per-query lambda wins over all of them.
+
+## Network mode
+
+Give the client the app's connectivity as a `StateFlow<Boolean>`:
+
+```kotlin
+val client = QueryClient(online = networkMonitor.isOnline)
+```
+
+| `NetworkMode` | Behaviour |
+|---|---|
+| `Online` (default) | Waits while offline (`fetchStatus = Paused`) and resumes when online, including between retries. No error is raised |
+| `Always` | Ignores the network |
+| `OfflineFirst` | Runs the first attempt even offline, then pauses retries while offline |
+
+Mutations wait the same way, and so do the page loads of an infinite query: `fetchNextPage()` leaves `isFetchingNextPage` true and the entry `Paused` until the client is back online. The library doesn't detect the network itself.
+
+To show that to the user, read `isPaused` from the state:
+
+```kotlin
+val feed = client.rememberInfiniteQuery(queryKeys.posts.list, infinite) { page -> api.posts(page) }
+val state by feed.collectState()
+if (state.isPaused) Text("Offline, waiting for the network")
+```
+
+## Polling, enabled and initial data
+
+```kotlin
+rememberQuery(key, { refetchInterval = 5.seconds }) { ... }   // refetch every 5 s while collected
+rememberQuery(key, { enabled = false }) { ... }               // never fetches by itself; refetch() still works
+rememberQuery(key, { initialData = { post }; staleTime = 30.seconds }) { ... }
+```
+
+`initialData` is used only when the key has no data, and counts as just fetched, so `staleTime` applies to it.
+
+`placeholderData` is for paging and search, where the key changes and the screen would otherwise go blank. It applies in `rememberQuery` and in `collectState()` for infinite queries, is never written to the cache, and gives way to the real data or an error:
+
+```kotlin
+var page by remember { mutableStateOf(1) }
+val posts = rememberQuery(queryKeys.posts.page(page), { placeholderData = keepPreviousData }) { api.posts(page) }
+// posts.state.isPlaceholderData is true while page 2 loads and page 1 is still shown
+```
+
+For an infinite query, read the state with `collectState()` instead of `query.state`; it shows the previous key's pages the same way:
+
+```kotlin
+val posts = client.rememberInfiniteQuery(queryKeys.posts.list(filter), infinite, { placeholderData = keepPreviousData }) { api.posts(it) }
+val state by posts.collectState()
+```
+ `refetchInterval` is taken from the first `query()` call for a key.
+
+## Structural sharing
+
+With `structuralSharing = true` (default), a refetch that returns data equal (`==`) to the current data keeps the old instance, so nothing downstream sees a change. The comparison is top level only.

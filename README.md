@@ -51,6 +51,8 @@ links to its own README, which has the install steps and a quick start.
 
 [inlayer](https://github.com/axonpack/inlayer) runs a static web build (a Next.js export, a single-page app or a static site) inside a React Native, Flutter or Kotlin Multiplatform app, with typed calls between the page and native code. It lives in its own repository and publishes to npm and pub.dev; its [documentation](https://axonpack.dev/docs/inlayer) is on the same site.
 
+[kmp-query](https://github.com/axonpack/kmp-query) fetches and caches data in Kotlin Multiplatform apps, with the names and defaults of TanStack Query. It lives in its own repository and publishes to Maven Central; its [documentation](https://axonpack.dev/docs/kmp-query) is on the same site.
+
 ## Install
 
 Install each package on its own:

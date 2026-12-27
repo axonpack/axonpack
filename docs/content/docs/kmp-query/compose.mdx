@@ -1,0 +1,41 @@
+---
+title: Compose
+description: QueryClientProvider, rememberQuery and the other Compose bindings.
+icon: Blocks
+---
+
+`kmp-query-compose` package `dev.axonpack.kmpquery.compose`.
+
+| Symbol | Use |
+|---|---|
+| `QueryClientProvider(client, connectivity = null) { }` | Provides the client below it. Refetches stale active queries when the lifecycle resumes |
+| `QueryClientProvider(connectivity = null) { }` | Same, with a client it creates and closes on leaving the composition |
+| `LocalQueryClient` | `CompositionLocal` holding the client; throws if none is provided |
+| `rememberQuery(key, options) { }` | Returns `QueryResult<T>` (`state: QueryState<T>`, `refetch: () -> Unit`) |
+| `rememberMutation(options) { }` | Returns `Mutation<V, R>`; read `mutation.state.collectAsState()` |
+| `rememberInfiniteQuery(key, infinite, options) { page -> }` | Returns `InfiniteQuery<Page, Param>` |
+| `infiniteQuery.collectState()` | `State<QueryState<InfiniteData<Page, Param>>>` collected with the lifecycle; applies `placeholderData` |
+| `rememberIsFetching(key = null)` | Number of queries under `key` fetching now, for a global spinner |
+| `rememberIsMutating(mutationKey = null)` | Number of mutations running |
+
+`rememberQuery` and `rememberMutation` also exist as `client.rememberQuery(...)` and `client.rememberMutation(...)` for an explicit client; `rememberInfiniteQuery` is only the extension on `QueryClient`.
+
+```kotlin
+QueryClientProvider(client, connectivity = Connectivity.online) { App() }
+
+@Composable
+fun Posts() {
+    val posts = LocalQueryClient.current.rememberInfiniteQuery(queryKeys.posts.list, infinite) { page -> api.posts(page) }
+    val state by posts.state.collectAsStateWithLifecycle()
+    ...
+    Button(onClick = posts::fetchNextPage, enabled = posts.hasNextPage) { Text("Load more") }
+}
+```
+
+Behaviour:
+
+- The fetch starts from an effect, not during composition. Collection pauses while the lifecycle is stopped.
+- The latest `queryFn` is always the one used. `options` are read on the first composition of each key.
+- Refetch on resume: `QueryClientProvider` refetches stale active queries on lifecycle resume (TanStack's refetch on window focus).
+- Refetch on reconnect: pass `connectivity`, a `Flow<Boolean>` that is true while online. When it goes from false to true, stale active queries are refetched.
+- On desktop the lifecycle needs a window and `Dispatchers.Main` (add `kotlinx-coroutines-swing`), as in any Compose desktop app.

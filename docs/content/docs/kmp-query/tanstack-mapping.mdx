@@ -1,0 +1,24 @@
+---
+title: TanStack Query mapping
+description: Which kmp-query names match which TanStack Query names.
+icon: ArrowLeftRight
+---
+
+| TanStack Query | KMP Query |
+|---|---|
+| `QueryClient` | `QueryClient` |
+| `QueryClientProvider` | `QueryClientProvider`, `LocalQueryClient` |
+| `useQuery` | `rememberQuery`, `client.query` |
+| `useMutation` | `rememberMutation`, `client.mutation` |
+| `useInfiniteQuery` | `rememberInfiniteQuery`, `client.infiniteQuery` |
+| query key factory | `KeyGroup` |
+| `useIsFetching`, `useIsMutating` | `rememberIsFetching()`, `rememberIsMutating()`; `client.isFetchingFlow()`, `client.isMutatingFlow()` outside Compose |
+| `setQueryData`, `getQueryData` | same, plus `setQueriesData`, `getQueriesData`, `getQueryState` |
+| `invalidateQueries`, `refetchQueries`, `removeQueries`, `cancelQueries`, `resetQueries` | same names |
+| `fetchQuery`, `prefetchQuery` | same names |
+| `setQueryDefaults`, `setMutationDefaults` | same names |
+| `networkMode`, `onlineManager` | `NetworkMode`, the `online` flow on `QueryClient` |
+| `refetchOnWindowFocus`, `refetchOnReconnect` | `QueryClientProvider` on lifecycle resume, and its `connectivity` flow |
+| `staleTime`, `gcTime`, `retry`, `retryDelay`, `refetchInterval`, `enabled`, `initialData`, `placeholderData`, `structuralSharing` | same option names; `keepPreviousData` too |
+| `persistQueryClient`, persisters | `Persistence`, `QueryPersistor`, `persist<T>()` |
+| `status`, `fetchStatus`, `isPending`, `isLoading`, `isRefetching` | same names on `QueryState` |

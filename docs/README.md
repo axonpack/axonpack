@@ -21,6 +21,7 @@ Live at [axonpack.github.io](https://axonpack.github.io). Docs at
 | [`@axonpack/expo-template`](https://axonpack.github.io/docs/expo-template) | ![npm](https://img.shields.io/npm/v/@axonpack/expo-template?label=) | A starter app for `create-expo-app --template`, with the devtools set up |
 | [`@inlayer/web`](https://axonpack.github.io/docs/inlayer) | ![npm](https://img.shields.io/npm/v/@inlayer/web?label=) | A static web build inside a React Native, Flutter or Kotlin Multiplatform app, with typed calls to native code |
 | [`@axonpdf/react`](https://axonpack.github.io/docs/axonpdf) | ![npm](https://img.shields.io/npm/v/@axonpdf/react?label=) | PDF files from React components, in Node, the browser and Web Workers |
+| [`dev.axonpack.kmp-query`](https://axonpack.github.io/docs/kmp-query) | ![Maven Central](https://img.shields.io/maven-central/v/dev.axonpack.kmp-query/kmp-query?label=) | Data fetching and caching for Kotlin Multiplatform, with the names and defaults of TanStack Query |
 
 ```sh
 npx expo install @axonpack/expo-devtools

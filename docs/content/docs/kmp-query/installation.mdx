@@ -1,0 +1,23 @@
+---
+title: Installation
+description: Add the Maven dependencies and check the targets and Kotlin version.
+icon: Download
+---
+
+<AgentPrompt name="kmp-query" />
+
+Group `dev.axonpack.kmp-query`, package `dev.axonpack.kmpquery`. Versions up to 2.0.0 were published as `io.github.abappi19:kmp-query`, with the package `io.github.abappi19.kmpquery`.
+
+```kotlin
+commonMain.dependencies {
+    implementation("dev.axonpack.kmp-query:kmp-query:3.0.0")
+    implementation("dev.axonpack.kmp-query:kmp-query-compose:3.0.0") // optional, Compose bindings
+}
+```
+
+| Artifact | Targets |
+|---|---|
+| `kmp-query` | Android (minSdk 24), JVM, iosArm64, iosSimulatorArm64, js (browser), wasmJs |
+| `kmp-query-compose` | Android, JVM, iosArm64, iosSimulatorArm64, js (browser), wasmJs |
+
+`kmp-query-compose` depends on `kmp-query` through `api`, so the Compose artifact alone is enough for Compose apps. Built with Kotlin 2.5.0, AGP 9.5.3, Compose Multiplatform 1.13.0, kotlinx.coroutines 1.11.0, kotlinx.serialization 1.13.0, and Gradle 9.6.1, so use Kotlin 2.5 or newer in the app that depends on it.
