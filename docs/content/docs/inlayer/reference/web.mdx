@@ -118,17 +118,18 @@ changes in any release, so use it only from a host package on the same version. 
 ## CLI
 
 ```
-inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file>] [--skip-build]
+inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file>] [--fallback <file>] [--skip-build]
 ```
 
 | Argument or option | Default                     | What it does                                                         |
 | ------------------ | --------------------------- | -------------------------------------------------------------------- |
 | `next`             |                             | Runs `npx next build` with `INLAYER=1`, then builds the route table from `.next/routes-manifest.json` |
-| `spa`              |                             | Runs `npm run build` with `INLAYER=1`; unknown paths get `index.html` |
+| `spa`              |                             | Runs `npm run build` with `INLAYER=1`; unknown paths get `index.html`. Pages exported under `__inlayer__` get a route each |
 | `static`           |                             | Runs `npm run build` with `INLAYER=1` when `package.json` has a `build` script; unknown paths get `404.html` |
 | `--out <dir>`      | `out` for next, else `dist` | The export folder                                                    |
 | `--csp <policy>`   | the [default policy](/docs/inlayer/security#content-security-policy) | The Content Security Policy sent with every HTML page |
 | `--contract <file>` |                            | Writes `_inlayer/contract.json` with the method names of the first exported type in this file that has `native` and `web`. Uses the project's own TypeScript. |
+| `--fallback <file>` |                            | `spa` and `static` only: the page that serves a path nothing else matches, such as `/200.html`. It must be a file in the export |
 | `--skip-build`     |                             | Uses the export already on disk                                      |
 
 | Output                                                                                         | Stream | Exit code |
@@ -137,6 +138,8 @@ inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file
 | `Wrote _inlayer/contract.json.` (with `--contract`)                                            | stdout | 0         |
 | `Usage: inlayer build <next\|spa\|static> …`                                                   | stderr | 2         |
 | `No index.html in <out>. Build the web app first, or pass --out.`                              | stderr | 1         |
+| `--fallback must be a path in the export, such as /200.html (got <file>).` or `The fallback <file> isn't in the export.` | stderr | 1 |
+| `--fallback applies to spa and static builds only.`                                            | stderr | 1         |
 | `No .next/routes-manifest.json. Wrap next.config with withInlayer and run this in the Next app.` | stderr | 1       |
 | `These dynamic pages weren't exported: <pages>` and a line pointing at `placeholderParams`     | stderr | 1         |
 | The web build itself failed                                                                    | its own | the build's exit code |
