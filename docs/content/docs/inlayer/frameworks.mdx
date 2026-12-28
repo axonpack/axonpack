@@ -1,0 +1,44 @@
+---
+title: Web frameworks
+description: Which web frameworks inlayer builds, the command for each, and what each one needs.
+icon: Layers
+---
+
+inlayer needs a static export, so any framework that can produce one works. Each framework below has
+a small example in
+[`example/frameworks`](https://github.com/axonpack/inlayer/tree/main/example/frameworks) with `/`,
+`/about`, a dynamic `/items/:id` and a 404. CI builds every example and checks its route table with
+the same resolver the apps use.
+
+| Framework                                                      | Build                                                                  | Setup                                                                                                                                                                                                                       |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preact (Vite)                                                  | `inlayer build spa`                                                    | The Vite plugin. With `preact-iso`, pass `navigate` (push the path, then fire `popstate`) so the app's `navigate` doesn't reload                                                                                            |
+| React (Vite)                                                   | `inlayer build spa`                                                    | The Vite plugin. With React Router's data router, pass `navigate: (path) => router.navigate(path)`                                                                                                                          |
+| React Router 7, SPA mode (`ssr: false`)                        | `inlayer build spa --out build/client`                                 | Add `@react-router/node`. Call `inlayer()` in an effect in the root route with `navigate: useNavigate()`                                                                                                                    |
+| React Router 7, framework mode with `prerender` (`ssr: false`) | `inlayer build spa --out build/client --fallback /__spa-fallback.html` | As SPA mode. Listed paths are prerendered; every other path, dynamic ones included, gets `__spa-fallback.html`                                                                                                              |
+| Vue (Vite, vue-router)                                         | `inlayer build spa`                                                    | The Vite plugin and `createWebHistory()`. Pass `navigate: (path) => router.push(path)`                                                                                                                                      |
+| Nuxt (`ssr: false`)                                            | `inlayer build spa --out .output/public`                               | `nuxt generate` writes one shell page. Call `inlayer()` in a client plugin (`plugins/inlayer.client.ts`)                                                                                                                    |
+| SvelteKit (`adapter-static`, `fallback: "200.html"`)           | `inlayer build static --out build --fallback /200.html`                | Prerenders what it can and serves the shell for the rest, such as `/items/123`. Call `inlayer()` in `src/hooks.client.ts`                                                                                                   |
+| TanStack Router (Vite, file-based routes)                      | `inlayer build spa`                                                    | The Vite plugin after the router plugin. Pass `navigate: (path) => router.navigate({ to: path })`                                                                                                                           |
+| TanStack Start, prerendered                                    | `inlayer build static --out build/client`                              | Needs Vite 8. Set `build.outDir: "build"`, turn on `prerender` with `autoSubfolderIndex: false`, and list `{ path: "/items/__inlayer__" }` and a `/404` route in `pages`. Call `inlayer()` in an effect in the root route   |
+| SolidJS (Vite, `@solidjs/router`)                              | `inlayer build spa`                                                    | The Vite plugin. Call `inlayer()` in the root layout with `navigate: useNavigate()`                                                                                                                                         |
+| Astro (`output: "static"`)                                     | `inlayer build static`                                                 | A dynamic page returns `{ params: { id: "__inlayer__" } }` from `getStaticPaths`. Call `inlayer()` in a `<script>` in the layout                                                                                            |
+| Angular (browser build, no SSR)                                | `inlayer build spa`                                                    | Set `outputPath: { "base": "dist", "browser": "" }` so the app lands in `dist`. Call `inlayer()` after `bootstrapApplication` with `navigate: (path) => router.navigateByUrl(path)`. The builder ignores `.inlayer.*` files |
+
+## What differs between them
+
+- **The build command.** `inlayer build spa` serves `index.html` for every path the router owns.
+  `inlayer build static` serves `404.html` with status 404 for a path nothing else matches. Both run
+  `npm run build` first, with `INLAYER=1` set. `--out` names the export folder when the framework
+  doesn't write to `dist`.
+- **The shell page.** Some frameworks write the single-page shell to a file other than `index.html`,
+  because they prerender `/` to it. Pass that file with `--fallback`, for example
+  `--fallback /200.html` for SvelteKit.
+- **Dynamic pages.** A framework that exports a page once with `__inlayer__` as its parameter gets one
+  route for every value. See [Dynamic pages in a static build](/docs/inlayer/routing#dynamic-pages-in-a-static-build).
+- **Client-side navigation.** When the app moves the page, a router other than Next's needs the
+  `navigate` option of `inlayer()`, such as `navigate: (path) => router.push(path)`. Without it the
+  page does a full load. See [The web app](/docs/inlayer/web).
+- **Where `inlayer()` runs.** Call it once in code every page loads: a client plugin in Nuxt,
+  `src/hooks.client.ts` in SvelteKit, an effect in the root route in the React Router and TanStack
+  frameworks, a `<script>` in Astro's layout.
