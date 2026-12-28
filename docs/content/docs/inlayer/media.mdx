@@ -41,7 +41,10 @@ refusal isn't kept.
 ## Photos without getUserMedia
 
 - `<input type="file" accept="image/*" capture>` opens the photo and file picker on iOS and the
-  camera app on Android, in the React Native host.
+  camera app on Android, in every host. On Android the library declares a `FileProvider` with the
+  authority `${applicationId}.inlayer.files` for the camera's output. If the app declares
+  `android.permission.CAMERA` and doesn't hold it yet, the input asks for it first, and if the user
+  refuses, only the picker shows.
 - Or add a method to the contract that the app implements with its own camera code:
 
   ```ts

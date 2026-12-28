@@ -94,7 +94,11 @@ fun WebScreen() {
 - Android back walks the page's history while there is any, and the iOS swipe-back gesture is on.
 - On iOS the page is visible to VoiceOver and to UI test tools.
 - `state.navigate("/items/7")` moves the page with the web app's own router. `state.goBack()` goes
-  back in the page's history and returns false when there's nothing to go back to.
+  back in the page's history and returns false when there's nothing to go back to, and
+  `state.reload()` reloads the page.
+- When the web view's renderer stops (it crashed, or the system killed it for memory), the view
+  reloads the page on the same URL and `bridge.onWebError` gets `The web view's renderer stopped;
+  reloaded <url>`. Calls the old page had already received fail with `TIMEOUT`.
 
 Check: the page shows, and a page call to `getPlatform` returns a value.
 
@@ -113,6 +117,16 @@ bridge.send("showBanner", "Saved") // doesn't wait
 Calls and sends to the page wait until the page's bridge is ready, then go out in order. Use the
 bridge from the main thread.
 
-The KMP host has no `devServerUrl` yet, so it always loads the bundle.
+A call waits 30 seconds for the page. Give a slow method its own limit with
+`Bridge(timeouts = mapOf("confirmPayment" to Duration.ZERO))`, where zero means no limit.
+
+## Develop against the dev server
+
+In debug builds, `InlayerView(…, devServerUrl = "http://10.0.2.2:3000")` loads the page from a dev
+server instead of the bundle, and the dev server's origin becomes the app origin for the bridge and
+the route rules. Release builds ignore it. The page's camera and microphone requests are refused
+there. Android needs cleartext traffic allowed for an `http` dev server in the debug build. When the
+bundle has `_inlayer/contract.json`, the debug view also logs each method the contract lists that
+`bridge` doesn't handle, and each handler the contract doesn't list.
 
 Every class and member is in the [Kotlin Multiplatform reference](/docs/inlayer/reference/kmp).

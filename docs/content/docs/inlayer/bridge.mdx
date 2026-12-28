@@ -17,8 +17,9 @@ and `web` runs in the page. It lives in the web app's `bridge.ts` (see
   a type error, and so are wrong argument types.
 - Flutter and Kotlin aren't typed from it. They match handlers by name. With
   `inlayer build --contract bridge.ts`, the build also writes `_inlayer/contract.json`
-  (`{ "version": 1, "native": [...], "web": [...] }`), and the Flutter view checks its handlers
-  against it in debug builds.
+  (`{ "version": 1, "native": [...], "web": [...] }`), and the Flutter and Kotlin views check their
+  handlers against it in debug builds and warn about missing and extra names. React Native doesn't:
+  its types already catch both.
 
 Method names match `^[A-Za-z_][A-Za-z0-9_]*$`. Names starting with `inlayer:` are reserved for the
 protocol.
@@ -48,8 +49,17 @@ plain name, so the page's `$track("open")` runs the app's `track` handler.
   them in order. Calls keep their timeout while they wait.
 - When the page reloads or loads a new document, a call it already got fails at once with `TIMEOUT`
   and the message `The page reloaded`. A call still waiting to go out goes to the new page.
+- When the app's `InlayerView` goes away (it unmounts or is disposed), a call its page already got
+  fails at once with `TIMEOUT` and the message `The view was closed`, instead of waiting for its
+  timeout. Calls still queued wait for the next view that uses the bridge. A Flutter view owns its
+  bridge, so it fails every open call.
 - A call with no answer within the timeout (30 seconds by default) fails with `TIMEOUT`. Set it with
-  `timeoutMs` (web and React Native), or `timeout` on the Kotlin `Bridge`.
+  `timeoutMs` (web and React Native), `timeout` on the Kotlin `Bridge`, or the Flutter controller's
+  default.
+- One method can have its own timeout. Use it for calls that wait on a person, such as a payment
+  sheet: `timeouts: { confirmPayment: 0 }` in `inlayer()` or `createBridge` (keyed by the other
+  side's methods), `timeouts` on the Flutter `InlayerView` (`{'confirmPayment': Duration.zero}`) and
+  on the Kotlin `Bridge`. `0` means no timeout, and an `undefined` entry uses the default timeout.
 
 ## Errors
 
@@ -61,9 +71,15 @@ A failed call rejects with the error code below: `InlayerError` on the web and R
 | `UNKNOWN_METHOD` | The other side has no handler with that name. Only own names count, so `toString` and `__proto__` don't |
 | `FORBIDDEN`      | The app refused the call: it came from another origin or from a frame inside the page                   |
 | `HANDLER_FAILED` | The handler threw or rejected. The message is the handler's                                             |
+| Your own code    | The handler threw an error whose `code` is uppercase letters, digits and underscores, such as `OUT_OF_STOCK`, and isn't one of these |
 | `VERSION`        | The two sides speak different protocol versions                                                         |
-| `TIMEOUT`        | No answer in time, or the page reloaded after it got the call                                           |
+| `TIMEOUT`        | No answer in time, the page reloaded after it got the call, or the view was closed                      |
 | `UNAVAILABLE`    | The page isn't running inside an app, or (Flutter) no `InlayerView` uses the controller                 |
+
+A handler picks its own code by throwing an `InlayerError` (web and React Native), an
+`InlayerBridgeError` (Flutter) or a `BridgeException` (Kotlin): `throw new InlayerError("OUT_OF_STOCK",
+"Sold out")`. The caller gets that code and message. A reserved code, a lowercase code or any other
+thrown error becomes `HANDLER_FAILED`. There's no `data` field.
 
 The receiver checks in this order: version, origin and frame, method, handler. A failed check on a
 signal is dropped silently.
@@ -92,32 +108,48 @@ page time out. The page's calls to them still fail with `VERSION`.
 ## Events from the app
 
 For events the app pushes to the page (battery level, push messages), add one method to `web` and fan
-it out in the page:
+it out in the page. There's no subscribe API.
+
+```ts
+// events.ts
+type Listener = (data: unknown) => void;
+const listeners = new Map<string, Set<Listener>>();
+
+export function on(name: string, listener: Listener): () => void {
+  const set = listeners.get(name) ?? new Set<Listener>();
+  listeners.set(name, set);
+  set.add(listener);
+  return () => {
+    set.delete(listener);
+  };
+}
+
+export function event(name: string, data: unknown): void {
+  listeners.get(name)?.forEach((listener) => listener(data));
+}
+```
 
 ```ts
 // bridge.ts
-web: { event(name: string, data: unknown): void }
+import { event } from "./events";
 
-// events.ts
-const listeners = new Map<string, Set<(data: unknown) => void>>();
-
-export function on(name: string, listener: (data: unknown) => void) {
-  const set = listeners.get(name) ?? new Set();
-  listeners.set(name, set.add(listener));
-  return () => void set.delete(listener);
-}
-
-export const event = (name: string, data: unknown) =>
-  listeners.get(name)?.forEach((listener) => listener(data));
+// in the contract:  web: { event(name: string, data: unknown): void; … }
+export const bridge = inlayer<AppBridge>({ web: { event, … } });
 ```
 
-Pass `event` in `web` when you call `inlayer`, and the app sends with
-`bridge.web.$event("battery", 80)`, which doesn't wait for the page. `on` returns a function that
-removes the listener, so it can be an effect's cleanup: `useEffect(() => on("battery", setLevel), [])`.
+The app sends with `bridge.web.$event("battery", 80)`, which doesn't wait for the page. `on` returns a
+function that removes the listener and returns `void`, so it works as an effect's cleanup:
+
+```ts
+useEffect(() => on("battery", (level) => setLevel(level as number)), []);
+```
 
 ## Binary data
 
-The bridge carries JSON only. Send files and images as base64 strings or data URLs.
+The bridge carries JSON only. Send binary data as a base64 string (or a data URL), or as a file path
+the app can read. Base64 makes it about a third larger, and the whole message sits in memory on both
+sides. It suits images, small documents and signatures. For anything over a few megabytes, keep the
+file in the app and pass its path or an id. There are no streams, and a call can't be cancelled.
 
 ## The protocol in full
 

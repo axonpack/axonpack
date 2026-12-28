@@ -1,6 +1,6 @@
 ---
 title: React Native
-description: Bundle the web build with the Expo config plugin or by hand, show it with InlayerView, and connect the app's side of the bridge.
+description: Bundle the web build with the Expo config plugin or by hand in a bare app, show it with InlayerView, and connect the app's side of the bridge.
 icon: Smartphone
 ---
 
@@ -55,24 +55,37 @@ At `expo prebuild` the plugin:
 Run `expo prebuild` again after each web build, then build the app (`npx expo run:ios`,
 `npx expo run:android`).
 
-### Without the config plugin
+### Without Expo
 
-Do the same by hand:
+A bare React Native app has no `expo prebuild`, so do by hand what the plugin does. Neither the
+package nor the view needs Expo: `expo` is an optional peer dependency, and the native code links
+through React Native's autolinking (run `pod install` in `ios` after installing).
 
-- Copy the web build to `android/app/src/main/assets/inlayer-www`, and add it to the iOS app target
-  as a folder reference named `inlayer-www`. Rename `*.inlayer.html` files to `*.html`.
-- Declare `android.permission.INTERNET`.
-- For `getUserMedia` on iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to
-  `Info.plist`.
-- In `android/app/build.gradle`, set a pattern without `<dir>_*`:
+1. Build the web app with `inlayer build`. The export must hold `_inlayer/routes.json`.
+2. Android: copy the export into `android/app/src/main/assets/inlayer-www`, and delete any
+   `*.inlayer.html` file after copying it over its `*.html` twin (`index.inlayer.html` replaces
+   `index.html`).
+3. iOS: copy the export to a folder named `inlayer-www` next to the Xcode project, with the same
+   `.inlayer.html` swap, and drag it into the app target as a folder reference ("Create folder
+   references", the blue folder), so the paths are kept and the folder is in the target's "Copy
+   Bundle Resources".
+4. Android: declare `android.permission.INTERNET` in `AndroidManifest.xml`.
+5. Android: in `android/app/build.gradle`, set a pattern without `<dir>_*`, so `_inlayer/` and
+   `_next/` reach the APK:
 
-  ```groovy
-  android {
-    androidResources {
-      ignoreAssetsPattern = "!.svn:!.cvs:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
-    }
-  }
-  ```
+   ```groovy
+   android {
+     androidResources {
+       ignoreAssetsPattern = "!.svn:!.cvs:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+     }
+   }
+   ```
+
+6. iOS, for `getUserMedia`: add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to
+   `Info.plist`.
+
+Repeat steps 2 and 3 after each web build. Keep a script for it, because a stale `inlayer-www`
+serves the old pages.
 
 ## Show the web app
 
@@ -133,6 +146,11 @@ export function Shop() {
 `navigate` also works when the path is the same as before. Android back and the iOS swipe walk the
 page's history (`allowsBackForwardNavigationGestures` is on by default).
 
+`bridge` and `devServerUrl` are read once, when the view mounts. A debug build warns when `bridge`
+changes; give the view a new `key` to switch bridges. When the view unmounts, calls the page already
+got fail with `TIMEOUT` and `The view was closed`, and later calls wait for the next `InlayerView`
+that uses the bridge.
+
 ## Develop against the dev server
 
 ```tsx
@@ -143,9 +161,17 @@ In development builds the view loads the dev server instead of the bundle, so th
 reload works. Release builds ignore `devServerUrl`. The dev server's origin isn't the app origin, so
 the camera and microphone are refused there.
 
+When the web view's renderer stops (it crashed, or the system killed it for memory), the view
+reloads the page on the same URL, once, and `onWebError` gets `The web view's renderer stopped;
+reloaded <url>`. On Android the view replaces the web view, so its back history is gone. If the
+renderer stops again before the reloaded page has loaded, the view doesn't reload again. Calls the
+old page had already received fail with `TIMEOUT`.
+
 ## Your own scripts and messages
 
-`injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
+`InlayerView` passes through only the web view props listed in the
+[reference](/docs/inlayer/reference/react-native#inlayerview-props): the rest would bypass routing
+or the bridge. `injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
 first. `onMessage` gets only the messages that aren't the bridge's, for example from a devtools
 script you inject.
 

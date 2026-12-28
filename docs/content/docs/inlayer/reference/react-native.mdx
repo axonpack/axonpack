@@ -21,7 +21,8 @@ icon: Smartphone
 | ------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `native`     | `Handlers<C["native"]>`         | What the page can call, by plain name. A missing or extra method is a type error. Arguments and results must be JSON values. |
 | `timeoutMs`  | `number`                        | How long a call to the page waits before `TIMEOUT`. Default 30000.                                              |
-| `onWebError` | `({ message, stack? }) => void` | Called with errors the page didn't catch, and once per page load when the page speaks another protocol version. |
+| `timeouts`   | `{ [method]?: number }`         | Per-method timeouts in ms for calls to the page, keyed by the contract's `web` methods, for example `{ confirmPayment: 0 }`. `0` means no timeout. |
+| `onWebError` | `({ message, stack? }) => void` | Called with errors the page didn't catch, once per page load when the page speaks another protocol version, and when the view reloads after its renderer stopped. |
 
 It returns `{ web }`. `web.cartCount()` calls the page and returns a promise, and `web.$cartCount()`
 sends a signal and returns `void`. Calls made before the page has loaded wait for it. Create a bridge
@@ -29,8 +30,24 @@ once, outside render or in `useMemo`, and pass it to one `InlayerView`.
 
 ## `InlayerView` props
 
-`InlayerView` takes the web view's props (the same as react-native-webview's) except `source`,
-`originWhitelist` and `mediaCapturePermissionGrantType`, plus:
+`InlayerView` passes through only the web view props listed below. The rest of the web view's props
+would bypass routing or the bridge, so they aren't accepted.
+
+| Prop                                                                 | What it does                                                                       |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `style`, `containerStyle`, `testID`                                  | Layout and test id                                                                 |
+| `onLoadStart`, `onLoadEnd`, `onLoadProgress`                         | Page load events                                                                   |
+| `onError`, `onHttpError`                                             | Load errors and HTTP error responses                                               |
+| `onMessage`                                                          | Gets only messages that aren't the bridge's. `nativeEvent.mainFrame` says whether the main frame sent it |
+| `onNavigationStateChange`                                            | Called when the page's URL or history state changes                                |
+| `onRenderProcessGone` (Android), `onContentProcessDidTerminate` (iOS) | Called when the renderer stopped. The view reloads the page once on its own        |
+| `injectedJavaScriptBeforeContentLoaded`                              | Runs after inlayer's own script, before the page's scripts                         |
+| `webviewDebuggingEnabled`                                            | Lets Safari or Chrome inspect the page. On by default in debug builds, off in release builds                                          |
+| `bounces`, `pullToRefreshEnabled`, `allowsBackForwardNavigationGestures` | Scrolling and gestures. The swipe-back gesture is on by default                |
+| `textZoom`                                                           | Android text zoom in percent                                                       |
+| `keyboardDisplayRequiresUserAction`                                  | Whether the page needs a tap before it can open the keyboard                       |
+
+Inlayer's own props:
 
 | Prop            | Type                                                           | What it does                                                                                             |
 | --------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -41,8 +58,9 @@ once, outside render or in `useMemo`, and pass it to one `InlayerView`.
 | `devServerUrl`  | `string`                                                       | In development builds, loads this dev server instead of the bundle, for example `http://localhost:3000`. |
 | `media`         | `"deny" \| "prompt" \| "grant"`                                | How the page's camera and microphone requests are answered. Default `prompt`.                            |
 
-`allowsBackForwardNavigationGestures` is on by default. `injectedJavaScriptBeforeContentLoaded` runs
-after inlayer's own script. `onMessage` gets only messages that aren't the bridge's.
+When the web view's renderer stops, the view reloads the page on the same URL, once, and reports it
+to `onWebError`. On Android it replaces the web view, so the back history is gone. If the renderer
+stops again before the reloaded page has loaded, the view doesn't reload again.
 
 ## `InlayerViewRef`
 
@@ -69,5 +87,5 @@ At prebuild it fails when `webDir` has no `_inlayer/routes.json`. What else it c
 ## Errors
 
 Calls through `bridge.web` reject with `InlayerError`. `code` is `UNKNOWN_METHOD`, `FORBIDDEN`,
-`TIMEOUT` (no reply within `timeoutMs`, or the page reloaded after it got the call),
-`HANDLER_FAILED` or `VERSION`.
+`TIMEOUT` (no reply within `timeoutMs` or the method's entry in `timeouts`, the page reloaded after
+it got the call, or the `InlayerView` unmounted: `The view was closed`), `HANDLER_FAILED`, `VERSION`, or a code the page's handler chose.

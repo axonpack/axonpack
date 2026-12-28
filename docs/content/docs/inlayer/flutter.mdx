@@ -55,8 +55,9 @@ InlayerView(
 ```
 
 Handlers use the contract's plain method names. Each gets the arguments as a list and returns a JSON
-value or a future of one. To fail a call with your own message, throw
-`InlayerBridgeError('HANDLER_FAILED', 'message')`. Anything else a handler throws reaches the page as
+value or a future of one. To fail a call with your own code and message, throw
+`InlayerBridgeError('OUT_OF_STOCK', 'Sold out')`: an uppercase code that isn't one of the built-in
+ones reaches the page as it is. Anything else a handler throws reaches the page as
 `HANDLER_FAILED` with the error's `toString()`.
 
 In debug builds, when the export has `_inlayer/contract.json` (from `inlayer build --contract`), the
@@ -72,8 +73,15 @@ final count = await controller.call('cartCount');
 controller.send('showBanner', ['Saved']); // doesn't wait
 ```
 
-Calls wait until the page has loaded its bridge. `send` reaches the page's `showBanner` handler as a
+Calls wait until the page has loaded its bridge, and fail with `TIMEOUT` after 30 seconds. Give a
+slow method its own limit with the view's `timeouts`, such as `{'confirmPayment': Duration.zero}`
+for no limit. `send` reaches the page's `showBanner` handler as a
 signal, and drops its result and errors.
+
+## Move the page from the app
+
+`controller.navigate('/cart')` moves the page to `/cart` with the web app's own router, once the
+page is ready. Changing the view's `path` does the same.
 
 ## Back navigation
 
@@ -86,5 +94,9 @@ needs a route above the view, which `MaterialApp`, `CupertinoApp` and `WidgetsAp
 Pass `devServerUrl: 'http://localhost:3000'` to load the web dev server in debug builds. Release
 builds ignore it. The dev server's origin isn't the app origin, so its camera and microphone
 requests are refused.
+
+When the web view's renderer stops (it crashed, or the system killed it for memory), the view
+reloads the page on the same URL and `onWebError` gets `The web view's renderer stopped; reloaded
+<url>`. Calls the old page had already received fail with `TIMEOUT`.
 
 Every parameter and class is in the [Flutter reference](/docs/inlayer/reference/flutter).

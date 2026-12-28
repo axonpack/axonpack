@@ -21,8 +21,12 @@ Every package uses the same codes.
 | `FORBIDDEN`      | The app refused the call: it came from another origin or a frame in the page |
 | `HANDLER_FAILED` | The handler threw. `message` is its error message                            |
 | `VERSION`        | The two sides speak different protocol versions                              |
-| `TIMEOUT`        | No answer within the timeout (30 seconds by default), or the page reloaded   |
+| `TIMEOUT`        | No answer within the timeout (30 seconds by default), the page reloaded, or the view closed |
 | `UNAVAILABLE`    | The page isn't running inside an app, or (Flutter) no view uses the controller |
+
+A handler can also send a code of its own. Throw an error whose `code` is uppercase letters, digits
+and underscores (`OUT_OF_STOCK`) and isn't one of the codes above. The caller gets that code and the
+error's message. Any other thrown error becomes `HANDLER_FAILED`. There's no `data` field.
 
 ## Files in the export
 

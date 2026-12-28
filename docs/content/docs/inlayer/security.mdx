@@ -8,12 +8,29 @@ icon: ShieldCheck
 
 - The bundle is served on its own origin. Only the main frame on the app origin can call the app's
   handlers. A frame inside the page, or a page from any other origin, gets `FORBIDDEN`.
+- Only the main frame gets the bridge, on every host. A same-origin `<iframe>` can't call the app, open
+  the queue, answer the app's calls or reset the bridge: its messages are refused. On Android, a
+  system web view without `WEB_MESSAGE_LISTENER` can't tell frames apart, so the bridge doesn't
+  connect there: calls to the page wait, and the page's calls get `FORBIDDEN`.
 - Only the handlers the app registered can be called. Inherited names such as `toString` can't.
 - Messages are JSON text and never carry code. Nothing from the page runs as native code.
 - The page needs no file access and no cleartext traffic. `devServerUrl` only applies in development
   and debug builds.
 
-Handlers are an API like any other: check their arguments.
+Handlers are an API like any other: check their arguments. The bridge checks the message shape and
+the method name, not the values. A bug in the page can call any method in `native`, so give `native`
+only what the page needs, and keep secrets out of web storage and behind a handler backed by the
+Keychain or Keystore.
+
+## Threat model
+
+The page is trusted only as far as the bundle is. Trusted means the main frame of a page served from
+the app origin. The host checks the sender of every message, so frames and other origins get
+`FORBIDDEN`. Only `@inlayer/web` is meant to use the private `window.__inlayerTransport`. Pages on
+other origins never get the bridge. The routing rules decide where a navigation that leaves the app
+origin goes, the system browser unless a rule says otherwise, and `window.open` and
+`target="_blank"` follow the same rules. A dev server is for debug builds only, and release builds
+ignore it. Every HTML response carries a Content Security Policy.
 
 ## Content Security Policy
 
@@ -24,8 +41,17 @@ it is:
 default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'
 ```
 
-`--csp` replaces the whole policy, so start from this one and add what the app needs. For
-WebAssembly, add `'wasm-unsafe-eval'` to `script-src`. For scripts from a CDN, add its origin:
+`--csp` replaces the whole policy, so start from this one and add what the app needs. Each row adds
+one entry to the directive in the first column:
+
+| The page needs                  | Add to                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| WebAssembly                     | `script-src`: `'wasm-unsafe-eval'`                                              |
+| Scripts from a CDN              | `script-src`: the CDN's origin, such as `https://cdn.example.com`               |
+| Video or audio from the network | `media-src`: `'self' https:` (it falls back to `default-src` when missing)      |
+| A frame from another site       | `frame-src`: its origin (it falls back to `default-src` when missing)           |
+
+For example, WebAssembly and a CDN script:
 
 ```sh
 npx inlayer build next --csp "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.example.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'"
