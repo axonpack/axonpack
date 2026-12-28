@@ -32,6 +32,8 @@ icon: ListChecks
 - Route rules see only full page loads. A client-side router navigation (Next's `Link`, React Router)
   never reaches them, so a `native` or `external` rule on an in-app path doesn't fire for it. Use a
   plain `<a>`, `location.assign` or a bridge method for paths a rule owns.
+- A framework needs a static export. [Web frameworks](/docs/inlayer/frameworks) lists the twelve with
+  an example that CI builds.
 - Next.js works only with `output: 'export'`. There's no server, so no API routes, middleware or
   image optimization.
 - Cookies don't work on iOS (see [Web storage](/docs/inlayer/storage)). Service workers aren't supported.
