@@ -34,11 +34,23 @@ createEngine(): Promise<Engine>
 
 A new engine with the methods of `@axonpdf/core`'s `Engine`: `addFont`, `addImage`, `render`,
 `begin`, `pushRows`, `hyphenateBuiltin`, `profile`, `profileReport`, `pages`, `memoryBytes` and
-`free`. Every call runs synchronously on the JS thread, and the engine calls the `render`, `paint`,
-`hyphenate` and `rows` callbacks during it. Chunks reach `onChunk` as `Uint8Array`s. A failed call
-throws an `Error` with the engine's message; an error thrown by a callback stops the render and is
-rethrown as it was. `memoryBytes()` returns 0. An engine that is never freed is freed when it is
-garbage collected.
+`free`. The engine works on a thread of its own, one call at a time and in the order they were
+made, so the JS thread isn't blocked:
+
+- `render`, `begin` and `pushRows` return promises. While one runs, the engine calls the `render`,
+  `paint`, `hyphenate` and `rows` callbacks on the JS thread and waits for each answer. Chunks reach
+  `onChunk` there as `Uint8Array`s.
+- `addFont`, `addImage`, `free` and `profile` return at once and do their work on the engine's
+  thread. A font or image that fails makes the next `render`, `begin` or `pushRows` reject with the
+  engine's message.
+- A failed render rejects with an `Error` that has the engine's message. An error thrown by a
+  callback stops the render, and the promise rejects with that error.
+- Calling `render`, `begin` or `pushRows` before the last one settled throws
+  `The engine is already rendering`, and so does `free` with `The engine is still rendering`. Any
+  call after `free` throws `The engine was freed`.
+
+`profileReport()` gives what the engine measured up to the end of its last call. `memoryBytes()`
+returns 0. An engine that is never freed is freed when it is garbage collected.
 
 ## loadPageWidth
 
