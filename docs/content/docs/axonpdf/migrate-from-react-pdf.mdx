@@ -27,15 +27,10 @@ import { Document, Page, Text, renderToFile } from '@axonpdf/react';
 If `@react-pdf/renderer` appears in many files, or in code you don't own, alias it in
 `package.json` and leave every import as it is:
 
-```json
-{
-  "dependencies": {
-    "@react-pdf/renderer": "npm:@axonpdf/react@0.0.3"
-  }
-}
-```
+<NpmAlias slug="axonpdf" name="@react-pdf/renderer" target="@axonpdf/react" />
 
-Use the current version of `@axonpdf/react`. That one alias covers the components, render
+The version shown is the latest `@axonpdf/react`. `npm install @react-pdf/renderer@npm:@axonpdf/react`
+writes the same line for you. That one alias covers the components, render
 functions, `Font`, `StyleSheet` and the browser components. No other line changes.
 
 ## What is supported

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
 import { releases } from '@/lib/releases.generated';
 
 /**
@@ -33,4 +34,15 @@ export function VersionRange({ slug }: { slug: string }) {
   const version = releases[slug]?.version;
   if (!version) return null;
   return <code>{version.split('.')[0]}.x</code>;
+}
+
+/**
+ * A `package.json` dependency that installs this package under another package's name, pinned to
+ * the version in the same generated record, so the migration page never shows an old version.
+ */
+export function NpmAlias({ slug, name, target }: { slug: string; name: string; target: string }) {
+  const version = releases[slug]?.version;
+  if (!version) return null;
+  const json = { dependencies: { [name]: `npm:${target}@${version}` } };
+  return <ServerCodeBlock lang="json" code={JSON.stringify(json, null, 2)} />;
 }
