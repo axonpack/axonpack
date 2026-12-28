@@ -26,13 +26,21 @@ storage, it needs cleartext traffic, and other apps on the device can reach it.
 | Mode     | Routes                                    | A path that matches no file |
 | -------- | ----------------------------------------- | --------------------------- |
 | `next`   | One per dynamic page, from Next's `routes-manifest.json` | `404.html`, status 404 |
-| `spa`    | None                                      | `index.html`                |
-| `static` | None                                      | `404.html`, status 404      |
+| `spa`    | One per `__inlayer__` page, if any        | `index.html`, or the file named by `--fallback` |
+| `static` | One per `__inlayer__` page, if any        | `404.html`, status 404, or the file named by `--fallback` |
 
 A Next dynamic page (`[id]`, `[...slug]` or `[[...opt]]`) is exported once with a placeholder value
 (see [`placeholderParams`](/docs/inlayer/web#nextjs)). When a request matches it, the host serves that
 file and replaces the placeholder in the HTML and in Next's `.txt` payloads with the value from the
 path, so `useParams` sees the real id.
+
+### Dynamic pages in a static build
+
+Without a route manifest, `spa` and `static` look for pages exported under a `__inlayer__` folder or
+file name, such as `items/__inlayer__/index.html` or `items/__inlayer__.html`. That page serves every
+value of the segment (`/items/123`, `/items/abc`), and the app writes the value into the HTML wherever
+the page shows `__inlayer__`. Have your framework export the page once with `__inlayer__` as its
+parameter. [Web frameworks](/docs/inlayer/frameworks) lists how each one does it.
 
 ## How a path resolves
 
@@ -43,8 +51,10 @@ For each request, in this order:
 2. Strip trailing slashes. If the path is a file in the export, serve it.
 3. Treat `/` as `/index`, and try the path with `.html`, then `/index.html` (a path already ending in
    `.html` or `.txt` keeps its suffix).
-4. Try each dynamic route in the order Next would.
-5. In `spa` mode, serve `index.html` for a last segment with no `.` in it.
+4. Try each dynamic route in order: Next's, or the `__inlayer__` pages with the fewest placeholders
+   first.
+5. If the table has a fallback (`index.html` in `spa` mode, or the file `--fallback` names), serve it
+   for a last segment with no `.` in it.
 6. Otherwise serve `/404.html` with status 404, or an empty 404 when the export has none.
 
 Every response has `Cache-Control: no-cache`. Each HTML response carries the build's Content
