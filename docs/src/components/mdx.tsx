@@ -7,6 +7,7 @@ import { AgentPrompt } from './agent-prompt';
 import { PackageCards } from './package-cards';
 import { LatestRelease, NpmAlias, VersionRange } from './latest-release';
 import { ReleaseMeta } from './release-meta';
+import { Platforms } from './platforms';
 
 // Anything an .mdx page uses without importing it has to be listed here — fumadocs' own defaults
 // cover Card/Cards/Callout and the code block, and no more.
@@ -25,6 +26,7 @@ export function getMDXComponents(components?: MDXComponents) {
     NpmAlias,
     VersionRange,
     ReleaseMeta,
+    Platforms,
     ...components,
   } satisfies MDXComponents;
 }

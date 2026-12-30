@@ -1,0 +1,59 @@
+---
+title: Quick start
+description: Show the battery and network, then ask for screen time access.
+icon: Rocket
+---
+
+<AgentPrompt name="expo-device-insights" />
+
+This page assumes you did [Installation](/docs/expo-device-insights/installation).
+
+## 1. Read the battery and network
+
+These need no permission:
+
+```tsx
+import { isAvailable, readStatus } from '@axonpack/expo-device-insights';
+
+if (isAvailable) {
+  const status = readStatus();
+  // { battery: 0.82, charging: false, lowPowerMode: false, thermalState: 'nominal',
+  //   brightness: 0.6, volume: {...}, ringer: 'normal', network: 'wifi' }
+  // On iOS, ringer and the volumes other than media are null.
+}
+```
+
+In a component, `useDeviceStatus()` keeps the status current for you:
+
+```tsx
+import { useDeviceStatus } from '@axonpack/expo-device-insights';
+import { Text } from 'react-native';
+
+export const Battery = () => {
+  const status = useDeviceStatus();
+  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Unavailable'}</Text>;
+};
+```
+
+## 2. Ask for screen time
+
+<Platforms only android />
+
+Android has no pop-up for usage access. Send the user to the system screen, then read again when they
+come back:
+
+```tsx
+import { hasUsageAccess, openUsageAccessSettings, readUsage } from '@axonpack/expo-device-insights';
+
+if (!hasUsageAccess()) {
+  openUsageAccessSettings();
+} else {
+  const usage = await readUsage();
+  console.log(usage?.todayMs, usage?.apps[0]?.label);
+}
+```
+
+## Check that it works
+
+`readStatus()` returns the battery level you see in the status bar. Once usage access is on,
+`readUsage()` returns today's screen time instead of `null`.

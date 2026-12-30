@@ -109,6 +109,16 @@
         "build/**"
       ]
     },
+    "@axonpack/expo-device-insights#build": {
+      "outputs": [
+        "build/**"
+      ]
+    },
+    "@axonpack/expo-device-insights#prepare": {
+      "outputs": [
+        "build/**"
+      ]
+    },
     "@axonpack/streaming-markdown#build": {
       "outputs": [
         "build/**"

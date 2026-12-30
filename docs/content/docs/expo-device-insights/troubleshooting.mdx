@@ -1,0 +1,16 @@
+---
+title: Troubleshooting
+description: Why a reader returns null, and what to check.
+icon: LifeBuoy
+---
+
+## `isAvailable` is false
+
+The app build has no native module. Expo Go cannot load it, and the web has none. Make a
+development build with `npx expo run:android` or `npx expo run:ios` after installing the package.
+
+## `readUsage()` returns null
+
+On iOS it is always `null`; see [Readings](/docs/expo-device-insights/readings#usage). On Android,
+usage access is off. Check `hasUsageAccess()`, call `openUsageAccessSettings()`, and read again when
+the user returns.

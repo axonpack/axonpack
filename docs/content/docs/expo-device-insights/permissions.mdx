@@ -1,0 +1,31 @@
+---
+title: Permissions
+description: The usage access setting Android makes the user turn on, and how to send them there.
+icon: ShieldCheck
+---
+
+<Platforms only android />
+
+Screen time and app usage are private, so Android never shows a pop-up for them. The user turns on
+usage access in a system screen. Your app opens that screen and checks the result when the user
+comes back. The status readings need nothing, on either platform. On iOS there is no usage access:
+`hasUsageAccess()` is always `false` and `openUsageAccessSettings()` does nothing.
+
+## Check
+
+```tsx
+import { hasUsageAccess } from '@axonpack/expo-device-insights';
+
+const allowed = hasUsageAccess();
+```
+
+## Usage access
+
+Needed for `readUsage()`. Open the screen with `openUsageAccessSettings()`. The user picks your app
+in the list and turns on "Allow usage tracking".
+
+## Good practice
+
+- Explain why before you open the screen. The user lands in a system page with no context.
+- Check again when the app returns to the foreground, since the user came back from Settings.
+  `useUsageAccess()` does that for you in a component.

@@ -1,0 +1,68 @@
+---
+title: Readings
+description: What each reader returns, and when it returns null.
+icon: Gauge
+---
+
+Every reader is safe to call anywhere. Where the native module is missing (web, Expo Go), or the
+platform has no API for a reading, a reader returns `null` or `false` instead of throwing. Check
+`isAvailable` when you need to tell the cases apart.
+
+## Status
+
+`readStatus()` returns the state right now:
+
+| Field | Value | Platforms |
+| ----- | ----- | --------- |
+| `battery` | `0` to `1`. `0` when the device cannot tell, as on the iOS simulator | |
+| `charging` | `true` while plugged in | |
+| `lowPowerMode` | Battery saver on Android, Low Power Mode on iOS | |
+| `thermalState` | `nominal`, `fair`, `serious` or `critical`, iOS's four levels; Android's seven fold into them. `null` on Android 9 and older | |
+| `brightness` | `0` to `1`. On Android, read from the system setting on its usual 0 to 255 scale | |
+| `volume.media` | `0` to `1`. On iOS, the output volume | |
+| `volume.ring`, `volume.alarm`, `volume.notification` | `0` to `1`. `null` on iOS, which has no public API for them | <Platforms only android /> |
+| `ringer` | `normal`, `vibrate` or `silent`. `null` on iOS, which has no public API for the ring/silent switch | <Platforms only android /> |
+| `network` | `wifi`, `cellular`, `ethernet`, `other`, or `none` | |
+
+## Changes
+
+`onStatusChange(listener)` calls your listener with the new status each time it changes. Each
+platform watches what it has a system signal for: the battery, power mode, thermal state and network
+on both, the ringer mode on Android and the brightness on iOS. Volume has no signal on either, so a
+new volume shows in the next status that is sent.
+
+```tsx
+import { onStatusChange } from '@axonpack/expo-device-insights';
+
+const sub = onStatusChange((status) => console.log(status.battery));
+// sub.remove() when you are done
+```
+
+In a component, `useDeviceStatus()` reads the status, listens for changes and reads again when the
+app comes back to the foreground.
+
+## Storage
+
+`readStorage()` returns `freeBytes` and `totalBytes` of the volume the app stores its data on. On
+iOS, free space counts what the system can clear from purgeable caches, as the Settings app does. It
+returns `null` when the system can't tell.
+
+## Usage
+
+<Platforms only android />
+
+On iOS, `readUsage()` always resolves to `null`. Apple only lets apps with the FamilyControls
+entitlement see other apps' screen time, and this package doesn't use it.
+
+`readUsage()` needs [usage access](/docs/expo-device-insights/permissions). Without it, it resolves
+to `null`.
+
+| Field      | Value                                                                              |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `todayMs`  | Screen time since midnight, in milliseconds, not counting the home screen          |
+| `weekMs`   | Screen time over the last seven days                                               |
+| `byHour`   | 24 numbers, the milliseconds used in each hour of today                            |
+| `apps`     | Up to 100 apps used today, most used first: `app` (package name), `label`, `foregroundMs`, `launches` |
+
+Today and the week are counted from the same usage events, so `weekMs` always includes `todayMs`.
+On the day the clocks change, the late hours are off by one.

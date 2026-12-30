@@ -215,6 +215,15 @@
           "code": "import { UpdatePrompt } from '@axonpack/in-app-updates';\nimport { Text, View } from 'react-native';\n\nexport default function App() {\n  return (\n    <View style={{ flex: 1 }}>\n      <Text>My app</Text>\n      <UpdatePrompt />\n    </View>\n  );\n}"
         }
       },
+      "expo-device-insights": {
+        "scene": "Your app wants to show how much battery is left and how long the phone has been used today. The phone knows, but React Native has no call for it, so you would have to write Kotlin and Swift.",
+        "fix": "Expo Device Insights reads the battery, volume and network on Android and iOS, and screen time and app usage on Android, from JavaScript. Android asks the user to grant usage access in Settings, and the package opens that screen.",
+        "sample": {
+          "lang": "tsx",
+          "title": "Battery.tsx",
+          "code": "import { readStatus } from '@axonpack/expo-device-insights';\nimport { Text } from 'react-native';\n\nexport const Battery = () => {\n  const status = readStatus();\n  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Unavailable'}</Text>;\n};"
+        }
+      },
       "streaming-markdown": {
         "scene": "A chat reply arrives a few characters at a time. Halfway through, the screen shows `**bo` where the bold text should be, and a code block flashes as plain text before it settles.",
         "fix": "Streaming Markdown turns the text received so far into React Native text on every render. An opening `**` or link with no closer yet stays plain until the closer arrives, an open code fence is already a code block, and only http, https, mailto and tel links can be pressed. It is plain TypeScript, so it runs in Expo Go.",

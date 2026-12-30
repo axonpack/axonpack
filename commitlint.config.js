@@ -25,6 +25,7 @@ module.exports = {
       2,
       "always",
       [
+        "@axonpack/expo-device-insights",
         "@axonpack/expo-devtools",
         "@axonpack/expo-template",
         "@axonpack/in-app-updates",

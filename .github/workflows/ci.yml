@@ -88,6 +88,7 @@ jobs:
             ./packages/@axonpack/react-native-devtools-tab \
             ./packages/@axonpack/react-pretty-print \
             ./packages/@axonpack/in-app-updates \
+            ./packages/@axonpack/expo-device-insights \
             ./packages/@axonpack/preview \
             ./packages/@axonpack/streaming-markdown \
             ./packages/@axonpack/expo-template

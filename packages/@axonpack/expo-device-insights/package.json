@@ -1,0 +1,95 @@
+{
+  "name": "@axonpack/expo-device-insights",
+  "version": "0.0.0",
+  "description": "Battery, volume, network, screen time and app usage on Android and iOS, for React Native and Expo",
+  "keywords": [
+    "android",
+    "battery",
+    "device-info",
+    "expo",
+    "ios",
+    "react-native",
+    "screen-time",
+    "usage-stats"
+  ],
+  "homepage": "https://axonpack.dev/docs/expo-device-insights/",
+  "bugs": {
+    "url": "https://github.com/axonpack/axonpack/issues"
+  },
+  "license": "MIT",
+  "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/axonpack/axonpack.git",
+    "directory": "packages/@axonpack/expo-device-insights"
+  },
+  "files": [
+    "android",
+    "ios",
+    "build",
+    "expo-module.config.json",
+    "CHANGELOG.md",
+    "notes"
+  ],
+  "sideEffects": false,
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": {
+        "expo-source": "./src/index.ts",
+        "default": "./build/index.d.ts"
+      },
+      "expo-source": "./src/index.ts",
+      "default": "./build/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "rm -rf build && tsc",
+    "prepare": "bun run build",
+    "clean": "rm -rf build",
+    "lint": "oxlint src",
+    "format": "oxlint src --fix",
+    "test": "jest",
+    "check-types": "tsc --noEmit -p tsconfig.check.json"
+  },
+  "devDependencies": {
+    "@babel/runtime": "^7.28.4",
+    "@react-native/jest-preset": "^0.88.2",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "expo": "~58.0.19",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.12",
+    "linter": "workspace:*",
+    "oxlint": "^1.80.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "typescript": "^5.9.2"
+  },
+  "peerDependencies": {
+    "expo": ">=52",
+    "react": ">=18",
+    "react-native": ">=0.72"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^@babel/runtime/(.*)$": "<rootDir>/node_modules/@babel/runtime/$1"
+    },
+    "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testMatch": [
+      "**/*.test.ts"
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!.*(react-native|expo))"
+    ]
+  }
+}

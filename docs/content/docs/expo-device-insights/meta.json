@@ -1,0 +1,22 @@
+{
+  "title": "Device Insights",
+  "description": "Battery, volume, network, screen time and app usage on Android and iOS",
+  "root": true,
+  "icon": "Smartphone",
+  "pages": [
+    "---Get it working---",
+    "index",
+    "installation",
+    "quick-start",
+    "---Guides---",
+    "readings",
+    "permissions",
+    "---Help---",
+    "troubleshooting",
+    "---Reference---",
+    "reference",
+    "---Releases---",
+    "changelog"
+  ],
+  "defaultOpen": true
+}

@@ -1,0 +1,55 @@
+---
+title: Overview
+description: Read the device's battery, volume, network, screen time and app usage from JavaScript, on Android and iOS.
+icon: House
+---
+
+<Platforms android ios />
+
+This package reads how the device is doing: the battery, power mode, temperature, brightness,
+storage, the volume levels, the network, and on
+Android how long the screen was used today and which apps were used. React Native has no call for
+these, so without it you would write Kotlin and Swift.
+
+<AgentPrompt name="expo-device-insights" />
+
+```sh
+npx expo install @axonpack/expo-device-insights
+```
+
+<LatestRelease slug="expo-device-insights" />
+
+```tsx
+import { readStatus } from '@axonpack/expo-device-insights';
+import { Text } from 'react-native';
+
+export const Battery = () => {
+  const status = readStatus();
+  return <Text>{status ? `${Math.round(status.battery * 100)}%` : 'Unavailable'}</Text>;
+};
+```
+
+It has native code, so it needs a [development build](/docs/expo-device-insights/installation). It
+does not run in Expo Go. On the web and in a build without the module, every reader says it is
+unavailable instead of throwing.
+
+## For AI agents
+
+The `axonpack` agent skill has your coding agent set this package up and use it from these docs.
+[Agent skill](/docs/agent-skills) has the command for each package manager.
+
+```sh
+npx skills add axonpack/skills
+```
+
+## What it reads
+
+| Reading | Needs the user to grant something? | Platforms |
+| ------- | ---------------------------------- | --------- |
+| Battery, charging, low power mode, thermal state, brightness, media volume, network, storage | No | <Platforms android ios /> |
+| Ring, alarm and notification volume, ringer mode | No | <Platforms android /> |
+| Screen time and app usage | Usage access in Settings | <Platforms android /> |
+
+iOS only lets apps with Apple's FamilyControls entitlement see other apps' screen time, and it has
+no public API for the ringer switch or the other volumes. Those readings say "unavailable" on iOS.
+The [Reference](/docs/expo-device-insights/reference) lists every API with its platforms.

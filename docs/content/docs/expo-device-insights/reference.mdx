@@ -1,0 +1,167 @@
+---
+title: Reference
+description: Every export, type and native declaration of the package, with the platforms each runs on.
+icon: BookOpen
+---
+
+<Platforms android ios />
+
+Import everything from `@axonpack/expo-device-insights`. An API with no "Only for" tag runs on
+Android and iOS.
+
+## Support
+
+| API | Platforms |
+| --- | --------- |
+| `isAvailable` | <Platforms android ios /> |
+| `readStatus` | <Platforms android ios /> |
+| `readStorage` | <Platforms android ios /> |
+| `readUsage` | <Platforms android /> |
+| `hasUsageAccess` | <Platforms android /> |
+| `openUsageAccessSettings` | <Platforms android /> |
+| `onStatusChange` | <Platforms android ios /> |
+| `useDeviceStatus` | <Platforms android ios /> |
+| `useUsageAccess` | <Platforms android /> |
+| `DeviceStatus` | <Platforms android ios /> (some fields Android only) |
+| `DeviceStorage` | <Platforms android ios /> |
+| `DeviceUsage` | <Platforms android /> |
+
+On a platform an API doesn't run on, it doesn't throw. It returns the "unavailable" value named
+below. Every reader does the same on the web, in Expo Go and in a build without the module.
+
+## Constants
+
+### `isAvailable`
+
+`boolean`
+
+`true` when the native module is in the build.
+
+## Functions
+
+### `readStatus()`
+
+`() => DeviceStatus | null`
+
+The status now, or `null` when the module is unavailable.
+
+### `readStorage()`
+
+`() => DeviceStorage | null`
+
+Free and total storage now, or `null` when the module is unavailable or the system can't tell.
+
+### `readUsage()`
+
+<Platforms only android />
+
+`() => Promise<DeviceUsage | null>`
+
+Today's and the last seven days' usage. Resolves to `null` without usage access. On iOS it always
+resolves to `null`: other apps' screen time is only open to apps with Apple's FamilyControls
+entitlement, which this package doesn't use.
+
+### `hasUsageAccess()`
+
+<Platforms only android />
+
+`() => boolean`
+
+Whether the user turned on usage access. Always `false` on iOS, which has no such setting.
+
+### `openUsageAccessSettings()`
+
+<Platforms only android />
+
+`() => void`
+
+Opens Android's usage access screen. Does nothing on iOS.
+
+## Events
+
+### `onStatusChange(listener)`
+
+`(listener: (status: DeviceStatus) => void) => EventSubscription`
+
+Calls the listener with the new `DeviceStatus` when it changes, while a listener is attached. Call
+`remove()` on the subscription to stop. Returns a subscription whose `remove()` does nothing when
+the module is unavailable.
+
+| Change | Platforms |
+| ------ | --------- |
+| Battery level, charging, low power mode, thermal state, network | <Platforms android ios /> |
+| Ringer mode | <Platforms only android /> |
+| Brightness | <Platforms only ios /> |
+
+Volume changes fire no event on either platform; the new level shows in the next status. A
+brightness change on Android shows the same way.
+
+## Hooks
+
+### `useDeviceStatus()`
+
+`() => DeviceStatus | null`
+
+The status, kept current: read on mount, replaced on every `onStatusChange`, and read again when the
+app comes back to the foreground, since volume changes have no event. `null` when the module is
+unavailable.
+
+### `useUsageAccess()`
+
+<Platforms only android />
+
+`() => boolean`
+
+Whether usage access is on, read again when the app comes back to the foreground, since the user
+turns it on in Settings. Always `false` on iOS.
+
+## Types
+
+### `DeviceStatus`
+
+| Field | Type | Platforms |
+| ----- | ---- | --------- |
+| `battery` | `number`, `0` to `1`. `0` when the device can't tell, as on the iOS simulator | |
+| `charging` | `boolean` | |
+| `lowPowerMode` | `boolean`. Battery saver on Android, Low Power Mode on iOS | |
+| `thermalState` | `'nominal' \| 'fair' \| 'serious' \| 'critical'`. `null` on Android 9 and older | |
+| `brightness` | `number`, `0` to `1` | |
+| `volume.media` | `number`, `0` to `1` | |
+| `volume.ring`, `volume.alarm`, `volume.notification` | `number`, `0` to `1`. `null` on iOS, which has no public API for them | <Platforms only android /> |
+| `ringer` | `'normal' \| 'vibrate' \| 'silent'`. `null` on iOS, which has no public API for the ring/silent switch | <Platforms only android /> |
+| `network` | `'wifi' \| 'cellular' \| 'ethernet' \| 'none' \| 'other'` | |
+
+### `DeviceStorage`
+
+| Field | Type |
+| ----- | ---- |
+| `freeBytes` | `number`. On iOS, includes space the system can clear from purgeable caches |
+| `totalBytes` | `number` |
+
+### `DeviceUsage`
+
+<Platforms only android />
+
+| Field | Type |
+| ----- | ---- |
+| `todayMs` | `number` |
+| `weekMs` | `number` |
+| `byHour` | `number[]`, 24 entries in milliseconds |
+| `apps` | `{ app: string; label: string; foregroundMs: number; launches: number }[]` |
+
+## Android declarations
+
+<Platforms only android />
+
+| Declaration | Value |
+| ----------- | ----- |
+| Permissions | `ACCESS_NETWORK_STATE`, `PACKAGE_USAGE_STATS` |
+| Queries | The launcher and home intents, so app names and the home screen resolve without `QUERY_ALL_PACKAGES` |
+
+## iOS declarations
+
+<Platforms only ios />
+
+No entitlement and no `Info.plist` key. The pod ships a privacy manifest that declares the disk
+space API (`NSPrivacyAccessedAPICategoryDiskSpace`, reason `85F4.1`: showing disk space to the
+person using the device), which `readStorage` uses.

@@ -1,0 +1,74 @@
+---
+title: Installation
+description: Install the package and make a development build.
+icon: Download
+---
+
+You need this page once, when you add the package.
+
+<AgentPrompt name="expo-device-insights" />
+
+```sh
+npx expo install @axonpack/expo-device-insights
+```
+
+Then make a new development build, because the package adds native code:
+
+```sh
+npx expo run:android
+npx expo run:ios
+```
+
+Autolinking picks the module up, so there is no config plugin and no `app.json` change.
+
+## Requirements
+
+| Needs             | Why                                                |
+| ----------------- | -------------------------------------------------- |
+| Expo SDK 52 or later | The module uses the Expo Modules API            |
+| A development build or a release build | It has native code, so Expo Go cannot load it |
+| Android or iOS    | There is no web implementation                      |
+
+The package is built and tested on Expo SDK 58 (React Native 0.88, React 19.3).
+
+## What it adds to your Android app
+
+The library's manifest merges into yours. It adds these permissions:
+
+| Permission             | Used for                                                       |
+| ---------------------- | -------------------------------------------------------------- |
+| `ACCESS_NETWORK_STATE` | Telling Wi-Fi from cellular                                    |
+| `PACKAGE_USAGE_STATS`  | Screen time and app usage, once the user turns on usage access |
+
+It also adds `queries` entries so app names and the home screen resolve on Android 11 and later
+without `QUERY_ALL_PACKAGES`.
+
+Google Play asks you to explain `PACKAGE_USAGE_STATS` in the app's declarations. Say what your app
+shows with it.
+
+The package doesn't set Google Play's `isMonitoringTool` meta-data. If your app is a monitoring app
+under Play's policy, add it yourself: `<meta-data android:name="isMonitoringTool"
+android:value="child_monitoring" />` (or another value Play lists) inside `<application>` in your
+manifest, or from a config plugin with `withAndroidManifest` in an Expo app that generates its
+`android` folder.
+
+## What it adds to your iOS app
+
+Nothing to declare. The readings need no entitlement and no `Info.plist` key. The pod ships a privacy
+manifest for the disk space API that `readStorage` uses (reason `85F4.1`, showing disk space to the
+person using the device). If your app uses the storage numbers for another reason, add that reason to
+your own privacy manifest.
+
+## Check that it works
+
+Run the app and read the battery:
+
+```tsx
+import { isAvailable, readStatus } from '@axonpack/expo-device-insights';
+
+console.log(isAvailable, readStatus());
+```
+
+You should see `true` and an object with `battery`, `charging`, `lowPowerMode`, `thermalState`,
+`brightness`, `volume`, `ringer` and `network`. If
+`isAvailable` is `false`, see [Troubleshooting](/docs/expo-device-insights/troubleshooting).

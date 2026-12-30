@@ -83,7 +83,7 @@ The landing page and the docs in one Next app, documented in `docs/README.md` ra
 ### Git hooks (husky, installed automatically by root `prepare`)
 
 - `pre-commit`: blocks direct commits to `main` (create a feature branch: `git switch -c <type>/<short-description>`), then runs `bun run format && bun run lint`.
-- `commit-msg`: runs commitlint (`commitlint.config.js` at repo root): conventional-commit `type` restricted to a fixed enum, and if a scope is given it must be one of `@axonpack/expo-devtools`, `@axonpack/react-native-devtools-tab`, `@axonpack/react-pretty-print`, `@axonpack/in-app-updates`, `@axonpack/preview`, `@axonpack/streaming-markdown`, `@axonpack/expo-template`, `linter` or `docs`. Extend `scope-enum` there when adding a package.
+- `commit-msg`: runs commitlint (`commitlint.config.js` at repo root): conventional-commit `type` restricted to a fixed enum, and if a scope is given it must be one of `@axonpack/expo-devtools`, `@axonpack/react-native-devtools-tab`, `@axonpack/react-pretty-print`, `@axonpack/in-app-updates`, `@axonpack/preview`, `@axonpack/streaming-markdown`, `@axonpack/expo-template`, `@axonpack/expo-device-insights`, `linter` or `docs`. Extend `scope-enum` there when adding a package.
 - `post-merge`: runs `bun install`.
 
 ## Agent skills
