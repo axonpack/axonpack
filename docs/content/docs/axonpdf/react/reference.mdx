@@ -72,7 +72,9 @@ calls it when it loads; apps don't.
 | `render(element, path)` | the same | Another name for `renderToFile`. |
 | `renderToBuffer(element)` | `Promise<Uint8Array>` | The whole PDF. |
 
-The engine runs synchronously on the JS thread, as it does in Node and the browser. Bundled files
+Your components render on the JS thread. The engine lays out and writes the PDF on a thread of its
+own, so the JS thread stays free, and it calls your `render`, `paint` and hyphenation functions back
+on the JS thread. Bundled files
 (`require()`) are read from Metro in development and from the app in a release build.
 
 ## pdf

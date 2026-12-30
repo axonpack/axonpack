@@ -60,6 +60,8 @@ engine lays it out. The result is the width in points, or `NaN` for a size the e
 | `memoryBytes()` | The size of the WebAssembly memory in bytes. It only grows, so this is also its peak. |
 | `free()` | Frees the engine. It can't be used afterwards. |
 
+The `Engine` type lets `render`, `begin` and `pushRows` return a promise, as the React Native engine in `@axonpdf/react-native` does, since it renders on its own thread. This package's engine returns its result directly. Code that takes any `Engine` should `await` all three.
+
 ## Callbacks
 
 Functions the engine calls back by id while it renders. Each one returns JSON.
